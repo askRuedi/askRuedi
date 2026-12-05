@@ -14,7 +14,9 @@ import java.util.OptionalInt
  */
 class RuediYamlConfigSourceFactory : ConfigSourceFactory {
 
-    override fun getConfigSources(context: ConfigSourceContext): Iterable<ConfigSource> {
+    override fun getConfigSources(context: ConfigSourceContext): Iterable<ConfigSource> = sources()
+
+    fun sources(): List<ConfigSource> {
         val file = locate() ?: return emptyList()
         return listOf(YamlConfigSource(file.toUri().toURL(), ORDINAL))
     }

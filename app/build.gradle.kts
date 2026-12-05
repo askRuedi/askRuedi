@@ -6,6 +6,7 @@ dependencies {
     implementation(project(":model"))
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
+    testImplementation("io.quarkiverse.mcp:quarkus-mcp-server-test:3.0.0.Alpha1")
 }
 
 // Tests run against SQLite unless told otherwise:
