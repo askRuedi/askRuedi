@@ -1,0 +1,10 @@
+.idea/
+.gradle/
+.kotlin/
+build/
+node_modules/
+dist/
+.quinoa/
+data/
+*.log
+.env
