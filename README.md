@@ -89,7 +89,11 @@ scripts/test-databases.sh up       # start MySQL and PostgreSQL for the next two
 ./gradlew :app:test -Pdb=mysql
 ./gradlew :app:test -Pdb=postgres
 scripts/test-databases.sh down
+(cd ui && npm test)                # UI unit tests
+./gradlew :app:build && (cd ui && npm run test:e2e)   # browser test against the built application
 ```
+
+The UI has its own notes in `ui/README.md`.
 
 | Directory | Holds |
 | --- | --- |
