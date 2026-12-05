@@ -1,53 +1,17 @@
-import { useEffect } from "react";
-import { useStore } from "ra-core";
+import { useTheme as useAppTheme } from "@/components/theme-provider";
 
-import type { Theme } from "./theme-context";
 import { ThemeProviderContext } from "./theme-context";
 
-type ThemeProviderProps = {
-  children: React.ReactNode;
-  defaultTheme?: Theme;
-  storageKey?: string;
-};
-
 /**
- * Theme provider that enables light, dark, and system theme modes.
+ * Hands the admin the app's theme, so the admin's toggle and the rest of ruedi agree.
+ * (The kit's own provider kept a second, separate setting.)
  *
  * @internal
  */
-export function ThemeProvider({
-  children,
-  defaultTheme = "system",
-  storageKey = "theme",
-  ...props
-}: ThemeProviderProps) {
-  const [theme, setTheme] = useStore<Theme>(storageKey, defaultTheme);
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-
-    root.classList.remove("light", "dark");
-
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-
-      root.classList.add(systemTheme);
-      return;
-    }
-
-    root.classList.add(theme);
-  }, [theme]);
-
-  const value = {
-    theme,
-    setTheme,
-  };
-
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const { theme, setTheme } = useAppTheme();
   return (
-    <ThemeProviderContext.Provider {...props} value={value}>
+    <ThemeProviderContext.Provider value={{ theme, setTheme }}>
       {children}
     </ThemeProviderContext.Provider>
   );
