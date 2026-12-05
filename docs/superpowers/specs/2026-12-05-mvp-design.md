@@ -1,6 +1,6 @@
 # ruedi MVP
 
-Status: draft for approval, 2026-12-05
+Status: being implemented on branch `mvp`; backend complete, 2026-12-06
 
 ## Summary
 
@@ -28,8 +28,8 @@ The decisions that shape everything else:
 - **The app at `/` is a real app on the stack StructSmith uses,** with StructSmith's
   three-pane layout but no diagram canvas yet. Its look stays neutral until the design
   session.
-- **Work starts with a throwaway spike** that proves the unverified parts before any
-  product code is written.
+- **The unverified parts were proven while building.** The results are under "What building
+  proved".
 
 ## Why
 
@@ -528,50 +528,36 @@ Notes for the design session, which commit to nothing now:
 
 Product code is written test-first.
 
-## Build order
+## What building proved
 
-The implementation plan details these.
+The plan was to prove the unverified parts in a throwaway spike first. At the product
+owner's request they were proven in the real code instead. The claim numbers are those of
+the original plan.
 
-**Phase 0: prove the unverified parts.** A throwaway project outside the repository. Its
-only output is a short findings note in `docs/`. Each claim has a fallback:
-
-| # | Claim to prove | If it fails |
+| # | Claim | Result |
 | --- | --- | --- |
-| 1 | A Gradle multi-project with Kotlin on Quarkus 4.0.1 builds, reloads across modules in dev mode, and Quarkus finds beans, REST resources and MCP tools that live in `core` and `model`. | Add an index per module. Failing that, one Gradle project with package boundaries checked by a test. |
-| 2 | One self-made pool with plain Flyway and Exposed works on SQLite, MySQL and PostgreSQL, selected only by `ruedi.db.*`. Flyway finds scripts inside module jars in dev mode, in the application directory and in the fat jar. | Three named Quarkus datasources with one active, plus the Quarkus Flyway extension. |
-| 3 | Exposed transactions work on REST worker threads and inside MCP tool calls. SQLite copes with concurrent writes. | jOOQ. |
-| 4 | MCP extension 2.1.0 runs on Quarkus 4.0.1, and a route registered by ruedi returns 404 for `/mcp` when the switch is off. | Extension 3.0.0.Alpha1; a deny rule in Quarkus's HTTP permissions. |
-| 5 | `RUEDI_*` beats `ruedi.yml` beats defaults. An unknown key in yml fails startup. Unrelated `RUEDI_*` variables in the environment do not. | Adjust the loading mechanism; the behaviour stays as specified. |
-| 6 | Quinoa serves the build from `ui/` at `/` with client-side routing while `/api`, `/mcp` and `/q` keep working. | Adjust Quinoa settings; move `ui/` inside `app/` if it insists. |
-| 7 | kotlinx.serialization works for REST bodies, problem responses, OpenAPI and MCP results. | Jackson 3 with its Kotlin module. |
-| 8 | The Docker image and the fat jar start with no configuration and create the SQLite file. | Fix packaging. |
-| 9 | shadcn-admin-kit gives a list with search, sorting, paging and a filter, plus create, edit and delete, against ruedi's API shape. | Classic react-admin on MUI. |
-| 10 | An MCP tool call with an unknown argument can be rejected as a tool error carrying `validation_failed`, by the extension's own input validation or by a check ruedi adds. | Register the tools through the extension's programmatic API, whose handlers receive the raw arguments. |
-| 11 | After Flyway has migrated each database, Exposed's `MigrationUtils` reports no differences, and it does report one when a column is missing. | A hand-written test that compares each database's tables and columns, read through JDBC, with the Exposed table definitions. |
+| 1 | A Gradle multi-project with Kotlin works on Quarkus 4.0.1, and Quarkus finds beans, REST resources and MCP tools in `core` and `model`. | Holds. Each module needs an empty `META-INF/beans.xml` to be found. `internal` classes are found. |
+| 2 | One self-made pool with plain Flyway and Exposed works on all three databases, in every packaging. | Holds. The whole test suite passes on SQLite, MySQL 8.4 and PostgreSQL 16; the application directory and the fat jar both run on all three. |
+| 3 | Exposed transactions work in REST handlers and MCP tools; SQLite copes with concurrent writes. | Holds. 200 concurrent creates succeeded. SQLite runs with write-ahead logging, immediate transactions, a 10-second busy timeout and a pool of 4. |
+| 4 | The MCP extension the platform pins runs on Quarkus 4.0.1, and ruedi can switch `/mcp` off at runtime. | **Fallback taken.** Version 2.1.0, which the 4.0.1 platform pins, was built for Quarkus 3.40 and fails on 4. ruedi uses 3.0.0.Alpha1, the only version built for Quarkus 4. The runtime switch works as designed. |
+| 5 | `RUEDI_*` beats `ruedi.yml` beats defaults; a typo in yml stops startup; stray variables do not. | Holds, checked against the packaged application. |
+| 7 | kotlinx.serialization works for REST bodies, problem responses, OpenAPI and MCP results. | Holds. |
+| 8 | The Docker image and the fat jar start with no configuration. | Holds for the fat jar. The image is built once the UI is in. |
+| 10 | An MCP call with an unknown argument can be refused. | Holds, through an input guardrail the extension offers. |
+| 11 | Exposed can confirm that the three migration sets match the table definitions. | **Not done.** Running the whole suite on all three databases covers most of it today. |
 
-If a fallback is taken, this document is updated before Phase 1 starts.
+Claims 6 and 9 concern the frontend and are reported with it.
 
-**Phase 1: repository skeleton.** Replace the scaffold with `core`, `model`, `app` and `ui`,
-and bring `CLAUDE.md` in line with the new layout.
+**Where the code differs from this document**
 
-**Phase 2: `core` foundations.** Configuration, database layer, migration runner,
-transaction helper, error model, paging, health check.
-
-**Phase 3: Workspace.** Table, service, REST, tests on three databases.
-
-**Phase 4: Model.** Person and Software System: table, rules, services, REST, tests.
-
-**Phase 5: MCP.** Runtime switch, tools, guide, tests.
-
-**Phase 6: frontend foundations.** The `ui/` project, Tailwind and shadcn, routing, the API
-client and its types, Quinoa wiring.
-
-**Phase 7: the app at `/`.** Home, the workspace screen, the MCP page.
-
-**Phase 8: admin UI.** The three resources and the data provider.
-
-**Phase 9: packaging and proof.** Docker image, fat jar, README with the configuration
-reference, and the browser test through the whole chain.
+- **Timestamps** are stored as milliseconds since 1970 in a number column, which is
+  identical on all three databases. The API returns ISO-8601 strings.
+- **The workspace key column** is named `workspace_key`, because `key` is a reserved word in
+  MySQL. The API field is still `key`.
+- **Database tests** select their database with `-Pdb=sqlite|mysql|postgres`. MySQL and
+  PostgreSQL are started by `scripts/test-databases.sh`, not by the tests themselves.
+- **The MCP extension is a pre-release.** It should be replaced by 3.0.0 final, or by the
+  version a corrected Quarkus platform pins, as soon as either exists.
 
 ## Calls made for you to check
 
