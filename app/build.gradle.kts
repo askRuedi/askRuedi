@@ -4,9 +4,20 @@ plugins {
 
 dependencies {
     implementation(project(":model"))
+    // Builds ui/ during the Gradle build and serves it at /.
+    implementation("io.quarkiverse.quinoa:quarkus-quinoa:4.0.1")
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
     testImplementation("io.quarkiverse.mcp:quarkus-mcp-server-test:3.0.0.Alpha1")
+}
+
+// Quinoa builds ui/ inside the Quarkus build, where Gradle cannot see it. Naming the UI's
+// files as inputs keeps Gradle from calling the build up to date after a change to the UI.
+val uiSources = fileTree("../ui") {
+    include("src/**", "index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig*.json")
+}
+tasks.withType<io.quarkus.gradle.tasks.QuarkusBuildTask>().configureEach {
+    inputs.files(uiSources).withPropertyName("uiSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Tests run against SQLite unless told otherwise:
