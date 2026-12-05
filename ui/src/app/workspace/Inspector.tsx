@@ -143,19 +143,15 @@ export function Inspector({
             )}
           </Field>
           <Field label="Location" error={problem.fields.location}>
-            {({ id, ...props }) => (
+            {(props) => (
               <RadioGroup
                 {...props}
-                aria-labelledby={`${id}-label`}
                 value={location}
                 onValueChange={(value) =>
                   edited(setLocation)(value as Location)
                 }
                 className="gap-2"
               >
-                <span id={`${id}-label`} className="sr-only">
-                  Location
-                </span>
                 {LOCATIONS.map((option) => (
                   <label
                     key={option}

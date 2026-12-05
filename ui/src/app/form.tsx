@@ -52,6 +52,7 @@ export function Field({
   hint?: ReactNode
   children: (props: {
     id: string
+    "aria-labelledby": string
     "aria-invalid": boolean
     "aria-describedby": string | undefined
   }) => ReactNode
@@ -60,9 +61,12 @@ export function Field({
   const errorId = `${id}-error`
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label id={`${id}-label`} htmlFor={id}>
+        {label}
+      </Label>
       {children({
         id,
+        "aria-labelledby": `${id}-label`,
         "aria-invalid": Boolean(error),
         "aria-describedby": error ? errorId : undefined,
       })}
