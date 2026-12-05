@@ -1,0 +1,191 @@
+import type {
+  Element,
+  ElementCollection,
+  ElementCreate,
+  ElementUpdate,
+  Info,
+  Location,
+  Page,
+  Problem,
+  Workspace,
+  WorkspaceCreate,
+  WorkspaceUpdate,
+} from "./types"
+
+/** Any failed call. `code` is the API's stable code, or `network` / `http_error` when there is none. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string
+  readonly problem: Problem
+
+  constructor(problem: Problem) {
+    super(problem.detail)
+    this.name = "ApiError"
+    this.status = problem.status
+    this.code = problem.code
+    this.problem = problem
+  }
+
+  /** The record as it is now, when the error is `stale_version`. */
+  current<T>(): T | undefined {
+    return this.code === "stale_version" && this.problem.current
+      ? (this.problem.current as T)
+      : undefined
+  }
+
+  /** One sentence per field the error concerns, ready to show beside that field. */
+  get fieldErrors(): Record<string, string> {
+    const out: Record<string, string> = {}
+    for (const { field, message } of this.problem.errors ?? []) {
+      const sentence = sentenceFor(field, message)
+      out[field] = out[field] ? `${out[field]} ${sentence}` : sentence
+    }
+    // A taken key is reported without a field entry.
+    if (this.code === "key_taken" && !out.key) {
+      out.key = "Key is already in use."
+    }
+    return out
+  }
+}
+
+/** The API words messages to follow the field name: "is required" becomes "Name is required." */
+function sentenceFor(field: string, message: string): string {
+  const label = field.charAt(0).toUpperCase() + field.slice(1)
+  const text = `${label} ${message.trim()}`
+  return /[.!?]$/.test(text) ? text : `${text}.`
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError
+}
+
+type Query = Record<string, string | number | undefined | null>
+
+async function request<T>(
+  method: string,
+  path: string,
+  options: { query?: Query; body?: unknown } = {}
+): Promise<T> {
+  const search = new URLSearchParams()
+  for (const [name, value] of Object.entries(options.query ?? {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(name, String(value))
+    }
+  }
+  const url = `/api${path}${search.size ? `?${search}` : ""}`
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        Accept: "application/json",
+        ...(options.body === undefined
+          ? {}
+          : { "Content-Type": "application/json" }),
+      },
+      body:
+        options.body === undefined ? undefined : JSON.stringify(options.body),
+    })
+  } catch {
+    throw new ApiError({
+      status: 0,
+      code: "network",
+      detail: "The server could not be reached.",
+    })
+  }
+
+  if (!response.ok) throw new ApiError(await problemOf(response))
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+async function problemOf(response: Response): Promise<Problem> {
+  const fallback: Problem = {
+    status: response.status,
+    code: "http_error",
+    detail: `The server answered ${response.status}${response.statusText ? ` ${response.statusText}` : ""}.`,
+  }
+  try {
+    const body = (await response.json()) as Partial<Problem> | null
+    if (body && typeof body.code === "string") {
+      return {
+        ...body,
+        status: response.status,
+        code: body.code,
+        detail: body.detail || fallback.detail,
+      }
+    }
+  } catch {
+    // Not JSON: a proxy's error page, for example.
+  }
+  return fallback
+}
+
+export type ListParams = {
+  page?: number
+  size?: number
+  /** For example `name,asc`. */
+  sort?: string
+  q?: string
+  ids?: string[]
+  location?: Location | ""
+}
+
+export const MAX_PAGE_SIZE = 200
+
+function listQuery(params: ListParams): Query {
+  return {
+    page: params.page,
+    size: params.size,
+    sort: params.sort,
+    q: params.q,
+    ids: params.ids?.join(","),
+    location: params.location,
+  }
+}
+
+/** Reads every page of a list. Meant for the workspace screen, which shows a whole model. */
+export async function listAll<T>(
+  list: (params: ListParams) => Promise<Page<T>>,
+  params: ListParams = {}
+): Promise<T[]> {
+  const items: T[] = []
+  for (let page = 1; ; page++) {
+    const result = await list({ ...params, page, size: MAX_PAGE_SIZE })
+    items.push(...result.items)
+    if (items.length >= result.total || result.items.length === 0) return items
+  }
+}
+
+const enc = encodeURIComponent
+
+export const api = {
+  info: () => request<Info>("GET", "/info"),
+
+  workspaces: {
+    list: (params: ListParams = {}) =>
+      request<Page<Workspace>>("GET", "/workspaces", {
+        query: listQuery(params),
+      }),
+    get: (key: string) => request<Workspace>("GET", `/workspaces/${enc(key)}`),
+    create: (body: WorkspaceCreate) =>
+      request<Workspace>("POST", "/workspaces", { body }),
+    update: (key: string, body: WorkspaceUpdate) =>
+      request<Workspace>("PUT", `/workspaces/${enc(key)}`, { body }),
+    remove: (key: string) => request<void>("DELETE", `/workspaces/${enc(key)}`),
+  },
+
+  elements: (workspace: string, collection: ElementCollection) => {
+    const base = `/workspaces/${enc(workspace)}/model/${collection}`
+    return {
+      list: (params: ListParams = {}) =>
+        request<Page<Element>>("GET", base, { query: listQuery(params) }),
+      get: (id: string) => request<Element>("GET", `${base}/${enc(id)}`),
+      create: (body: ElementCreate) => request<Element>("POST", base, { body }),
+      update: (id: string, body: ElementUpdate) =>
+        request<Element>("PUT", `${base}/${enc(id)}`, { body }),
+      remove: (id: string) => request<void>("DELETE", `${base}/${enc(id)}`),
+    }
+  },
+}
