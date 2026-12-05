@@ -16,7 +16,8 @@ VOLUME /data
 EXPOSE 8080
 USER ruedi
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=20s \
-  CMD wget -qO- http://127.0.0.1:8080/q/health/ready || exit 1
+# The base image has neither wget nor curl, so the probe speaks HTTP through bash.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s \
+  CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /q/health/ready HTTP/1.0\r\n\r\n" >&3 && grep -q " 200 " <&3'
 
 ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "quarkus-run.jar"]

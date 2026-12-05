@@ -1,6 +1,6 @@
 # ruedi MVP
 
-Status: being implemented on branch `mvp`; backend complete, 2026-12-06
+Status: implemented on branch `mvp`, 2026-12-06
 
 ## Summary
 
@@ -542,11 +542,12 @@ the original plan.
 | 4 | The MCP extension the platform pins runs on Quarkus 4.0.1, and ruedi can switch `/mcp` off at runtime. | **Fallback taken.** Version 2.1.0, which the 4.0.1 platform pins, was built for Quarkus 3.40 and fails on 4. ruedi uses 3.0.0.Alpha1, the only version built for Quarkus 4. The runtime switch works as designed. |
 | 5 | `RUEDI_*` beats `ruedi.yml` beats defaults; a typo in yml stops startup; stray variables do not. | Holds, checked against the packaged application. |
 | 7 | kotlinx.serialization works for REST bodies, problem responses, OpenAPI and MCP results. | Holds. |
-| 8 | The Docker image and the fat jar start with no configuration. | Holds for the fat jar. The image is built once the UI is in. |
+| 8 | The Docker image and the fat jar start with no configuration. | Holds for both. In Docker the data survives replacing the container, and the health check reports healthy. |
 | 10 | An MCP call with an unknown argument can be refused. | Holds, through an input guardrail the extension offers. |
 | 11 | Exposed can confirm that the three migration sets match the table definitions. | **Not done.** Running the whole suite on all three databases covers most of it today. |
 
-Claims 6 and 9 concern the frontend and are reported with it.
+| 6 | Quinoa serves the UI at `/` with client-side routing while `/api`, `/mcp` and `/q` keep working. | Holds, in the packaged application, the Docker image and dev mode. |
+| 9 | shadcn-admin-kit covers the three admin resources. | Holds. Two adjustments: its delete button was replaced by one that asks first, and bulk actions and export are off. Its telemetry is switched off. |
 
 **Where the code differs from this document**
 
@@ -556,6 +557,9 @@ Claims 6 and 9 concern the frontend and are reported with it.
   MySQL. The API field is still `key`.
 - **Database tests** select their database with `-Pdb=sqlite|mysql|postgres`. MySQL and
   PostgreSQL are started by `scripts/test-databases.sh`, not by the tests themselves.
+- **Still open:** a component test for the inspector form; a schema for the problem body in
+  the OpenAPI document; lists in the app and the admin's workspace selector show at most
+  200 workspaces; the UI's main bundle is 686 kB before compression.
 - **The MCP extension is a pre-release.** It should be replaced by 3.0.0 final, or by the
   version a corrected Quarkus platform pins, as soon as either exists.
 

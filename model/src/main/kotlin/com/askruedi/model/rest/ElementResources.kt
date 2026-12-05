@@ -18,6 +18,10 @@ import jakarta.ws.rs.PathParam
 import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.Response
 import kotlinx.serialization.Serializable
+import org.eclipse.microprofile.openapi.annotations.media.Content
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
+import org.eclipse.microprofile.openapi.annotations.media.Schema
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse
 
 @Serializable
 data class ElementCreate(val name: String, val description: String? = null, val location: Location = Location.INTERNAL)
@@ -42,12 +46,12 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
     @GET
     fun list(
         @PathParam("workspace") workspace: String,
-        @QueryParam("page") page: Int?,
-        @QueryParam("size") size: Int?,
-        @QueryParam("sort") sort: String?,
-        @QueryParam("q") q: String?,
-        @QueryParam("ids") ids: String?,
-        @QueryParam("location") location: String?,
+        @Parameter(required = false) @QueryParam("page") page: Int?,
+        @Parameter(required = false) @QueryParam("size") size: Int?,
+        @Parameter(required = false) @QueryParam("sort") sort: String?,
+        @Parameter(required = false) @QueryParam("q") q: String?,
+        @Parameter(required = false) @QueryParam("ids") ids: String?,
+        @Parameter(required = false) @QueryParam("location") location: String?,
     ): Page<Element> {
         val parsed = location?.takeIf { it.isNotBlank() }?.let {
             Location.parse(it) ?: throw RuediException.invalid("location", "must be internal or external")
@@ -60,6 +64,7 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
     }
 
     @POST
+    @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = Element::class))])
     fun create(@PathParam("workspace") workspace: String, body: ElementCreate): Response =
         Response.status(201).entity(service.create(workspace, NewElement(kind, body.name, body.description, body.location))).build()
 

@@ -43,6 +43,7 @@ class WorkspaceApiTest {
             .statusCode(409)
             .contentType("application/problem+json")
             .body("code", equalTo("key_taken"))
+            .body("errors.field", hasItems("key"))
             .body("suggestion", equalTo("$key-2"))
     }
 

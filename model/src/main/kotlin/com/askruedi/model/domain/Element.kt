@@ -2,9 +2,11 @@ package com.askruedi.model.domain
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.eclipse.microprofile.openapi.annotations.media.Schema
 
 /** The C4 abstractions ruedi knows. The list is closed: there is no "custom" kind. */
 @Serializable
+@Schema(enumeration = ["person", "software_system"])
 enum class Kind(val wire: String, val label: String) {
     @SerialName("person") PERSON("person", "person"),
     @SerialName("software_system") SOFTWARE_SYSTEM("software_system", "software system");
@@ -16,6 +18,7 @@ enum class Kind(val wire: String, val label: String) {
 
 /** Whether an element is inside or outside the organisation the workspace describes. */
 @Serializable
+@Schema(enumeration = ["internal", "external"])
 enum class Location(val wire: String) {
     @SerialName("internal") INTERNAL("internal"),
     @SerialName("external") EXTERNAL("external");

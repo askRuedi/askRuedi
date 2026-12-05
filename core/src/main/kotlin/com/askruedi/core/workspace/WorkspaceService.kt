@@ -68,6 +68,7 @@ class WorkspaceService(private val db: Db) {
                 throw RuediException(
                     409, RuediException.KEY_TAKEN,
                     "A workspace with key '$key' already exists. Supply a different key.",
+                    listOf(com.askruedi.core.web.FieldError("key", "is already used by another workspace")),
                     suggestion = freeKeyLike(key),
                 )
             }

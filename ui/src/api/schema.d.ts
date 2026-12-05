@@ -50,12 +50,12 @@ export interface paths {
         /** List */
         get: {
             parameters: {
-                query: {
-                    ids: string | null;
-                    page: number | null;
-                    q: string | null;
-                    size: number | null;
-                    sort: string | null;
+                query?: {
+                    ids?: string | null;
+                    page?: number | null;
+                    q?: string | null;
+                    size?: number | null;
+                    sort?: string | null;
                 };
                 header?: never;
                 path?: never;
@@ -89,13 +89,12 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": unknown;
+                        "application/json": components["schemas"]["Workspace"];
                     };
                 };
                 /** @description Bad Request */
@@ -216,13 +215,13 @@ export interface paths {
         /** List */
         get: {
             parameters: {
-                query: {
-                    ids: string | null;
-                    location: string | null;
-                    page: number | null;
-                    q: string | null;
-                    size: number | null;
-                    sort: string | null;
+                query?: {
+                    ids?: string | null;
+                    location?: string | null;
+                    page?: number | null;
+                    q?: string | null;
+                    size?: number | null;
+                    sort?: string | null;
                 };
                 header?: never;
                 path?: never;
@@ -256,13 +255,12 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": unknown;
+                        "application/json": components["schemas"]["Element"];
                     };
                 };
                 /** @description Bad Request */
@@ -383,13 +381,13 @@ export interface paths {
         /** List */
         get: {
             parameters: {
-                query: {
-                    ids: string | null;
-                    location: string | null;
-                    page: number | null;
-                    q: string | null;
-                    size: number | null;
-                    sort: string | null;
+                query?: {
+                    ids?: string | null;
+                    location?: string | null;
+                    page?: number | null;
+                    q?: string | null;
+                    size?: number | null;
+                    sort?: string | null;
                 };
                 header?: never;
                 path?: never;
@@ -423,13 +421,12 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": unknown;
+                        "application/json": components["schemas"]["Element"];
                     };
                 };
                 /** @description Bad Request */
@@ -580,9 +577,9 @@ export interface components {
             mcp: components["schemas"]["McpInfo"];
         };
         /** @enum {string} */
-        Kind: "PERSON" | "SOFTWARE_SYSTEM";
+        Kind: "person" | "software_system";
         /** @enum {string} */
-        Location: "INTERNAL" | "EXTERNAL";
+        Location: "internal" | "external";
         McpInfo: {
             enabled: boolean;
             path: string;

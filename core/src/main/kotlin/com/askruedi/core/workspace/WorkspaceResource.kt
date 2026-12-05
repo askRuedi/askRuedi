@@ -12,6 +12,10 @@ import jakarta.ws.rs.PathParam
 import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.Response
 import kotlinx.serialization.Serializable
+import org.eclipse.microprofile.openapi.annotations.media.Content
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
+import org.eclipse.microprofile.openapi.annotations.media.Schema
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse
 
 @Serializable
 data class WorkspaceCreate(val name: String, val key: String? = null, val description: String? = null)
@@ -33,11 +37,11 @@ internal class WorkspaceResource(private val service: WorkspaceService) {
 
     @GET
     fun list(
-        @QueryParam("page") page: Int?,
-        @QueryParam("size") size: Int?,
-        @QueryParam("sort") sort: String?,
-        @QueryParam("q") q: String?,
-        @QueryParam("ids") ids: String?,
+        @Parameter(required = false) @QueryParam("page") page: Int?,
+        @Parameter(required = false) @QueryParam("size") size: Int?,
+        @Parameter(required = false) @QueryParam("sort") sort: String?,
+        @Parameter(required = false) @QueryParam("q") q: String?,
+        @Parameter(required = false) @QueryParam("ids") ids: String?,
     ): Page<Workspace> = service.list(
         PageRequest.of(page, size, sort, WorkspaceService.SORTABLE, "name,asc"),
         q,
@@ -45,6 +49,7 @@ internal class WorkspaceResource(private val service: WorkspaceService) {
     )
 
     @POST
+    @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = Workspace::class))])
     fun create(body: WorkspaceCreate): Response =
         Response.status(201).entity(service.create(NewWorkspace(body.name, body.key, body.description))).build()
 
