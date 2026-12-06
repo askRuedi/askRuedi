@@ -1,0 +1,62 @@
+import type { ComponentType } from "react"
+import type { LucideIcon } from "lucide-react"
+
+/**
+ * A module is one area of a workspace: Model today; Views, ADR and Technology later.
+ * It has an entry in the rail, an address (/w/<workspace>/<id>) and fills the three panes
+ * of the frame with its own things. Adding one means adding it to the list in `modules.ts`;
+ * no other module changes.
+ */
+export type RuediModule = {
+  /** Also the last part of its address. */
+  id: string
+  /** Its name in the rail. */
+  label: string
+  icon: LucideIcon
+  /** Left pane: the module's things, to pick from. */
+  List: ComponentType<PaneProps>
+  /** Middle pane: the module's main area. */
+  Main: ComponentType<PaneProps>
+  /** Right pane: details of what is selected. */
+  Details: ComponentType<PaneProps>
+  /** Sections this module adds to the details of things, its own or another module's. */
+  detailSections?: DetailSection[]
+  /** Finds this module's things for the search in the top bar. */
+  search?: (workspace: string, query: string) => Promise<SearchHit[]>
+}
+
+export type PaneProps = { workspace: string }
+
+export type DetailSection = {
+  /** The kind of thing the section is about. The module that owns the thing names it: Model's is "element". */
+  subject: string
+  title: string
+  Section: ComponentType<DetailSectionProps>
+}
+
+export type DetailSectionProps = { workspace: string; subjectId: string }
+
+export type SearchHit = {
+  id: string
+  label: string
+  /** A few words saying what it is, for example "Person · external". */
+  hint?: string
+  /** Where selecting it leads. */
+  to: string
+}
+
+export function modulePath(workspace: string, moduleId: string): string {
+  return `/w/${encodeURIComponent(workspace)}/${moduleId}`
+}
+
+/** The sections every module contributes for one kind of thing, in module order. */
+export function sectionsFor(
+  modules: RuediModule[],
+  subject: string
+): { module: RuediModule; section: DetailSection }[] {
+  return modules.flatMap((module) =>
+    (module.detailSections ?? [])
+      .filter((section) => section.subject === subject)
+      .map((section) => ({ module, section }))
+  )
+}

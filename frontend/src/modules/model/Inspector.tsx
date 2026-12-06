@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useState, type FormEvent, type ReactNode } from "react"
 
 import { api } from "@/api/client"
 import { LOCATIONS, type Element, type Location } from "@/api/types"
@@ -6,15 +6,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
-import { ConfirmDelete } from "../ConfirmDelete"
+import { ConfirmDelete } from "@/app/ConfirmDelete"
 import {
   Field,
   GeneralError,
   problemOf,
   StaleNotice,
   type FormProblem,
-} from "../form"
-import { useElementMutations } from "../queries"
+} from "@/app/form"
+import { useElementMutations } from "./queries"
 import type { KindInfo } from "./kinds"
 
 const NO_PROBLEM: FormProblem<Element> = { fields: {} }
@@ -32,6 +32,7 @@ export function Inspector({
   onCreated,
   onDeleted,
   onCancel,
+  children,
 }: {
   workspace: string
   info: KindInfo
@@ -39,6 +40,8 @@ export function Inspector({
   onCreated: (element: Element) => void
   onDeleted: () => void
   onCancel: () => void
+  /** Shown below the form's own fields: what other modules know about this element. */
+  children?: ReactNode
 }) {
   // The record the form was filled from; its version goes back with the save.
   const [base, setBase] = useState(element)
@@ -198,6 +201,7 @@ export function Inspector({
               </span>
             ) : null}
           </div>
+          {children}
         </div>
       </form>
       {base ? (

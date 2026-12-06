@@ -1,0 +1,180 @@
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom"
+import { CheckIcon, ChevronDownIcon } from "lucide-react"
+
+import { isApiError } from "@/api/client"
+import type { Workspace } from "@/api/types"
+import { Page, TopBar } from "@/app/AppShell"
+import { useWorkspace, useWorkspaces } from "@/app/queries"
+import { buttonVariants } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable"
+import { modulePath } from "./module"
+import { useModules } from "./ModulesContext"
+import { Rail } from "./Rail"
+import { Search } from "./Search"
+
+/**
+ * The frame of a workspace, at /w/<workspace>/<module>. It never changes: a top bar, the
+ * rail of modules and three panes. The module named in the address fills the panes.
+ */
+export function WorkspaceShell() {
+  const { workspace: key = "", module: moduleId = "" } = useParams()
+  const modules = useModules()
+  const workspace = useWorkspace(key)
+  const active = modules.find((module) => module.id === moduleId)
+
+  if (workspace.isError) {
+    const missing =
+      isApiError(workspace.error) && workspace.error.code === "not_found"
+    return (
+      <Page>
+        <h1 className="text-xl font-semibold tracking-tight">
+          {missing ? "No such workspace" : "The workspace could not be loaded"}
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {missing ? (
+            <>
+              There is no workspace with the key{" "}
+              <span className="font-mono">{key}</span>. It may have been
+              deleted.
+            </>
+          ) : (
+            workspace.error.message
+          )}
+        </p>
+        <Link
+          to="/"
+          className={buttonVariants({ variant: "outline", className: "mt-4" })}
+        >
+          All workspaces
+        </Link>
+      </Page>
+    )
+  }
+
+  if (!active) {
+    return (
+      <Page>
+        <h1 className="text-xl font-semibold tracking-tight">No such area</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This workspace has no area called{" "}
+          <span className="font-mono">{moduleId}</span>.
+        </p>
+        <div className="mt-4 flex gap-2">
+          {modules.map((module) => (
+            <Link
+              key={module.id}
+              to={modulePath(key, module.id)}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {module.label}
+            </Link>
+          ))}
+        </div>
+      </Page>
+    )
+  }
+
+  return (
+    <div className="flex h-svh flex-col">
+      <TopBar>
+        <WorkspaceSwitcher
+          current={workspace.data}
+          currentKey={key}
+          moduleId={active.id}
+        />
+        <Search workspace={key} />
+      </TopBar>
+      <div className="flex min-h-0 flex-1">
+        <Rail workspace={key} modules={modules} />
+        <ResizablePanelGroup
+          orientation="horizontal"
+          className="min-h-0 flex-1"
+        >
+          <ResizablePanel id="list" defaultSize="20%" minSize={200}>
+            <active.List key={active.id} workspace={key} />
+          </ResizablePanel>
+          <ResizableHandle />
+          <ResizablePanel id="main" minSize={280}>
+            <main aria-label={active.label} className="h-full">
+              <active.Main key={active.id} workspace={key} />
+            </main>
+          </ResizablePanel>
+          <ResizableHandle />
+          <ResizablePanel id="details" defaultSize="26%" minSize={260}>
+            <aside aria-label="Details" className="h-full">
+              <active.Details key={active.id} workspace={key} />
+            </aside>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </div>
+    </div>
+  )
+}
+
+/** /w/<workspace> has no module in it; it leads to the first one, keeping any selection. */
+export function WorkspaceIndex() {
+  const { workspace: key = "" } = useParams()
+  const { search } = useLocation()
+  const modules = useModules()
+  return <Navigate to={`${modulePath(key, modules[0].id)}${search}`} replace />
+}
+
+function WorkspaceSwitcher({
+  current,
+  currentKey,
+  moduleId,
+}: {
+  current: Workspace | undefined
+  currentKey: string
+  moduleId: string
+}) {
+  const workspaces = useWorkspaces()
+  const navigate = useNavigate()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={buttonVariants({
+          variant: "ghost",
+          size: "sm",
+          className: "max-w-64",
+        })}
+      >
+        <span className="truncate">{current?.name ?? currentKey}</span>
+        <ChevronDownIcon className="text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-64">
+        {(workspaces.data?.items ?? []).map((workspace) => (
+          <DropdownMenuItem
+            key={workspace.key}
+            // Stay in the same module when moving to another workspace.
+            onClick={() => navigate(modulePath(workspace.key, moduleId))}
+          >
+            <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
+            {workspace.key === currentKey ? <CheckIcon /> : null}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => navigate("/")}>
+          All workspaces
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

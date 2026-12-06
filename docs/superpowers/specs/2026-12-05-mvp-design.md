@@ -426,11 +426,20 @@ The look is the neutral shadcn default.
 | Route | What it is |
 | --- | --- |
 | `/` | Home: the list of workspaces with create, edit and delete; a card showing whether MCP is on and its address; a link to the admin UI. |
-| `/w/{workspace}` | One workspace, in three panes, described below. The selected element is part of the URL, so a link can point at it. |
+| `/w/{workspace}/{module}` | One module of a workspace, in three panes, described below. `/w/{workspace}` leads to the first module. The selected element is part of the URL, so a link can point at it. |
 | `/settings/mcp` | MCP status and address, with ready-to-copy instructions for connecting a client such as Claude Code. |
 | `/admin` | The admin UI for all entities. |
 
-The workspace screen follows StructSmith's layout:
+**Modules in the UI.** A workspace is shown in one fixed frame: the top bar, a rail on the
+far left with one entry per module, and three panes. The module chosen in the rail fills the
+panes with its own things: a list on the left, its main area in the middle, the details of
+the selection on the right. Model is the only module so far. Two places are shared between
+modules. The details pane shows, below a thing's own fields, the sections other modules add
+for it; none exists yet. The search in the top bar asks every module and opens a result in
+the module it belongs to. A new module is one folder under `frontend/src/modules/` and one
+line in `frontend/src/shell/modules.ts`. The admin is not organised by module.
+
+The sketch below shows the three panes of the Model module; the rail sits to their left.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐

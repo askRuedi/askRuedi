@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-test("a person created in the admin can be edited in the workspace's inspector", async ({
+test("a person created in the admin can be edited in the Model module and found by search", async ({
   page,
   request,
 }) => {
@@ -28,14 +28,22 @@ test("a person created in the admin can be edited in the workspace's inspector",
     page.getByRole("cell", { name: "Customer", exact: true })
   ).toBeVisible()
 
-  // Edit the person in the inspector of the workspace screen.
+  // The workspace opens in its first module, which the rail marks as the current one.
   await page.goto("/w/bookshop")
+  await expect(page).toHaveURL(/\/w\/bookshop\/model$/)
+  await expect(
+    page
+      .getByRole("navigation", { name: "Modules" })
+      .getByRole("link", { name: "Model" })
+  ).toHaveAttribute("aria-current", "page")
+
+  // Edit the person in the details pane of the Model module.
   await page
     .getByRole("navigation", { name: "Elements" })
     .getByRole("link", { name: "Customer" })
     .click()
-  await expect(page).toHaveURL(/\/w\/bookshop\?element=.+/)
-  const inspector = page.getByRole("complementary", { name: "Inspector" })
+  await expect(page).toHaveURL(/\/w\/bookshop\/model\?element=.+/)
+  const inspector = page.getByRole("complementary", { name: "Details" })
   await expect(inspector.getByLabel("Name")).toHaveValue("Customer")
   await inspector.getByLabel("Name").fill("Online Customer")
   await inspector
@@ -69,4 +77,19 @@ test("a person created in the admin can be edited in the workspace's inspector",
     await request.get("/api/workspaces/bookshop/model/people")
   ).json()
   expect(list.total).toBe(1)
+
+  // The search in the top bar finds the person and opens it in its module.
+  await page.goto("/w/bookshop/model")
+  await page
+    .getByRole("searchbox", { name: "Search this workspace" })
+    .fill("online")
+  await page
+    .getByRole("region", { name: "Search results" })
+    .getByRole("link", { name: /Online Customer/ })
+    .click()
+  await expect(page).toHaveURL(new RegExp(`/w/bookshop/model\\?element=${id}$`))
+  await expect(
+    page.getByRole("complementary", { name: "Details" }).getByLabel("Name")
+  ).toHaveValue("Online Customer")
+  await page.screenshot({ path: "test-results/workspace-module.png" })
 })
