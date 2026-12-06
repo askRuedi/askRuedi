@@ -1,8 +1,9 @@
-# ruedi
+# askRuedi
 
-ruedi (askruedi.com) is an open-source, AI-native software and enterprise architecture tool.
-This first version manages the people and software systems of a C4 model, per workspace,
-through a web app, a REST API and an MCP server for AI agents.
+askRuedi (askruedi.com) is an open-source, AI-native software and enterprise architecture tool.
+It manages C4 models, per workspace, through a web app, a REST API and an MCP server for AI
+agents: people, software systems, containers and components, the relationships between
+them, named groups, and the deployment of the software per environment.
 
 ## Run it
 
@@ -12,10 +13,10 @@ docker build -f backend/src/main/docker/Dockerfile.jvm -t ruedi backend
 docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ruedi
 ```
 
-Then open <http://localhost:8080>. With no configuration ruedi keeps its data in a SQLite
+Then open <http://localhost:8080>. With no configuration Ruedi keeps its data in a SQLite
 file on the `ruedi-data` volume.
 
-ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
+Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
 it to a network you do not trust.
 
 Without Docker, on Java 25:
@@ -74,7 +75,7 @@ ruedi:
     enabled: false
 ```
 
-A key ruedi does not know stops startup and is named in the message. Supported databases:
+A key Ruedi does not know stops startup and is named in the message. Supported databases:
 SQLite, MySQL 8.4 or later, PostgreSQL 16 or later. The schema is created and upgraded at
 startup.
 
@@ -99,8 +100,9 @@ backend/scripts/test-databases.sh down
 
 Inside the backend, the package `com.askruedi.core` holds configuration, the database layer,
 workspaces and the error, paging and MCP conventions. `com.askruedi.model` is the Model
-module: people and software systems, with their REST resources and MCP tools. Later modules
-become packages beside it.
+module: the elements of a C4 model (people, software systems, containers, components and
+the deployment kinds), relationships, groups and deployment environments, with their REST
+resources and MCP tools. Later modules become packages beside it.
 
 Migrations live in `backend/src/main/resources/db/migration/{sqlite,mysql,postgres}`. A
 migration is written once per database, with the same file name in all three folders.
