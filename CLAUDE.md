@@ -6,21 +6,22 @@ first-class users: everything a person can do in the UI should also be possible 
 
 ## Layout
 
-- `core/` is the shared kernel: configuration (`ruedi.*`), the database layer (ruedi's own
-  connection pool, Flyway, Exposed), workspaces, the error and paging conventions, MCP plumbing.
-- `model/` is the Model module: people and software systems, with their REST resources,
-  MCP tools and migrations. Later modules (Views, ADR, Technology) sit beside it.
-- `app/` is the Quarkus application. It assembles the modules, bundles the UI and builds
-  the Docker image and the fat jar. It serves REST under `/api`, MCP under `/mcp` (can be
-  switched off in config) and the React app under `/`, with an admin UI under `/admin`.
-- `ui/` is the React app (Vite, TypeScript, Tailwind, shadcn).
+- `backend/` is the server: one Gradle project, written in **Kotlin** (not Java) on Quarkus.
+  It serves REST under `/api`, MCP under `/mcp` (can be switched off in config) and the
+  frontend under `/`, with an admin UI under `/admin`. Quinoa, in the backend, builds the
+  frontend. Inside it, package `com.askruedi.core` is the shared kernel (configuration,
+  ruedi's own connection pool with Flyway and Exposed, workspaces, error and paging
+  conventions, MCP plumbing) and `com.askruedi.model` is the Model module. Later modules
+  (Views, ADR, Technology) become packages beside `model`.
+- `frontend/` is the React app (Vite, TypeScript, Tailwind, shadcn). It is a Gradle
+  subproject with no build logic of its own.
 - `docs/superpowers/specs/` holds the concept; read it before changing behaviour.
 - `StructSmith/` is a git submodule kept for reference only. It is an MIT-licensed tool
   whose UI and UX come closest to what we want. Read it for ideas; do not change it.
 
-The backend is **Kotlin** (not Java), built with Gradle on Java 25:
-`JAVA_HOME=~/.sdkman/candidates/java/25.0.2-open ./gradlew :app:test`. Add `-Pdb=mysql` or
-`-Pdb=postgres` after `scripts/test-databases.sh up` to run the same tests on those.
+Build and test on Java 25:
+`JAVA_HOME=~/.sdkman/candidates/java/25.0.2-open ./gradlew :backend:test`. Add `-Pdb=mysql`
+or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same tests there.
 
 ## Ground rules
 

@@ -1,0 +1,23 @@
+# Build first:  ./gradlew :backend:build
+# Then:         docker build -f backend/src/main/docker/Dockerfile.jvm -t ruedi backend
+FROM eclipse-temurin:25-jre
+
+RUN useradd --system --uid 1001 --home-dir /app ruedi && mkdir -p /data /app && chown ruedi /data /app
+WORKDIR /app
+
+COPY --chown=ruedi build/quarkus-app/lib/ lib/
+COPY --chown=ruedi build/quarkus-app/*.jar ./
+COPY --chown=ruedi build/quarkus-app/app/ app/
+COPY --chown=ruedi build/quarkus-app/quarkus/ quarkus/
+
+# SQLite is the default database; its file lives on the volume.
+ENV RUEDI_DB_PATH=/data/ruedi.db
+VOLUME /data
+EXPOSE 8080
+USER ruedi
+
+# The base image has neither wget nor curl, so the probe speaks HTTP through bash.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s \
+  CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /q/health/ready HTTP/1.0\r\n\r\n" >&3 && grep -q " 200 " <&3'
+
+ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "quarkus-run.jar"]

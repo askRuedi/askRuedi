@@ -21,8 +21,9 @@ The decisions that shape everything else:
   build time.
 - **Schema changes are Flyway scripts written once per database.** A test keeps the three
   sets in step.
-- **The repository is a Gradle multi-project:** `core`, `model`, `app` and a separate `ui`.
-  Each domain module is a vertical slice that owns its tables, REST resources and MCP tools.
+- **The repository has two parts:** `backend` (the server) and `frontend` (the React app).
+  Inside the backend each domain module is a package that owns its tables, REST resources
+  and MCP tools.
 - **REST and MCP are two thin front doors onto the same services,** so they cannot apply
   different rules.
 - **The app at `/` is a real app on the stack StructSmith uses,** with StructSmith's
@@ -156,36 +157,26 @@ Nothing in this design prevents either later.
 
 ### Repository layout
 
-`ruedi-server` was only the name of the scaffold and goes away.
-
 ```
 ruedi/
-├── settings.gradle.kts, build.gradle.kts, gradle/libs.versions.toml
-├── core/      shared kernel: configuration, database layer, Workspace, error model, paging, MCP switch
-├── model/     Model module: Person and Software System
-├── app/       the Quarkus application: assembles the modules, bundles the UI, builds image and fat jar
-├── ui/        React app (Vite, TypeScript), including react-admin under /admin
-├── docs/      this design, the plan, later decisions
-└── StructSmith/   git submodule, reference only
+├── settings.gradle.kts, gradlew        the Gradle root; its two subprojects are below
+├── backend/     the server: one Gradle project. Quinoa builds the frontend and the backend serves it at /
+├── frontend/    the React app (Vite, TypeScript); a Gradle subproject with no build logic of its own
+├── docs/        this design and the design references
+└── StructSmith/ git submodule, reference only
 ```
 
-Dependencies run one way: `app` depends on `model`, and `model` depends on `core`. `views`,
-`adr` and `technology` will later sit beside `model`.
-
-Each module is a vertical slice with the same inner shape:
+Inside the backend, modules are packages:
 
 ```
-model/src/main/kotlin/com/askruedi/model/
-├── api/           the few types other modules may use
-├── domain/        Person, SoftwareSystem, rules
-├── persistence/   Exposed tables and repositories
-├── rest/          REST resources
-└── mcp/           MCP tools
-model/src/main/resources/db/migration/{sqlite,mysql,postgres}/
+backend/src/main/kotlin/com/askruedi/
+├── core/      configuration, database layer, workspaces, error and paging conventions, MCP plumbing
+└── model/     the Model module: domain, persistence, rest, mcp
+backend/src/main/resources/db/migration/{sqlite,mysql,postgres}/
 ```
 
-Everything outside `api/` is marked `internal`. In Kotlin that visibility is enforced per
-Gradle module, which is the reason modules are Gradle subprojects and not packages.
+`model` may use `core`; `core` never uses `model`. `views`, `adr` and `technology` will
+later be packages beside `model`.
 
 ### Database layer (`core`)
 
@@ -551,6 +542,11 @@ the original plan.
 
 **Where the code differs from this document**
 
+- **Modules are packages, not Gradle projects.** The first build split the server into three
+  Gradle projects (`core`, `model`, `app`) to have the compiler enforce module boundaries.
+  The product owner rejected that as indirection between tightly coupled parts, and it was
+  collapsed into one `backend` project. Wherever this document says a module "ships" or
+  "owns" something, read it as a package.
 - **Timestamps** are stored as milliseconds since 1970 in a number column, which is
   identical on all three databases. The API returns ISO-8601 strings.
 - **The workspace key column** is named `workspace_key`, because `key` is a reserved word in

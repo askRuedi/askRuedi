@@ -5,4 +5,4 @@ pluginManagement {
     }
 }
 rootProject.name = "ruedi"
-include("core", "model", "app")
+include("backend", "frontend")

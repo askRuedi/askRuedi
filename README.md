@@ -7,8 +7,8 @@ through a web app, a REST API and an MCP server for AI agents.
 ## Run it
 
 ```shell
-./gradlew :app:build
-docker build -f app/src/main/docker/Dockerfile.jvm -t ruedi .
+./gradlew :backend:build
+docker build -f backend/src/main/docker/Dockerfile.jvm -t ruedi backend
 docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ruedi
 ```
 
@@ -21,8 +21,8 @@ it to a network you do not trust.
 Without Docker, on Java 25:
 
 ```shell
-./gradlew :app:build -Dquarkus.package.jar.type=uber-jar
-java -jar app/build/app-*-runner.jar
+./gradlew :backend:build -Dquarkus.package.jar.type=uber-jar
+java -jar backend/build/*-runner.jar
 ```
 
 ## What it serves
@@ -83,26 +83,24 @@ startup.
 Java 25 is required; Node is downloaded by the build.
 
 ```shell
-./gradlew :app:quarkusDev          # live reload for backend and UI
-./gradlew :app:test                # tests against SQLite
-scripts/test-databases.sh up       # start MySQL and PostgreSQL for the next two
-./gradlew :app:test -Pdb=mysql
-./gradlew :app:test -Pdb=postgres
-scripts/test-databases.sh down
-(cd ui && npm test)                # UI unit tests
-./gradlew :app:build && (cd ui && npm run test:e2e)   # browser test against the built application
+./gradlew :backend:quarkusDev              # live reload for backend and frontend
+./gradlew :backend:test                    # tests against SQLite
+backend/scripts/test-databases.sh up       # start MySQL and PostgreSQL for the next two
+./gradlew :backend:test -Pdb=mysql
+./gradlew :backend:test -Pdb=postgres
+backend/scripts/test-databases.sh down
 ```
-
-The UI has its own notes in `ui/README.md`.
 
 | Directory | Holds |
 | --- | --- |
-| `core/` | configuration, database layer, workspaces, error and paging conventions, MCP plumbing |
-| `model/` | the Model module: people and software systems, with their REST resources and MCP tools |
-| `app/` | the Quarkus application that assembles the modules and bundles the UI |
-| `ui/` | the React app |
+| `backend/` | the server: one Gradle project (Kotlin, Quarkus). It builds the frontend through Quinoa and serves it at `/`. |
+| `frontend/` | the React app. A Gradle subproject with no build logic of its own. |
 | `docs/` | the concept and design references |
 
-Each module owns its tables and ships its own migrations under
-`src/main/resources/db/migration/{sqlite,mysql,postgres}`. A migration is written once per
-database, with the same file name in all three folders.
+Inside the backend, the package `com.askruedi.core` holds configuration, the database layer,
+workspaces and the error, paging and MCP conventions. `com.askruedi.model` is the Model
+module: people and software systems, with their REST resources and MCP tools. Later modules
+become packages beside it.
+
+Migrations live in `backend/src/main/resources/db/migration/{sqlite,mysql,postgres}`. A
+migration is written once per database, with the same file name in all three folders.
