@@ -33,7 +33,7 @@ class McpTest {
         try {
             var response: ToolResponse? = null
             client.`when`().toolsCall(tool, mapOf(*args)) { response = it }.thenAssertResults()
-            return Result(response!!.isError, response!!.firstContent().asText().text())
+            return Result(response!!.isError, response.firstContent().asText().text())
         } finally {
             client.disconnect()
         }
@@ -47,18 +47,28 @@ class McpTest {
     }
 
     @Test
-    fun `the tool list is the ten tools of the design, with delete tools marked destructive`() {
+    fun `the tool list covers what Ruedi offers, with delete tools marked destructive`() {
         val client = McpAssured.newConnectedStreamableClient()
         try {
             client.`when`().toolsList { page ->
                 assertEquals(
                     setOf(
                         "modeling_guide", "workspace_list", "workspace_create", "workspace_update", "workspace_delete",
-                        "model_outline", "element_get", "element_create", "element_update", "element_delete",
+                        "model_outline", "element_list", "element_get", "element_create", "element_update", "element_delete",
+                        "relationship_list", "relationship_create", "relationship_update", "relationship_delete",
+                        "group_create", "group_update", "group_delete",
+                        "environment_create", "environment_update", "environment_delete",
                     ),
                     page.tools().map { it.name() }.toSet(),
                 )
                 assertTrue(page.findByName("element_delete").annotations().get().destructiveHint())
+                assertTrue(page.findByName("relationship_delete").annotations().get().destructiveHint())
+                assertTrue(page.findByName("group_delete").annotations().get().destructiveHint())
+                assertTrue(page.findByName("environment_delete").annotations().get().destructiveHint())
+                assertEquals(21, page.tools().size)
+                // The brand is askRuedi, or Ruedi; never in lower case where people read it.
+                for (tool in page.tools()) assertFalse(Regex("""\bruedi\b""").containsMatchIn(tool.description()), tool.name())
+                assertTrue(page.findByName("modeling_guide").description().contains("askRuedi"))
                 assertTrue(page.findByName("workspace_delete").annotations().get().destructiveHint())
             }.thenAssertResults()
         } finally {

@@ -2,13 +2,17 @@ package com.askruedi.model.domain
 
 import com.askruedi.core.db.Db
 import com.askruedi.core.text.nameKey
+import com.askruedi.core.web.FieldError
 import com.askruedi.core.web.Page
 import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
 import com.askruedi.core.web.RuediJson
 import com.askruedi.core.web.Validation
 import com.askruedi.core.workspace.WorkspaceService
+import com.askruedi.model.persistence.ModelDeploymentEnvironmentTable
 import com.askruedi.model.persistence.ModelElementTable
+import com.askruedi.model.persistence.ModelGroupTable
+import com.askruedi.model.persistence.ModelRelationshipTable
 import jakarta.enterprise.context.ApplicationScoped
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -16,161 +20,419 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.inSubQuery
+import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.locate
 import org.jetbrains.exposed.v1.core.neq
+import org.jetbrains.exposed.v1.core.notInList
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.util.UUID
 
-/** The one place the model's rules live. REST and MCP both go through it. */
+/** The one place the rules for elements live. REST and MCP both go through it. */
 @ApplicationScoped
 class ElementService(private val db: Db, private val workspaces: WorkspaceService) {
 
     private val t = ModelElementTable
+    private val relationships = ModelRelationshipTable
+    private val groups = ModelGroupTable
+    private val environments = ModelDeploymentEnvironmentTable
 
-    fun list(
-        workspace: String,
-        kind: Kind?,
-        request: PageRequest,
-        q: String? = null,
-        ids: List<String>? = null,
-        location: Location? = null,
-    ): Page<Element> = db.tx {
+    fun list(workspace: String, filter: ElementFilter, request: PageRequest): Page<Element> = db.tx {
         val workspaceId = workspaces.idOf(workspace)
         val query = t.selectAll().where { t.workspaceId eq workspaceId }
-        if (kind != null) query.andWhere { t.kind eq kind.wire }
-        if (location != null) query.andWhere { t.location eq location.wire }
-        if (!q.isNullOrBlank()) query.andWhere { t.nameKey.locate(nameKey(q)) greater 0 }
-        if (ids != null) query.andWhere { t.id inList ids }
+        filter.kind?.let { kind -> query.andWhere { t.kind eq kind.wire } }
+        filter.location?.let { location -> query.andWhere { t.location eq location.wire } }
+        filter.parent?.let { parent -> query.andWhere { t.parentId eq parent } }
+        filter.group?.let { group -> query.andWhere { t.groupId eq group } }
+        filter.environment?.let { environment -> query.andWhere { t.environmentId eq environment } }
+        filter.instanceOf?.let { instanceOf -> query.andWhere { t.instanceOfId eq instanceOf } }
+        filter.q?.takeIf { it.isNotBlank() }?.let { q ->
+            // An instance has no name of its own; it is found by the name of what it instantiates.
+            val needle = nameKey(q)
+            val named = t.select(t.id).where { (t.workspaceId eq workspaceId) and (t.nameKey.locate(needle) greater 0) }
+            query.andWhere {
+                ((t.instanceOfId.isNull()) and (t.nameKey.locate(needle) greater 0)) or (t.instanceOfId inSubQuery named)
+            }
+        }
+        filter.ids?.let { ids -> query.andWhere { t.id inList ids } }
         val total = query.count()
         val column = when (request.sortField) {
             "location" -> t.location
+            "technology" -> t.technology
             "kind" -> t.kind
             "createdAt" -> t.createdAt
             "updatedAt" -> t.updatedAt
             else -> t.nameKey
         }
         val order = if (request.descending) SortOrder.DESC else SortOrder.ASC
-        val items = query.orderBy(column to order, t.nameKey to SortOrder.ASC, t.id to SortOrder.ASC)
+        val rows = query.orderBy(column to order, t.nameKey to SortOrder.ASC, t.id to SortOrder.ASC)
             .limit(request.size).offset(request.offset)
-            .map { toElement(it, workspace) }
-        Page(items, total, request.page, request.size)
+            .toList()
+        Page(toElements(rows, workspace), total, request.page, request.size)
     }
 
-    /** Every element of the workspace, people first, each kind ordered by name. */
+    /** Every element of the workspace, in the order of [Kind], each kind ordered by name. */
     fun all(workspace: String): List<Element> = db.tx {
         val workspaceId = workspaces.idOf(workspace)
-        t.selectAll().where { t.workspaceId eq workspaceId }
-            .orderBy(t.kind to SortOrder.ASC, t.nameKey to SortOrder.ASC, t.id to SortOrder.ASC)
-            .map { toElement(it, workspace) }
+        toElements(t.selectAll().where { t.workspaceId eq workspaceId }.toList(), workspace)
+            .sortedWith(compareBy({ it.kind.ordinal }, { nameKey(it.name) }, { it.id }))
     }
 
     fun get(workspace: String, id: String, kind: Kind? = null): Element = db.tx {
         find(workspaces.idOf(workspace), workspace, id, kind) ?: throw notFound(kind, id)
     }
 
-    fun create(workspace: String, new: NewElement): Element {
-        val name = new.name.trim()
+    fun create(workspace: String, new: NewElement): Element = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val kind = new.kind
+        val name = new.name?.trim().orEmpty()
         val description = new.description?.trim()?.ifEmpty { null }
-        Validation().also { validate(it, name, description) }.throwIfInvalid()
-        return db.tx {
-            val workspaceId = workspaces.idOf(workspace)
-            requireFreeName(workspaceId, new.kind, name, exceptId = null)
-            val now = System.currentTimeMillis()
-            val id = UUID.randomUUID().toString()
-            t.insert {
-                it[t.id] = id
-                it[t.workspaceId] = workspaceId
-                it[kind] = new.kind.wire
-                it[t.name] = name
-                it[nameKey] = nameKey(name)
-                it[t.description] = description
-                it[location] = new.location.wire
-                it[createdAt] = now
-                it[updatedAt] = now
-                it[version] = 1
-            }
-            find(workspaceId, workspace, id, null)!!
+        val technology = new.technology?.trim()?.ifEmpty { null }
+        val location = if (kind.hasLocation()) new.location ?: Location.INTERNAL else null
+
+        val v = Validation()
+        if (kind.isInstance()) {
+            v.check(name.isEmpty(), "name", NO_OWN_NAME)
+            v.check(description == null, "description", NO_OWN_DESCRIPTION)
+        } else {
+            validateText(v, name, description, technology)
         }
-    }
+        refuseWhatDoesNotApply(v, kind, new.technology, new.location, new.instances, new.instanceOf)
+        val parent = parentFor(v, workspaceId, workspace, kind, new.parent)
+        val environmentId = environmentFor(v, workspaceId, kind, parent, new.environment)
+        val instances = instancesFor(v, kind, new.instances)
+        val instanceOfId = instanceOfFor(v, workspaceId, workspace, kind, new.instanceOf)
+        val groupId = groupFor(v, workspaceId, kind, parent?.id, new.group)
+        v.throwIfInvalid()
 
-    fun update(workspace: String, id: String, change: ElementChange, kind: Kind? = null): Element = db.tx {
-        val workspaceId = workspaces.idOf(workspace)
-        val current = find(workspaceId, workspace, id, kind) ?: throw notFound(kind, id)
-        val name = change.name?.trim() ?: current.name
-        val description = if (change.description == null) current.description else change.description.trim().ifEmpty { null }
-        val location = change.location ?: current.location
-        Validation().also { validate(it, name, description) }.throwIfInvalid()
-        requireFreeName(workspaceId, current.kind, name, exceptId = id)
-
-        val changed = t.update({ (t.id eq id) and (t.version eq change.version) }) {
+        val scopeId = parent?.id ?: environmentId ?: workspaceId
+        val key = instanceOfId ?: nameKey(name)
+        requireFree(workspaceId, scopeId, kind, key, exceptId = null)
+        val now = System.currentTimeMillis()
+        val id = UUID.randomUUID().toString()
+        t.insert {
+            it[t.id] = id
+            it[t.workspaceId] = workspaceId
+            it[t.kind] = kind.wire
             it[t.name] = name
-            it[nameKey] = nameKey(name)
+            it[nameKey] = key
             it[t.description] = description
-            it[t.location] = location.wire
-            it[updatedAt] = System.currentTimeMillis()
-            it[version] = change.version + 1
-        }
-        if (changed == 0) {
-            throw RuediException.stale(current.kind.label, RuediJson.encodeToJsonElement(Element.serializer(), current))
+            it[t.location] = location?.wire
+            it[t.technology] = technology
+            it[t.parentId] = parent?.id
+            it[t.groupId] = groupId
+            it[t.environmentId] = environmentId
+            it[t.instanceOfId] = instanceOfId
+            it[t.instances] = instances
+            it[t.scopeId] = scopeId
+            it[createdAt] = now
+            it[updatedAt] = now
+            it[version] = 1
         }
         find(workspaceId, workspace, id, null)!!
     }
 
-    fun delete(workspace: String, id: String, kind: Kind? = null) = db.tx {
-        val workspaceId = workspaces.idOf(workspace)
+    fun update(workspace: String, id: String, change: ElementChange, kind: Kind? = null): Element = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val current = find(workspaceId, workspace, id, kind) ?: throw notFound(kind, id)
+        val its = current.kind
+        val name = change.name?.trim() ?: current.name
+        val description = if (change.description == null) current.description else change.description.trim().ifEmpty { null }
+        val technology = if (change.technology == null) current.technology else change.technology.trim().ifEmpty { null }
+        val location = if (its.hasLocation()) change.location ?: current.location else null
+
+        val v = Validation()
+        if (its.isInstance()) {
+            // Sending back the name that was read is fine; it still is not the instance's own.
+            v.check(name == current.name, "name", NO_OWN_NAME)
+            v.check(description == null, "description", NO_OWN_DESCRIPTION)
+        } else {
+            validateText(v, name, description, technology)
+        }
+        refuseWhatDoesNotApply(v, its, change.technology, change.location, change.instances, instanceOf = null)
+        v.check(change.environment == null || change.environment == current.environment, "environment", "cannot change")
+        v.check(change.instanceOf == null || change.instanceOf == current.instanceOf, "instanceOf", "cannot change")
+        val instances = when {
+            !its.hasInstances() -> null
+            change.instances == null -> current.instances
+            else -> instancesFor(v, its, change.instances)
+        }
+
+        // An empty parent asks for none: the top of the environment, for a deployment node.
+        val wantedParent = if (change.parent == null) current.parent else change.parent.ifBlank { null }
+        val moving = wantedParent != current.parent
+        val parentId = if (moving) parentFor(v, workspaceId, workspace, its, wantedParent)?.also { parent ->
+            if (its.isDeployment()) {
+                v.check(parent.environment == current.environment, "parent", "is in another deployment environment")
+                v.check(
+                    parent.id != id && !hierarchyOf(workspaceId).isAncestor(id, parent.id),
+                    "parent", "cannot be the element itself or something inside it",
+                )
+            }
+        }?.id else current.parent
+        if (moving && parentId != null) refuseMoveOntoRelationship(v, workspaceId, id, parentId)
+        // A group belongs to one parent, so it does not travel with a move.
+        val wantedGroup = change.group ?: if (moving) "" else current.group
+        val groupId = groupFor(v, workspaceId, its, parentId, wantedGroup)
+        v.throwIfInvalid()
+
+        val scopeId = parentId ?: current.environment ?: workspaceId
+        val key = current.instanceOf ?: nameKey(name)
+        requireFree(workspaceId, scopeId, its, key, exceptId = id)
+        val changed = t.update({ (t.id eq id) and (t.version eq change.version) }) {
+            if (!its.isInstance()) {
+                it[t.name] = name
+                it[nameKey] = key
+            }
+            it[t.description] = description
+            it[t.location] = location?.wire
+            it[t.technology] = technology
+            it[t.parentId] = parentId
+            it[t.groupId] = groupId
+            it[t.instances] = instances
+            it[t.scopeId] = scopeId
+            it[updatedAt] = System.currentTimeMillis()
+            it[version] = change.version + 1
+        }
+        if (changed == 0) {
+            throw RuediException.stale(its.label, RuediJson.encodeToJsonElement(Element.serializer(), current))
+        }
+        find(workspaceId, workspace, id, null)!!
+    }
+
+    /** Deletes the element and everything inside it, and says what went with it. */
+    fun delete(workspace: String, id: String, kind: Kind? = null): Deletion = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
         find(workspaceId, workspace, id, kind) ?: throw notFound(kind, id)
+        val levels = hierarchyOf(workspaceId).descendantsByDepth(id)
+        val inside = levels.flatten()
+        val own = inside + id
+        // Instances of what goes live elsewhere, on deployment nodes. The database removes them; they are counted here.
+        val instances = t.select(t.id).where { (t.instanceOfId inList own) and (t.id notInList own) }.map { it[t.id] }
+        val also = mutableMapOf<String, Int>()
+        val others = inside + instances
+        if (others.isNotEmpty()) {
+            also += t.select(t.kind).where { t.id inList others }.map { it[t.kind] }.groupingBy { it }.eachCount()
+        }
+        // The database removes relationships with their ends, and groups with the element whose children they hold.
+        val going = own + instances
+        val lines = relationships.select(relationships.id)
+            .where { (relationships.sourceId inList going) or (relationships.targetId inList going) }
+            .count().toInt()
+        if (lines > 0) also["relationship"] = lines
+        val sets = groups.select(groups.id).where { groups.parentId inList going }.count().toInt()
+        if (sets > 0) also["group"] = sets
+        // Deepest first, so that no database has to cascade through the levels itself.
+        for (level in levels.reversed()) t.deleteWhere { t.id inList level }
         t.deleteWhere { (t.id eq id) and (t.workspaceId eq workspaceId) }
-        Unit
+        Deletion(id, also)
     }
 
     private fun find(workspaceId: String, workspace: String, id: String, kind: Kind?): Element? =
-        t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }
-            .map { toElement(it, workspace) }
+        toElements(t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }.toList(), workspace)
             .singleOrNull()
             ?.takeIf { kind == null || it.kind == kind }
 
-    private fun requireFreeName(workspaceId: String, kind: Kind, name: String, exceptId: String?) {
-        val key = nameKey(name)
-        val clash = t.selectAll()
-            .where { (t.workspaceId eq workspaceId) and (t.kind eq kind.wire) and (t.nameKey eq key) }
-            .apply { if (exceptId != null) andWhere { t.id neq exceptId } }
-            .map { it[t.name] }
-            .firstOrNull() ?: return
-        throw RuediException(
-            409, RuediException.NAME_TAKEN,
-            "This workspace already has a ${kind.label} named '$clash'. Names are compared without regard to case.",
-            listOf(com.askruedi.core.web.FieldError("name", "is already used by another ${kind.label}")),
+    /** The parent an element of [kind] is to sit in, or null: it has none, or the reason is recorded in [v]. */
+    private fun parentFor(v: Validation, workspaceId: String, workspace: String, kind: Kind, parent: String?): Element? {
+        val allowed = parentKindsOf(kind)
+        val wanted = allowed.joinToString(" or ") { it.label }
+        if (allowed.isEmpty()) {
+            v.check(parent.isNullOrBlank(), "parent", "must be empty: a ${kind.label} is top-level")
+            return null
+        }
+        if (parent.isNullOrBlank()) {
+            v.check(!kind.needsParent(), "parent", "is required: a ${kind.label} sits inside a $wanted")
+            return null
+        }
+        val found = find(workspaceId, workspace, parent, null)
+        if (found == null) {
+            v.check(false, "parent", "is not an element of this workspace")
+            return null
+        }
+        if (found.kind !in allowed) {
+            v.check(false, "parent", "must be a $wanted, not a ${found.kind.label}")
+            return null
+        }
+        return found
+    }
+
+    /** The environment a new deployment element belongs to: its parent's, or the one named for a node at the top. */
+    private fun environmentFor(v: Validation, workspaceId: String, kind: Kind, parent: Element?, environment: String?): String? {
+        val given = environment?.takeIf { it.isNotBlank() }
+        if (!kind.isDeployment()) {
+            v.check(given == null, "environment", "does not apply to a ${kind.label}")
+            return null
+        }
+        if (parent != null) {
+            v.check(given == null || given == parent.environment, "environment", "must be the environment of the parent")
+            return parent.environment
+        }
+        // Without a parent only a deployment node gets this far without an error on `parent`.
+        if (kind.needsParent()) return null
+        if (given == null) {
+            v.check(false, "environment", "is required for a deployment node without a parent")
+            return null
+        }
+        val exists = environments.select(environments.id)
+            .where { (environments.id eq given) and (environments.workspaceId eq workspaceId) }
+            .any()
+        v.check(exists, "environment", "is not a deployment environment of this workspace")
+        return given.takeIf { exists }
+    }
+
+    /** How many of a deployment node there are; nothing given means one. */
+    private fun instancesFor(v: Validation, kind: Kind, instances: String?): String? {
+        if (!kind.hasInstances()) return null
+        val value = instances?.trim()?.ifEmpty { null } ?: return DEFAULT_INSTANCES
+        v.check(validInstances(value), "instances", "must be a number or a range such as 4, 0..1, 2..N")
+        return value
+    }
+
+    /** What a new instance is an instance of: a software system or container of this workspace, as its kind asks. */
+    private fun instanceOfFor(v: Validation, workspaceId: String, workspace: String, kind: Kind, instanceOf: String?): String? {
+        val wanted = instantiates(kind) ?: return null
+        if (instanceOf.isNullOrBlank()) {
+            v.check(false, "instanceOf", "is required: the ${wanted.label} this is an instance of")
+            return null
+        }
+        val found = find(workspaceId, workspace, instanceOf, null)
+        if (found == null) {
+            v.check(false, "instanceOf", "is not an element of this workspace")
+            return null
+        }
+        v.check(found.kind == wanted, "instanceOf", "must be a ${wanted.label}, not a ${found.kind.label}")
+        return instanceOf
+    }
+
+    /** The id of the group an element is to be in, or null: none, or the reason is recorded in [v]. */
+    private fun groupFor(v: Validation, workspaceId: String, kind: Kind, parentId: String?, group: String?): String? {
+        if (group.isNullOrBlank()) return null
+        if (!kind.hasGroup()) {
+            v.check(false, "group", "does not apply to a ${kind.label}")
+            return null
+        }
+        val found = groups.select(groups.id, groups.parentId)
+            .where { (groups.id eq group) and (groups.workspaceId eq workspaceId) }
+            .singleOrNull()
+        if (found == null) {
+            v.check(false, "group", "is not a group of this workspace")
+            return null
+        }
+        v.check(
+            found[groups.parentId] == parentId, "group",
+            if (parentId == null) "must be a group of the workspace, not of a software system or container"
+            else "must be a group of the element's parent",
+        )
+        return group
+    }
+
+    /**
+     * A relationship never connects an element with one it sits inside. Moving [id] under [newParent]
+     * must not create such a pair, for the element itself or for anything inside it.
+     */
+    private fun refuseMoveOntoRelationship(v: Validation, workspaceId: String, id: String, newParent: String) {
+        val hierarchy = hierarchyOf(workspaceId)
+        val moved = hierarchy.descendants(id) + id
+        val above = hierarchy.ancestors(newParent) + newParent
+        val clash = relationships.select(relationships.id)
+            .where {
+                ((relationships.sourceId inList moved) and (relationships.targetId inList above)) or
+                    ((relationships.targetId inList moved) and (relationships.sourceId inList above))
+            }
+            .any()
+        v.check(
+            !clash, "parent",
+            "would put this element inside one that it, or something inside it, has a relationship with; change or delete that relationship first",
         )
     }
 
-    private fun validate(v: Validation, name: String, description: String?) {
+    /**
+     * Within its scope an element's [key] is unique among its kind: the normalised name, or for an
+     * instance the id of what it is an instance of.
+     */
+    private fun requireFree(workspaceId: String, scopeId: String, kind: Kind, key: String, exceptId: String?) {
+        val clash = t.selectAll()
+            .where { (t.workspaceId eq workspaceId) and (t.scopeId eq scopeId) and (t.kind eq kind.wire) and (t.nameKey eq key) }
+            .apply { if (exceptId != null) andWhere { t.id neq exceptId } }
+            .map { it[t.name] }
+            .firstOrNull() ?: return
+        if (kind.isInstance()) {
+            throw RuediException(
+                409, RuediException.NAME_TAKEN,
+                "This deployment node already holds an instance of it. For several copies, set the node's instances.",
+                listOf(FieldError("instanceOf", "already has an instance on this deployment node")),
+            )
+        }
+        val where = when (scopeId) {
+            workspaceId -> "This workspace"
+            else -> if (kind.isDeployment()) "This place in the deployment" else "Its parent"
+        }
+        throw RuediException(
+            409, RuediException.NAME_TAKEN,
+            "$where already has a ${kind.label} named '$clash'. Names are compared without regard to case.",
+            listOf(FieldError("name", "is already used by another ${kind.label}")),
+        )
+    }
+
+    private fun validateText(v: Validation, name: String, description: String?, technology: String?) {
         v.check(name.isNotEmpty(), "name", "is required")
         v.check(name.length <= MAX_NAME && nameKey(name).length <= MAX_NAME, "name", "must be at most $MAX_NAME characters")
         v.check((description?.length ?: 0) <= MAX_DESCRIPTION, "description", "must be at most $MAX_DESCRIPTION characters")
+        v.check((technology?.length ?: 0) <= MAX_TECHNOLOGY, "technology", "must be at most $MAX_TECHNOLOGY characters")
+    }
+
+    /** A field counts as given when it has a value; an empty text is how a caller says "none". */
+    private fun refuseWhatDoesNotApply(
+        v: Validation, kind: Kind, technology: String?, location: Location?, instances: String?, instanceOf: String?,
+    ) {
+        v.check(kind.hasTechnology() || technology.isNullOrBlank(), "technology", "does not apply to a ${kind.label}")
+        v.check(kind.hasLocation() || location == null, "location", "does not apply to a ${kind.label}; it follows its software system")
+        v.check(kind.hasInstances() || instances.isNullOrBlank(), "instances", "applies to deployment nodes only")
+        v.check(kind.isInstance() || instanceOf.isNullOrBlank(), "instanceOf", "does not apply to a ${kind.label}")
     }
 
     private fun notFound(kind: Kind?, id: String) = RuediException.notFound(kind?.label ?: "element", id)
 
-    private fun toElement(row: ResultRow, workspace: String) = Element(
-        id = row[t.id],
-        workspace = workspace,
-        kind = Kind.parse(row[t.kind])!!,
-        name = row[t.name],
-        description = row[t.description],
-        location = Location.parse(row[t.location])!!,
-        createdAt = Instant.ofEpochMilli(row[t.createdAt]).toString(),
-        updatedAt = Instant.ofEpochMilli(row[t.updatedAt]).toString(),
-        version = row[t.version],
-    )
+    /** Rows as elements. An instance is given the name of what it is an instance of. */
+    private fun toElements(rows: List<ResultRow>, workspace: String): List<Element> {
+        val instantiated = rows.mapNotNull { it[t.instanceOfId] }.distinct()
+        val names = if (instantiated.isEmpty()) emptyMap() else
+            t.select(t.id, t.name).where { t.id inList instantiated }.associate { it[t.id] to it[t.name] }
+        return rows.map { row ->
+            Element(
+                id = row[t.id],
+                workspace = workspace,
+                kind = Kind.parse(row[t.kind])!!,
+                name = row[t.instanceOfId]?.let { names[it] } ?: row[t.name],
+                description = row[t.description],
+                technology = row[t.technology],
+                location = row[t.location]?.let { Location.parse(it) },
+                parent = row[t.parentId],
+                group = row[t.groupId],
+                environment = row[t.environmentId],
+                instances = row[t.instances],
+                instanceOf = row[t.instanceOfId],
+                createdAt = Instant.ofEpochMilli(row[t.createdAt]).toString(),
+                updatedAt = Instant.ofEpochMilli(row[t.updatedAt]).toString(),
+                version = row[t.version],
+            )
+        }
+    }
 
     companion object {
         const val MAX_NAME = 255
         const val MAX_DESCRIPTION = 2000
-        val SORTABLE = setOf("name", "location", "kind", "createdAt", "updatedAt")
+        const val MAX_TECHNOLOGY = 255
+        val SORTABLE = setOf("name", "location", "technology", "kind", "createdAt", "updatedAt")
+        private const val NO_OWN_NAME = "cannot be set: an instance goes by the name of what it is an instance of"
+        private const val NO_OWN_DESCRIPTION = "cannot be set: an instance has no description of its own"
     }
 }

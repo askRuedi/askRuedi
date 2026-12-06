@@ -4,12 +4,23 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.eclipse.microprofile.openapi.annotations.media.Schema
 
-/** The C4 abstractions ruedi knows. The list is closed: there is no "custom" kind. */
+/** The C4 abstractions Ruedi knows. The list is closed: there is no "custom" kind. */
 @Serializable
-@Schema(enumeration = ["person", "software_system"])
+@Schema(
+    enumeration = [
+        "person", "software_system", "container", "component",
+        "deployment_node", "infrastructure_node", "software_system_instance", "container_instance",
+    ],
+)
 enum class Kind(val wire: String, val label: String) {
     @SerialName("person") PERSON("person", "person"),
-    @SerialName("software_system") SOFTWARE_SYSTEM("software_system", "software system");
+    @SerialName("software_system") SOFTWARE_SYSTEM("software_system", "software system"),
+    @SerialName("container") CONTAINER("container", "container"),
+    @SerialName("component") COMPONENT("component", "component"),
+    @SerialName("deployment_node") DEPLOYMENT_NODE("deployment_node", "deployment node"),
+    @SerialName("infrastructure_node") INFRASTRUCTURE_NODE("infrastructure_node", "infrastructure node"),
+    @SerialName("software_system_instance") SOFTWARE_SYSTEM_INSTANCE("software_system_instance", "software system instance"),
+    @SerialName("container_instance") CONTAINER_INSTANCE("container_instance", "container instance");
 
     companion object {
         fun parse(value: String): Kind? = entries.firstOrNull { it.wire == value }
@@ -28,21 +39,80 @@ enum class Location(val wire: String) {
     }
 }
 
+/** One element of any kind. Fields that do not apply to its kind are null. */
 @Serializable
 data class Element(
     val id: String,
     /** Key of the workspace this element belongs to. */
     val workspace: String,
     val kind: Kind,
+    /** An instance has no name of its own: this is the name of what it is an instance of. */
     val name: String,
     val description: String?,
-    val location: Location,
+    /** Containers, components, deployment nodes and infrastructure nodes. */
+    val technology: String?,
+    /** People and software systems. */
+    val location: Location?,
+    /** Id of the element this one sits inside. */
+    val parent: String?,
+    /** Id of the group it is in: one of the groups of its parent, or of the workspace for a top-level element. */
+    val group: String?,
+    /** Deployment elements: id of the deployment environment they belong to. */
+    val environment: String?,
+    /** Deployment nodes: how many there are, a number or a range such as 1..N. */
+    val instances: String?,
+    /** Instances: id of the software system or container this is an instance of. */
+    val instanceOf: String?,
     val createdAt: String,
     val updatedAt: String,
     val version: Int,
 )
 
-data class NewElement(val kind: Kind, val name: String, val description: String? = null, val location: Location = Location.INTERNAL)
+data class NewElement(
+    val kind: Kind,
+    val name: String?,
+    val description: String? = null,
+    val location: Location? = null,
+    val technology: String? = null,
+    val parent: String? = null,
+    val group: String? = null,
+    val environment: String? = null,
+    val instances: String? = null,
+    val instanceOf: String? = null,
+)
 
-/** A change to an element. A null field is left as it is; an empty description clears it. */
-data class ElementChange(val version: Int, val name: String? = null, val description: String? = null, val location: Location? = null)
+/**
+ * A change to an element. A null field is left as it is; an empty description, technology or
+ * group clears it. A parent other than the current one moves the element, and the group stays
+ * behind unless one of the new parent is given. An empty parent moves a deployment node to the
+ * top of its environment; empty instances set it back to one. [environment] and [instanceOf]
+ * cannot change: when given they must be the stored ones.
+ */
+data class ElementChange(
+    val version: Int,
+    val name: String? = null,
+    val description: String? = null,
+    val location: Location? = null,
+    val technology: String? = null,
+    val parent: String? = null,
+    val group: String? = null,
+    val instances: String? = null,
+    val environment: String? = null,
+    val instanceOf: String? = null,
+)
+
+/** Which elements a list should contain. A null field does not narrow it. */
+data class ElementFilter(
+    val kind: Kind? = null,
+    val q: String? = null,
+    val ids: List<String>? = null,
+    val location: Location? = null,
+    val parent: String? = null,
+    val group: String? = null,
+    val environment: String? = null,
+    val instanceOf: String? = null,
+)
+
+/** What a delete removed: the thing itself and, by kind, everything that went with it. */
+@Serializable
+data class Deletion(val deleted: String, val also: Map<String, Int> = emptyMap())

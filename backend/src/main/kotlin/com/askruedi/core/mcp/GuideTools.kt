@@ -7,7 +7,7 @@ internal class GuideTools(private val sections: Instance<GuideSection>) {
 
     @Tool(
         name = "modeling_guide",
-        description = "Read this first. Explains what a ruedi workspace and model contain, the rules ruedi enforces, and how to use the other tools.",
+        description = "Read this first. Explains what an askRuedi workspace and model contain, the rules Ruedi enforces, and how to use the other tools.",
         annotations = Tool.Annotations(readOnlyHint = true),
     )
     fun modelingGuide(): String =

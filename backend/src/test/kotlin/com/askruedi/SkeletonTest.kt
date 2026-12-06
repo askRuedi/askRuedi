@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class SkeletonTest {
     @Test
     fun `resources in core and model are discovered and the database is up`() {
-        given().get("/api/info").then().statusCode(200).body("name", equalTo("ruedi"))
+        given().get("/api/info").then().statusCode(200).body("name", equalTo("askRuedi"))
         given().get("/api/workspaces/none/model/people").then().statusCode(404)
         given().get("/q/health/ready").then().statusCode(200).body("status", equalTo("UP"))
     }

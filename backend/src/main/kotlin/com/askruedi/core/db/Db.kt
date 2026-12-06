@@ -16,7 +16,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * ruedi's one door to the database. It builds the connection pool from `ruedi.db.*` at startup,
+ * Ruedi's one door to the database. It builds the connection pool from `ruedi.db.*` at startup,
  * brings the schema up to date and hands the pool to Exposed. Quarkus's own datasources are not
  * used, because they fix the database kind when the application is built.
  */

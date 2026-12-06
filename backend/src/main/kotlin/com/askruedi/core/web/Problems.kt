@@ -48,6 +48,7 @@ class RuediException(
         const val NAME_TAKEN = "name_taken"
         const val KEY_TAKEN = "key_taken"
         const val STALE_VERSION = "stale_version"
+        const val RELATIONSHIP_EXISTS = "relationship_exists"
 
         private val TITLES = mapOf(
             VALIDATION_FAILED to "The request is not valid",
@@ -55,6 +56,7 @@ class RuediException(
             NAME_TAKEN to "The name is already in use",
             KEY_TAKEN to "The key is already in use",
             STALE_VERSION to "The record was changed by someone else",
+            RELATIONSHIP_EXISTS to "The relationship already exists",
         )
 
         fun invalid(field: String, message: String) =

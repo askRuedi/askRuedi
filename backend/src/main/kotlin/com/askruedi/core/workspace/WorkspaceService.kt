@@ -8,6 +8,7 @@ import com.askruedi.core.web.RuediException
 import com.askruedi.core.web.RuediJson
 import com.askruedi.core.web.Validation
 import jakarta.enterprise.context.ApplicationScoped
+import jakarta.enterprise.inject.Instance
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -19,13 +20,14 @@ import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.util.UUID
 
 @ApplicationScoped
-class WorkspaceService(private val db: Db) {
+class WorkspaceService(private val db: Db, private val cleanups: Instance<WorkspaceCleanup>) {
 
     fun list(request: PageRequest, q: String? = null, keys: List<String>? = null): Page<Workspace> = db.tx {
         val t = WorkspaceTable
@@ -53,6 +55,18 @@ class WorkspaceService(private val db: Db) {
 
     /** The internal id for a workspace key. Other modules use it to scope their rows. */
     fun idOf(key: String): String = get(key).id
+
+    /**
+     * The internal id for a workspace key, with the workspace locked until the caller's
+     * transaction ends. Every change to a workspace's content takes this lock first, so two
+     * changes that each obey the rules cannot together break them: they run one after the
+     * other. SQLite writers already queue; Exposed leaves the lock out there.
+     */
+    fun lockForWrite(key: String): String = db.tx {
+        WorkspaceTable.select(WorkspaceTable.id).where { WorkspaceTable.key eq key }.forUpdate()
+            .map { it[WorkspaceTable.id] }
+            .singleOrNull() ?: throw RuediException.notFound("workspace", key)
+    }
 
     fun create(new: NewWorkspace): Workspace {
         val name = new.name.trim()
@@ -110,8 +124,9 @@ class WorkspaceService(private val db: Db) {
 
     /** Deletes the workspace and, through the database, everything that belongs to it. */
     fun delete(key: String) = db.tx {
-        val deleted = WorkspaceTable.deleteWhere { WorkspaceTable.key eq key }
-        if (deleted == 0) throw RuediException.notFound("workspace", key)
+        val id = lockForWrite(key)
+        cleanups.forEach { it.beforeDelete(id) }
+        WorkspaceTable.deleteWhere { WorkspaceTable.id eq id }
     }
 
     private fun find(key: String): Workspace? =

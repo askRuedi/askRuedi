@@ -21,7 +21,7 @@ internal class InfoResource(
 ) {
     @GET
     fun info(): Info = Info(
-        name = "ruedi",
+        name = "askRuedi",
         version = version,
         database = db.kind.folder,
         mcp = McpInfo(enabled = config.mcp().enabled(), path = "/mcp"),

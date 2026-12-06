@@ -1,67 +1,97 @@
 package com.askruedi.model.mcp
 
-import com.askruedi.core.mcp.GuideSection
 import com.askruedi.core.mcp.McpJson
 import com.askruedi.core.mcp.tool
+import com.askruedi.core.web.Page
+import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
 import com.askruedi.core.workspace.WorkspaceService
+import com.askruedi.model.domain.Deletion
 import com.askruedi.model.domain.Element
 import com.askruedi.model.domain.ElementChange
+import com.askruedi.model.domain.ElementFilter
 import com.askruedi.model.domain.ElementService
 import com.askruedi.model.domain.Kind
 import com.askruedi.model.domain.Location
+import com.askruedi.model.domain.ModelService
 import com.askruedi.model.domain.NewElement
 import io.quarkiverse.mcp.server.Tool
 import io.quarkiverse.mcp.server.ToolArg
 import io.quarkiverse.mcp.server.ToolResponse
-import jakarta.inject.Singleton
 
-private const val KINDS = "person or software_system"
+private const val KINDS =
+    "person, software_system, container, component, deployment_node, infrastructure_node, software_system_instance or container_instance"
 private const val LOCATIONS = "internal (inside the organisation the workspace describes) or external (outside it)"
+private const val INSTANCES = "Deployment nodes only: how many there are, a number or a range such as 4, 1..3 or 1..N. Defaults to 1."
+private const val GROUP = "Id of a group with the same parent as the element (a group of the workspace for a person or software system)"
+private const val PARENT =
+    "Id of the element it sits inside: a software system for a container, a container for a component, a deployment node for an infrastructure node, an instance or a nested deployment node"
 
-internal class ModelTools(private val service: ElementService, private val workspaces: WorkspaceService) {
+internal class ModelTools(
+    private val service: ElementService,
+    private val models: ModelService,
+    private val workspaces: WorkspaceService,
+) {
 
     @Tool(
         name = "model_outline",
-        description = "The whole model of a workspace in compact form: every person and software system with id, version, location and description. Use it to orient yourself before changing anything.",
+        description = "The whole model of a workspace in compact form: every element with what is inside it, groups with their members, the deployment by environment, then every relationship, each with id and version. Use it to orient yourself before changing anything.",
         annotations = Tool.Annotations(readOnlyHint = true),
     )
     fun outline(@ToolArg(description = "Workspace key") workspace: String): ToolResponse = tool {
-        val ws = workspaces.get(workspace)
-        val elements = service.all(workspace)
-        buildString {
-            append("Workspace ${ws.key} \"${ws.name}\" (version ${ws.version})")
-            ws.description?.let { append("\n$it") }
-            for (kind in Kind.entries) {
-                val group = elements.filter { it.kind == kind }
-                append("\n\n${kind.wire} (${group.size})")
-                for (e in group) {
-                    append("\n- ${e.name} [${e.location.wire}] id=${e.id} version=${e.version}")
-                    append(if (e.description == null) " | NO DESCRIPTION" else " | ${e.description}")
-                }
-            }
-        }
+        outlineOf(workspaces.get(workspace), models.read(workspace))
     }
 
-    @Tool(name = "element_get", description = "One person or software system in full.", annotations = Tool.Annotations(readOnlyHint = true))
+    @Tool(
+        name = "element_list",
+        description = "Elements of a workspace, a page at a time, narrowed by kind, parent or name. For models too large to read whole with model_outline.",
+        annotations = Tool.Annotations(readOnlyHint = true),
+    )
+    fun list(
+        @ToolArg(description = "Workspace key") workspace: String,
+        @ToolArg(description = KINDS, required = false) kind: String?,
+        @ToolArg(description = "Only what sits directly inside this element", required = false) parent: String?,
+        @ToolArg(description = "Only the members of this group", required = false) group: String?,
+        @ToolArg(description = "Only the deployment elements of this deployment environment", required = false) environment: String?,
+        @ToolArg(description = "Only names containing this text", required = false) q: String?,
+        @ToolArg(description = "Starts at 1", required = false) page: Int?,
+        @ToolArg(description = "Up to ${PageRequest.MAX_SIZE}; default ${PageRequest.DEFAULT_SIZE}", required = false) size: Int?,
+    ): ToolResponse = tool {
+        val found = service.list(
+            workspace,
+            ElementFilter(kind = kind?.let(::kind), q = q, parent = parent, group = group, environment = environment),
+            PageRequest.of(page, size, null, ElementService.SORTABLE, "name,asc"),
+        )
+        McpJson.encodeToString(Page.serializer(Element.serializer()), found)
+    }
+
+    @Tool(name = "element_get", description = "One element in full.", annotations = Tool.Annotations(readOnlyHint = true))
     fun get(
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "Element id") id: String,
     ): ToolResponse = tool { json(service.get(workspace, id)) }
 
-    @Tool(name = "element_create", description = "Adds a person or a software system to a workspace's model. Always give a short description of what it does or who it is.")
+    @Tool(name = "element_create", description = "Adds an element to a workspace's model: a person, software system, container or component, or part of a deployment. Always give a short description of what it does or who it is, and a technology for a container or component.")
     fun create(
-        @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = KINDS) kind: String,
-        @ToolArg(description = "Unique within the workspace and kind, compared without regard to case") name: String,
+        @ToolArg(description = "Workspace key") workspace: String,
+        @ToolArg(description = "Unique among the elements of its kind with the same parent, compared without regard to case. Required, except for an instance, which has none of its own.", required = false) name: String?,
         @ToolArg(description = "One or two sentences: responsibilities at a glance", required = false) description: String?,
-        @ToolArg(description = "$LOCATIONS. Defaults to internal.", required = false) location: String?,
+        @ToolArg(description = "People and software systems only. $LOCATIONS. Defaults to internal.", required = false) location: String?,
+        @ToolArg(description = "Containers, components, deployment nodes and infrastructure nodes, for example 'Kotlin, Quarkus' or 'PostgreSQL 16'", required = false) technology: String?,
+        @ToolArg(description = "$PARENT. Required for all of these but a deployment node.", required = false) parent: String?,
+        @ToolArg(description = GROUP, required = false) group: String?,
+        @ToolArg(description = "Id of the deployment environment. Required for a deployment node without a parent; everything else in a deployment takes it from its parent.", required = false) environment: String?,
+        @ToolArg(description = INSTANCES, required = false) instances: String?,
+        @ToolArg(description = "Instances only, and required there: id of the software system or container this is an instance of", required = false) instanceOf: String?,
     ): ToolResponse = tool {
-        val k = Kind.parse(kind) ?: throw RuediException.invalid("kind", "must be $KINDS")
-        json(service.create(workspace, NewElement(k, name, description, location(location) ?: Location.INTERNAL)))
+        val new = NewElement(
+            kind(kind), name, description, location(location), technology, parent, group, environment, instances, instanceOf,
+        )
+        json(service.create(workspace, new))
     }
 
-    @Tool(name = "element_update", description = "Changes a person or software system. Only the fields given change; an empty description clears it. The kind cannot change.")
+    @Tool(name = "element_update", description = "Changes an element. Only the fields given change; an empty description, technology or group clears it. Giving another parent moves it and takes it out of its group. The kind cannot change.")
     fun update(
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "Element id") id: String,
@@ -69,53 +99,29 @@ internal class ModelTools(private val service: ElementService, private val works
         @ToolArg(required = false) name: String?,
         @ToolArg(required = false) description: String?,
         @ToolArg(description = LOCATIONS, required = false) location: String?,
-    ): ToolResponse = tool { json(service.update(workspace, id, ElementChange(version, name, description, location(location)))) }
+        @ToolArg(required = false) technology: String?,
+        @ToolArg(description = "$PARENT. Empty moves a deployment node to the top of its environment.", required = false) parent: String?,
+        @ToolArg(description = "$GROUP. Empty takes it out of its group.", required = false) group: String?,
+        @ToolArg(description = INSTANCES, required = false) instances: String?,
+    ): ToolResponse = tool {
+        val change = ElementChange(version, name, description, location(location), technology, parent, group, instances)
+        json(service.update(workspace, id, change))
+    }
 
     @Tool(
         name = "element_delete",
-        description = "Removes a person or software system from the model. This cannot be undone.",
+        description = "Removes an element from the model, with everything inside it, its groups, the instances of it on deployment nodes and every relationship that touches any of that. The answer says what went with it. This cannot be undone.",
         annotations = Tool.Annotations(destructiveHint = true),
     )
     fun delete(
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "Element id") id: String,
-    ): ToolResponse = tool {
-        service.delete(workspace, id)
-        """{"deleted":"$id"}"""
-    }
+    ): ToolResponse = tool { McpJson.encodeToString(Deletion.serializer(), service.delete(workspace, id)) }
+
+    private fun kind(value: String): Kind = Kind.parse(value) ?: throw RuediException.invalid("kind", "must be $KINDS")
 
     private fun location(value: String?): Location? =
         value?.let { Location.parse(it) ?: throw RuediException.invalid("location", "must be internal or external") }
 
     private fun json(e: Element) = McpJson.encodeToString(Element.serializer(), e)
-}
-
-@Singleton
-internal class ModelGuide : GuideSection {
-    override val order = 20
-    override val title = "The model (C4)"
-    override fun text() = """
-        A model holds the people and software systems of a workspace, following the C4 model (c4model.com).
-
-        Kinds: ${Kind.entries.joinToString(", ") { it.wire }}. The list is closed.
-        - person: a human user of the software: an actor, role, persona or named individual.
-        - software_system: the highest level of abstraction; something that delivers value to its users, owned by one team.
-          NOT software systems: product domains, bounded contexts, business capabilities, teams, tribes or squads.
-
-        Location: ${Location.entries.joinToString(", ") { it.wire }}. It applies to people and software systems alike.
-        - internal: inside the organisation the workspace describes (its staff, the systems it owns).
-        - external: outside it (customers, partners, third-party and cloud services).
-
-        Rules ruedi enforces, each as an error:
-        1. kind is one of the kinds above and cannot change after creation.
-        2. People and software systems are top-level; nothing can be given a parent.
-        3. name is required, at most ${ElementService.MAX_NAME} characters, and unique within its workspace and kind. "CRM" and "crm" are the same name.
-        4. location is internal or external.
-        5. description is at most ${ElementService.MAX_DESCRIPTION} characters.
-
-        Guidance, not enforced: C4 asks for a short description on every element. Always write one.
-        Technology belongs to containers and components, which ruedi does not have yet; do not put it in names.
-
-        Workflow: `model_outline` to see the model, then `element_create`, `element_update` (pass the version you read), `element_delete`.
-    """.trimIndent()
 }

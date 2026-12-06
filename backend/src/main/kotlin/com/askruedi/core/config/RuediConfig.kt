@@ -4,7 +4,7 @@ import io.smallrye.config.ConfigMapping
 import io.smallrye.config.WithDefault
 import java.util.Optional
 
-/** Every setting ruedi promises to honour. All of them can change without a rebuild. */
+/** Every setting Ruedi promises to honour. All of them can change without a rebuild. */
 @ConfigMapping(prefix = "ruedi")
 interface RuediConfig {
     fun db(): Db
