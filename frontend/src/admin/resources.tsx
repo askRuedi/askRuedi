@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import { useEditContext, useNotify, type HttpError } from "ra-core"
 
 import { StaleNotice } from "@/app/form"
+import { AutocompleteInput } from "@/components/admin/autocomplete-input"
 import { Create } from "@/components/admin/create"
 import { CreateButton } from "@/components/admin/create-button"
 import { DataTable } from "@/components/admin/data-table"
@@ -9,6 +10,7 @@ import { DateField } from "@/components/admin/date-field"
 import { Edit } from "@/components/admin/edit"
 import { EditButton } from "@/components/admin/edit-button"
 import { List } from "@/components/admin/list"
+import { ReferenceInput } from "@/components/admin/reference-input"
 import { RadioButtonGroupInput } from "@/components/admin/radio-button-group-input"
 import { SearchInput } from "@/components/admin/search-input"
 import { SelectInput } from "@/components/admin/select-input"
@@ -22,13 +24,13 @@ const LOCATION_CHOICES = [
 ]
 
 // The kit's default actions include an export, which asks for more rows than the API gives per page.
-const listActions = (
+export const listActions = (
   <div className="flex items-center gap-2">
     <CreateButton />
   </div>
 )
 
-const rowActions = (
+export const rowActions = (
   <div className="flex justify-end gap-2">
     <EditButton />
     <ConfirmDeleteButton />
@@ -39,7 +41,13 @@ const rowActions = (
  * An edit page that saves only once the server has agreed, deletes after asking, and
  * reports a stale version as "changed elsewhere" with a way to reload.
  */
-function RuediEdit({ what, children }: { what: string; children: ReactNode }) {
+export function RuediEdit({
+  what,
+  children,
+}: {
+  what: string
+  children: ReactNode
+}) {
   const [stale, setStale] = useState(false)
   const notify = useNotify()
   return (
@@ -158,6 +166,13 @@ const elementInputs = (
       label="Location"
       choices={LOCATION_CHOICES}
     />
+    <ReferenceInput
+      source="group"
+      reference="groups"
+      filter={{ parent: "none" }}
+    >
+      <AutocompleteInput label="Group" optionText="name" />
+    </ReferenceInput>
   </>
 )
 

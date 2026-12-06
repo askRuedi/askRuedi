@@ -206,7 +206,7 @@ function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton render={<Link to="/" />}>
               <ArrowLeftIcon />
-              Back to ruedi
+              Back to askRuedi
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

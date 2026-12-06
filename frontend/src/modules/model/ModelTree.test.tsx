@@ -1,0 +1,110 @@
+import { renderToString } from "react-dom/server"
+import { MemoryRouter } from "react-router-dom"
+import { describe, expect, it } from "vitest"
+
+import { ModelTree } from "./ModelTree"
+import { bookshop, group, grouped } from "./testModel"
+import { buildTree } from "./tree"
+
+const { model, store, web, basket } = bookshop()
+const nothing = () => {}
+const copied = () => Promise.resolve()
+
+function render(props: Partial<Parameters<typeof ModelTree>[0]> = {}) {
+  return renderToString(
+    <MemoryRouter>
+      <ModelTree
+        sections={buildTree(model, "")}
+        selectedKey={null}
+        filtering={false}
+        onDelete={nothing}
+        onCopy={copied}
+        {...props}
+      />
+    </MemoryRouter>
+  )
+}
+
+describe("the model tree", () => {
+  it("shows every section and row, each row a link to its element", () => {
+    const html = render()
+    for (const text of ["People", "Internal systems", "External systems"]) {
+      expect(html).toContain(text)
+    }
+    expect(html).toContain(`href="/?element=${web.id}"`)
+    expect(html).toContain("Basket")
+    expect(html).toContain('aria-label="Elements"')
+  })
+
+  it("marks the selected row", () => {
+    const html = render({ selectedKey: `element:${web.id}` })
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+    expect(html).toMatch(
+      new RegExp(
+        `aria-current="true"[^>]*href="/\\?element=${web.id}"|href="/\\?element=${web.id}"[^>]*aria-current="true"`
+      )
+    )
+  })
+
+  it("hides what is inside a folded row", () => {
+    const html = render({ defaultCollapsed: [`element:${store.id}`] })
+    expect(html).toContain("Online Store")
+    expect(html).not.toContain("Web App")
+    expect(html).not.toContain("Basket")
+  })
+
+  it("shows a folded branch's match while filtering", () => {
+    const html = render({
+      sections: buildTree(model, "bask"),
+      filtering: true,
+      defaultCollapsed: [`element:${store.id}`, `element:${web.id}`],
+    })
+    expect(html).toContain(`href="/?element=${basket.id}"`)
+  })
+
+  it("marks external people", () => {
+    const html = render()
+    expect(html).toMatch(/Shopper<\/span>.*?>ext</s)
+  })
+
+  it("offers to add inside a row, to copy a reference and to delete", () => {
+    const html = render()
+    // A system can hold containers and groups: its + opens a menu.
+    expect(html).toContain('aria-label="Add to Online Store"')
+    expect(html).toContain('aria-label="Copy a reference to Online Store"')
+    expect(html).toContain('aria-label="Delete Online Store"')
+    expect(html).toContain('aria-label="Add person"')
+    // So can the section of software systems: a system or a group.
+    expect(html).toContain('aria-label="Add to Internal systems"')
+  })
+
+  it("shows a group as a row that links to the group, with one + for its members", () => {
+    const storefront = group("Storefront", store)
+    const html = render({
+      sections: buildTree(grouped(model, storefront, web), ""),
+      selectedKey: `group:${storefront.id}`,
+    })
+    expect(html).toContain(`href="/?group=${storefront.id}"`)
+    expect(html).toContain('aria-label="Add container to Storefront"')
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+  })
+
+  it("says so when a section is empty or nothing matches", () => {
+    expect(
+      render({
+        sections: buildTree(
+          {
+            elements: [],
+            relationships: [],
+            groups: [],
+            deploymentEnvironments: [],
+          },
+          ""
+        ),
+      })
+    ).toContain("None yet")
+    expect(
+      render({ sections: buildTree(model, "zzz"), filtering: true })
+    ).toContain("No match")
+  })
+})

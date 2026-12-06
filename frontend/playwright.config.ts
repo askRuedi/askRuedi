@@ -9,6 +9,9 @@ export default defineConfig({
   testDir: "e2e",
   outputDir: "test-results",
   reporter: "list",
+  // The specs share one application and one database, and the first expects to find it
+  // empty: they run one after the other, in the order of their file names.
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   use: {
     baseURL,

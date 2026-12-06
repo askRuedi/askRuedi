@@ -2,28 +2,32 @@ import type { components } from "./schema"
 
 type Schemas = components["schemas"]
 
-// The OpenAPI document lists the enum constants in upper case (PERSON, INTERNAL), but the
-// API reads and writes them in lower case. Lowercase<> keeps these derived from the
-// generated types and becomes a no-op once the document states the wire values.
-export type Kind = Lowercase<Schemas["Kind"]>
-export type Location = Lowercase<Schemas["Location"]>
+export type Kind = Schemas["Kind"]
+export type Location = Schemas["Location"]
 
 export type Info = Schemas["Info"]
 export type Workspace = Schemas["Workspace"]
 export type WorkspaceCreate = Schemas["WorkspaceCreate"]
 export type WorkspaceUpdate = Schemas["WorkspaceUpdate"]
 
-export type Element = Omit<Schemas["Element"], "kind" | "location"> & {
-  kind: Kind
-  location: Location
-}
-export type ElementCreate = Omit<Schemas["ElementCreate"], "location"> & {
-  location?: Location
-}
-export type ElementUpdate = Omit<
-  Schemas["ElementUpdate"],
-  "kind" | "location"
-> & { kind?: Kind | null; location: Location }
+export type Element = Schemas["Element"]
+export type ElementCreate = Schemas["ElementCreate"]
+export type ElementUpdate = Schemas["ElementUpdate"]
+
+export type Relationship = Schemas["Relationship"]
+export type RelationshipCreate = Schemas["RelationshipCreate"]
+export type RelationshipUpdate = Schemas["RelationshipUpdate"]
+
+export type Group = Schemas["Group"]
+export type GroupCreate = Schemas["GroupCreate"]
+export type GroupUpdate = Schemas["GroupUpdate"]
+
+export type DeploymentEnvironment = Schemas["DeploymentEnvironment"]
+export type EnvironmentCreate = Schemas["EnvironmentCreate"]
+export type EnvironmentUpdate = Schemas["EnvironmentUpdate"]
+
+/** Everything in the model of one workspace, as `GET /model` returns it. */
+export type Model = Schemas["Model"]
 
 export type Page<T> = { items: T[]; total: number; page: number; size: number }
 
@@ -43,12 +47,26 @@ export type Problem = {
   suggestion?: string | null
 }
 
-/** The two element lists of a workspace, named as in the API's paths. */
-export type ElementCollection = "people" | "software-systems"
+/** The element lists of a workspace, named as in the API's paths. */
+export type ElementCollection =
+  | "people"
+  | "software-systems"
+  | "containers"
+  | "components"
+  | "deployment-nodes"
+  | "infrastructure-nodes"
+  | "software-system-instances"
+  | "container-instances"
 
 export const COLLECTION_OF: Record<Kind, ElementCollection> = {
   person: "people",
   software_system: "software-systems",
+  container: "containers",
+  component: "components",
+  deployment_node: "deployment-nodes",
+  infrastructure_node: "infrastructure-nodes",
+  software_system_instance: "software-system-instances",
+  container_instance: "container-instances",
 }
 
 export const LOCATIONS: Location[] = ["internal", "external"]

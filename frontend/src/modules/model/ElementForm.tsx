@@ -1,0 +1,383 @@
+import { useMemo, useState, type ReactNode } from "react"
+
+import { api } from "@/api/client"
+import { LOCATIONS, type Element, type Location, type Model } from "@/api/types"
+import { Field, problemOf, type FormProblem } from "@/app/form"
+import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  chosenGroup,
+  groupChoices,
+  labelsOf,
+  parentChoices,
+} from "./choices"
+import { whatGoesWith } from "./deletion"
+import { DetailsForm } from "./DetailsForm"
+import { kindInfo, type KindInfo } from "./kinds"
+import { useElementMutations } from "./queries"
+import { Select } from "./Select"
+
+const NO_PROBLEM: FormProblem<Element> = { fields: {} }
+const FIELDS = [
+  "name",
+  "description",
+  "location",
+  "technology",
+  "parent",
+  "group",
+  "environment",
+  "instances",
+  "instanceOf",
+]
+
+/**
+ * The details of one element: name and description, and the fields of its kind. Without
+ * `element` it is an empty form that creates one. Give it a `key` per element so that
+ * selecting another one starts from that element's values.
+ */
+export function ElementForm({
+  workspace,
+  model,
+  info,
+  element,
+  defaults,
+  onCreated,
+  onDeleted,
+  onCancel,
+  children,
+}: {
+  workspace: string
+  model: Model
+  info: KindInfo
+  element?: Element
+  /** Where a new element starts: inside this parent, at this location, in this group or environment. */
+  defaults?: {
+    parent?: string
+    location?: Location
+    group?: string
+    environment?: string
+  }
+  onCreated: (element: Element) => void
+  onDeleted: () => void
+  onCancel: () => void
+  /** Shown below the form's own fields: relationships, and what other modules know. */
+  children?: ReactNode
+}) {
+  // The record the form was filled from; its version goes back with the save.
+  const [base, setBase] = useState(element)
+  const [name, setName] = useState(element?.name ?? "")
+  const [description, setDescription] = useState(element?.description ?? "")
+  const [technology, setTechnology] = useState(element?.technology ?? "")
+  const [location, setLocation] = useState<Location>(
+    element?.location ?? defaults?.location ?? "internal"
+  )
+  const [parent, setParent] = useState(
+    element?.parent ?? defaults?.parent ?? ""
+  )
+  const [picked, setGroup] = useState(element?.group ?? defaults?.group ?? "")
+  const [instances, setInstances] = useState(element?.instances ?? "1")
+  const [instanceOf, setInstanceOf] = useState(element?.instanceOf ?? "")
+  const [problem, setProblem] = useState(NO_PROBLEM)
+  const [saved, setSaved] = useState(false)
+  const { create, update, remove, refresh } = useElementMutations(workspace)
+
+  const what = info.singular.toLowerCase()
+  const hasParent = info.parentKinds.length > 0
+  const isInstance = Boolean(info.instantiates)
+  // A deployment element stays in its environment: the one it has, its parent's, or the one it was started in.
+  const environment =
+    base?.environment ??
+    model.elements.find((e) => e.id === (defaults?.parent ?? ""))
+      ?.environment ??
+    defaults?.environment ??
+    null
+  // The lists depend on the model, not on what is typed: computed once per model.
+  const labels = useMemo(() => labelsOf(model), [model])
+  const parents = useMemo(
+    () => parentChoices(model, info, base, environment),
+    [model, info, base, environment]
+  )
+  // An element can be in one of the groups of its parent; a top-level one, in the workspace's.
+  const groups = groupChoices(model, parent)
+  // A group deleted since it was picked is no longer chosen: the form shows and saves None.
+  const group = chosenGroup(model, parent, picked)
+  const instantiable = model.elements.filter(
+    (e) => e.kind === info.instantiates
+  )
+  const parentWord = info.parentKinds
+    .map((kind) => kindInfo(kind)?.singular.toLowerCase())
+    .join(" or ")
+
+  const fill = (record: Element) => {
+    setBase(record)
+    setName(record.name)
+    setDescription(record.description ?? "")
+    setTechnology(record.technology ?? "")
+    setLocation(record.location ?? "internal")
+    setParent(record.parent ?? "")
+    setGroup(record.group ?? "")
+    setInstances(record.instances ?? "1")
+    setInstanceOf(record.instanceOf ?? "")
+    setProblem(NO_PROBLEM)
+  }
+
+  const reload = async () => {
+    fill(
+      problem.stale?.current ??
+        (await api.elements(workspace, info.collection).get(base!.id))
+    )
+    void refresh()
+  }
+
+  const dirty =
+    !base ||
+    name !== base.name ||
+    description !== (base.description ?? "") ||
+    technology !== (base.technology ?? "") ||
+    (info.fields.location && location !== base.location) ||
+    parent !== (base.parent ?? "") ||
+    group !== (base.group ?? "") ||
+    (info.fields.instances && instances !== (base.instances ?? "1"))
+  const complete =
+    (!hasParent || info.parentOptional || parent !== "") &&
+    (!isInstance || instanceOf !== "")
+
+  const submit = () => {
+    setProblem(NO_PROBLEM)
+    setSaved(false)
+    const onError = (error: unknown) => setProblem(problemOf(error, FIELDS))
+    const values = {
+      // An instance goes by the name of what it is an instance of; what was read goes back unchanged.
+      name: isInstance ? (base?.name ?? null) : name,
+      description: isInstance ? null : description || null,
+      technology: info.fields.technology ? technology || null : null,
+      location: info.fields.location ? location : null,
+      parent: hasParent ? parent || null : null,
+      group: group || null,
+      instances: info.fields.instances ? instances || null : null,
+      instanceOf: isInstance ? instanceOf : null,
+      // Only a node at the top says which environment it is in; the others take their parent's.
+      environment: info.deployment && !parent ? environment : null,
+    }
+    if (base) {
+      update.mutate(
+        {
+          ...base,
+          ...values,
+          name: isInstance ? base.name : name,
+          environment: base.environment,
+        },
+        {
+          onSuccess: (record) => {
+            fill(record)
+            setSaved(true)
+          },
+          onError,
+        }
+      )
+    } else {
+      create.mutate(
+        { kind: info.kind, body: values },
+        { onSuccess: onCreated, onError }
+      )
+    }
+  }
+
+  const edited =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value)
+      setSaved(false)
+    }
+
+  return (
+    <DetailsForm
+      title={base ? info.singular : `New ${what}`}
+      what={what}
+      problem={problem}
+      existing={Boolean(base)}
+      canSave={dirty && complete && !update.isPending && !create.isPending}
+      saved={saved}
+      onSubmit={submit}
+      onReload={reload}
+      onCancel={onCancel}
+      deletion={
+        base && {
+          title: `Delete ${what} "${base.name}"?`,
+          body: (
+            <>
+              It is removed from this workspace's model.{" "}
+              {whatGoesWith(model, base.id)} This cannot be undone.
+            </>
+          ),
+          pending: remove.isPending,
+          error: remove.error?.message,
+          onOpen: () => remove.reset(),
+          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+        }
+      }
+      after={children}
+    >
+      {isInstance ? (
+        <Field
+          label="Instance of"
+          error={problem.fields.instanceOf ?? problem.fields.name}
+          hint={
+            base
+              ? "An instance goes by this name. What it is an instance of cannot change."
+              : `The ${kindInfo(info.instantiates)?.singular.toLowerCase()} that runs here.`
+          }
+        >
+          {(props) => (
+            <Select
+              {...props}
+              autoFocus={!base}
+              disabled={Boolean(base)}
+              value={instanceOf}
+              onChange={(e) => edited(setInstanceOf)(e.target.value)}
+            >
+              {instanceOf ? null : <option value="">Choose…</option>}
+              {instantiable.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {labels.get(candidate.id)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      ) : (
+        <>
+          <Field label="Name" error={problem.fields.name}>
+            {(props) => (
+              <Input
+                {...props}
+                autoFocus={!base}
+                value={name}
+                onChange={(e) => edited(setName)(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Description" error={problem.fields.description}>
+            {(props) => (
+              <Textarea
+                {...props}
+                rows={4}
+                value={description}
+                onChange={(e) => edited(setDescription)(e.target.value)}
+              />
+            )}
+          </Field>
+        </>
+      )}
+      {info.fields.technology ? (
+        <Field
+          label="Technology"
+          error={problem.fields.technology}
+          hint={
+            info.deployment
+              ? "For example: Kubernetes, Ubuntu 24.04"
+              : "For example: Kotlin, Quarkus"
+          }
+        >
+          {(props) => (
+            <Input
+              {...props}
+              value={technology}
+              onChange={(e) => edited(setTechnology)(e.target.value)}
+            />
+          )}
+        </Field>
+      ) : null}
+      {info.fields.instances ? (
+        <Field
+          label="Instances"
+          error={problem.fields.instances}
+          hint="How many there are: a number or a range, such as 4, 1..3 or 1..N"
+        >
+          {(props) => (
+            <Input
+              {...props}
+              value={instances}
+              onChange={(e) => edited(setInstances)(e.target.value)}
+            />
+          )}
+        </Field>
+      ) : null}
+      {hasParent ? (
+        <Field
+          label="Parent"
+          error={problem.fields.parent ?? problem.fields.environment}
+          hint={
+            base
+              ? `Choosing another ${parentWord} moves it there.`
+              : `The ${parentWord} it sits inside.`
+          }
+        >
+          {(props) => (
+            <Select
+              {...props}
+              value={parent}
+              onChange={(e) => {
+                edited(setParent)(e.target.value)
+                // The group belongs to the parent it was chosen under.
+                setGroup("")
+              }}
+            >
+              {info.parentOptional ? (
+                <option value="">None: at the top of the environment</option>
+              ) : parent ? null : (
+                <option value="">Choose…</option>
+              )}
+              {parents.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {labels.get(candidate.id)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      ) : null}
+      {info.fields.group && groups.length > 0 ? (
+        <Field label="Group" error={problem.fields.group}>
+          {(props) => (
+            <Select
+              {...props}
+              value={group}
+              onChange={(e) => edited(setGroup)(e.target.value)}
+            >
+              <option value="">None</option>
+              {groups.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {candidate.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      ) : null}
+      {info.fields.location ? (
+        <Field label="Location" error={problem.fields.location}>
+          {(props) => (
+            <RadioGroup
+              {...props}
+              value={location}
+              onValueChange={(value) => edited(setLocation)(value as Location)}
+              className="gap-2"
+            >
+              {LOCATIONS.map((option) => (
+                <label
+                  key={option}
+                  className="flex items-center gap-2 text-sm capitalize"
+                >
+                  <RadioGroupItem value={option} />
+                  {option}
+                </label>
+              ))}
+            </RadioGroup>
+          )}
+        </Field>
+      ) : null}
+    </DetailsForm>
+  )
+}

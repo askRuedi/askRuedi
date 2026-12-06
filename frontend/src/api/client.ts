@@ -1,12 +1,22 @@
 import type {
+  DeploymentEnvironment,
   Element,
   ElementCollection,
   ElementCreate,
   ElementUpdate,
+  EnvironmentCreate,
+  EnvironmentUpdate,
+  Group,
+  GroupCreate,
+  GroupUpdate,
   Info,
   Location,
+  Model,
   Page,
   Problem,
+  Relationship,
+  RelationshipCreate,
+  RelationshipUpdate,
   Workspace,
   WorkspaceCreate,
   WorkspaceUpdate,
@@ -130,6 +140,16 @@ export type ListParams = {
   q?: string
   ids?: string[]
   location?: Location | ""
+  /** Elements: only those of this kind. */
+  kind?: string
+  /** Elements: only what sits directly inside this element. */
+  parent?: string
+  /** Elements: only the members of this group. */
+  group?: string
+  /** Relationships: only those that start here, end here, or either. */
+  source?: string
+  target?: string
+  element?: string
 }
 
 export const MAX_PAGE_SIZE = 200
@@ -142,6 +162,12 @@ function listQuery(params: ListParams): Query {
     q: params.q,
     ids: params.ids?.join(","),
     location: params.location,
+    kind: params.kind,
+    parent: params.parent,
+    group: params.group,
+    source: params.source,
+    target: params.target,
+    element: params.element,
   }
 }
 
@@ -160,6 +186,23 @@ export async function listAll<T>(
 
 const enc = encodeURIComponent
 
+/** List, read, create, update and delete for one list of a workspace's model. */
+function records<T, C = unknown, U = unknown>(
+  workspace: string,
+  resource: string
+) {
+  const base = `/workspaces/${enc(workspace)}/model/${resource}`
+  return {
+    list: (params: ListParams = {}) =>
+      request<Page<T>>("GET", base, { query: listQuery(params) }),
+    get: (id: string) => request<T>("GET", `${base}/${enc(id)}`),
+    create: (body: C) => request<T>("POST", base, { body }),
+    update: (id: string, body: U) =>
+      request<T>("PUT", `${base}/${enc(id)}`, { body }),
+    remove: (id: string) => request<void>("DELETE", `${base}/${enc(id)}`),
+  }
+}
+
 export const api = {
   info: () => request<Info>("GET", "/info"),
 
@@ -176,16 +219,41 @@ export const api = {
     remove: (key: string) => request<void>("DELETE", `/workspaces/${enc(key)}`),
   },
 
-  elements: (workspace: string, collection: ElementCollection) => {
-    const base = `/workspaces/${enc(workspace)}/model/${collection}`
+  elements: (workspace: string, collection: ElementCollection) =>
+    records<Element, ElementCreate, ElementUpdate>(workspace, collection),
+
+  /**
+   * Any list of a workspace's model, by the last part of its path. For callers such as
+   * the admin that treat them all alike; the typed entries beside this one are the same.
+   */
+  records,
+
+  /** The model of a workspace as a whole, and its elements of any kind, to read. */
+  model: (workspace: string) => {
+    const base = `/workspaces/${enc(workspace)}/model`
     return {
-      list: (params: ListParams = {}) =>
-        request<Page<Element>>("GET", base, { query: listQuery(params) }),
-      get: (id: string) => request<Element>("GET", `${base}/${enc(id)}`),
-      create: (body: ElementCreate) => request<Element>("POST", base, { body }),
-      update: (id: string, body: ElementUpdate) =>
-        request<Element>("PUT", `${base}/${enc(id)}`, { body }),
-      remove: (id: string) => request<void>("DELETE", `${base}/${enc(id)}`),
+      read: () => request<Model>("GET", base),
+      elements: {
+        list: (params: ListParams = {}) =>
+          request<Page<Element>>("GET", `${base}/elements`, {
+            query: listQuery(params),
+          }),
+      },
     }
   },
+
+  environments: (workspace: string) =>
+    records<DeploymentEnvironment, EnvironmentCreate, EnvironmentUpdate>(
+      workspace,
+      "deployment-environments"
+    ),
+
+  groups: (workspace: string) =>
+    records<Group, GroupCreate, GroupUpdate>(workspace, "groups"),
+
+  relationships: (workspace: string) =>
+    records<Relationship, RelationshipCreate, RelationshipUpdate>(
+      workspace,
+      "relationships"
+    ),
 }

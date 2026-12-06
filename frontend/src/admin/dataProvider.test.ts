@@ -230,6 +230,7 @@ describe("single records", () => {
         name: "Customer",
         description: "Buys things",
         location: "external",
+        group: null,
       },
     })
     expect(result.data).toEqual(customer)
@@ -276,6 +277,7 @@ describe("single records", () => {
         name: "Shopper",
         description: null,
         location: "internal",
+        group: null,
         version: 4,
       },
     })
@@ -308,6 +310,182 @@ describe("single records", () => {
       "Choose a workspace first. If there is none, create one."
     )
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe("the model beyond people and software systems", () => {
+  const page = { items: [], total: 0, page: 1, size: 25 }
+  const first = {
+    pagination: { page: 1, perPage: 25 },
+    sort: { field: "id", order: "ASC" as const },
+  }
+
+  it("creates a container with its parent and technology", async () => {
+    fetchMock.mockResolvedValue(respond(201, { id: "c1" }))
+    await provider.create("containers", {
+      data: {
+        name: "Web App",
+        description: "",
+        technology: "React",
+        parent: "s1",
+      },
+    })
+    expect(calls()[0]).toEqual({
+      request: "POST /api/workspaces/acme/model/containers",
+      body: {
+        name: "Web App",
+        description: null,
+        technology: "React",
+        parent: "s1",
+        group: null,
+      },
+    })
+  })
+
+  it("updates a component with its editable fields and version only", async () => {
+    fetchMock.mockResolvedValue(respond(200, { id: "k1" }))
+    await provider.update("components", {
+      id: "k1",
+      data: {
+        id: "k1",
+        workspace: "acme",
+        kind: "component",
+        name: "Basket",
+        description: "Holds the order",
+        technology: "",
+        location: null,
+        parent: "c1",
+        group: "g1",
+        version: 3,
+      },
+      previousData: { id: "k1", version: 3 },
+    })
+    expect(calls()[0]).toEqual({
+      request: "PUT /api/workspaces/acme/model/components/k1",
+      body: {
+        name: "Basket",
+        description: "Holds the order",
+        technology: null,
+        parent: "c1",
+        group: "g1",
+        version: 3,
+      },
+    })
+  })
+
+  it("passes the parent filter", async () => {
+    fetchMock.mockResolvedValue(respond(200, page))
+    await provider.getList("components", { ...first, filter: { parent: "c1" } })
+    expect(calls()[0].request).toBe(
+      "GET /api/workspaces/acme/model/components?page=1&size=25&sort=name%2Casc&parent=c1"
+    )
+  })
+
+  it("lists relationships of the selected workspace, by description unless told otherwise", async () => {
+    fetchMock.mockResolvedValue(respond(200, page))
+    await provider.getList("relationships", {
+      ...first,
+      filter: { q: "buys", element: "p1" },
+    })
+    expect(calls()[0].request).toBe(
+      "GET /api/workspaces/acme/model/relationships?page=1&size=25&sort=description%2Casc&q=buys&element=p1"
+    )
+  })
+
+  it("writes a relationship with both ends, its label and its version", async () => {
+    fetchMock.mockResolvedValue(respond(201, { id: "r1" }))
+    await provider.create("relationships", {
+      data: { source: "p1", target: "c1", description: "Buys books" },
+    })
+    fetchMock.mockResolvedValue(respond(200, { id: "r1" }))
+    await provider.update("relationships", {
+      id: "r1",
+      data: {
+        source: "p1",
+        target: "k1",
+        description: "",
+        technology: "HTTPS",
+      },
+      previousData: { id: "r1", version: 2 },
+    })
+    expect(calls()).toEqual([
+      {
+        request: "POST /api/workspaces/acme/model/relationships",
+        body: {
+          source: "p1",
+          target: "c1",
+          description: "Buys books",
+          technology: null,
+        },
+      },
+      {
+        request: "PUT /api/workspaces/acme/model/relationships/r1",
+        body: {
+          source: "p1",
+          target: "k1",
+          description: null,
+          technology: "HTTPS",
+          version: 2,
+        },
+      },
+    ])
+  })
+
+  it("lists, creates and renames groups", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(respond(200, page)))
+    await provider.getList("groups", { ...first, filter: { parent: "none" } })
+    await provider.getList("people", { ...first, filter: { group: "g1" } })
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(respond(201, { id: "g1" }))
+    )
+    await provider.create("groups", { data: { name: "Big Bank" } })
+    await provider.update("groups", {
+      id: "g2",
+      data: { name: "Shop front", parent: "s1" },
+      previousData: { id: "g2", version: 1 },
+    })
+    expect(calls()).toEqual([
+      {
+        request:
+          "GET /api/workspaces/acme/model/groups?page=1&size=25&sort=name%2Casc&parent=none",
+        body: undefined,
+      },
+      {
+        request:
+          "GET /api/workspaces/acme/model/people?page=1&size=25&sort=name%2Casc&group=g1",
+        body: undefined,
+      },
+      {
+        request: "POST /api/workspaces/acme/model/groups",
+        body: { name: "Big Bank", parent: null },
+      },
+      {
+        request: "PUT /api/workspaces/acme/model/groups/g2",
+        body: { name: "Shop front", parent: "s1", version: 1 },
+      },
+    ])
+  })
+
+  it("reads elements of any kind, for the ends of a relationship, and never writes them", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(respond(200, page)))
+    await provider.getMany("elements", { ids: ["p1", "c1"] })
+    await provider.getList("elements", { ...first, filter: { q: "web" } })
+    expect(calls().map((c) => c.request)).toEqual([
+      "GET /api/workspaces/acme/model/elements?size=100&ids=p1%2Cc1",
+      "GET /api/workspaces/acme/model/elements?page=1&size=25&sort=name%2Casc&q=web",
+    ])
+    const error = await failure(
+      provider.create("elements", { data: { name: "X" } })
+    )
+    expect(error.status).toBe(400)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not know resources Ruedi does not have", async () => {
+    const error = await failure(
+      provider.getList("gadgets", { ...first, filter: {} })
+    )
+    expect(error.status).toBe(404)
   })
 })
 
