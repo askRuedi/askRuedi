@@ -63,3 +63,77 @@ data class ViewLine(
     val sourceSide: Side? = null,
     val targetSide: Side? = null,
 )
+
+/** A view without its contents: what a list gives. */
+@Serializable
+data class View(
+    val id: String,
+    /** Key of the workspace this view belongs to. */
+    val workspace: String,
+    val kind: ViewKind,
+    /** Id of the software system or container the view is about; none for a system landscape. */
+    val scope: String?,
+    val name: String,
+    val description: String?,
+    val createdAt: String,
+    val updatedAt: String,
+    val version: Int,
+)
+
+/** A card on a view: the element it shows and the top-left corner of the card, in whole pixels. */
+@Serializable
+data class ViewElement(val element: String, val x: Int, val y: Int)
+
+/**
+ * What the model says about a view that the view does not yet show: elements [add] that fit and are not on it,
+ * elements [remove] that the rule put there and no longer fit, and [conflicts], the removals that cannot be dismissed.
+ */
+@Serializable
+data class Pending(
+    val add: List<String> = emptyList(),
+    val remove: List<String> = emptyList(),
+    val conflicts: List<String> = emptyList(),
+)
+
+/** A view in full: its fields, the size of a card, its cards and lines, and what is pending. */
+@Serializable
+data class ViewDetail(
+    val id: String,
+    val workspace: String,
+    val kind: ViewKind,
+    val scope: String?,
+    val name: String,
+    val description: String?,
+    val createdAt: String,
+    val updatedAt: String,
+    val version: Int,
+    val cardWidth: Int,
+    val cardHeight: Int,
+    /** Ordered by y, then x, then element id. */
+    val elements: List<ViewElement>,
+    val lines: List<ViewLine>,
+    val pending: Pending,
+)
+
+data class NewView(val kind: ViewKind, val scope: String?, val name: String, val description: String? = null)
+
+/**
+ * A change to a view's name or description. A null field is left as it is; an empty description clears it.
+ * [kind] and [scope] cannot change: when given, they must equal what is stored.
+ */
+data class ViewChange(
+    val version: Int,
+    val name: String? = null,
+    val description: String? = null,
+    val kind: ViewKind? = null,
+    val scope: String? = null,
+)
+
+/** Which views a list should contain. [element] matches views that show it and views scoped to it. */
+data class ViewFilter(
+    val kind: ViewKind? = null,
+    val scope: String? = null,
+    val element: String? = null,
+    val q: String? = null,
+    val ids: List<String>? = null,
+)
