@@ -1,4 +1,7 @@
+/* React Flow's stylesheet sits in its own layer `xyflow`: after base, before utilities. */
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/schibsted-grotesk";
@@ -41,6 +44,9 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-canvas: var(--canvas);
+    --color-canvas-dot: var(--canvas-dot);
+    --color-edge: var(--edge);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -83,6 +89,37 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.527 0.154 150.069);
+    /* C4-PlantUML's palette. One base colour, the Software System blue; the other blues
+       keep its hue and shift its saturation and lightness by a fixed amount per level.
+       Change the base for a diagram in another colour. */
+    --c4-base: #1168BD;
+
+    --c4-person:           hsl(from var(--c4-base) h calc(s + 4.29) calc(l - 14.71));
+    --c4-person-border:    hsl(from var(--c4-base) h calc(s + 4.64) calc(l - 17.25));
+    --c4-system:           var(--c4-base);
+    --c4-system-border:    hsl(from var(--c4-base) h calc(s - 31.11) calc(l + 9.02));
+    --c4-container:        hsl(from var(--c4-base) h calc(s - 20.02) calc(l + 14.51));
+    --c4-container-border: hsl(from var(--c4-base) h calc(s - 31.11) calc(l + 9.02));
+    --c4-component:        hsl(from var(--c4-base) h calc(s - 5.39) calc(l + 32.75));
+    --c4-component-border: hsl(from var(--c4-base) h calc(s - 28.32) calc(l + 25.49));
+
+    /* External: the same ladder without colour. These do not depend on the base. */
+    --c4-external-person:           #686868;
+    --c4-external-person-border:    #8A8A8A;
+    --c4-external-system:           #999999;
+    --c4-external-system-border:    #8A8A8A;
+    --c4-external-container:        #B3B3B3;
+    --c4-external-container-border: #A6A6A6;
+    --c4-external-component:        #CCCCCC;
+    --c4-external-component-border: #BFBFBF;
+
+    --c4-boundary: #444444;
+    --c4-line: #666666;
+
+    /* The canvas the elements are drawn on. */
+    --canvas: oklch(0.975 0 0);
+    --canvas-dot: oklch(0.86 0 0);
+    --edge: var(--c4-line);
 }
 
 .dark {
@@ -117,6 +154,13 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.527 0.154 150.069);
+    /* The palette is the same in dark mode, except the boundary and the line: C4-PlantUML
+       draws them dark on a white page, so here they take the UI's light neutral. */
+    --c4-boundary: oklch(0.65 0 0);
+    --c4-line: oklch(0.65 0 0);
+    --canvas: oklch(0.13 0 0);
+    --canvas-dot: oklch(0.36 0 0);
+    --edge: var(--c4-line);
 }
 
 @layer base {
@@ -129,4 +173,72 @@
   html {
     @apply font-sans;
     }
+}
+/* React Flow, themed from the tokens: no colour of its own. */
+.react-flow {
+    --xy-background-color: var(--canvas);
+    --xy-edge-stroke-default: var(--edge);
+    --xy-edge-stroke-selected-default: var(--foreground);
+    --xy-attribution-background-color: transparent;
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-background-color-hover: var(--accent);
+    --xy-controls-button-color: var(--card-foreground);
+    --xy-controls-button-color-hover: var(--accent-foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-minimap-background-color: var(--card);
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+    --xy-minimap-node-background-color: var(--muted-foreground);
+    --xy-handle-background-color: var(--muted-foreground);
+    --xy-handle-border-color: var(--card);
+    /* The selection box and the rectangle around several selected cards: neutral, never a
+       colour of the palette. */
+    --xy-selection-background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --xy-selection-border: 1px dotted color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+.react-flow__attribution {
+    font-size: 10px;
+    opacity: 0.5;
+}
+.react-flow__controls {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.react-flow__minimap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+/* Frames lie under the lines, the lines under the cards; labels above them all, so none is
+   hidden by a frame's header or cut off by a card. */
+.react-flow__edgelabel-renderer {
+    z-index: 30;
+}
+/* The points a line attaches to and is drawn from: shown on the card under the pointer, and
+   on every card while a line or an end of one is being dragged. */
+.react-flow__handle {
+    width: 9px;
+    height: 9px;
+    opacity: 0;
+    transition: opacity 120ms;
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow.connecting .react-flow__handle {
+    opacity: 1;
+}
+.react-flow__handle.connectingto.valid {
+    background: var(--foreground);
+    transform-origin: center;
+    scale: 1.4;
+}
+/* A selected line's ends are grips to drag to another side; other lines' ends are not. */
+.react-flow__edge.selected .react-flow__edgeupdater {
+    r: 5;
+    fill: var(--card);
+    stroke: var(--foreground);
+    stroke-width: 1.5;
+    cursor: move;
+}
+.react-flow__edge:not(.selected) .react-flow__edgeupdater {
+    pointer-events: none;
 }

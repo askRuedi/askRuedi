@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react"
 import type { Element, Model, Relationship } from "@/api/types"
 import { buttonVariants } from "@/components/ui/button"
 import { labelOf } from "./kinds"
+import { useSelectionHref } from "./links"
 
 /** An element's own relationships, out and in, each a link to that relationship. */
 export function Relationships({
@@ -13,6 +14,7 @@ export function Relationships({
   model: Model
   element: Element
 }) {
+  const href = useSelectionHref()
   const outgoing = model.relationships.filter((r) => r.source === element.id)
   const incoming = model.relationships.filter((r) => r.target === element.id)
   return (
@@ -22,7 +24,7 @@ export function Relationships({
           Relationships
         </h3>
         <Link
-          to={`?new=relationship&source=${element.id}`}
+          to={href({ newRelationshipFrom: element.id })}
           className={buttonVariants({ variant: "outline", size: "xs" })}
         >
           <PlusIcon />
@@ -60,6 +62,7 @@ function Lines({
   /** The name of the end that is not this element. */
   other: (relationship: Relationship) => string
 }) {
+  const href = useSelectionHref()
   if (lines.length === 0) return null
   return (
     <div>
@@ -68,7 +71,7 @@ function Lines({
         {lines.map((line) => (
           <li key={line.id}>
             <Link
-              to={`?relationship=${line.id}`}
+              to={href({ relationship: line.id })}
               className="flex gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted"
             >
               <span aria-hidden className="text-muted-foreground">

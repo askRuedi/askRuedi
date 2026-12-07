@@ -16,6 +16,12 @@ import type {
   Relationship,
   RelationshipCreate,
   RelationshipUpdate,
+  CatchUp,
+  Side,
+  View,
+  ViewCreate,
+  ViewDetail,
+  ViewUpdate,
   Workspace,
   WorkspaceCreate,
   WorkspaceUpdate,
@@ -256,4 +262,48 @@ export const api = {
       workspace,
       "relationships"
     ),
+
+  /** The views of a workspace. Every call that changes a view answers with it in full. */
+  views: (workspace: string) => {
+    const base = `/workspaces/${enc(workspace)}/views`
+    const one = (id: string) => `${base}/${enc(id)}`
+    const list = (params: ListParams = {}) =>
+      request<Page<View>>("GET", base, { query: listQuery(params) })
+    return {
+      list,
+      listAll: (params: ListParams = {}) => listAll(list, params),
+      get: (id: string) => request<ViewDetail>("GET", one(id)),
+      create: (body: ViewCreate) => request<ViewDetail>("POST", base, { body }),
+      update: (id: string, body: ViewUpdate) =>
+        request<ViewDetail>("PUT", one(id), { body }),
+      remove: (id: string) => request<void>("DELETE", one(id)),
+      /** Puts elements on the view, or, with `move`, only moves the ones that are there. */
+      place: (
+        id: string,
+        body: {
+          elements: { element: string; x?: number; y?: number }[]
+          move?: boolean
+        }
+      ) => request<ViewDetail>("PUT", `${one(id)}/elements`, { body }),
+      removeElements: (id: string, ids: string[]) =>
+        request<ViewDetail>("DELETE", `${one(id)}/elements`, {
+          query: { ids: ids.join(",") },
+        }),
+      arrange: (id: string) =>
+        request<ViewDetail>("POST", `${one(id)}/arrange`),
+      catchUp: (id: string, body: CatchUp) =>
+        request<ViewDetail>("POST", `${one(id)}/catch-up`, { body }),
+      /** `null` puts a side back to automatic. */
+      attach: (
+        id: string,
+        relationship: string,
+        body: { sourceSide: Side | null; targetSide: Side | null }
+      ) =>
+        request<ViewDetail>(
+          "PUT",
+          `${one(id)}/relationships/${enc(relationship)}`,
+          { body }
+        ),
+    }
+  },
 }

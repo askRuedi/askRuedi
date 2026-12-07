@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
 import type { Element, Model } from "@/api/types"
+import { PALETTE } from "./c4Colour"
 import { ElementForm } from "./ElementForm"
 import { kindInfo } from "./kinds"
 import { bookshop, group } from "./testModel"
@@ -47,5 +48,65 @@ describe("the group field", () => {
     const fields = labels(html)
     expect(fields.indexOf("Group")).toBe(fields.length - 1)
     expect(fields.indexOf("Group")).toBeGreaterThan(fields.indexOf("External"))
+  })
+})
+
+describe("the icon at the head of the form", () => {
+  const { model, shopper, support, store, web, payments } = bookshop()
+  /** What comes before the first field: the heading with its icon. */
+  const head = (html: string) => html.slice(0, html.indexOf("<label"))
+
+  it("sits on a tile in the element's colours", () => {
+    expect(head(render(model, support))).toContain(PALETTE.person.className)
+    expect(head(render(model, shopper))).toContain(
+      PALETTE.externalPerson.className
+    )
+    expect(head(render(model, store))).toContain(
+      PALETTE.softwareSystem.className
+    )
+    expect(head(render(model, web))).toContain(PALETTE.container.className)
+    expect(head(render(model, payments))).toContain(
+      PALETTE.externalSoftwareSystem.className
+    )
+  })
+
+  it("sits on a tile in the colours a new element will have", () => {
+    const start = (
+      info: string,
+      defaults: Parameters<typeof ElementForm>[0]["defaults"]
+    ) =>
+      head(
+        renderToString(
+          <QueryClientProvider client={new QueryClient()}>
+            <MemoryRouter>
+              <ElementForm
+                workspace="acme"
+                model={model}
+                info={kindInfo(info)!}
+                defaults={defaults}
+                onCreated={nothing}
+                onDeleted={nothing}
+                onCancel={nothing}
+              />
+            </MemoryRouter>
+          </QueryClientProvider>
+        )
+      )
+    expect(start("person", undefined)).toContain(PALETTE.person.className)
+    expect(start("person", { external: true })).toContain(
+      PALETTE.externalPerson.className
+    )
+    expect(start("software_system", undefined)).toContain(
+      PALETTE.softwareSystem.className
+    )
+    expect(start("software_system", { external: true })).toContain(
+      PALETTE.externalSoftwareSystem.className
+    )
+    expect(start("container", { parent: payments.id })).toContain(
+      PALETTE.externalContainer.className
+    )
+    expect(start("container", { parent: store.id })).toContain(
+      PALETTE.container.className
+    )
   })
 })

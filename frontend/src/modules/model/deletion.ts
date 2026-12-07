@@ -16,7 +16,7 @@ export function whatGoesWith(model: Model, elementId: string): string | null {
 }
 
 /** The element and every element deleted with it. */
-function goingWith(model: Model, elementId: string): Set<string> {
+export function goingWith(model: Model, elementId: string): Set<string> {
   const going = new Set([elementId])
   // Sweep until stable: what sits inside something that goes, or is an instance of it, goes too.
   for (let grew = true; grew;) {

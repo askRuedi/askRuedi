@@ -1,0 +1,97 @@
+import { renderToString } from "react-dom/server"
+import { describe, expect, it } from "vitest"
+
+import { PALETTE } from "../model/c4Colour"
+import { element } from "../model/testModel"
+import { ElementCard } from "./ElementCard"
+import type { CardNodeData } from "./graph"
+
+function card(more: Partial<CardNodeData> = {}): CardNodeData {
+  return {
+    element: element("container", "Web App", {
+      technology: "React",
+      description: "Where shoppers browse and buy.",
+    }),
+    paletteRow: "container",
+    width: 240,
+    height: 128,
+    ...more,
+  }
+}
+
+describe("a card on the canvas", () => {
+  it("shows the name, technology, description and kind", () => {
+    const html = renderToString(<ElementCard data={card()} selected={false} />)
+    expect(html).toContain(">Web App<")
+    expect(html).toContain(">React<")
+    expect(html).toContain(">Container<")
+    expect(html).not.toContain("external")
+    expect(html).not.toContain("internal")
+    expect(html).toContain(">Where shoppers browse and buy.<")
+  })
+
+  it("is filled with its palette row's colours, and nothing else colours it", () => {
+    const html = renderToString(<ElementCard data={card()} selected={false} />)
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain(PALETTE.container.className)
+    expect(html).not.toMatch(
+      /dashed|stripe|tint|color-mix|muted-foreground|bg-current/
+    )
+  })
+
+  it("is drawn in the UI's neutral colours when it has no palette row", () => {
+    const html = renderToString(
+      <ElementCard
+        data={card({
+          element: element("deployment_node", "AWS"),
+          paletteRow: null,
+        })}
+        selected={false}
+      />
+    )
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain("bg-card")
+    expect(root).not.toContain("--c4-")
+  })
+
+  it("says external for something external, in words only", () => {
+    const html = renderToString(
+      <ElementCard
+        data={card({
+          element: element("software_system", "Payment Provider", {
+            external: true,
+          }),
+          paletteRow: "externalSoftwareSystem",
+        })}
+        selected={false}
+      />
+    )
+    expect(html).toContain(">Payment Provider<")
+    expect(html).toContain(">Software System<")
+    expect(html).toContain(">external<")
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain(PALETTE.externalSoftwareSystem.className)
+    expect(html).not.toContain("dashed")
+  })
+
+  it("renders a long name once, cut short, with the full name as its title", () => {
+    const name = "N".repeat(255)
+    const html = renderToString(
+      <ElementCard
+        data={card({ element: element("container", name) })}
+        selected={false}
+      />
+    )
+    expect(html.split(`>${name}<`)).toHaveLength(2)
+    const holder = html.match(new RegExp(`<div[^>]*>${name}<`))![0]
+    expect(holder).toContain(`title="${name}"`)
+    expect(holder).toMatch(/class="[^"]*\btruncate\b/)
+  })
+
+  it("has the fixed width and height", () => {
+    const html = renderToString(<ElementCard data={card()} selected={false} />)
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain("width:240px")
+    expect(root).toContain("height:128px")
+  })
+})

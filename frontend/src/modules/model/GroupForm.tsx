@@ -7,6 +7,7 @@ import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Input } from "@/components/ui/input"
 import { DetailsForm } from "./DetailsForm"
 import { kindInfo, labelOf } from "./kinds"
+import { useSelectionHref } from "./links"
 import { useGroupMutations } from "./queries"
 
 const NO_PROBLEM: FormProblem<Group> = { fields: {} }
@@ -38,6 +39,7 @@ export function GroupForm({
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [saved, setSaved] = useState(false)
   const { create, update, remove, refresh } = useGroupMutations(workspace)
+  const href = useSelectionHref()
 
   const parentId = base ? base.parent : (parent ?? null)
   const owner = model.elements.find((e) => e.id === parentId)
@@ -126,7 +128,7 @@ export function GroupForm({
                   return (
                     <li key={member.id}>
                       <Link
-                        to={`?element=${member.id}`}
+                        to={href({ element: member.id })}
                         className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted"
                       >
                         {info ? (

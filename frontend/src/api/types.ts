@@ -29,6 +29,24 @@ export type EnvironmentUpdate = Schemas["EnvironmentUpdate"]
 /** Everything in the model of one workspace, as `GET /model` returns it. */
 export type Model = Schemas["Model"]
 
+export type ViewKind = Schemas["ViewKind"]
+export type Side = Schemas["Side"]
+/** A view without its contents, as the list gives it. */
+export type View = Schemas["View"]
+/** A view in full: its cards, lines and what is pending. */
+export type ViewDetail = Schemas["ViewDetail"]
+export type ViewElement = Schemas["ViewElement"]
+export type ViewLine = Schemas["ViewLine"]
+export type Pending = Schemas["Pending"]
+export type ViewCreate = Schemas["ViewCreate"]
+export type ViewUpdate = Schemas["ViewUpdate"]
+/** What to do with each list the notice reports; a list left out stays as it is. */
+export type CatchUp = {
+  add?: "accept" | "dismiss"
+  remove?: "accept" | "dismiss"
+  conflicts?: "accept"
+}
+
 export type Page<T> = { items: T[]; total: number; page: number; size: number }
 
 export type FieldError = { field: string; message: string }

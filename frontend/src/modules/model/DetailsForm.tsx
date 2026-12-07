@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
  * save, the fields, Save with Delete or Cancel, and the question before a delete.
  */
 export function DetailsForm({
+  icon,
   title,
   what,
   problem,
@@ -19,9 +20,13 @@ export function DetailsForm({
   onReload,
   onCancel,
   deletion,
+  saveLabel = "Save",
+  deleteLabel = "Delete",
   children,
   after,
 }: {
+  /** Shown before the title. */
+  icon?: ReactNode
   /** For example "Container" or "New container". */
   title: string
   /** The thing in running text, for example "container". */
@@ -43,6 +48,9 @@ export function DetailsForm({
     onOpen: () => void
     onConfirm: () => void
   }
+  /** The words on the buttons, where "Save" and "Delete" are not specific enough. */
+  saveLabel?: string
+  deleteLabel?: string
   /** The fields. */
   children: ReactNode
   /** Shown below the buttons: what else is known about the thing. */
@@ -56,7 +64,8 @@ export function DetailsForm({
   return (
     <>
       <form onSubmit={submit} noValidate className="flex h-full flex-col">
-        <div className="border-b px-4 py-3">
+        <div className="flex items-center gap-2 border-b px-4 py-3">
+          {icon}
           <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {title}
           </h2>
@@ -69,7 +78,7 @@ export function DetailsForm({
           {children}
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <Button type="submit" disabled={!canSave || Boolean(problem.stale)}>
-              Save
+              {saveLabel}
             </Button>
             {existing && deletion ? (
               <Button
@@ -80,9 +89,9 @@ export function DetailsForm({
                   setConfirming(true)
                 }}
               >
-                Delete
+                {deleteLabel}
               </Button>
-            ) : (
+            ) : existing ? null : (
               <Button type="button" variant="outline" onClick={onCancel}>
                 Cancel
               </Button>

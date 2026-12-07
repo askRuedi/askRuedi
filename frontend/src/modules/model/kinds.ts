@@ -94,6 +94,9 @@ const IN_A_NODE = {
   deployment: true,
 }
 
+/** What other modules call an element when they add sections or notes to its details and deletion. */
+export const ELEMENT_SUBJECT = "element"
+
 export const KINDS: KindInfo[] = [
   info("person", "Person", "People", UserIcon, {
     fields: { external: true, group: true },

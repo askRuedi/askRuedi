@@ -255,10 +255,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -425,10 +425,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -595,10 +595,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -937,10 +937,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1107,11 +1107,11 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
                     kind?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1370,10 +1370,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1540,10 +1540,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1885,10 +1885,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -2055,10 +2055,10 @@ export interface paths {
             parameters: {
                 query?: {
                     environment?: string | null;
+                    external?: string | null;
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -2213,12 +2213,405 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: {
+            parameters: {
+                query?: {
+                    element?: string | null;
+                    ids?: string | null;
+                    kind?: components["schemas"]["ViewKind"] | null;
+                    page?: number | null;
+                    q?: string | null;
+                    scope?: string | null;
+                    size?: number | null;
+                    sort?: string | null;
+                };
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ViewCreate"];
+                };
+            };
+            responses: {
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/views/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+            };
+        };
+        /** Update */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ViewUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Delete */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/views/{id}/arrange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arrange */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/views/{id}/catch-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Catch Up */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ViewCatchUp"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/views/{id}/elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Place */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ViewElementsPut"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Remove */
+        delete: {
+            parameters: {
+                query: {
+                    /** @description Element ids, comma-separated */
+                    ids: string | null;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/views/{id}/relationships/{relationship}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attach */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    relationship: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ViewSides"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
         ContainerType: "web_app" | "mobile_app" | "desktop_app" | "command_line_app" | "api" | "service" | "worker" | "serverless_function" | "ai_agent" | "ai_function" | "database" | "message_broker" | "object_store" | "cache";
+        /** @enum {string} */
+        Decision: "accept" | "dismiss";
         DeploymentEnvironment: {
             id: string;
             workspace: string;
@@ -2371,6 +2764,15 @@ export interface components {
             /** Format: int32 */
             size: number;
         };
+        PageView: {
+            items: components["schemas"]["View"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
         PageWorkspace: {
             items: components["schemas"]["Workspace"][];
             /** Format: int64 */
@@ -2379,6 +2781,11 @@ export interface components {
             page: number;
             /** Format: int32 */
             size: number;
+        };
+        Pending: {
+            add?: string[];
+            remove?: string[];
+            conflicts?: string[];
         };
         Relationship: {
             id: string;
@@ -2409,6 +2816,103 @@ export interface components {
             workspace?: string | null;
             createdAt?: string | null;
             updatedAt?: string | null;
+        };
+        /** @enum {string} */
+        Side: "top" | "right" | "bottom" | "left";
+        View: {
+            id: string;
+            workspace: string;
+            kind: components["schemas"]["ViewKind"];
+            scope: string | null;
+            name: string;
+            description: string | null;
+            createdAt: string;
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        ViewCatchUp: {
+            add?: components["schemas"]["Decision"];
+            remove?: components["schemas"]["Decision"];
+            /** @enum {string|null} */
+            conflicts?: "accept" | null;
+        };
+        ViewCreate: {
+            kind: components["schemas"]["ViewKind"];
+            scope?: string | null;
+            name: string;
+            description?: string | null;
+        };
+        ViewDetail: {
+            id: string;
+            workspace: string;
+            kind: components["schemas"]["ViewKind"];
+            scope: string | null;
+            name: string;
+            description: string | null;
+            createdAt: string;
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            cardWidth: number;
+            /** Format: int32 */
+            cardHeight: number;
+            elements: components["schemas"]["ViewElement"][];
+            lines: components["schemas"]["ViewLine"][];
+            pending: components["schemas"]["Pending"];
+        };
+        ViewElement: {
+            element: string;
+            /** Format: int32 */
+            x: number;
+            /** Format: int32 */
+            y: number;
+        };
+        ViewElementEntry: {
+            element: string;
+            /** Format: int32 */
+            x?: number | null;
+            /** Format: int32 */
+            y?: number | null;
+        };
+        ViewElementsPut: {
+            elements: components["schemas"]["ViewElementEntry"][];
+            move?: boolean;
+        };
+        /** @enum {string} */
+        ViewKind: "system_landscape" | "system_context" | "container" | "component";
+        ViewLine: {
+            id: string;
+            source: string;
+            target: string;
+            relationships: string[];
+            derived: boolean;
+            sourceSide?: components["schemas"]["Side"] | null;
+            targetSide?: components["schemas"]["Side"] | null;
+        };
+        ViewSides: {
+            sourceSide?: components["schemas"]["Side"];
+            targetSide?: components["schemas"]["Side"];
+        };
+        ViewUpdate: {
+            name?: string | null;
+            description?: string | null;
+            /** Format: int32 */
+            version: number;
+            id?: string | null;
+            workspace?: string | null;
+            kind?: components["schemas"]["ViewKind"] | null;
+            scope?: string | null;
+            createdAt?: string | null;
+            updatedAt?: string | null;
+            /** Format: int32 */
+            cardWidth?: number | null;
+            /** Format: int32 */
+            cardHeight?: number | null;
+            elements?: components["schemas"]["ViewElement"][] | null;
+            lines?: components["schemas"]["ViewLine"][] | null;
+            pending?: components["schemas"]["Pending"] | null;
         };
         Workspace: {
             id: string;

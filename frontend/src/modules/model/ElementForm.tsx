@@ -1,27 +1,47 @@
 import { useMemo, useState, type ReactNode } from "react"
 
 import { api } from "@/api/client"
-import {
-  type ContainerType,
-  type Element,
-  type Model,
-} from "@/api/types"
+import { type ContainerType, type Element, type Model } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  chosenGroup,
-  groupChoices,
-  labelsOf,
-  parentChoices,
-} from "./choices"
-import { whatGoesWith } from "./deletion"
+import { DeletionNotes } from "@/shell/DeletionNotes"
+import { chosenGroup, groupChoices, labelsOf, parentChoices } from "./choices"
+import { goingWith, whatGoesWith } from "./deletion"
 import { DetailsForm } from "./DetailsForm"
-import { CONTAINER_TYPES, kindInfo, newTitleOf, type KindInfo } from "./kinds"
+import {
+  CONTAINER_TYPES,
+  ELEMENT_SUBJECT,
+  elementIcon,
+  kindInfo,
+  newTitleOf,
+  type KindInfo,
+} from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
+import { paletteRowOf } from "./c4Colour"
+import { PaletteTile } from "./PaletteTile"
 
+/** What a form for a new element starts from, before its own values are put over it. */
+const NEW_ELEMENT: Element = {
+  id: "",
+  workspace: "",
+  kind: "person",
+  name: "",
+  description: null,
+  technology: null,
+  containerType: null,
+  external: null,
+  parent: null,
+  group: null,
+  environment: null,
+  instances: null,
+  instanceOf: null,
+  createdAt: "",
+  updatedAt: "",
+  version: 0,
+}
 const NO_PROBLEM: FormProblem<Element> = { fields: {} }
 const FIELDS = [
   "name",
@@ -50,6 +70,7 @@ export function ElementForm({
   onCreated,
   onDeleted,
   onCancel,
+  deletable = true,
   children,
 }: {
   workspace: string
@@ -66,6 +87,8 @@ export function ElementForm({
   onCreated: (element: Element) => void
   onDeleted: () => void
   onCancel: () => void
+  /** Whether the form offers Delete. A host that does not let elements go here turns it off. */
+  deletable?: boolean
   /** Shown below the form's own fields: relationships, and what other modules know. */
   children?: ReactNode
 }) {
@@ -196,6 +219,15 @@ export function ElementForm({
     }
   }
 
+  // The icon's tile is in the colours the element has, or will have once saved as it stands.
+  const Icon = elementIcon(info.kind, containerType || null)
+  const paletteRow = paletteRowOf(model, {
+    ...(base ?? NEW_ELEMENT),
+    kind: info.kind,
+    external: info.fields.external ? external : null,
+    parent: parent || null,
+  })
+
   const edited =
     <T,>(set: (value: T) => void) =>
     (value: T) => {
@@ -205,6 +237,7 @@ export function ElementForm({
 
   return (
     <DetailsForm
+      icon={Icon ? <PaletteTile row={paletteRow} icon={Icon} /> : undefined}
       title={base ? info.singular : newTitleOf(info, external)}
       what={what}
       problem={problem}
@@ -215,19 +248,27 @@ export function ElementForm({
       onReload={reload}
       onCancel={onCancel}
       deletion={
-        base && {
-          title: `Delete ${what} "${base.name}"?`,
-          body: (
-            <>
-              It is removed from this workspace's model.{" "}
-              {whatGoesWith(model, base.id)} This cannot be undone.
-            </>
-          ),
-          pending: remove.isPending,
-          error: remove.error?.message,
-          onOpen: () => remove.reset(),
-          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
-        }
+        base && deletable
+          ? {
+              title: `Delete ${what} "${base.name}"?`,
+              body: (
+                <>
+                  It is removed from this workspace's model.{" "}
+                  {whatGoesWith(model, base.id)}{" "}
+                  <DeletionNotes
+                    workspace={workspace}
+                    subject={ELEMENT_SUBJECT}
+                    subjectIds={[...goingWith(model, base.id)]}
+                  />{" "}
+                  This cannot be undone.
+                </>
+              ),
+              pending: remove.isPending,
+              error: remove.error?.message,
+              onOpen: () => remove.reset(),
+              onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+            }
+          : undefined
       }
       after={children}
     >

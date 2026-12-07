@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
+import { PALETTE } from "./c4Colour"
 import { ModelTree } from "./ModelTree"
 import { bookshop, group, grouped } from "./testModel"
 import { buildTree } from "./tree"
@@ -62,6 +63,21 @@ describe("the model tree", () => {
     expect(html).toContain(`href="/?element=${basket.id}"`)
   })
 
+  it("puts a row's icon on a small tile filled in the element's colours", () => {
+    const html = render()
+    /** The link of the row with this name. */
+    const row = (name: string) =>
+      html.match(new RegExp(`<a[^>]*>(?:(?!</a>).)*?>${name}</span>`, "s"))![0]
+    expect(row("Shopper")).toContain(PALETTE.externalPerson.className)
+    expect(row("Support")).toContain(PALETTE.person.className)
+    expect(row("Online Store")).toContain(PALETTE.softwareSystem.className)
+    expect(row("Web App")).toContain(PALETTE.container.className)
+    expect(row("Basket")).toContain(PALETTE.component.className)
+    expect(row("Payment Provider")).toContain(
+      PALETTE.externalSoftwareSystem.className
+    )
+  })
+
   it("marks external people", () => {
     const html = render()
     expect(html).toMatch(/Shopper<\/span>.*?>ext</s)
@@ -93,7 +109,9 @@ describe("the model tree", () => {
 
   it("shows the workspace's groups first, by name, with a + only on the section", () => {
     const bank = group("Big Bank")
-    const html = render({ sections: buildTree(grouped(model, bank, store), "") })
+    const html = render({
+      sections: buildTree(grouped(model, bank, store), ""),
+    })
     expect(html.indexOf(">Groups<")).toBeLessThan(html.indexOf(">People<"))
     expect(html).toContain(`href="/?group=${bank.id}"`)
     expect(html).toContain('aria-label="Add group"')

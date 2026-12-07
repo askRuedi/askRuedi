@@ -43,6 +43,50 @@ describe("the model as a tree", () => {
     expect(people.nodes[1].external).toBeFalsy()
   })
 
+  it("gives an element's row its palette row: its C4 type, and whether it is external", () => {
+    const [, people, systems, external] = buildTree(model, "")
+    expect(people.nodes.map((n) => [n.label, n.paletteRow])).toEqual([
+      ["Shopper", "externalPerson"],
+      ["Support", "person"],
+    ])
+    expect(systems.nodes[0].paletteRow).toBe("softwareSystem")
+    expect(systems.nodes[0].children[0]).toMatchObject({
+      label: "Web App",
+      paletteRow: "container",
+    })
+    expect(systems.nodes[0].children[0].children[0]).toMatchObject({
+      label: "Basket",
+      paletteRow: "component",
+    })
+    expect(external.nodes[0]).toMatchObject({
+      label: "Payment Provider",
+      paletteRow: "externalSoftwareSystem",
+    })
+  })
+
+  it("gives groups, environments and everything deployed no palette row", () => {
+    const deployed = deployedBookshop()
+    const [groups, , , , deployment] = buildTree(
+      grouped(deployed.model, group("Big Bank"), deployed.support),
+      ""
+    )
+    expect(groups.nodes[0].paletteRow).toBeUndefined()
+    const [live] = deployment.nodes
+    expect(live.type).toBe("environment")
+    expect(live.paletteRow).toBeUndefined()
+    const aws = live.children[0]
+    expect(aws).toMatchObject({ label: "AWS", paletteRow: null })
+    const everything: unknown[] = []
+    const walk = (nodes: typeof deployment.nodes) =>
+      nodes.forEach((n) => {
+        if (n.type === "element") everything.push(n.paletteRow)
+        walk(n.children)
+      })
+    walk(live.children)
+    // Nodes, the load balancer and the instance of the Web App.
+    expect(everything).toEqual([null, null, null, null])
+  })
+
   it("keeps a match and its ancestors when filtering", () => {
     const [, people, systems, external] = buildTree(model, "bask")
     expect(people.nodes).toEqual([])

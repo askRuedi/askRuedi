@@ -4,6 +4,8 @@ import type { Element, Kind, Model } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { internalFirst, kindInfo } from "./kinds"
+import { paletteRowOf } from "./c4Colour"
+import { PaletteTile } from "./PaletteTile"
 
 /** The groups of cards, named as the tree names its sections. */
 const SECTIONS: { title: string; kind: Kind; keep: (e: Element) => boolean }[] =
@@ -62,14 +64,16 @@ export function Overview({
                         element.id === selectedId ? "true" : undefined
                       }
                       className={cn(
-                        "flex h-full min-h-24 flex-col gap-2 rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-foreground/30",
-                        element.external === true && "border-dashed",
+                        "relative flex h-full min-h-24 flex-col gap-2 overflow-hidden rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-foreground/30",
                         element.id === selectedId &&
-                          "border-solid border-primary ring-2 ring-primary/20 hover:border-primary"
+                          "border-foreground ring-2 ring-foreground/20 hover:border-foreground"
                       )}
                     >
                       <div className="flex items-start gap-2">
-                        <info.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <PaletteTile
+                          row={paletteRowOf(model!, element)}
+                          icon={info.icon}
+                        />
                         <span className="min-w-0 font-medium break-words">
                           {element.name}
                         </span>
@@ -80,11 +84,7 @@ export function Overview({
                         </p>
                       ) : null}
                       <Badge
-                        variant={
-                          !element.external
-                            ? "secondary"
-                            : "outline"
-                        }
+                        variant={!element.external ? "secondary" : "outline"}
                         className="mt-auto"
                       >
                         {element.external ? "external" : "internal"}
