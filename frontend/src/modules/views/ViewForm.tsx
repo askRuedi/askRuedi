@@ -154,7 +154,7 @@ export function ViewForm({
   const [description, setDescription] = useState(view?.description ?? "")
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [saved, setSaved] = useState(false)
-  const { create, update, remove, refresh } = useViewMutations(workspace)
+  const { create, update, remove, reloaded } = useViewMutations(workspace)
 
   const kind = base?.kind ?? defaults?.kind ?? "system_landscape"
   const scopeName = model.elements.find((e) => e.id === scope)?.name
@@ -168,8 +168,10 @@ export function ViewForm({
   }
 
   const reload = async () => {
-    fill(problem.stale?.current ?? (await api.views(workspace).get(base!.id)))
-    void refresh()
+    const record =
+      problem.stale?.current ?? (await api.views(workspace).get(base!.id))
+    fill(record)
+    void reloaded(record)
   }
 
   const submit = () => {

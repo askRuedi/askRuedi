@@ -41,6 +41,19 @@ function keep(client: QueryClient, workspace: string, view: ViewDetail) {
 }
 
 /**
+ * A view as it is now, learned without changing it (a form's Reload): the open view and the
+ * list both show it, so no pane disagrees with the form.
+ */
+export function viewReloaded(
+  client: QueryClient,
+  workspace: string,
+  view: ViewDetail
+) {
+  keep(client, workspace, view)
+  return client.invalidateQueries({ queryKey: listKey(workspace) })
+}
+
+/**
  * Everything that changes a view. A call that answers with the view writes it into the cache;
  * creating, renaming and deleting also reload the list.
  */
@@ -50,12 +63,10 @@ export function useViewMutations(workspace: string) {
   const refreshList = () =>
     client.invalidateQueries({ queryKey: listKey(workspace) })
   const answers = (view: ViewDetail) => keep(client, workspace, view)
-  const answersAndList = (view: ViewDetail) => {
-    keep(client, workspace, view)
-    return refreshList()
-  }
+  const answersAndList = (view: ViewDetail) =>
+    viewReloaded(client, workspace, view)
   return {
-    refresh: refreshList,
+    reloaded: answersAndList,
     create: useMutation({
       mutationFn: (body: ViewCreate) => views.create(body),
       onSuccess: answersAndList,
