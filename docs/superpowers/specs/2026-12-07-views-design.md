@@ -23,8 +23,9 @@ The decisions that shape the rest:
   Model's own services and rules; Model never changes a view.
 - **Which lines a view shows is never stored.** They follow from the model. A view stores
   where its cards are and, once set by hand, which side of a card a line attaches to.
-- **Colour means one thing everywhere.** People are green, internal software blue, external
-  software amber: on the canvas, in the tree, on the cards.
+- **Colour follows C4-PlantUML.** An element's colour follows from its C4 type and from
+  whether it is external, with C4-PlantUML's palette taken over 1:1: the same on the
+  canvas, in the tree and on the cards.
 - **The work is built in four stages.** Each leaves a working application with passing tests.
 
 ## Why
@@ -46,8 +47,8 @@ StructSmith's blur, where every edit to the model happens inside some diagram.
    without leaving the view.
 5. Everything a person can do in Views, an agent can do over MCP, and both over REST.
 6. Model's screen is unchanged except for colour and one new section in the inspector.
-7. A person can tell at a glance, anywhere in the app, whether something is a person,
-   internal software or external software.
+7. A person can tell at a glance, anywhere in the app, whether something is a person, a
+   software system, a container or a component, and whether it is external.
 8. The tests run on SQLite, MySQL and PostgreSQL.
 
 ## Non-goals
@@ -366,7 +367,7 @@ selected on the canvas. `?new=<kind>&scope=<id>` starts a new view.
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│ ▣ Person ▢ External person ▣ Internal software ▢ External software  [ Add element ] [ Arrange ] │
+│ ■ Person ■ Container ■ External Software System  [ Add element ] [ Arrange ] │
 │ 1 container fits this view and is not on it: Audit Log  [Add] [Dismiss] │
 │                                                                    │
 │              ┌──────────────┐                                      │
@@ -386,8 +387,11 @@ selected on the canvas. `?new=<kind>&scope=<id>` starts a new view.
 Looking and arranging:
 
 - Pan, zoom and fit; a dotted background, zoom buttons and a minimap, as in StructSmith.
-- A card shows the element's icon, name, technology, the start of its description, its kind
-  and whether it is internal or external. All cards are the same size.
+- A card shows the element's icon, name, technology, the start of its description and its
+  kind, with "external" after the kind for something external. It is filled in its
+  element's colours. All cards are the same size.
+- The legend above the canvas lists only the kinds of element that are on the view, each
+  with a swatch in its colours (see Colour).
 - Dragging a card moves it; the new place is saved when it is dropped. Several cards can be
   selected and moved together. Dragging a frame by its header moves everything in it.
 - **Add element** opens a picker of the elements that may be on this view and are not.
@@ -447,44 +451,65 @@ Model's middle pane keeps its cards.
 
 ### Colour
 
-Three tones, as tokens in `frontend/src/index.css`, each with a light and a dark value:
+Ruedi takes over C4-PlantUML's colours 1:1, from `C4_Context.puml`, `C4_Container.puml`,
+`C4_Component.puml` and `C4.puml`. Coarser elements are darker.
 
-| Tone | Means | Value |
-| --- | --- | --- |
-| Green | A person | The brand green, `--primary` |
-| Blue | Internal software | StructSmith's internal blue, about `oklch(0.49 0.18 258)` |
-| Amber | External software | StructSmith's external amber, about `oklch(0.53 0.15 70)` |
+| Element | Fill | Border | Text |
+| --- | --- | --- | --- |
+| Person | `#08427B` | `#073B6F` | white |
+| Software System | `#1168BD` | `#3C7FC0` | white |
+| Container | `#438DD5` | `#3C7FC0` | white |
+| Component | `#85BBF0` | `#78A8D8` | black |
+| External Person | `#686868` | `#8A8A8A` | white |
+| External Software System | `#999999` | `#8A8A8A` | white |
+| External Container | `#B3B3B3` | `#A6A6A6` | white |
+| External Component | `#CCCCCC` | `#BFBFBF` | black |
 
-- A person is green, internal or external. An external person has a dashed border and says
-  "external".
-- A software system is blue or amber by its `external`.
-- A container or component takes the tone of its software system.
-- Deployment elements stay neutral until deployment views are designed.
-- One function in the Model module gives an element's tone. Everything that colours an
-  element asks it.
+A boundary has a dashed `#444444` border, no background and a `#444444` label. A line and
+its label are `#666666`.
 
-Where the tones show:
+The rule:
 
-- **Canvas cards,** after StructSmith's: a stripe down the left edge and the icon tile in
-  the tone, a faint tint of it as background and border; external software with a dashed
-  border.
-- **Frames:** a faint tint of the framed element's tone.
-- **The legend** at the top of the canvas. It has four entries, because colour and border
-  say two different things: Person (green), External person (green, dashed), Internal
-  software (blue), External software (amber, dashed).
-- **Model:** the icons in the tree, the icon and edge of the cards in the middle pane, and
-  the icon at the head of the element form.
+- An element's colour follows from its type and from whether it is external: one of the
+  eight rows.
+- A person or a software system is external by its own `external`. A container or a
+  component is external when its software system is.
+- Wherever an element is shown in colour, it is a shape filled with its fill colour, with
+  its border and text colour. Nothing else marks it as external: no dashed border, no
+  second colour. The card says "external" in words, next to its kind.
+- Deployment elements stay in the UI's neutral colours until deployment views are designed.
+- The colours are the same in light and dark mode. Only the boundary and the line take the
+  UI's light neutral on the dark canvas, so that they can be seen.
+- One function in the Model module gives an element's palette row. Everything that colours
+  an element asks it.
 
-Selection is never one of the three tones. A selected card, frame or line is marked with a
-strong neutral outline; lines connected to the selected card are drawn stronger. Buttons and
-the focus ring stay green.
+The colours are tokens in `frontend/src/index.css`. There is one base colour, `--c4-base`,
+the Software System blue; the other three blues are CSS functions of it, and the external
+greys, the boundary and the line are fixed. Changing the base gives a diagram in another
+colour. `design/DESIGN.md` has the functions and how they were measured.
 
-`design/DESIGN.md` gains the tones and the rule, and drops "everything else is grey".
+Where the colours show:
+
+- **Canvas cards:** the whole card is filled, with its border and text colour.
+- **Frames:** C4's boundary, dashed, with nothing behind the cards.
+- **The legend** at the top of the canvas: one entry for each kind of element on the open
+  view, in the order Person, Software System, Container, Component, External Person,
+  External Software System, External Container, External Component. Each is a filled
+  swatch in its colours.
+- **The minimap:** each card in its fill and border colour.
+- **Model:** a small filled tile under the icon in the tree, on the cards in the middle
+  pane and at the head of the element form.
+
+Selection is a neutral outline in the foreground colour. A selected card, frame or line is
+marked with it; lines connected to the selected card are drawn stronger. Green is the
+brand's colour only: buttons and the focus ring.
+
+`design/DESIGN.md` has the palette, the rule and how the palette is built.
 
 ### Frontend layout
 
 `frontend/src/modules/views/` and one line in `frontend/src/shell/modules.ts`. Views imports
-from the Model module what it shows (forms, icons, kinds, the tone function, the model
+from the Model module what it shows (forms, icons, kinds, the colour function, the model
 query); Model imports nothing from Views. The canvas uses `@xyflow/react`, as StructSmith
 does. Its card, frame and line components are written for Ruedi after StructSmith's, which
 is MIT-licensed; StructSmith's canvas code is not copied, because it is built around views
@@ -495,12 +520,12 @@ that own their relationships.
 1. **Views on the server.** Tables and migrations; the rules; smart add; lines; the notice;
    arranging; stored sides; what a model delete takes with it; REST; MCP; the guide.
 2. **The canvas, to look at and arrange.** The Views module in the app: list, new-view form,
-   canvas with cards, frames and lines, the tones on the canvas, dragging, Add element,
+   canvas with cards, frames and lines, the colours on the canvas, dragging, Add element,
    Remove, Arrange, the notice, the view's own form.
 3. **Working on the model from a view.** Connecting, reattaching, deleting a line, Model's
    forms in the right pane, the menus.
 4. **Bridges and colour everywhere.** The Views section in Model, zooming in, search, the
-   tones in Model, `DESIGN.md`, the documents, the end-to-end test.
+   colours in Model, `DESIGN.md`, the documents, the end-to-end test.
 
 After each stage the backend tests pass on SQLite and the frontend's tests and build pass.
 After the last, the backend tests also pass on MySQL and PostgreSQL.
@@ -519,7 +544,7 @@ After the last, the backend tests also pass on MySQL and PostgreSQL.
 - **Deleting:** elements, scopes, relationships and workspaces, on all three databases.
 - **MCP:** every tool; create through REST and read through MCP and the reverse; the same
   error codes as REST.
-- **Frontend:** component tests for the list, the forms, the notice and the tone function;
+- **Frontend:** component tests for the list, the forms, the notice and the colour function;
   tests for turning a view's answer into cards, frames and lines.
 - **End to end:** in the browser, create a container diagram, move a card, reload and find
   it where it was put, draw a relationship and confirm it through REST and MCP.
@@ -529,7 +554,7 @@ Product code is written test-first.
 ### Documents
 
 `CLAUDE.md`'s line that only Model is in scope, the README and the frontend README are
-brought up to date. `design/DESIGN.md` gains the tones.
+brought up to date. `design/DESIGN.md` gains the palette and the rule.
 
 ## Calls made for you to check
 
@@ -561,10 +586,12 @@ Claude decided these. Any can change before the plan is written.
 11. **Arrange asks first,** for the same reason.
 12. **Elements are added by hand through a picker,** not by dragging from a tree: the left
     pane of Views lists views, not the model.
-13. **External software is amber;** blue and amber are StructSmith's values. An external
-    person stays green with a dashed border.
-14. **Containers and components take their software system's tone.**
-15. **Selection is a neutral outline,** because green now means "person".
+13. **The colours are C4-PlantUML's, 1:1,** with one base colour and the other blues as
+    functions of it. External elements are grey at every level.
+14. **A container or component is external when its software system is,** and takes the
+    external row of its own kind.
+15. **Selection is a neutral outline,** so that it is never mistaken for an element's
+    colour.
 16. **Zooming in** from a card to its container or component view is included.
 17. **Frames nest on a component view:** the container's frame inside its software system's.
 18. **All cards are one size.**
@@ -576,6 +603,12 @@ Claude decided these. Any can change before the plan is written.
     move, which makes Model depend on views, or to take the card off silently.
 22. **React Flow is `@xyflow/react` 13,** the current release. StructSmith uses 12.
 23. **The work is on the branch `views`,** cut from `master` on 2026-12-07.
+24. **The first colour scheme was replaced** by the product owner's decision of 2026-12-07.
+    It used colour for two things at once: green meant "a person", while blue and amber
+    meant internal and external, for software only. So a colour never meant one thing, an
+    external person had no place, and a dashed border and a legend with terms of Ruedi's
+    own were added on top. Colour now follows C4's type and "external" together, as
+    C4-PlantUML draws them.
 
 ## Left to the builder
 
@@ -589,8 +622,8 @@ Claude decided these. Any can change before the plan is written.
 - The exact text of `view_get`, provided it is one compact line per thing.
 - How Model's forms are told to keep the open view in their links.
 - How frames are computed and nested from card positions.
-- The exact dark-mode values of the tones, and the canvas's own neutral tokens (background,
-  dots, lines), within the palette above.
+- The canvas's own neutral tokens (background, dots), and the light neutral the boundary
+  and the line take in dark mode.
 - Default names for new views, for example "Online Store: containers".
 - When positions are sent while dragging several cards, provided nothing is lost on a quick
   second drag.

@@ -88,8 +88,9 @@ system context, container diagram and component diagram. Deployment views are no
   are and which side of a card a line attaches to.
 - **In the app.** Views is the second entry in the rail, next to Model. Model's inspector
   has a Views section for each element, and a software system's or a container's card can
-  zoom in to the view one level deeper. A person is green, internal software blue and
-  external software amber, everywhere.
+  zoom in to the view one level deeper. Elements take C4-PlantUML's colours, everywhere:
+  the colour follows from the C4 type and from whether the element is external, and a
+  legend on each view lists the kinds on it.
 - **For agents.** The same is possible over MCP with `view_list`, `view_get`, `view_create`,
   `view_update`, `view_delete`, `view_add_elements`, `view_remove_elements`,
   `view_move_elements`, `view_arrange`, `view_catch_up` and `view_set_attachment`.

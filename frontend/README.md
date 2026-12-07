@@ -39,8 +39,11 @@ Model knows nothing about it; it uses Model's forms, icons, kinds and queries.
   selected line has a grip at each end to move it to another side of the same card.
   Right-click on a card or line opens its menu: Open in Model, Connect, Copy reference,
   Remove from view, Delete relationship.
-- **Colour.** Green is a person, blue internal software, amber external software. The
-  tones are tokens in `src/index.css`; selection is never one of them.
+- **Colour.** Elements take C4-PlantUML's palette: their C4 type and whether they are
+  external give one of eight rows. The colours are the `--c4-*` tokens in `src/index.css`,
+  with one base colour, `--c4-base`, that the other blues are computed from;
+  `src/modules/model/c4Colour.ts` gives an element its row. Selection is a neutral
+  outline, never one of the palette's colours.
 - **MCP.** An agent does the same with the `view_*` tools: `view_list`, `view_get`,
   `view_create`, `view_update`, `view_delete`, `view_add_elements`, `view_remove_elements`,
   `view_move_elements`, `view_arrange`, `view_catch_up` and `view_set_attachment`.
