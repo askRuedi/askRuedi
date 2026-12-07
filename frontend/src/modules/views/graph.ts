@@ -9,6 +9,7 @@ import type {
   ViewLine,
 } from "@/api/types"
 import { type Tone, toneOf } from "../model/tone"
+import type { FrameNodeData } from "./FrameNode"
 
 /** What a card on the canvas shows. */
 export type CardNodeData = {
@@ -19,6 +20,10 @@ export type CardNodeData = {
   width: number
   height: number
 }
+
+/** A node on the canvas: a card, or a frame around cards. */
+export type CanvasNode =
+  Node<CardNodeData, "card"> | Node<FrameNodeData, "frame">
 
 /** What a line on the canvas shows. */
 export type LineEdgeData = {
