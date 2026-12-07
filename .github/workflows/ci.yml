@@ -28,16 +28,23 @@ jobs:
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # Backend tests on SQLite; Quinoa builds the frontend with its own Node.
-      - run: ./gradlew :backend:build
+      # A tag v1.2.3 builds version 1.2.3.
+      - env:
+          RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: ./gradlew :backend:build ${RELEASE:+-Prelease=${RELEASE#v}}
       # The same Node as quarkus.quinoa.package-manager-install.node-version.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.18.0
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Frontend unit tests
+      - name: Frontend lint and unit tests
         working-directory: frontend
-        run: npm ci && npm test
+        run: npm ci && npm run lint && npm test
+      # Against the application built above, in the runner's Chrome.
+      - name: Browser tests
+        working-directory: frontend
+        run: npx playwright test --trace off
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quarkus-app

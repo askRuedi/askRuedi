@@ -6,7 +6,8 @@ plugins {
 }
 
 group = "com.askruedi"
-version = "0.1.0-SNAPSHOT"
+// A release build names its version: ./gradlew :backend:build -Prelease=1.2.3
+version = providers.gradleProperty("release").getOrElse("0.1.0-SNAPSHOT")
 
 repositories { mavenCentral() }
 
