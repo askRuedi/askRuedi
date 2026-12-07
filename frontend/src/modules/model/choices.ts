@@ -29,7 +29,10 @@ export function labelsOf(model: Model): Map<string, string> {
       const environment = element.environment
         ? environments.get(element.environment)
         : undefined
-      text = environment && !parent ? `${environment} / ${element.name}` : element.name
+      text =
+        environment && !parent
+          ? `${environment} / ${element.name}`
+          : element.name
     }
     labels.set(element.id, text)
     return text
@@ -39,7 +42,7 @@ export function labelsOf(model: Model): Map<string, string> {
 }
 
 /** Everything inside an element: it cannot be moved into any of that. */
-function descendantsOf(model: Model, id: string): Set<string> {
+export function descendantsOf(model: Model, id: string): Set<string> {
   const children = new Map<string, string[]>()
   for (const e of model.elements) {
     if (!e.parent) continue
@@ -88,15 +91,19 @@ export function groupChoices(model: Model, parent: string): Group[] {
  * The group a form shows as chosen: `group` while it is still one of the parent's groups,
  * otherwise none (it was deleted, or belongs to another parent).
  */
-export function chosenGroup(model: Model, parent: string, group: string): string {
+export function chosenGroup(
+  model: Model,
+  parent: string,
+  group: string
+): string {
   return groupChoices(model, parent).some((g) => g.id === group) ? group : ""
 }
 
 /** What an element sits inside, from its parent up. Stops at a cycle, which the rules forbid. */
-function ancestorsOf(model: Model, id: string): Set<string> {
+export function ancestorsOf(model: Model, id: string): Set<string> {
   const byId = new Map(model.elements.map((e) => [e.id, e]))
   const above = new Set<string>()
-  for (let at = byId.get(id)?.parent; at && at !== id && !above.has(at); ) {
+  for (let at = byId.get(id)?.parent; at && at !== id && !above.has(at);) {
     above.add(at)
     at = byId.get(at)?.parent ?? null
   }
@@ -125,6 +132,10 @@ export function targetChoices(model: Model, source: string): Element[] {
 }
 
 /** The target to keep when the source changes: the chosen one if the new source can point at it. */
-export function keptTarget(model: Model, source: string, target: string): string {
+export function keptTarget(
+  model: Model,
+  source: string,
+  target: string
+): string {
   return targetChoices(model, source).some((e) => e.id === target) ? target : ""
 }

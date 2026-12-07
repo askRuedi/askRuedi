@@ -35,16 +35,11 @@ export function goingWith(model: Model, elementId: string): Set<string> {
   return going
 }
 
-/**
- * Whether deleting a row of the tree takes away what the details pane has open: the thing
- * itself, or what a new one was to start in or from.
- */
-export function closesSelection(
+/** Every id that goes when a row of the tree is deleted: elements, groups, environments and relationships alike. */
+export function goneWith(
   model: Model,
-  deleting: { type: "element" | "group" | "environment"; id: string },
-  selection: Selection
-): boolean {
-  // Every id that goes: elements, groups, environments and relationships alike.
+  deleting: { type: "element" | "group" | "environment"; id: string }
+): Set<string> {
   const gone = new Set<string>([deleting.id])
   if (deleting.type !== "group") {
     const elements =
@@ -54,11 +49,25 @@ export function closesSelection(
             .filter((e) => e.environment === deleting.id)
             .map((e) => e.id)
     for (const id of elements) gone.add(id)
-    for (const g of model.groups) if (g.parent && gone.has(g.parent)) gone.add(g.id)
+    for (const g of model.groups)
+      if (g.parent && gone.has(g.parent)) gone.add(g.id)
     for (const r of model.relationships) {
       if (gone.has(r.source) || gone.has(r.target)) gone.add(r.id)
     }
   }
+  return gone
+}
+
+/**
+ * Whether deleting a row of the tree takes away what the details pane has open: the thing
+ * itself, or what a new one was to start in or from.
+ */
+export function closesSelection(
+  model: Model,
+  deleting: { type: "element" | "group" | "environment"; id: string },
+  selection: Selection
+): boolean {
+  const gone = goneWith(model, deleting)
   switch (selection.type) {
     case "element":
       return gone.has(selection.element.id)

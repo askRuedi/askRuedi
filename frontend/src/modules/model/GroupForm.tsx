@@ -5,6 +5,7 @@ import { api } from "@/api/client"
 import type { Group, Model } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Input } from "@/components/ui/input"
+import { leaving } from "@/app/unsaved"
 import { DetailsForm } from "./DetailsForm"
 import { kindInfo, labelOf } from "./kinds"
 import { useSelectionHref } from "./links"
@@ -79,7 +80,7 @@ export function GroupForm({
     } else {
       create.mutate(
         { name, parent: parentId },
-        { onSuccess: onCreated, onError }
+        { onSuccess: leaving(onCreated), onError }
       )
     }
   }
@@ -90,6 +91,7 @@ export function GroupForm({
       what="group"
       problem={problem}
       existing={Boolean(base)}
+      unsaved={name !== (base?.name ?? "")}
       canSave={
         (!base || name !== base.name) && !update.isPending && !create.isPending
       }
@@ -107,7 +109,8 @@ export function GroupForm({
           pending: remove.isPending,
           error: remove.error?.message,
           onOpen: () => remove.reset(),
-          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+          onConfirm: () =>
+            remove.mutate(base, { onSuccess: leaving(onDeleted) }),
         }
       }
       after={

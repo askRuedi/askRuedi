@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { internalFirst, kindInfo } from "./kinds"
 import { paletteRowOf } from "./c4Colour"
 import { PaletteTile } from "./PaletteTile"
+import { scopeHref } from "./useModel"
 
 /** The groups of cards, named as the tree names its sections. */
 const SECTIONS: { title: string; kind: Kind; keep: (e: Element) => boolean }[] =
@@ -27,7 +28,7 @@ const SECTIONS: { title: string; kind: Kind; keep: (e: Element) => boolean }[] =
  * The middle pane: people, internal systems and external systems as cards. People are
  * internal before external. It stores nothing. What is inside a system is in the tree.
  */
-export function Overview({
+export function Landing({
   model,
   loading,
   selectedId,
@@ -59,7 +60,7 @@ export function Overview({
                 {internalFirst(elements).map((element) => (
                   <li key={element.id}>
                     <Link
-                      to={`?element=${element.id}`}
+                      to={scopeHref(element.id)}
                       aria-current={
                         element.id === selectedId ? "true" : undefined
                       }

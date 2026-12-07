@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react"
 
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { GeneralError, StaleNotice, type FormProblem } from "@/app/form"
+import { useUnsaved } from "@/app/unsaved"
 import { Button } from "@/components/ui/button"
 
 /**
@@ -15,6 +16,7 @@ export function DetailsForm({
   problem,
   existing,
   canSave,
+  unsaved = false,
   saved,
   onSubmit,
   onReload,
@@ -35,6 +37,8 @@ export function DetailsForm({
   /** The form edits something that exists; otherwise it creates. */
   existing: boolean
   canSave: boolean
+  /** The form holds changes worth asking about before they are left behind. */
+  unsaved?: boolean
   saved: boolean
   onSubmit: () => void
   onReload: () => void
@@ -57,6 +61,7 @@ export function DetailsForm({
   after?: ReactNode
 }) {
   const [confirming, setConfirming] = useState(false)
+  useUnsaved(unsaved)
   const submit = (event: FormEvent) => {
     event.preventDefault()
     onSubmit()

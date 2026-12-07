@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
 import { PALETTE } from "./c4Colour"
-import { Overview } from "./Overview"
+import { Landing } from "./Landing"
 import { bookshop } from "./testModel"
 
 describe("the overview", () => {
@@ -11,7 +11,7 @@ describe("the overview", () => {
     const { model } = bookshop()
     const html = renderToString(
       <MemoryRouter>
-        <Overview model={model} loading={false} selectedId={null} />
+        <Landing model={model} loading={false} selectedId={null} />
       </MemoryRouter>
     )
     const headings = [...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(
@@ -36,7 +36,7 @@ describe("the overview", () => {
   const render = (selectedId: string | null, model = bookshop().model) =>
     renderToString(
       <MemoryRouter>
-        <Overview model={model} loading={false} selectedId={selectedId} />
+        <Landing model={model} loading={false} selectedId={selectedId} />
       </MemoryRouter>
     )
 

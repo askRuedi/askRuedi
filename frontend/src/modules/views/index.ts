@@ -3,6 +3,7 @@ import { WaypointsIcon } from "lucide-react"
 import type { RuediModule } from "@/shell/module"
 import { viewsDeletionNote } from "./DeletionNote"
 import { ViewsDetails, ViewsList, ViewsMain } from "./panes"
+import { scopeSections } from "./ScopeViews"
 import { searchViews } from "./search"
 import { viewsSection } from "./ViewsSection"
 
@@ -14,7 +15,7 @@ export const viewsModule: RuediModule = {
   List: ViewsList,
   Main: ViewsMain,
   Details: ViewsDetails,
-  detailSections: [viewsSection],
+  detailSections: [viewsSection, ...scopeSections],
   deletionNotes: [viewsDeletionNote],
   search: searchViews,
 }

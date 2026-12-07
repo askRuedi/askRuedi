@@ -1,4 +1,4 @@
-import { sectionsFor } from "./module"
+import { sectionsFor, type SectionPlace } from "./module"
 import { useModules } from "./ModulesContext"
 
 /**
@@ -31,5 +31,32 @@ export function DetailSections({
         </section>
       ))}
     </div>
+  )
+}
+
+/**
+ * What the other modules add to one thing in a place other than its details: the figures of
+ * its overview, the actions of its heading, a note under a move. One after the other, without
+ * headings; nothing with no contributing module.
+ */
+export function Contributed({
+  workspace,
+  subject,
+  subjectId,
+  place,
+}: {
+  workspace: string
+  subject: string
+  subjectId: string
+  place: SectionPlace
+}) {
+  return sectionsFor(useModules(), subject, place).map(
+    ({ module, section }) => (
+      <section.Section
+        key={`${module.id}:${section.title}`}
+        workspace={workspace}
+        subjectId={subjectId}
+      />
+    )
   )
 }

@@ -2,12 +2,12 @@ import type {
   ContainerType,
   DeploymentEnvironment,
   Element,
-  Group,
   Kind,
   Model,
 } from "@/api/types"
-import { GROUP_PARENT_KINDS, KINDS, type KindInfo } from "./kinds"
+import { GROUP_PARENT_KINDS, KINDS, labelOf } from "./kinds"
 import { type PaletteRow, paletteRowOf } from "./c4Colour"
+import { scopeHref } from "./useModel"
 
 /** Something that can be created from a row or a section; `to` is the address that starts it. */
 export type AddOption = { label: string; to: string }
@@ -17,14 +17,14 @@ export type TreeNode = {
   key: string
   type: "element" | "group" | "environment"
   id: string
+  /** Where the row leads: an element becomes the scope, a group or environment is selected. */
+  to: string
   label: string
   kind?: Kind
   /** A container that is one of the usual things has an icon of its own. */
   containerType?: ContainerType | null
   /** A few muted words after the name, such as the technology. */
   hint?: string
-  /** A person outside the organisation; external systems have a section of their own. */
-  external?: boolean
   /**
    * The palette row of an element row, null for a deployment element. Groups and
    * environments have none.
@@ -50,9 +50,26 @@ function hintOf(element: Element): string | undefined {
   return [element.technology, many].filter(Boolean).join(" ") || undefined
 }
 
+const childKinds = (element: Element) =>
+  KINDS.filter((k) => k.parentKinds.includes(element.kind))
+
+/** What can be added inside an element: each kind it can hold, and a group where it can have groups. */
+export function addsOf(element: Element): AddOption[] {
+  const scope = `&parent=${element.id}`
+  return [
+    ...childKinds(element).map((k) => ({
+      label: k.singular,
+      to: `?new=${k.kind}${scope}`,
+    })),
+    ...(GROUP_PARENT_KINDS.includes(element.kind)
+      ? [{ label: "Group", to: `?new=group${scope}` }]
+      : []),
+  ]
+}
+
 /**
- * The model as the explorer shows it: sections of top-level elements, each with what is
- * inside it, groups as rows that hold their members, and the deployment by environment.
+ * The model as the explorer shows it: the groups by name, sections of top-level elements,
+ * each with what is inside it, and the deployment by environment.
  * With a filter, a row stays if its name or hint contains the filter or
  * something inside it stays.
  */
@@ -65,77 +82,20 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
     if (siblings) siblings.push(element)
     else inside.set(element.parent, [element])
   }
-  const groupsOf = (parent: string | null) =>
-    model.groups.filter((group) => group.parent === parent)
-
-  /**
-   * The elements inside a system or container as rows: each group of that parent with its
-   * members inside it, then the ungrouped ones. `scope` is the address part that puts a new
-   * element where these are; `kinds` is what can be added there.
-   */
-  const listed = (
-    elements: Element[],
-    groups: Group[],
-    section: string,
-    kinds: KindInfo[],
-    scope: string
-  ): TreeNode[] => {
-    const known = new Set(groups.map((group) => group.id))
-    const rows: TreeNode[] = []
-    for (const group of groups) {
-      const members = elements.filter((e) => e.group === group.id)
-      rows.push({
-        key: `group:${group.id}@${section}`,
-        type: "group",
-        id: group.id,
-        label: group.name,
-        adds: kinds.map((k) => ({
-          label: k.singular,
-          to: `?new=${k.kind}${scope}&group=${group.id}`,
-        })),
-        children: members.map((e) => node(e, section)),
-      })
-    }
-    for (const element of elements) {
-      if (!element.group || !known.has(element.group)) {
-        rows.push(node(element, section))
-      }
-    }
-    return rows
-  }
-
   const node = (element: Element, section: string): TreeNode => {
-    const kinds = KINDS.filter((k) => k.parentKinds.includes(element.kind))
-    const scope = `&parent=${element.id}`
     return {
       key: `element:${element.id}`,
       type: "element",
       id: element.id,
+      to: scopeHref(element.id),
       label: element.name,
       kind: element.kind,
       containerType: element.containerType,
       hint: hintOf(element),
       paletteRow: paletteRowOf(model, element),
-      external:
-        element.kind === "person" && element.external === true
-          ? true
-          : undefined,
-      adds: [
-        ...kinds.map((k) => ({
-          label: k.singular,
-          to: `?new=${k.kind}${scope}`,
-        })),
-        ...(GROUP_PARENT_KINDS.includes(element.kind)
-          ? [{ label: "Group", to: `?new=group${scope}` }]
-          : []),
-      ],
-      children: listed(
-        inside.get(element.id) ?? [],
-        groupsOf(element.id),
-        section,
-        kinds,
-        scope
-      ),
+      adds: addsOf(element),
+      // A group is a label on these, not a level between them and their parent.
+      children: (inside.get(element.id) ?? []).map((e) => node(e, section)),
     }
   }
 
@@ -143,6 +103,7 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
     key: `environment:${environment.id}`,
     type: "environment",
     id: environment.id,
+    to: `?environment=${environment.id}`,
     label: environment.name,
     adds: [
       {
@@ -179,16 +140,22 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
     )
 
   /**
-   * The groups of the workspace, each once and by name only: a group is a named boundary
-   * around people and software systems, not something they sit inside. Who is in one is
-   * set on the person or system.
+   * Every group, each once and by name: a group is a named boundary around elements, not
+   * something they sit inside, so it is no level of the tree. The workspace's groups come
+   * first; a group of a system's or container's children says whose it is. Who is in a
+   * group is set on the member.
    */
-  const workspaceGroups = prune(
-    groupsOf(null).map((group) => ({
+  const groups = prune(
+    [
+      ...model.groups.filter((group) => group.parent === null),
+      ...model.groups.filter((group) => group.parent !== null),
+    ].map((group) => ({
       key: `group:${group.id}`,
       type: "group" as const,
       id: group.id,
+      to: `?group=${group.id}`,
       label: group.name,
+      hint: group.parent ? labelOf(model, group.parent) : undefined,
       adds: [],
       children: [],
     }))
@@ -199,7 +166,7 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
       id: "groups",
       title: "Groups",
       adds: [{ label: "Group", to: "?new=group" }],
-      nodes: workspaceGroups,
+      nodes: groups,
     },
     {
       id: "people",
@@ -231,4 +198,24 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
       nodes: prune(model.deploymentEnvironments.map(environmentNode)),
     },
   ]
+}
+
+/** The keys of the rows above the row with this `<type>:<id>`, outermost first; null when it is not in the tree. */
+export function pathToRow(
+  sections: TreeSection[],
+  target: string
+): string[] | null {
+  const within = (nodes: TreeNode[]): string[] | null => {
+    for (const node of nodes) {
+      if (`${node.type}:${node.id}` === target) return []
+      const below = within(node.children)
+      if (below) return [node.key, ...below]
+    }
+    return null
+  }
+  for (const section of sections) {
+    const path = within(section.nodes)
+    if (path) return path
+  }
+  return null
 }

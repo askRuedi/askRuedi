@@ -101,6 +101,22 @@ async function addInside(page: Page, tree: Locator, row: string, what: string) {
   ).toBeVisible()
 }
 
+/** Opens one of the form's searchable lists of elements. */
+async function openPicker(details: Locator, field: string) {
+  await details.getByRole("combobox", { name: new RegExp(`^${field}`) }).click()
+}
+
+/** Chooses an element, by its full path, in one of the form's searchable lists. */
+async function choose(
+  page: Page,
+  details: Locator,
+  field: string,
+  label: string
+) {
+  await openPicker(details, field)
+  await page.getByRole("option", { name: label, exact: true }).click()
+}
+
 async function save(page: Page, details: Locator) {
   await details.getByRole("button", { name: "Save" }).click()
   await expect(page).toHaveURL(/[?&](element|relationship|group|environment)=/)
@@ -124,9 +140,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await details.getByLabel("Name").fill("Shopper")
   await details.getByRole("checkbox", { name: "External" }).click()
   await save(page, details)
-  await expect(tree.getByRole("link", { name: /^Shopper/ })).toContainText(
-    "ext"
-  )
+  await expect(tree.getByRole("link", { name: /^Shopper/ })).toBeVisible()
 
   // A section's + goes straight to the form of its own kind.
   await tree
@@ -159,9 +173,12 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await details.getByLabel("Group").selectOption({ label: "Storefront" })
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
-  await tree.getByRole("button", { name: "Fold Storefront" }).click()
-  await expect(tree.getByRole("link", { name: /^Web App/ })).toBeHidden()
-  await tree.getByRole("button", { name: "Unfold Storefront" }).click()
+  // The group is listed once, among the groups, and is no level of the tree: the
+  // container still sits directly in its system.
+  await expect(tree.getByRole("link", { name: /^Storefront/ })).toHaveCount(1)
+  await expect(
+    tree.getByRole("button", { name: /^(Fold|Unfold) Storefront/ })
+  ).toHaveCount(0)
   await tree.getByRole("link", { name: /^Storefront/ }).click()
   await expect(details.getByRole("link", { name: "Web App" })).toBeVisible()
 
@@ -177,10 +194,10 @@ test("a model is built in the app and read back through REST and MCP", async ({
   // A relationship from the person to the container, started from the person.
   await tree.getByRole("link", { name: /^Shopper/ }).click()
   await details.getByRole("link", { name: "Add relationship" }).click()
-  await expect(details.getByLabel("Source")).toHaveValue(/.+/)
-  await details
-    .getByLabel("Target")
-    .selectOption({ label: "Online Store / Web App" })
+  await expect(
+    details.getByRole("combobox", { name: /^Source/ })
+  ).toContainText("Shopper")
+  await choose(page, details, "Target", "Online Store / Web App")
   await details.getByLabel("Description").fill("Buys books")
   await details.getByLabel("Technology").fill("HTTPS")
   await save(page, details)
@@ -195,11 +212,14 @@ test("a model is built in the app and read back through REST and MCP", async ({
 
   // The container's own system is not offered as a target; the server would refuse it.
   await details.getByRole("link", { name: "Add relationship" }).click()
-  const target = details.getByLabel("Target")
-  await expect(target.locator("option", { hasText: "Shopper" })).toHaveCount(1)
+  await openPicker(details, "Target")
   await expect(
-    target.locator("option", { hasText: /^Online Store$/ })
+    page.getByRole("option", { name: "Shopper", exact: true })
+  ).toHaveCount(1)
+  await expect(
+    page.getByRole("option", { name: "Online Store", exact: true })
   ).toHaveCount(0)
+  await page.keyboard.press("Escape")
   await details.getByRole("button", { name: "Cancel" }).click()
 
   // Deployment: an environment, nested nodes, an instance of the container and a load balancer.
@@ -235,12 +255,13 @@ test("a model is built in the app and read back through REST and MCP", async ({
 
   // The load balancer forwards to the instance. Only what it may point at is offered.
   await details.getByRole("link", { name: "Add relationship" }).click()
+  await openPicker(details, "Target")
   await expect(
-    details.getByLabel("Target").getByRole("option", { name: "Shopper" })
+    page.getByRole("option", { name: "Shopper", exact: true })
   ).toHaveCount(0)
-  await details
-    .getByLabel("Target")
-    .selectOption({ label: "Live / AWS / EKS / Web App" })
+  await page
+    .getByRole("option", { name: "Live / AWS / EKS / Web App", exact: true })
+    .click()
   await details.getByLabel("Description").fill("Forwards requests to")
   await save(page, details)
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { bookshop, deployedBookshop, group } from "./testModel"
-import { selectionOf } from "./useModel"
+import { inspectedOf, scopeHref, scopeOf, selectionOf } from "./useModel"
 
 const { model, store, web, buys } = bookshop()
 const at = (search: string) => selectionOf(model, new URLSearchParams(search))
@@ -105,5 +105,64 @@ describe("the selection in the address", () => {
       external: true,
     })
     expect(at("new=nonsense")).toEqual({ type: "none" })
+  })
+})
+
+describe("the scope in the address", () => {
+  const { model, shopper, store, web, basket, buys } = bookshop()
+  const scope = (search: string) => {
+    const params = new URLSearchParams(search)
+    return scopeOf(model, params, selectionOf(model, params))
+  }
+  const inElement = (element: unknown) => ({ type: "element", element })
+
+  it("is the whole model without parameters", () => {
+    expect(scope("")).toEqual({ type: "root" })
+  })
+
+  it("is the element the address names, whatever is selected in it", () => {
+    expect(scope(`scope=${store.id}`)).toEqual(inElement(store))
+    expect(scope(`scope=${store.id}&element=${web.id}`)).toEqual(
+      inElement(store)
+    )
+    expect(scope(`scope=${store.id}&relationship=${buys.id}`)).toEqual(
+      inElement(store)
+    )
+  })
+
+  it("says when the element it names is gone", () => {
+    expect(scope("scope=deleted-id")).toEqual({ type: "missing" })
+  })
+
+  it("follows a selection that comes without one: an element is shown where it sits", () => {
+    // As a link from Views or the search arrives.
+    expect(scope(`element=${web.id}`)).toEqual(inElement(store))
+    expect(scope(`element=${basket.id}`)).toEqual(inElement(web))
+    expect(scope(`element=${shopper.id}`)).toEqual(inElement(shopper))
+    expect(scope(`relationship=${buys.id}`)).toEqual(inElement(shopper))
+    expect(scope(`new=container&parent=${store.id}`)).toEqual(inElement(store))
+    expect(scope(`new=relationship&source=${web.id}`)).toEqual(inElement(web))
+    expect(scope("new=person")).toEqual({ type: "root" })
+  })
+
+  it("is what the details show until something else is selected", () => {
+    const params = new URLSearchParams(`scope=${store.id}`)
+    const none = selectionOf(model, params)
+    expect(inspectedOf(none, scopeOf(model, params, none))).toEqual(
+      inElement(store)
+    )
+    const picked = selectionOf(model, new URLSearchParams(`element=${web.id}`))
+    expect(inspectedOf(picked, inElement(store) as never)).toEqual(
+      inElement(web)
+    )
+    expect(inspectedOf(none, { type: "root" })).toEqual({ type: "none" })
+  })
+
+  it("is written with its tab and what is selected; without a scope there is no tab", () => {
+    expect(scopeHref(store.id)).toBe(`?scope=${store.id}`)
+    expect(scopeHref(store.id, "relationships", { relationship: "r1" })).toBe(
+      `?scope=${store.id}&tab=relationships&relationship=r1`
+    )
+    expect(scopeHref(null, "overview")).toBe("?")
   })
 })
