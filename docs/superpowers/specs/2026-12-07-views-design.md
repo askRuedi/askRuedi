@@ -366,7 +366,7 @@ selected on the canvas. `?new=<kind>&scope=<id>` starts a new view.
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│ ● Person  ● Internal  ◌ External          [ Add element ] [ Arrange ] │
+│ ▣ Person ▢ External person ▣ Internal software ▢ External software  [ Add element ] [ Arrange ] │
 │ 1 container fits this view and is not on it: Audit Log  [Add] [Dismiss] │
 │                                                                    │
 │              ┌──────────────┐                                      │
@@ -469,7 +469,9 @@ Where the tones show:
   the tone, a faint tint of it as background and border; external software with a dashed
   border.
 - **Frames:** a faint tint of the framed element's tone.
-- **The legend** at the top of the canvas.
+- **The legend** at the top of the canvas. It has four entries, because colour and border
+  say two different things: Person (green), External person (green, dashed), Internal
+  software (blue), External software (amber, dashed).
 - **Model:** the icons in the tree, the icon and edge of the cards in the middle pane, and
   the icon at the head of the element form.
 
