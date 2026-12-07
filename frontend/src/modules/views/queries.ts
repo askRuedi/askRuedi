@@ -19,13 +19,36 @@ const listKey = (workspace: string) => [...viewsKey(workspace), "list"] as const
 const detailKey = (workspace: string, id: string) =>
   [...viewsKey(workspace), "view", id] as const
 
+/**
+ * What the panes read of the views. Always stale, whatever the app's default: the model is
+ * followed only while Views is shown, so a view shown again must be read again.
+ */
+const VIEW_READ = { staleTime: 0, retry: false } as const
+
+/** The workspace's views, without their contents. */
+export const listQuery = (workspace: string) => ({
+  ...VIEW_READ,
+  queryKey: listKey(workspace),
+  queryFn: () => api.views(workspace).listAll(),
+})
+
+/** The views that show an element or are scoped to it, kept under the list's key. */
+export const viewsOfQuery = (workspace: string, element: string) => ({
+  ...VIEW_READ,
+  queryKey: [...listKey(workspace), { element }],
+  queryFn: () => api.views(workspace).listAll({ element, sort: "name,asc" }),
+})
+
+/** One view in full. */
+export const viewQuery = (workspace: string, id: string) => ({
+  ...VIEW_READ,
+  queryKey: detailKey(workspace, id),
+  queryFn: () => api.views(workspace).get(id),
+})
+
 /** The workspace's views, without their contents. */
 export function useViewList(workspace: string) {
-  return useQuery({
-    queryKey: listKey(workspace),
-    queryFn: () => api.views(workspace).listAll(),
-    retry: false,
-  })
+  return useQuery(listQuery(workspace))
 }
 
 /**
@@ -33,21 +56,12 @@ export function useViewList(workspace: string) {
  * reloads the list reloads this too.
  */
 export function useViewsOf(workspace: string, element: string) {
-  return useQuery({
-    queryKey: [...listKey(workspace), { element }],
-    queryFn: () => api.views(workspace).listAll({ element, sort: "name,asc" }),
-    retry: false,
-  })
+  return useQuery(viewsOfQuery(workspace, element))
 }
 
 /** One view in full; nothing is read while `id` is null. */
 export function useViewData(workspace: string, id: string | null) {
-  return useQuery({
-    queryKey: detailKey(workspace, id ?? ""),
-    queryFn: () => api.views(workspace).get(id!),
-    enabled: id !== null,
-    retry: false,
-  })
+  return useQuery({ ...viewQuery(workspace, id ?? ""), enabled: id !== null })
 }
 
 /**
@@ -74,9 +88,31 @@ export function useFollowModel(workspace: string) {
   }, [client, workspace, dataUpdatedAt])
 }
 
-/** Writes the answer of a call into the cache, so the panes show it without a second read. */
-function keep(client: QueryClient, workspace: string, view: ViewDetail) {
-  client.setQueryData(detailKey(workspace, view.id), view)
+/**
+ * Writes the answer of a call into the cache, so the panes show it without a second read. A
+ * read of the view under way is cancelled first: arriving late, it would put an older view
+ * back. Cancelling is synchronous; the cancelled read keeps nothing it learns.
+ */
+export function keep(client: QueryClient, workspace: string, view: ViewDetail) {
+  const key = detailKey(workspace, view.id)
+  void client.cancelQueries({ queryKey: key, exact: true })
+  client.setQueryData(key, view)
+}
+
+/**
+ * Writes the answer of a call into the cache. When the call changed which elements are on
+ * the view, the list is read again too, and with it the Views of an element in Model.
+ */
+export function answered(
+  client: QueryClient,
+  workspace: string,
+  view: ViewDetail,
+  elementsChanged: boolean
+) {
+  keep(client, workspace, view)
+  return elementsChanged
+    ? client.invalidateQueries({ queryKey: listKey(workspace) })
+    : Promise.resolve()
 }
 
 /**
@@ -88,13 +124,13 @@ export function viewReloaded(
   workspace: string,
   view: ViewDetail
 ) {
-  keep(client, workspace, view)
-  return client.invalidateQueries({ queryKey: listKey(workspace) })
+  return answered(client, workspace, view, true)
 }
 
 /**
  * Everything that changes a view. A call that answers with the view writes it into the cache;
- * creating, renaming and deleting also reload the list.
+ * creating, renaming and deleting reload the list, and so does a call that changes which
+ * elements are on a view (a move alone does not).
  */
 export function useViewMutations(workspace: string) {
   const client = useQueryClient()
@@ -143,12 +179,12 @@ export function useViewMutations(workspace: string) {
         elements: { element: string; x?: number; y?: number }[]
         move?: boolean
       }) => views.place(args.id, { elements: args.elements, move: args.move }),
-      onSuccess: answers,
+      onSuccess: (view, args) => answered(client, workspace, view, !args.move),
     }),
     removeElements: useMutation({
       mutationFn: (args: { id: string; ids: string[] }) =>
         views.removeElements(args.id, args.ids),
-      onSuccess: answers,
+      onSuccess: answersAndList,
     }),
     arrange: useMutation({
       mutationFn: (id: string) => views.arrange(id),
@@ -157,7 +193,7 @@ export function useViewMutations(workspace: string) {
     catchUp: useMutation({
       mutationFn: (args: { id: string; body: CatchUp }) =>
         views.catchUp(args.id, args.body),
-      onSuccess: answers,
+      onSuccess: answersAndList,
     }),
     attach: useMutation({
       mutationFn: (args: {

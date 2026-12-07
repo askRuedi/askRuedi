@@ -1,7 +1,15 @@
 import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it, vi } from "vitest"
 
-import { modelChanged, moveQueue, viewReloaded, viewsKey } from "./queries"
+import {
+  answered,
+  keep,
+  modelChanged,
+  moveQueue,
+  viewQuery,
+  viewReloaded,
+  viewsKey,
+} from "./queries"
 import { containerView } from "./testViews"
 
 describe("reloading a view that was changed elsewhere", () => {
@@ -82,5 +90,60 @@ describe("when the model has news for the views", () => {
     expect(modelChanged(0, 1000)).toBe(false)
     expect(modelChanged(1000, 1000)).toBe(false)
     expect(modelChanged(1000, 0)).toBe(false)
+  })
+})
+
+describe("an answer written into the cache", () => {
+  it("wins over a read of the view that was under way", async () => {
+    const { detail } = containerView()
+    const client = new QueryClient()
+    const key = [...viewsKey("acme"), "view", detail.id]
+    client.setQueryData(key, detail)
+    let answerRead: (view: typeof detail) => void = () => {}
+    const reading = client.fetchQuery({
+      queryKey: key,
+      queryFn: () =>
+        new Promise<typeof detail>((resolve) => {
+          answerRead = resolve
+        }),
+    })
+
+    const newer = { ...detail, name: "Moved" }
+    keep(client, "acme", newer)
+    answerRead(detail)
+    await reading.catch(() => undefined)
+
+    expect(client.getQueryData(key)).toEqual(newer)
+  })
+
+  it("reads the list again when the call changed which elements are on the view", async () => {
+    const { detail, web } = containerView()
+    const client = new QueryClient()
+    const listKey = [...viewsKey("acme"), "list"]
+    const ofKey = [...listKey, { element: web.id }]
+    client.setQueryData(listKey, [detail])
+    client.setQueryData(ofKey, [detail])
+
+    await answered(client, "acme", detail, false)
+    expect(client.getQueryState(ofKey)?.isInvalidated).toBe(false)
+
+    await answered(client, "acme", detail, true)
+    expect(client.getQueryState(listKey)?.isInvalidated).toBe(true)
+    expect(client.getQueryState(ofKey)?.isInvalidated).toBe(true)
+  })
+})
+
+describe("the views as the panes read them", () => {
+  it("are read again when shown again, whatever the app's default", async () => {
+    const { detail } = containerView()
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: 5_000 } },
+    })
+    const read = vi.fn(async () => detail)
+
+    await client.fetchQuery({ ...viewQuery("acme", detail.id), queryFn: read })
+    await client.fetchQuery({ ...viewQuery("acme", detail.id), queryFn: read })
+
+    expect(read).toHaveBeenCalledTimes(2)
   })
 })
