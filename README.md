@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/askruedi/askruedi/actions/workflows/ci.yml"><img src="https://github.com/askruedi/askruedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/askruedi/askruedi"><img src="https://api.scorecard.dev/projects/github.com/askruedi/askruedi/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803D" alt="MIT licence"></a>
 </p>
 
