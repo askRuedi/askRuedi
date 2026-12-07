@@ -92,6 +92,13 @@ async function addInside(page: Page, tree: Locator, row: string, what: string) {
   expect(Math.abs(after.x - anchor.x)).toBeLessThan(250)
   await expect(trigger).toBeVisible()
   await item.click()
+  // The empty form must be there before the caller types: the last element's form is
+  // still shown for a moment.
+  await expect(
+    page
+      .getByRole("complementary", { name: "Details" })
+      .getByRole("heading", { name: /^New / })
+  ).toBeVisible()
 }
 
 async function save(page: Page, details: Locator) {
@@ -115,7 +122,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   // A person and a software system, from the + of their sections.
   await tree.getByRole("link", { name: "Add person", exact: true }).click()
   await details.getByLabel("Name").fill("Shopper")
-  await details.getByRole("radio", { name: "External" }).click()
+  await details.getByRole("checkbox", { name: "External" }).click()
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^Shopper/ })).toContainText(
     "ext"

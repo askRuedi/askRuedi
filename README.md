@@ -1,16 +1,27 @@
-# askRuedi
+<p align="center">
+  <img src="design/mark.svg" alt="" width="96">
+</p>
 
-askRuedi (askruedi.com) is an open-source, AI-native software and enterprise architecture tool.
-It manages C4 models, per workspace, through a web app, a REST API and an MCP server for AI
-agents: people, software systems, containers and components, the relationships between
-them, named groups, and the deployment of the software per environment.
+<h1 align="center">askRuedi</h1>
+
+<p align="center">
+  <a href="https://github.com/askruedi/askruedi/actions/workflows/ci.yml"><img src="https://github.com/askruedi/askruedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/askruedi/askruedi"><img src="https://api.scorecard.dev/projects/github.com/askruedi/askruedi/badge" alt="OpenSSF Scorecard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803D" alt="MIT licence"></a>
+</p>
+
+askRuedi ([askruedi.com](https://askruedi.com)) is an open-source, AI-native software and
+enterprise architecture tool. It manages C4 models, per workspace, through a web app, a
+REST API and an MCP server for AI agents: people, software systems, containers and
+components, the relationships between them, named groups, and the deployment of the
+software per environment.
+
+![The Model module: the model tree, an overview and the details of a software system](docs/screenshot.png)
 
 ## Run it
 
 ```shell
-./gradlew :backend:build
-docker build -f backend/src/main/docker/Dockerfile.jvm -t ruedi backend
-docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ruedi
+docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ghcr.io/askruedi/askruedi:edge
 ```
 
 Then open <http://localhost:8080>. With no configuration Ruedi keeps its data in a SQLite
@@ -18,6 +29,19 @@ file on the `ruedi-data` volume.
 
 Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
 it to a network you do not trust.
+
+The image is built for `linux/amd64` and `linux/arm64` and published to the GitHub
+Container Registry by [CI](.github/workflows/ci.yml):
+
+| Tag | What |
+| --- | --- |
+| `edge` | the current `master` branch |
+| `latest` | the latest release |
+| `1.2.3`, `1.2` | a release, from the git tag `v1.2.3` |
+
+Each release also has a signed archive of the application on the
+[releases page](https://github.com/askruedi/askruedi/releases); [SECURITY.md](SECURITY.md#verifying-a-release)
+shows how to verify it.
 
 Without Docker, on Java 25:
 
@@ -92,6 +116,13 @@ backend/scripts/test-databases.sh up       # start MySQL and PostgreSQL for the 
 backend/scripts/test-databases.sh down
 ```
 
+To build the Docker image yourself:
+
+```shell
+./gradlew :backend:build
+docker build -f backend/src/main/docker/Dockerfile.jvm -t ruedi backend
+```
+
 | Directory | Holds |
 | --- | --- |
 | `backend/` | the server: one Gradle project (Kotlin, Quarkus). It builds the frontend through Quinoa and serves it at `/`. |
@@ -106,3 +137,17 @@ resources and MCP tools. Later modules become packages beside it.
 
 Migrations live in `backend/src/main/resources/db/migration/{sqlite,mysql,postgres}`. A
 migration is written once per database, with the same file name in all three folders.
+
+## Contributing
+
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up, the
+rules of the project and what a pull request needs. Everyone taking part is expected to
+follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE)

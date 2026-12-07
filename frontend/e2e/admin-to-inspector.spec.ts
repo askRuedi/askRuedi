@@ -49,7 +49,7 @@ test("a person created in the admin can be edited in the Model module and found 
   await inspector
     .getByLabel("Description")
     .fill("Buys books in the online store")
-  await inspector.getByRole("radio", { name: "External" }).click()
+  await inspector.getByRole("checkbox", { name: "External" }).click()
   await inspector.getByRole("button", { name: "Save" }).click()
   await expect(inspector.getByRole("status")).toHaveText("Saved")
   await expect(
