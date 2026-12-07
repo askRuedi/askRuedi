@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
  * save, the fields, Save with Delete or Cancel, and the question before a delete.
  */
 export function DetailsForm({
+  icon,
   title,
   what,
   problem,
@@ -24,6 +25,8 @@ export function DetailsForm({
   children,
   after,
 }: {
+  /** Shown before the title. */
+  icon?: ReactNode
   /** For example "Container" or "New container". */
   title: string
   /** The thing in running text, for example "container". */
@@ -61,7 +64,8 @@ export function DetailsForm({
   return (
     <>
       <form onSubmit={submit} noValidate className="flex h-full flex-col">
-        <div className="border-b px-4 py-3">
+        <div className="flex items-center gap-2 border-b px-4 py-3">
+          {icon}
           <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {title}
           </h2>

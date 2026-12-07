@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react"
+import { createElement, useMemo, useState, type ReactNode } from "react"
 
 import { api } from "@/api/client"
 import {
@@ -10,6 +10,7 @@ import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { cn } from "@/lib/utils"
 import { DeletionNotes } from "@/shell/DeletionNotes"
 import {
   chosenGroup,
@@ -22,13 +23,34 @@ import { DetailsForm } from "./DetailsForm"
 import {
   CONTAINER_TYPES,
   ELEMENT_SUBJECT,
+  elementIcon,
   kindInfo,
   newTitleOf,
   type KindInfo,
 } from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
+import { TONE, toneOf } from "./tone"
 
+/** What a form for a new element starts from, before its own values are put over it. */
+const NEW_ELEMENT: Element = {
+  id: "",
+  workspace: "",
+  kind: "person",
+  name: "",
+  description: null,
+  technology: null,
+  containerType: null,
+  external: null,
+  parent: null,
+  group: null,
+  environment: null,
+  instances: null,
+  instanceOf: null,
+  createdAt: "",
+  updatedAt: "",
+  version: 0,
+}
 const NO_PROBLEM: FormProblem<Element> = { fields: {} }
 const FIELDS = [
   "name",
@@ -206,6 +228,15 @@ export function ElementForm({
     }
   }
 
+  // The icon's colour is the tone the element has, or will have once saved as it stands.
+  const Icon = elementIcon(info.kind, containerType || null)
+  const tone = toneOf(model, {
+    ...(base ?? NEW_ELEMENT),
+    kind: info.kind,
+    external: info.fields.external ? external : null,
+    parent: parent || null,
+  })
+
   const edited =
     <T,>(set: (value: T) => void) =>
     (value: T) => {
@@ -215,6 +246,13 @@ export function ElementForm({
 
   return (
     <DetailsForm
+      icon={
+        Icon
+          ? createElement(Icon, {
+              className: cn("size-4 shrink-0", TONE[tone].text),
+            })
+          : undefined
+      }
       title={base ? info.singular : newTitleOf(info, external)}
       what={what}
       problem={problem}

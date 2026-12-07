@@ -20,10 +20,31 @@ half the mark's height around the logo. Do not recolour, stretch or re-set it.
 | Green: logo, primary buttons, focus ring | `#15803D`, `oklch(0.527 0.154 150.069)` | the same |
 | Text on green | white | white |
 | Text | black | white |
-| Everything else | the UI's existing neutral greys | the same |
+| Everything else | the UI's existing neutral greys, and the three model tones below | the same |
 
 There is one green. It is the same in light and dark mode and has no tints. White on
-it has a contrast of 5.0:1.
+it has a contrast of 5.0:1. It is also the person tone of the model colours below; in
+dark mode the person tone is a lighter green so that it can be read on a dark canvas.
+The three model tones are the only other colours.
+
+## Model colours
+
+Elements of the model are drawn in one of three tones, so that colour means the same in
+the tree, the cards, the forms and the views.
+
+| Tone | Means | Light | Dark |
+| --- | --- | --- | --- |
+| Green | A person | `--primary`, `#15803D` | `oklch(0.72 0.16 150)` |
+| Blue | Internal software | `oklch(0.49 0.18 258)` | `oklch(0.74 0.145 258)` |
+| Amber | External software | `oklch(0.53 0.15 70)` | `oklch(0.8 0.14 76)` |
+
+- A person is green, whether internal or external. An external person stays green and
+  gets a dashed border.
+- A software system is blue, or amber when it is external.
+- A container or component takes the tone of its software system.
+- Deployment elements stay neutral for now.
+
+Selection is a neutral outline, never one of the three tones.
 
 ## Typography
 
@@ -41,8 +62,11 @@ on the Tailwind scale the UI uses.
 | What | Where |
 | --- | --- |
 | Colours and fonts | The shadcn tokens in `frontend/src/index.css` (`--primary`, `--ring`, `--font-sans`, `--font-mono`) |
+| Model tones | The tokens `--person`, `--internal` and `--external` in `frontend/src/index.css`; the function and class names in `frontend/src/modules/model/tone.ts` |
 | Logo component | `frontend/src/components/Logo.tsx`, used in the top bar and the admin sidebar |
 | Favicon | `frontend/public/favicon.svg`, a copy of `mark.svg` |
 
 Components take their colour from the tokens. Use `bg-primary`, `text-primary` and
 `ring-ring` for green; do not write a green into a component.
+
+For an element's colour, ask `toneOf`; do not decide a colour in a component.

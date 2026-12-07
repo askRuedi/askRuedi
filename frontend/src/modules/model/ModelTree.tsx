@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils"
 import { elementIcon } from "./kinds"
 import type { AddOption, TreeNode, TreeSection } from "./tree"
+import { TONE } from "./tone"
 
 const actionButton = buttonVariants({ variant: "ghost", size: "icon-xs" })
 
@@ -114,7 +115,12 @@ export function ModelTree({
             aria-current={selected ? "true" : undefined}
             className="flex h-full min-w-0 flex-1 items-center gap-2"
           >
-            <Icon className="size-4 shrink-0 text-muted-foreground" />
+            <Icon
+              className={cn(
+                "size-4 shrink-0",
+                node.tone ? TONE[node.tone].text : "text-muted-foreground"
+              )}
+            />
             <span className="min-w-0 truncate">{node.label}</span>
             {node.hint ? (
               <span className="min-w-0 shrink-[2] truncate text-xs font-normal text-muted-foreground">

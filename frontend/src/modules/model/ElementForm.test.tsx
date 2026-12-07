@@ -7,6 +7,7 @@ import type { Element, Model } from "@/api/types"
 import { ElementForm } from "./ElementForm"
 import { kindInfo } from "./kinds"
 import { bookshop, group } from "./testModel"
+import { TONE } from "./tone"
 
 const nothing = () => {}
 
@@ -47,5 +48,53 @@ describe("the group field", () => {
     const fields = labels(html)
     expect(fields.indexOf("Group")).toBe(fields.length - 1)
     expect(fields.indexOf("Group")).toBeGreaterThan(fields.indexOf("External"))
+  })
+})
+
+describe("the icon at the head of the form", () => {
+  const { model, shopper, store, web, payments } = bookshop()
+  /** What comes before the first field: the heading with its icon. */
+  const head = (html: string) => html.slice(0, html.indexOf("<label"))
+
+  it("takes the tone of the element", () => {
+    expect(head(render(model, shopper))).toContain(TONE.person.text)
+    expect(head(render(model, store))).toContain(TONE.internal.text)
+    expect(head(render(model, web))).toContain(TONE.internal.text)
+    expect(head(render(model, payments))).toContain(TONE.external.text)
+  })
+
+  it("takes the tone a new element will have", () => {
+    const start = (
+      info: string,
+      defaults: Parameters<typeof ElementForm>[0]["defaults"]
+    ) =>
+      head(
+        renderToString(
+          <QueryClientProvider client={new QueryClient()}>
+            <MemoryRouter>
+              <ElementForm
+                workspace="acme"
+                model={model}
+                info={kindInfo(info)!}
+                defaults={defaults}
+                onCreated={nothing}
+                onDeleted={nothing}
+                onCancel={nothing}
+              />
+            </MemoryRouter>
+          </QueryClientProvider>
+        )
+      )
+    expect(start("person", undefined)).toContain(TONE.person.text)
+    expect(start("software_system", undefined)).toContain(TONE.internal.text)
+    expect(start("software_system", { external: true })).toContain(
+      TONE.external.text
+    )
+    expect(start("container", { parent: payments.id })).toContain(
+      TONE.external.text
+    )
+    expect(start("container", { parent: store.id })).toContain(
+      TONE.internal.text
+    )
   })
 })

@@ -43,6 +43,53 @@ describe("the model as a tree", () => {
     expect(people.nodes[1].external).toBeFalsy()
   })
 
+  it("gives an element's row its tone: people green, internal software blue, external amber", () => {
+    const [, people, systems, external] = buildTree(model, "")
+    // An external person is still a person: green.
+    expect(people.nodes.map((n) => [n.label, n.tone])).toEqual([
+      ["Shopper", "person"],
+      ["Support", "person"],
+    ])
+    expect(systems.nodes[0].tone).toBe("internal")
+    // A container or component takes the tone of its software system.
+    expect(systems.nodes[0].children[0]).toMatchObject({
+      label: "Web App",
+      tone: "internal",
+    })
+    expect(systems.nodes[0].children[0].children[0]).toMatchObject({
+      label: "Basket",
+      tone: "internal",
+    })
+    expect(external.nodes[0]).toMatchObject({
+      label: "Payment Provider",
+      tone: "external",
+    })
+  })
+
+  it("leaves groups and environments without a tone, and gives everything deployed the neutral one", () => {
+    const deployed = deployedBookshop()
+    const [groups, , , , deployment] = buildTree(
+      grouped(deployed.model, group("Big Bank"), deployed.support),
+      ""
+    )
+    expect(groups.nodes[0].tone).toBeUndefined()
+    const [live] = deployment.nodes
+    expect(live.type).toBe("environment")
+    expect(live.tone).toBeUndefined()
+    const aws = live.children[0]
+    expect(aws).toMatchObject({ label: "AWS", tone: "neutral" })
+    const everything: string[] = []
+    const walk = (nodes: typeof deployment.nodes) =>
+      nodes.forEach((n) => {
+        if (n.type === "element") everything.push(n.tone ?? "none")
+        walk(n.children)
+      })
+    walk(live.children)
+    // Nodes, the load balancer and the instance of the Web App.
+    expect(everything).toHaveLength(4)
+    expect(new Set(everything)).toEqual(new Set(["neutral"]))
+  })
+
   it("keeps a match and its ancestors when filtering", () => {
     const [, people, systems, external] = buildTree(model, "bask")
     expect(people.nodes).toEqual([])
