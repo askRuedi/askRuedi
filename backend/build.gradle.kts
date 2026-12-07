@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.4.20"
+    kotlin("jvm") version "2.5.0"
     kotlin("plugin.allopen") version "2.4.20"
     kotlin("plugin.serialization") version "2.4.20"
     id("io.quarkus") version "4.0.1"
