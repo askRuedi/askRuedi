@@ -14,6 +14,7 @@ import com.askruedi.model.persistence.ModelElementTable
 import com.askruedi.model.persistence.ModelGroupTable
 import com.askruedi.model.persistence.ModelRelationshipTable
 import jakarta.enterprise.context.ApplicationScoped
+import jakarta.enterprise.inject.Instance
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -37,7 +38,11 @@ import java.util.UUID
 
 /** The one place the rules for elements live. REST and MCP both go through it. */
 @ApplicationScoped
-class ElementService(private val db: Db, private val workspaces: WorkspaceService) {
+class ElementService(
+    private val db: Db,
+    private val workspaces: WorkspaceService,
+    private val dependents: Instance<ElementDependents>,
+) {
 
     private val t = ModelElementTable
     private val relationships = ModelRelationshipTable
@@ -233,6 +238,10 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         if (lines > 0) also["relationship"] = lines
         val sets = groups.select(groups.id).where { groups.parentId inList going }.count().toInt()
         if (sets > 0) also["group"] = sets
+        // What other modules lose with them, for example the views scoped to any of them.
+        for (module in dependents) {
+            for ((what, count) in module.goingWith(workspaceId, going)) also.merge(what, count, Int::plus)
+        }
         // Deepest first, so that no database has to cascade through the levels itself.
         for (level in levels.reversed()) t.deleteWhere { t.id inList level }
         t.deleteWhere { (t.id eq id) and (t.workspaceId eq workspaceId) }
