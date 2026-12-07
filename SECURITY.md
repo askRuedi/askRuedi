@@ -8,7 +8,7 @@ askRuedi is in early development. Security fixes go into the latest release and 
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Report it privately through
-GitHub: <https://github.com/askruedi/askruedi/security/advisories/new>.
+GitHub: <https://github.com/askRuedi/askRuedi/security/advisories/new>.
 
 Say what is affected, how to reproduce it and what an attacker could do with it. We aim
 to answer within a week, and we will keep you informed until a fix is released. We
@@ -27,6 +27,6 @@ Each release archive comes with a Sigstore bundle, signed by the release workflo
 ```shell
 cosign verify-blob askruedi-v1.2.3.tar.gz \
   --bundle askruedi-v1.2.3.tar.gz.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/askruedi/askruedi/\.github/workflows/ci\.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github.com/askRuedi/askRuedi/\.github/workflows/ci\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
