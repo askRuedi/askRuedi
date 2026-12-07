@@ -92,6 +92,9 @@ async function addInside(page: Page, tree: Locator, row: string, what: string) {
   expect(Math.abs(after.x - anchor.x)).toBeLessThan(250)
   await expect(trigger).toBeVisible()
   await item.click()
+  // The empty form must be there before the caller types: the last element's form is
+  // still shown for a moment.
+  await expect(page).toHaveURL(/[?&]new=/)
 }
 
 async function save(page: Page, details: Locator) {
