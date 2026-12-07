@@ -94,7 +94,11 @@ async function addInside(page: Page, tree: Locator, row: string, what: string) {
   await item.click()
   // The empty form must be there before the caller types: the last element's form is
   // still shown for a moment.
-  await expect(page).toHaveURL(/[?&]new=/)
+  await expect(
+    page
+      .getByRole("complementary", { name: "Details" })
+      .getByRole("heading", { name: /^New / })
+  ).toBeVisible()
 }
 
 async function save(page: Page, details: Locator) {
