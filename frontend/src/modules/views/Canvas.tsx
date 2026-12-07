@@ -57,7 +57,26 @@ import { removableFromView } from "./ViewDetails"
 
 const nodeTypes = { card: CardNode, frame: FrameNode }
 const edgeTypes = { line: RelationshipLine }
-const FIT = { padding: 48, maxZoom: 1 }
+/** The minimap's size, and the margin React Flow gives it and the zoom buttons. */
+const MINIMAP = { width: 200, height: 150 }
+const PANEL_MARGIN = 15
+/** The zoom buttons' width, with their border. */
+const CONTROLS_WIDTH = 28
+/** Room between the view and the edge of the canvas, or the minimap and the buttons. */
+const ROOM = 32
+/**
+ * A fit keeps the strips the minimap (bottom right) and the zoom buttons (bottom left) lie
+ * on free, so no card is under either once a view is fitted.
+ */
+const FIT = {
+  padding: {
+    top: ROOM,
+    bottom: ROOM,
+    left: PANEL_MARGIN + CONTROLS_WIDTH + ROOM,
+    right: PANEL_MARGIN + MINIMAP.width + ROOM,
+  },
+  maxZoom: 1,
+}
 
 type LineEdge = Edge<LineData, "line">
 
@@ -380,6 +399,7 @@ export function Canvas({
               pannable
               zoomable
               position="bottom-right"
+              style={MINIMAP}
               nodeColor={minimapColor}
             />
           </ReactFlow>

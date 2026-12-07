@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ViewDetail } from "@/api/types"
 import { element } from "../model/testModel"
-import { buildGraph, HANDLE } from "./graph"
+import { buildGraph, HANDLE, sidesBetween } from "./graph"
 import { containerView } from "./testViews"
 
 describe("the graph of a view", () => {
@@ -96,7 +96,7 @@ describe("the graph of a view", () => {
     }
   })
 
-  it("attaches to the stored sides, else from bottom to top", () => {
+  it("attaches to the stored sides, else by where the cards are", () => {
     const { detail, model, r1, r2 } = containerView()
     const sided: ViewDetail = {
       ...detail,
@@ -109,10 +109,84 @@ describe("the graph of a view", () => {
     const stored = edges.find((e) => e.id === r1.id)
     expect(stored?.sourceHandle).toBe("b")
     expect(stored?.targetHandle).toBe("l")
+    // Order Service stands right of Web App in this answer.
     const automatic = edges.find((e) => e.id === r2.id)
-    expect(automatic?.sourceHandle).toBe(HANDLE.bottom)
-    expect(automatic?.targetHandle).toBe(HANDLE.top)
+    expect(automatic?.sourceHandle).toBe(HANDLE.right)
+    expect(automatic?.targetHandle).toBe(HANDLE.left)
     expect(HANDLE).toEqual({ top: "t", right: "r", bottom: "b", left: "l" })
+  })
+})
+
+describe("the sides of a line", () => {
+  const card = (x: number, y: number) => ({
+    id: `${x},${y}`,
+    x,
+    y,
+    width: 240,
+    height: 128,
+  })
+  const from = card(500, 500)
+
+  it("sides follow where the cards are", () => {
+    expect(sidesBetween(from, card(520, 800))).toEqual({
+      sourceSide: "bottom",
+      targetSide: "top",
+    })
+    expect(sidesBetween(from, card(480, 200))).toEqual({
+      sourceSide: "top",
+      targetSide: "bottom",
+    })
+    expect(sidesBetween(from, card(900, 560))).toEqual({
+      sourceSide: "right",
+      targetSide: "left",
+    })
+    expect(sidesBetween(from, card(100, 440))).toEqual({
+      sourceSide: "left",
+      targetSide: "right",
+    })
+    // Exactly diagonal counts as vertical.
+    expect(sidesBetween(from, card(800, 800))).toEqual({
+      sourceSide: "bottom",
+      targetSide: "top",
+    })
+    expect(sidesBetween(from, card(200, 200))).toEqual({
+      sourceSide: "top",
+      targetSide: "bottom",
+    })
+  })
+
+  it("a stored side wins for its own end", () => {
+    const { detail, model, shopper, web, r1 } = containerView()
+    const below: ViewDetail = {
+      ...detail,
+      elements: detail.elements.map((p) =>
+        p.element === shopper.id
+          ? { ...p, x: 0, y: 0 }
+          : p.element === web.id
+            ? { ...p, x: 0, y: 400 }
+            : { ...p, y: 1000 }
+      ),
+      lines: detail.lines.map((l) =>
+        l.id === r1.id ? { ...l, sourceSide: "left" } : l
+      ),
+    }
+    const edge = buildGraph(below, model).edges.find((e) => e.id === r1.id)
+    expect(edge?.sourceHandle).toBe("l")
+    expect(edge?.targetHandle).toBe("t")
+
+    // The other way round: the target's side is stored, Web App stands right of Shopper.
+    const beside: ViewDetail = {
+      ...below,
+      elements: below.elements.map((p) =>
+        p.element === web.id ? { ...p, x: 600, y: 0 } : p
+      ),
+      lines: detail.lines.map((l) =>
+        l.id === r1.id ? { ...l, targetSide: "top" } : l
+      ),
+    }
+    const other = buildGraph(beside, model).edges.find((e) => e.id === r1.id)
+    expect(other?.sourceHandle).toBe("r")
+    expect(other?.targetHandle).toBe("t")
   })
 })
 

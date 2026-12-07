@@ -5,6 +5,7 @@ import com.askruedi.views.domain.Arranger.Companion.CARD_HEIGHT
 import com.askruedi.views.domain.Arranger.Companion.CARD_WIDTH
 import com.askruedi.views.domain.Arranger.Companion.FRAME_HEADER
 import com.askruedi.views.domain.Arranger.Companion.FRAME_PADDING
+import com.askruedi.views.domain.Arranger.Companion.LAYER_GAP
 import com.askruedi.views.domain.Card
 import com.askruedi.views.domain.Placed
 import com.askruedi.views.domain.Point
@@ -134,6 +135,18 @@ class ArrangerTest {
         assertFalse(box("Online Store", twoSystems, both).touches(box("Back Office", twoSystems, both)))
         assertNoOutsiderIn("Back Office", twoSystems, both)
         assertNoOutsiderIn("Online Store", twoSystems, both)
+    }
+
+    @Test
+    fun `there is room for a label between a card and the card it points to`() {
+        val at = arranger.arrange(containerView, containerLines)
+        for ((source, target) in containerLines) {
+            val from = at.getValue(source)
+            val to = at.getValue(target)
+            if (to.y <= from.y) continue
+            val gap = to.y - (from.y + CARD_HEIGHT)
+            assertTrue(gap >= LAYER_GAP, "$source to $target: $gap between them, $at")
+        }
     }
 
     @Test

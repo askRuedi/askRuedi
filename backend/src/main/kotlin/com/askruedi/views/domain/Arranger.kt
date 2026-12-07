@@ -1,12 +1,14 @@
 package com.askruedi.views.domain
 
 import jakarta.enterprise.context.ApplicationScoped
+import org.eclipse.elk.alg.layered.options.LayeredMetaDataProvider
 import org.eclipse.elk.alg.layered.options.LayeredOptions
 import org.eclipse.elk.core.RecursiveGraphLayoutEngine
 import org.eclipse.elk.core.data.LayoutMetaDataService
 import org.eclipse.elk.core.math.ElkPadding
 import org.eclipse.elk.core.options.CoreOptions
 import org.eclipse.elk.core.options.Direction
+import org.eclipse.elk.core.options.EdgeLabelPlacement
 import org.eclipse.elk.core.options.HierarchyHandling
 import org.eclipse.elk.core.util.BasicProgressMonitor
 import org.eclipse.elk.graph.ElkNode
@@ -39,14 +41,19 @@ class Arranger {
             var parent = root
             for (frame in card.frames) {
                 parent = frameNodes.getOrPut(frame) {
-                    ElkGraphUtil.createNode(parent).also { configure(it, ElkPadding(framePadding)) }
+                    ElkGraphUtil.createNode(parent).also { configure(it, framePadding()) }
                 }
             }
             cardNodes[card.id] = ElkGraphUtil.createNode(parent).apply { setDimensions(CARD_WIDTH.toDouble(), CARD_HEIGHT.toDouble()) }
         }
         for ((source, target) in lines) {
             if (source == target) continue
-            ElkGraphUtil.createSimpleEdge(cardNodes[source] ?: continue, cardNodes[target] ?: continue)
+            val edge = ElkGraphUtil.createSimpleEdge(cardNodes[source] ?: continue, cardNodes[target] ?: continue)
+            // The app draws a label at the middle of every line; ELK keeps room for it there.
+            ElkGraphUtil.createLabel(edge).apply {
+                setDimensions(LABEL_WIDTH.toDouble(), LABEL_HEIGHT.toDouble())
+                setProperty(CoreOptions.EDGE_LABELS_PLACEMENT, EdgeLabelPlacement.CENTER)
+            }
         }
         Elk.layout(root)
 
@@ -149,13 +156,13 @@ class Arranger {
         node.setProperty(LayeredOptions.HIERARCHY_HANDLING, HierarchyHandling.INCLUDE_CHILDREN)
         node.setProperty(LayeredOptions.RANDOM_SEED, 1)
         node.setProperty(LayeredOptions.SPACING_NODE_NODE, GAP.toDouble())
-        node.setProperty(LayeredOptions.SPACING_NODE_NODE_BETWEEN_LAYERS, GAP.toDouble())
+        node.setProperty(LayeredOptions.SPACING_NODE_NODE_BETWEEN_LAYERS, LAYER_GAP.toDouble())
         node.setProperty(LayeredOptions.SPACING_COMPONENT_COMPONENT, GAP.toDouble())
         node.setProperty(LayeredOptions.PADDING, padding)
     }
 
-    /** Room around the cards of a frame, with its header on top. */
-    private val framePadding = ElkPadding(
+    /** Room around the cards of a frame, with its header on top; a new one for every frame, since ELK may change it. */
+    private fun framePadding() = ElkPadding(
         (FRAME_PADDING + FRAME_HEADER).toDouble(), FRAME_PADDING.toDouble(), FRAME_PADDING.toDouble(), FRAME_PADDING.toDouble(),
     )
 
@@ -165,6 +172,13 @@ class Arranger {
         const val FRAME_PADDING = 28
         const val FRAME_HEADER = 36
         const val GAP = 48
+
+        /** The room a line's label takes, at most: the app draws it no wider, in two lines. */
+        const val LABEL_WIDTH = 170
+        const val LABEL_HEIGHT = 44
+
+        /** The least room between one layer of cards and the next, so that a label fits between them. */
+        const val LAYER_GAP = 96
     }
 }
 
@@ -172,10 +186,11 @@ class Arranger {
 private object Elk {
     init {
         // ELK finds its algorithms through the service loader; register layered by hand in case
-        // the class loader it searches cannot see it.
+        // the class loader it searches cannot see it. LayeredMetaDataProvider is the provider ELK's
+        // own service file names: it registers layered's options and the algorithm itself.
         val service = LayoutMetaDataService.getInstance()
         if (service.getAlgorithmData(LayeredOptions.ALGORITHM_ID) == null) {
-            service.registerLayoutMetaDataProviders(LayeredOptions())
+            service.registerLayoutMetaDataProviders(LayeredMetaDataProvider())
         }
     }
 

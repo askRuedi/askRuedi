@@ -186,9 +186,10 @@
 .react-flow__minimap-node {
     opacity: 0.55;
 }
-/* Frames lie under the lines, the lines under the cards; labels above lines, below cards. */
+/* Frames lie under the lines, the lines under the cards; labels above them all, so none is
+   hidden by a frame's header or cut off by a card. */
 .react-flow__edgelabel-renderer {
-    z-index: 15;
+    z-index: 30;
 }
 /* The points a line attaches to and is drawn from: shown on the card under the pointer, and
    on every card while a line or an end of one is being dragged. */
