@@ -48,6 +48,12 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("com.mysql:mysql-connector-j")
 
+    // Arranges the cards of a view (Eclipse Layout Kernel, EPL-2.0; see THIRD-PARTY-NOTICES.md).
+    implementation("org.eclipse.elk:org.eclipse.elk.core:0.12.2")
+    implementation("org.eclipse.elk:org.eclipse.elk.alg.layered:0.12.2")
+    // The layered algorithm needs Xtend's runtime library (EPL-2.0), which its published POM leaves out.
+    implementation("org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.45.0")
+
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
     testImplementation("io.quarkiverse.mcp:quarkus-mcp-server-test:3.0.0.Alpha1")
