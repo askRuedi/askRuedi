@@ -1,0 +1,153 @@
+import { Link } from "react-router-dom"
+import {
+  ArrowLeftRightIcon,
+  LayoutListIcon,
+  PlusIcon,
+  type LucideIcon,
+} from "lucide-react"
+
+import type { Model } from "@/api/types"
+import { buttonVariants } from "@/components/ui/button"
+import { ElementTable } from "./ElementTable"
+import { RelationshipTable } from "./RelationshipTable"
+import { allRelationships, staticElements } from "./scope"
+import { Add } from "./ScopeWorkspace"
+import {
+  inventoryHref,
+  scopeHref,
+  type Inventory,
+  type Selection,
+} from "./useModel"
+
+/** The lists across the workspace, in the order the explorer offers them. */
+export const INVENTORIES: {
+  id: Inventory
+  title: string
+  about: string
+  icon: LucideIcon
+}[] = [
+  {
+    id: "elements",
+    title: "All elements",
+    icon: LayoutListIcon,
+    about:
+      "Every person, software system, container and component in this workspace.",
+  },
+  {
+    id: "relationships",
+    title: "All relationships",
+    icon: ArrowLeftRightIcon,
+    about: "Every relationship in this workspace's model, each once.",
+  },
+]
+
+/** What "Add element" offers: each kind of the static model, a software system as the tree names it. */
+const KINDS_TO_ADD: { label: string; selected: Record<string, string> }[] = [
+  { label: "person", selected: { new: "person" } },
+  { label: "internal system", selected: { new: "software_system" } },
+  {
+    label: "external system",
+    selected: { new: "software_system", external: "true" },
+  },
+  { label: "container", selected: { new: "container" } },
+  { label: "component", selected: { new: "component" } },
+]
+const ADDS = KINDS_TO_ADD.map(({ label, selected }) => ({
+  label,
+  to: inventoryHref("elements", selected),
+}))
+
+/**
+ * The middle pane for a list across the workspace: every element, or every relationship.
+ * It is no scope, so it has no tabs. What is picked is edited in the details pane and the
+ * list stays; opening a row leads to that element's own scope.
+ */
+export function InventoryWorkspace({
+  workspace,
+  model,
+  inventory,
+  selection,
+}: {
+  workspace: string
+  model: Model
+  inventory: Inventory
+  selection: Selection
+}) {
+  const { title, about } = INVENTORIES.find((i) => i.id === inventory)!
+  // Kept apart by workspace: a filter names elements of one.
+  const stateKey = `ruedi:${workspace}:all-${inventory}`
+  return (
+    <div className="flex h-full flex-col">
+      <header className="shrink-0 px-6 pt-4">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link to={scopeHref(null)} className="hover:text-foreground">
+                Model
+              </Link>
+            </li>
+            <li className="flex items-center gap-2" aria-current="page">
+              <span aria-hidden>/</span>
+              {title}
+            </li>
+          </ol>
+        </nav>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{title}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{about}</p>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+        {inventory === "elements" ? (
+          <ElementTable
+            inventory
+            stateKey={stateKey}
+            model={model}
+            elements={staticElements(model)}
+            what="elements"
+            selectedId={
+              selection.type === "element" ? selection.element.id : null
+            }
+            inspectHref={(e) => inventoryHref("elements", { element: e.id })}
+            openHref={(e) => scopeHref(e.id)}
+            action={<Add adds={ADDS} label="Add element" />}
+            empty={
+              <div className="grid justify-items-start gap-3 py-6 text-sm text-muted-foreground">
+                <p>This workspace has no elements yet.</p>
+                <Add adds={ADDS} label="Add element" />
+              </div>
+            }
+          />
+        ) : (
+          <RelationshipTable
+            ends
+            stateKey={stateKey}
+            model={model}
+            rows={allRelationships(model)}
+            selectedId={
+              selection.type === "relationship"
+                ? selection.relationship.id
+                : null
+            }
+            inspectHref={(r) =>
+              inventoryHref("relationships", { relationship: r.id })
+            }
+            action={
+              <Link
+                to={inventoryHref("relationships", { new: "relationship" })}
+                className={buttonVariants()}
+              >
+                <PlusIcon />
+                Add relationship
+              </Link>
+            }
+            none="This workspace has no relationships yet."
+          >
+            {/* The model holds only relationships somebody stated; Views derive their lines per view. */}
+            <p className="text-sm text-muted-foreground">
+              Workspace-wide · explicit relationships
+            </p>
+          </RelationshipTable>
+        )}
+      </div>
+    </div>
+  )
+}

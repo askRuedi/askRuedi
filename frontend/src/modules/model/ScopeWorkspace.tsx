@@ -317,8 +317,14 @@ function Panel({
   )
 }
 
-/** One thing to add is a button; several are a menu. */
-function Add({ adds }: { adds: { label: string; to: string }[] }) {
+/** One thing to add is a button; several are a menu, named `label` where the host says so. */
+export function Add({
+  adds,
+  label = "Add…",
+}: {
+  adds: { label: string; to: string }[]
+  label?: string
+}) {
   const navigate = useNavigate()
   if (adds.length === 0) return null
   if (adds.length === 1) {
@@ -333,7 +339,7 @@ function Add({ adds }: { adds: { label: string; to: string }[] }) {
     <DropdownMenu>
       <DropdownMenuTrigger className={buttonVariants()}>
         <PlusIcon />
-        Add…
+        {label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         {adds.map((add) => (

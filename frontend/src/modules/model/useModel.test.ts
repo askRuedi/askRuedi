@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest"
 
 import { bookshop, deployedBookshop, group } from "./testModel"
-import { inspectedOf, scopeHref, scopeOf, selectionOf } from "./useModel"
+import {
+  inspectedOf,
+  inventoryHref,
+  inventoryOf,
+  scopeHref,
+  scopeOf,
+  selectionOf,
+} from "./useModel"
 
 const { model, store, web, buys } = bookshop()
 const at = (search: string) => selectionOf(model, new URLSearchParams(search))
@@ -164,5 +171,50 @@ describe("the scope in the address", () => {
       `?scope=${store.id}&tab=relationships&relationship=r1`
     )
     expect(scopeHref(null, "overview")).toBe("?")
+  })
+})
+
+describe("a list across the workspace in the address", () => {
+  const params = (search: string) => new URLSearchParams(search)
+  const scopeAt = (search: string) =>
+    scopeOf(model, params(search), selectionOf(model, params(search)))
+
+  it("is named by `all`, and by nothing else", () => {
+    expect(inventoryOf(params("all=elements"))).toBe("elements")
+    expect(inventoryOf(params("all=relationships"))).toBe("relationships")
+    expect(inventoryOf(params("all=health"))).toBeNull()
+    expect(inventoryOf(params(""))).toBeNull()
+  })
+
+  it("gives way to a scope the address names as well", () => {
+    expect(inventoryOf(params(`all=elements&scope=${store.id}`))).toBeNull()
+  })
+
+  it("stays the place while something in it is selected or started", () => {
+    // Without the list the same selection would move the scope to where the thing sits.
+    expect(scopeAt(`element=${web.id}`).type).toBe("element")
+    expect(scopeAt(`all=elements&element=${web.id}`)).toEqual({ type: "root" })
+    expect(scopeAt(`all=relationships&relationship=${buys.id}`)).toEqual({
+      type: "root",
+    })
+    expect(scopeAt(`all=elements&new=container&parent=${store.id}`)).toEqual({
+      type: "root",
+    })
+    expect(
+      selectionOf(model, params(`all=elements&element=${web.id}`))
+    ).toEqual({ type: "element", element: web })
+  })
+
+  it("starts a relationship without a source", () => {
+    expect(
+      selectionOf(model, params("all=relationships&new=relationship"))
+    ).toEqual({ type: "new", what: "relationship", source: undefined })
+  })
+
+  it("writes its address with what is selected", () => {
+    expect(inventoryHref("elements")).toBe("?all=elements")
+    expect(inventoryHref("relationships", { relationship: "r1" })).toBe(
+      "?all=relationships&relationship=r1"
+    )
   })
 })

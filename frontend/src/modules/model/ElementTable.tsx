@@ -1,14 +1,10 @@
-import { useState, type ReactNode } from "react"
+import { type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ArrowRightIcon,
-  ChevronsUpDownIcon,
-} from "lucide-react"
+import { ArrowRightIcon } from "lucide-react"
 
 import type { Element, Model } from "@/api/types"
-import { buttonVariants } from "@/components/ui/button"
+import { useKept } from "@/app/kept"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -20,21 +16,32 @@ import {
 } from "@/components/ui/table"
 import { paletteRowOf } from "./c4Colour"
 import { labelsOf } from "./choices"
-import { elementIcon } from "./kinds"
+import { ElementPicker } from "./ElementPicker"
+import { containerTypeInfo, elementIcon, kindInfo, KINDS } from "./kinds"
 import { PaletteTile } from "./PaletteTile"
 import {
   elementRows,
   linkCounts,
+  NO_ELEMENT_FILTER,
   typeLabelOf,
+  type ElementFilter,
+  type ElementSortKey,
   type Sort,
-  type SortKey,
 } from "./scope"
 import { Select } from "./Select"
+import { SortableHead } from "./SortableHead"
+
+const NOTHING = {
+  filter: NO_ELEMENT_FILTER,
+  sort: null as Sort<ElementSortKey> | null,
+}
 
 /**
- * A table of elements with its search, its filter by type and its sorting. It shows the
- * elements it is given, so the same table serves one scope's children and any other list.
- * A click on a row inspects the element; a double click, or its Open button, opens it.
+ * A table of elements with its search, its filters and its sorting. It shows the elements
+ * it is given, so the same table serves one scope's children and, as an `inventory`, a list
+ * across the model: that one says of each element what kind it is and where it sits, and
+ * filters by those. A click on a row inspects the element; a double click, or its Open
+ * button, opens it.
  */
 export function ElementTable({
   model,
@@ -43,7 +50,8 @@ export function ElementTable({
   selectedId,
   inspectHref,
   openHref,
-  showParent = false,
+  inventory = false,
+  stateKey,
   action,
   empty,
 }: {
@@ -56,63 +64,64 @@ export function ElementTable({
   inspectHref: (element: Element) => string
   /** Where a row leads when it is opened. */
   openHref: (element: Element) => string
-  /** A column saying where each element sits, for a list across the model. */
-  showParent?: boolean
+  /** The elements are of several kinds and parents: columns and filters for kind, parent, technology and external. */
+  inventory?: boolean
+  /** With it, search, filters and sorting are still there when one comes back to the table. */
+  stateKey?: string
   /** Beside the search: what creates a row. */
   action?: ReactNode
   /** Shown instead of the table while there is no element at all. */
   empty: ReactNode
 }) {
-  const [query, setQuery] = useState("")
-  const [type, setType] = useState("")
-  const [sort, setSort] = useState<Sort | null>(null)
+  const [state, setState] = useKept(stateKey, NOTHING)
   const navigate = useNavigate()
 
+  const labels = inventory ? labelsOf(model) : null
+  const parentPathOf = (e: Element) =>
+    (e.parent ? labels?.get(e.parent) : null) ?? ""
   const types = [...new Set(elements.map(typeLabelOf))].sort()
-  // A type no element has any more is not filtered by.
-  const rows = elementRows(
-    elements,
-    query,
-    types.includes(type) ? type : "",
-    sort
-  )
+  const kinds = KINDS.filter((k) => elements.some((e) => e.kind === k.kind))
+  const parentIds = new Set(elements.map((e) => e.parent))
+  const parents = model.elements.filter((e) => parentIds.has(e.id))
+  const technologies = [
+    ...new Set(elements.flatMap((e) => e.technology ?? [])),
+  ].sort()
+  // A value no element has any more is not filtered by; one of the other mode neither.
+  const kept = (value: string, among: string[], use = true) =>
+    use && among.includes(value) ? value : ""
+  const filter: ElementFilter = {
+    query: state.filter.query,
+    type: kept(state.filter.type, types, !inventory),
+    kind: kept(
+      state.filter.kind,
+      kinds.map((k) => k.kind),
+      inventory
+    ),
+    parent: kept(
+      state.filter.parent,
+      parents.map((e) => e.id),
+      inventory
+    ),
+    external: inventory ? state.filter.external : "",
+    technology: kept(state.filter.technology, technologies, inventory),
+  }
+  const set = (change: Partial<ElementFilter>) =>
+    setState({ ...state, filter: { ...filter, ...change } })
+  const filtering = Object.values(filter).some((value) => value.trim() !== "")
+  const clear = () => setState({ ...state, filter: NO_ELEMENT_FILTER })
+  const sort = state.sort
+  const rows = elementRows(elements, filter, sort, parentPathOf)
   const links = linkCounts(model)
-  const labels = showParent ? labelsOf(model) : null
   const selected = rows.some((e) => e.id === selectedId)
 
-  const sortable = (key: SortKey, label: string) => {
-    const active = sort?.key === key
-    const Icon = !active
-      ? ChevronsUpDownIcon
-      : sort.descending
-        ? ArrowDownIcon
-        : ArrowUpIcon
-    return (
-      <TableHead
-        aria-sort={
-          active ? (sort.descending ? "descending" : "ascending") : undefined
-        }
-      >
-        <button
-          type="button"
-          onClick={() =>
-            // Ascending, descending, then the model's own order again.
-            setSort(
-              !active
-                ? { key, descending: false }
-                : sort.descending
-                  ? null
-                  : { key, descending: true }
-            )
-          }
-          className="flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          {label}
-          <Icon className="size-3 text-muted-foreground" />
-        </button>
-      </TableHead>
-    )
-  }
+  const sortable = (column: ElementSortKey, label: string) => (
+    <SortableHead
+      column={column}
+      label={label}
+      sort={sort}
+      onSort={(next) => setState({ ...state, sort: next })}
+    />
+  )
 
   return (
     <div className="grid gap-3">
@@ -121,15 +130,68 @@ export function ElementTable({
           type="search"
           aria-label={`Search ${what}`}
           placeholder={`Search ${what}…`}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={filter.query}
+          onChange={(e) => set({ query: e.target.value })}
           className="w-56"
         />
-        {types.length > 1 ? (
+        {inventory ? (
+          <>
+            <Select
+              aria-label="Filter by kind"
+              value={filter.kind}
+              onChange={(e) => set({ kind: e.target.value })}
+              className="w-40"
+            >
+              <option value="">All kinds</option>
+              {kinds.map((k) => (
+                <option key={k.kind} value={k.kind}>
+                  {k.plural}
+                </option>
+              ))}
+            </Select>
+            {parents.length > 0 ? (
+              <ElementPicker
+                aria-label="Filter by parent"
+                labels={labels!}
+                candidates={parents}
+                value={filter.parent}
+                onChange={(parent) => set({ parent })}
+                placeholder="Any parent"
+                clearLabel="Any parent"
+                className="w-44"
+              />
+            ) : null}
+            <Select
+              aria-label="Filter by internal or external"
+              value={filter.external}
+              onChange={(e) =>
+                set({ external: e.target.value as ElementFilter["external"] })
+              }
+              className="w-48"
+            >
+              <option value="">Internal and external</option>
+              <option value="internal">Internal</option>
+              <option value="external">External</option>
+            </Select>
+            {technologies.length > 0 ? (
+              <Select
+                aria-label="Filter by technology"
+                value={filter.technology}
+                onChange={(e) => set({ technology: e.target.value })}
+                className="w-44"
+              >
+                <option value="">All technologies</option>
+                {technologies.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </Select>
+            ) : null}
+          </>
+        ) : types.length > 1 ? (
           <Select
             aria-label="Filter by type"
-            value={types.includes(type) ? type : ""}
-            onChange={(e) => setType(e.target.value)}
+            value={filter.type}
+            onChange={(e) => set({ type: e.target.value })}
             className="w-44"
           >
             <option value="">All types</option>
@@ -137,6 +199,11 @@ export function ElementTable({
               <option key={label}>{label}</option>
             ))}
           </Select>
+        ) : null}
+        {filtering ? (
+          <Button variant="ghost" onClick={clear}>
+            Clear filters
+          </Button>
         ) : null}
         <div className="ml-auto flex gap-2">{action}</div>
       </div>
@@ -148,10 +215,7 @@ export function ElementTable({
           <button
             type="button"
             className="underline underline-offset-3"
-            onClick={() => {
-              setQuery("")
-              setType("")
-            }}
+            onClick={clear}
           >
             Show all
           </button>
@@ -161,15 +225,25 @@ export function ElementTable({
           <TableHeader className="bg-muted/50">
             <TableRow>
               {sortable("name", "Name")}
-              <TableHead>Type</TableHead>
+              {inventory ? (
+                <>
+                  {sortable("kind", "C4 kind")}
+                  {sortable("parent", "Parent")}
+                </>
+              ) : (
+                <TableHead>Type</TableHead>
+              )}
               {sortable("technology", "Technology")}
-              {showParent ? <TableHead>Inside</TableHead> : null}
-              <TableHead
-                className="text-right"
-                title="Relationships that start or end here"
-              >
-                Links
-              </TableHead>
+              {inventory ? (
+                <TableHead>External</TableHead>
+              ) : (
+                <TableHead
+                  className="text-right"
+                  title="Relationships that start or end here"
+                >
+                  Links
+                </TableHead>
+              )}
               <TableHead className="w-0">
                 <span className="sr-only">Open</span>
               </TableHead>
@@ -178,7 +252,7 @@ export function ElementTable({
           <TableBody>
             {rows.map((element) => {
               const current = element.id === selectedId
-              const parent = labels?.get(element.id)?.split(" / ").slice(0, -1)
+              const type = containerTypeInfo(element.containerType)?.label
               return (
                 <TableRow
                   key={element.id}
@@ -202,14 +276,43 @@ export function ElementTable({
                       {element.name}
                     </Link>
                   </TableCell>
-                  <TableCell>{typeLabelOf(element)}</TableCell>
-                  <TableCell>{element.technology ?? "—"}</TableCell>
-                  {showParent ? (
-                    <TableCell>{parent?.join(" / ") || "—"}</TableCell>
-                  ) : null}
-                  <TableCell className="text-right tabular-nums">
-                    {links.get(element.id) ?? 0}
+                  {inventory ? (
+                    <>
+                      {/* The kind stands alone; what the element is beyond it is said below it. */}
+                      <TableCell>
+                        {kindInfo(element.kind)?.singular ?? element.kind}
+                        {type ? (
+                          <span className="block text-xs text-muted-foreground">
+                            {type}
+                          </span>
+                        ) : null}
+                      </TableCell>
+                      <TableCell className="whitespace-normal">
+                        {parentPathOf(element) || "—"}
+                      </TableCell>
+                    </>
+                  ) : (
+                    <TableCell>{typeLabelOf(element)}</TableCell>
+                  )}
+                  <TableCell
+                    className={inventory ? "whitespace-normal" : undefined}
+                  >
+                    {element.technology ?? "—"}
                   </TableCell>
+                  {inventory ? (
+                    <TableCell>
+                      {element.external == null
+                        ? "—"
+                        : element.external
+                          ? "External"
+                          : "Internal"}
+                    </TableCell>
+                  ) : (
+                    // A list across the model has no room for the count; an element's own scope shows it.
+                    <TableCell className="text-right tabular-nums">
+                      {links.get(element.id) ?? 0}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Link
                       to={openHref(element)}

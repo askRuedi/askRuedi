@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import { DeletionNotes } from "@/shell/DeletionNotes"
 import { DetailSections } from "@/shell/DetailSections"
 import { sectionsFor, type PaneProps } from "@/shell/module"
@@ -27,6 +28,7 @@ import {
 import { ElementForm } from "./ElementForm"
 import { EnvironmentForm } from "./EnvironmentForm"
 import { GroupForm } from "./GroupForm"
+import { INVENTORIES, InventoryWorkspace } from "./Inventory"
 import { ELEMENT_SUBJECT, kindInfo } from "./kinds"
 import { Landing } from "./Landing"
 import { modelHref, SelectionLinks, type SelectionTarget } from "./links"
@@ -42,12 +44,20 @@ import { copyText, referenceOf } from "./reference"
 import { childrenOf } from "./scope"
 import { ScopeWorkspace } from "./ScopeWorkspace"
 import { addsOf, buildTree, type AddOption, type TreeNode } from "./tree"
-import { scopeHref, useModel, type Selection } from "./useModel"
+import { inventoryHref, scopeHref, useModel, type Selection } from "./useModel"
 
 /** The left pane: the model as a tree, with a filter and what can be added where one stands. */
 export function ModelList({ workspace }: PaneProps) {
-  const { model, loading, selection, selectedKey, scope, clear, open } =
-    useModel(workspace)
+  const {
+    model,
+    loading,
+    selection,
+    selectedKey,
+    scope,
+    inventory,
+    clear,
+    open,
+  } = useModel(workspace)
   const [filter, setFilter] = useState("")
   const [deleting, setDeleting] = useState<TreeNode | null>(null)
   const elements = useElementMutations(workspace)
@@ -155,6 +165,28 @@ export function ModelList({ workspace }: PaneProps) {
           </DropdownMenu>
         ) : null}
       </div>
+      <nav aria-label="Across the workspace" className="border-b p-2">
+        <h2 className="flex h-6 items-center pl-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          Model explorer
+        </h2>
+        <ul className="mt-1">
+          {INVENTORIES.map(({ id, title, icon: Icon }) => (
+            <li key={id}>
+              <Link
+                to={inventoryHref(id)}
+                aria-current={inventory === id ? "page" : undefined}
+                className={cn(
+                  "flex h-7 items-center gap-2 rounded-md pr-1 pl-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50",
+                  inventory === id && "bg-muted font-medium"
+                )}
+              >
+                <Icon className="size-4 text-muted-foreground" />
+                {title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       {model ? (
         filtering && sections.every((section) => section.nodes.length === 0) ? (
           <p className="p-4 text-sm text-muted-foreground">
@@ -225,9 +257,26 @@ export function ModelList({ workspace }: PaneProps) {
   )
 }
 
-/** The middle pane: the scope with its tabs, or the whole model to pick a scope from. */
+/** The middle pane: a list across the workspace, the scope with its tabs, or the whole model to pick a scope from. */
 export function ModelMain({ workspace }: PaneProps) {
-  const { model, loading, selection, scope, tab } = useModel(workspace)
+  const { model, loading, error, selection, scope, inventory, tab } =
+    useModel(workspace)
+  if (inventory) {
+    return model ? (
+      <InventoryWorkspace
+        // Each list has its own search and filters.
+        key={inventory}
+        workspace={workspace}
+        model={model}
+        inventory={inventory}
+        selection={selection}
+      />
+    ) : (
+      <p className="p-6 text-sm text-muted-foreground">
+        {error ? "The model could not be loaded." : "Loading…"}
+      </p>
+    )
+  }
   if (model && scope.type === "element") {
     return (
       <ScopeWorkspace
@@ -259,8 +308,17 @@ export function ModelMain({ workspace }: PaneProps) {
 
 /** The right pane: the form of what is inspected, which is the scope until something else is picked. */
 export function ModelDetails({ workspace }: PaneProps) {
-  const { model, loading, inspected, scope, here, select, clear, open } =
-    useModel(workspace)
+  const {
+    model,
+    loading,
+    inspected,
+    scope,
+    inventory,
+    here,
+    select,
+    clear,
+    open,
+  } = useModel(workspace)
   const pane = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
@@ -369,6 +427,8 @@ export function ModelDetails({ workspace }: PaneProps) {
           onDeleted={afterDeleted(model, element)}
           onCancel={clear}
         >
+          {/* In a list across the workspace the element is inspected where the list is; this leads to its own scope. */}
+          {inventory ? <OpenLinks model={model} ids={[element.id]} /> : null}
           <Relationships model={model} element={element} />
           <Inside model={model} element={element} />
           <DetailSections
@@ -391,7 +451,8 @@ export function ModelDetails({ workspace }: PaneProps) {
           onDeleted={clear}
           onCancel={clear}
         >
-          <Endpoints
+          <OpenLinks
+            title="Endpoints"
             model={model}
             ids={[relationship.source, relationship.target]}
           />
@@ -460,11 +521,19 @@ function Inside({ model, element }: { model: Model; element: Element }) {
   )
 }
 
-/** The two ends of the inspected relationship, each a link that opens that element. */
-function Endpoints({ model, ids }: { model: Model; ids: string[] }) {
+/** Links that open elements: the two ends of the inspected relationship, or the inspected element itself. */
+function OpenLinks({
+  model,
+  ids,
+  title,
+}: {
+  model: Model
+  ids: string[]
+  title?: string
+}) {
   return (
     <section className="grid gap-2 border-t pt-4">
-      <h3 className={sectionHeading}>Endpoints</h3>
+      {title ? <h3 className={sectionHeading}>{title}</h3> : null}
       <ul className="grid gap-1 text-sm">
         {ids.map((id) => {
           const element = model.elements.find((e) => e.id === id)
