@@ -4,7 +4,8 @@ import type { Element, Kind, Model } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { internalFirst, kindInfo } from "./kinds"
-import { TONE, toneOf } from "./tone"
+import { paletteRowOf } from "./c4Colour"
+import { PaletteTile } from "./PaletteTile"
 
 /** The groups of cards, named as the tree names its sections. */
 const SECTIONS: { title: string; kind: Kind; keep: (e: Element) => boolean }[] =
@@ -55,52 +56,42 @@ export function Overview({
               </p>
             ) : (
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
-                {internalFirst(elements).map((element) => {
-                  const tone = TONE[toneOf(model!, element)]
-                  return (
-                    <li key={element.id}>
-                      <Link
-                        to={`?element=${element.id}`}
-                        aria-current={
-                          element.id === selectedId ? "true" : undefined
-                        }
-                        className={cn(
-                          "relative flex h-full min-h-24 flex-col gap-2 overflow-hidden rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-foreground/30",
-                          element.external === true && "border-dashed",
-                          element.id === selectedId &&
-                            "border-solid border-foreground ring-2 ring-foreground/20 hover:border-foreground"
-                        )}
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "absolute inset-y-0 left-0 w-1",
-                            tone.stripe
-                          )}
+                {internalFirst(elements).map((element) => (
+                  <li key={element.id}>
+                    <Link
+                      to={`?element=${element.id}`}
+                      aria-current={
+                        element.id === selectedId ? "true" : undefined
+                      }
+                      className={cn(
+                        "relative flex h-full min-h-24 flex-col gap-2 overflow-hidden rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-foreground/30",
+                        element.id === selectedId &&
+                          "border-foreground ring-2 ring-foreground/20 hover:border-foreground"
+                      )}
+                    >
+                      <div className="flex items-start gap-2">
+                        <PaletteTile
+                          row={paletteRowOf(model!, element)}
+                          icon={info.icon}
                         />
-                        <div className="flex items-start gap-2">
-                          <info.icon
-                            className={cn("mt-0.5 size-4 shrink-0", tone.text)}
-                          />
-                          <span className="min-w-0 font-medium break-words">
-                            {element.name}
-                          </span>
-                        </div>
-                        {element.description ? (
-                          <p className="line-clamp-2 text-xs text-muted-foreground">
-                            {element.description}
-                          </p>
-                        ) : null}
-                        <Badge
-                          variant={!element.external ? "secondary" : "outline"}
-                          className="mt-auto"
-                        >
-                          {element.external ? "external" : "internal"}
-                        </Badge>
-                      </Link>
-                    </li>
-                  )
-                })}
+                        <span className="min-w-0 font-medium break-words">
+                          {element.name}
+                        </span>
+                      </div>
+                      {element.description ? (
+                        <p className="line-clamp-2 text-xs text-muted-foreground">
+                          {element.description}
+                        </p>
+                      ) : null}
+                      <Badge
+                        variant={!element.external ? "secondary" : "outline"}
+                        className="mt-auto"
+                      >
+                        {element.external ? "external" : "internal"}
+                      </Badge>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             )}
           </section>

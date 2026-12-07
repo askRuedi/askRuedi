@@ -13,16 +13,15 @@ import type {
   ViewDetail,
   ViewLine,
 } from "@/api/types"
-import { type Tone, toneOf } from "../model/tone"
+import { type PaletteRow, paletteRowOf } from "../model/c4Colour"
 import type { FrameNodeData } from "./FrameNode"
 import type { Box } from "./frames"
 
 /** What a card on the canvas shows. */
 export type CardNodeData = {
   element: Element
-  tone: Tone
-  /** Drawn with a dashed border: anything external, a person included. */
-  dashed: boolean
+  /** The colours the card is filled with; none for a deployment element. */
+  paletteRow: PaletteRow | null
   width: number
   height: number
 }
@@ -238,7 +237,6 @@ export function buildGraph(
   for (const placed of view.elements) {
     const element = elements.get(placed.element)
     if (!element) continue
-    const tone = toneOf(model, element)
     nodes.push({
       id: element.id,
       type: "card",
@@ -248,9 +246,7 @@ export function buildGraph(
       zIndex: CARD_LAYER,
       data: {
         element,
-        tone,
-        // Anything external: an external person, or software in an external system.
-        dashed: tone === "external" || element.external === true,
+        paletteRow: paletteRowOf(model, element),
         width: view.cardWidth,
         height: view.cardHeight,
       },

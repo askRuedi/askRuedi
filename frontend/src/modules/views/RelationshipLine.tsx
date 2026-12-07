@@ -94,9 +94,11 @@ function RelationshipLineComponent({
               data.onMenu(event)
             }}
             className={cn(
-              "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium text-card-foreground shadow-sm",
+              "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium shadow-sm",
               "line-clamp-2 [overflow-wrap:anywhere]",
-              strong ? "border-foreground/60" : "border-border",
+              strong
+                ? "border-foreground/60 text-card-foreground"
+                : "border-border text-edge",
               selected && "outline-2 outline-offset-1 outline-foreground"
             )}
             style={{

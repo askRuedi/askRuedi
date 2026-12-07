@@ -2,7 +2,6 @@ import type { Node, OnNodesChange } from "@xyflow/react"
 import { useMemo, useRef, useState } from "react"
 
 import type { Model, ViewDetail } from "@/api/types"
-import { toneOf } from "../model/tone"
 import { movesOf } from "./choices"
 import { FRAME_HEADER_ATTRIBUTE, type FrameNodeData } from "./FrameNode"
 import { type Frame, framesOf } from "./frames"
@@ -101,7 +100,6 @@ export function useCardDrag({
         deletable: false,
         data: {
           element,
-          tone: toneOf(model, element),
           focused: focus === frame.elementId,
         },
       }

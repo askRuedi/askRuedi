@@ -18,15 +18,18 @@ describe("the graph of a view", () => {
       expect(node?.data.height).toBe(128)
     }
     const card = (id: string) => nodes.find((n) => n.id === id)!.data
-    expect(card(web.id).tone).toBe("internal")
-    expect(card(web.id).dashed).toBe(false)
-    expect(card(shopper.id).tone).toBe("person")
-    expect(card(shopper.id).dashed).toBe(true)
-    expect(card(provider.id).tone).toBe("external")
-    expect(card(provider.id).dashed).toBe(true)
+    expect(card(web.id).paletteRow).toBe("container")
+    expect(card(shopper.id).paletteRow).toBe("externalPerson")
+    expect(card(provider.id).paletteRow).toBe("externalSoftwareSystem")
+    expect(Object.keys(card(web.id)).sort()).toEqual([
+      "element",
+      "height",
+      "paletteRow",
+      "width",
+    ])
   })
 
-  it("draws what sits inside an external system dashed too", () => {
+  it("gives what sits inside an external system the external row", () => {
     const { detail, model, provider } = containerView()
     const gateway = element("container", "Gateway", { parent: provider.id })
     const withGateway = {
@@ -40,8 +43,7 @@ describe("the graph of a view", () => {
     const card = buildGraph(view, withGateway).nodes.find(
       (n) => n.id === gateway.id
     )!.data
-    expect(card.tone).toBe("external")
-    expect(card.dashed).toBe(true)
+    expect(card.paletteRow).toBe("externalContainer")
   })
 
   it("has an edge per line", () => {

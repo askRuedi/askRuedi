@@ -43,51 +43,48 @@ describe("the model as a tree", () => {
     expect(people.nodes[1].external).toBeFalsy()
   })
 
-  it("gives an element's row its tone: people green, internal software blue, external amber", () => {
+  it("gives an element's row its palette row: its C4 type, and whether it is external", () => {
     const [, people, systems, external] = buildTree(model, "")
-    // An external person is still a person: green.
-    expect(people.nodes.map((n) => [n.label, n.tone])).toEqual([
-      ["Shopper", "person"],
+    expect(people.nodes.map((n) => [n.label, n.paletteRow])).toEqual([
+      ["Shopper", "externalPerson"],
       ["Support", "person"],
     ])
-    expect(systems.nodes[0].tone).toBe("internal")
-    // A container or component takes the tone of its software system.
+    expect(systems.nodes[0].paletteRow).toBe("softwareSystem")
     expect(systems.nodes[0].children[0]).toMatchObject({
       label: "Web App",
-      tone: "internal",
+      paletteRow: "container",
     })
     expect(systems.nodes[0].children[0].children[0]).toMatchObject({
       label: "Basket",
-      tone: "internal",
+      paletteRow: "component",
     })
     expect(external.nodes[0]).toMatchObject({
       label: "Payment Provider",
-      tone: "external",
+      paletteRow: "externalSoftwareSystem",
     })
   })
 
-  it("leaves groups and environments without a tone, and gives everything deployed the neutral one", () => {
+  it("gives groups, environments and everything deployed no palette row", () => {
     const deployed = deployedBookshop()
     const [groups, , , , deployment] = buildTree(
       grouped(deployed.model, group("Big Bank"), deployed.support),
       ""
     )
-    expect(groups.nodes[0].tone).toBeUndefined()
+    expect(groups.nodes[0].paletteRow).toBeUndefined()
     const [live] = deployment.nodes
     expect(live.type).toBe("environment")
-    expect(live.tone).toBeUndefined()
+    expect(live.paletteRow).toBeUndefined()
     const aws = live.children[0]
-    expect(aws).toMatchObject({ label: "AWS", tone: "neutral" })
-    const everything: string[] = []
+    expect(aws).toMatchObject({ label: "AWS", paletteRow: null })
+    const everything: unknown[] = []
     const walk = (nodes: typeof deployment.nodes) =>
       nodes.forEach((n) => {
-        if (n.type === "element") everything.push(n.tone ?? "none")
+        if (n.type === "element") everything.push(n.paletteRow)
         walk(n.children)
       })
     walk(live.children)
     // Nodes, the load balancer and the instance of the Web App.
-    expect(everything).toHaveLength(4)
-    expect(new Set(everything)).toEqual(new Set(["neutral"]))
+    expect(everything).toEqual([null, null, null, null])
   })
 
   it("keeps a match and its ancestors when filtering", () => {

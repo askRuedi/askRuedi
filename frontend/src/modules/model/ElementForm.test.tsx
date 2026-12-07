@@ -4,10 +4,10 @@ import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
 import type { Element, Model } from "@/api/types"
+import { PALETTE } from "./c4Colour"
 import { ElementForm } from "./ElementForm"
 import { kindInfo } from "./kinds"
 import { bookshop, group } from "./testModel"
-import { TONE } from "./tone"
 
 const nothing = () => {}
 
@@ -52,18 +52,25 @@ describe("the group field", () => {
 })
 
 describe("the icon at the head of the form", () => {
-  const { model, shopper, store, web, payments } = bookshop()
+  const { model, shopper, support, store, web, payments } = bookshop()
   /** What comes before the first field: the heading with its icon. */
   const head = (html: string) => html.slice(0, html.indexOf("<label"))
 
-  it("takes the tone of the element", () => {
-    expect(head(render(model, shopper))).toContain(TONE.person.text)
-    expect(head(render(model, store))).toContain(TONE.internal.text)
-    expect(head(render(model, web))).toContain(TONE.internal.text)
-    expect(head(render(model, payments))).toContain(TONE.external.text)
+  it("sits on a tile in the element's colours", () => {
+    expect(head(render(model, support))).toContain(PALETTE.person.className)
+    expect(head(render(model, shopper))).toContain(
+      PALETTE.externalPerson.className
+    )
+    expect(head(render(model, store))).toContain(
+      PALETTE.softwareSystem.className
+    )
+    expect(head(render(model, web))).toContain(PALETTE.container.className)
+    expect(head(render(model, payments))).toContain(
+      PALETTE.externalSoftwareSystem.className
+    )
   })
 
-  it("takes the tone a new element will have", () => {
+  it("sits on a tile in the colours a new element will have", () => {
     const start = (
       info: string,
       defaults: Parameters<typeof ElementForm>[0]["defaults"]
@@ -85,16 +92,21 @@ describe("the icon at the head of the form", () => {
           </QueryClientProvider>
         )
       )
-    expect(start("person", undefined)).toContain(TONE.person.text)
-    expect(start("software_system", undefined)).toContain(TONE.internal.text)
+    expect(start("person", undefined)).toContain(PALETTE.person.className)
+    expect(start("person", { external: true })).toContain(
+      PALETTE.externalPerson.className
+    )
+    expect(start("software_system", undefined)).toContain(
+      PALETTE.softwareSystem.className
+    )
     expect(start("software_system", { external: true })).toContain(
-      TONE.external.text
+      PALETTE.externalSoftwareSystem.className
     )
     expect(start("container", { parent: payments.id })).toContain(
-      TONE.external.text
+      PALETTE.externalContainer.className
     )
     expect(start("container", { parent: store.id })).toContain(
-      TONE.internal.text
+      PALETTE.container.className
     )
   })
 })

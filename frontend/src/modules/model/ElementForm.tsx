@@ -1,23 +1,13 @@
-import { createElement, useMemo, useState, type ReactNode } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 
 import { api } from "@/api/client"
-import {
-  type ContainerType,
-  type Element,
-  type Model,
-} from "@/api/types"
+import { type ContainerType, type Element, type Model } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { cn } from "@/lib/utils"
 import { DeletionNotes } from "@/shell/DeletionNotes"
-import {
-  chosenGroup,
-  groupChoices,
-  labelsOf,
-  parentChoices,
-} from "./choices"
+import { chosenGroup, groupChoices, labelsOf, parentChoices } from "./choices"
 import { goingWith, whatGoesWith } from "./deletion"
 import { DetailsForm } from "./DetailsForm"
 import {
@@ -30,7 +20,8 @@ import {
 } from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
-import { TONE, toneOf } from "./tone"
+import { paletteRowOf } from "./c4Colour"
+import { PaletteTile } from "./PaletteTile"
 
 /** What a form for a new element starts from, before its own values are put over it. */
 const NEW_ELEMENT: Element = {
@@ -228,9 +219,9 @@ export function ElementForm({
     }
   }
 
-  // The icon's colour is the tone the element has, or will have once saved as it stands.
+  // The icon's tile is in the colours the element has, or will have once saved as it stands.
   const Icon = elementIcon(info.kind, containerType || null)
-  const tone = toneOf(model, {
+  const paletteRow = paletteRowOf(model, {
     ...(base ?? NEW_ELEMENT),
     kind: info.kind,
     external: info.fields.external ? external : null,
@@ -246,13 +237,7 @@ export function ElementForm({
 
   return (
     <DetailsForm
-      icon={
-        Icon
-          ? createElement(Icon, {
-              className: cn("size-4 shrink-0", TONE[tone].text),
-            })
-          : undefined
-      }
+      icon={Icon ? <PaletteTile row={paletteRow} icon={Icon} /> : undefined}
       title={base ? info.singular : newTitleOf(info, external)}
       what={what}
       problem={problem}

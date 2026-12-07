@@ -7,7 +7,7 @@ import type {
   Model,
 } from "@/api/types"
 import { GROUP_PARENT_KINDS, KINDS, type KindInfo } from "./kinds"
-import { toneOf, type Tone } from "./tone"
+import { type PaletteRow, paletteRowOf } from "./c4Colour"
 
 /** Something that can be created from a row or a section; `to` is the address that starts it. */
 export type AddOption = { label: string; to: string }
@@ -25,8 +25,11 @@ export type TreeNode = {
   hint?: string
   /** A person outside the organisation; external systems have a section of their own. */
   external?: boolean
-  /** The colour of an element row's icon. Groups and environments have none. */
-  tone?: Tone
+  /**
+   * The palette row of an element row, null for a deployment element. Groups and
+   * environments have none.
+   */
+  paletteRow?: PaletteRow | null
   adds: AddOption[]
   children: TreeNode[]
 }
@@ -112,7 +115,7 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
       kind: element.kind,
       containerType: element.containerType,
       hint: hintOf(element),
-      tone: toneOf(model, element),
+      paletteRow: paletteRowOf(model, element),
       external:
         element.kind === "person" && element.external === true
           ? true

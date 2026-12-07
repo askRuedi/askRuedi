@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { PALETTE } from "../model/c4Colour"
 import { element } from "../model/testModel"
 import { ElementCard } from "./ElementCard"
 import type { CardNodeData } from "./graph"
@@ -11,8 +12,7 @@ function card(more: Partial<CardNodeData> = {}): CardNodeData {
       technology: "React",
       description: "Where shoppers browse and buy.",
     }),
-    tone: "internal",
-    dashed: false,
+    paletteRow: "container",
     width: 240,
     height: 128,
     ...more,
@@ -20,24 +20,46 @@ function card(more: Partial<CardNodeData> = {}): CardNodeData {
 }
 
 describe("a card on the canvas", () => {
-  it("shows the name, technology, kind and whether it is internal", () => {
+  it("shows the name, technology, description and kind", () => {
     const html = renderToString(<ElementCard data={card()} selected={false} />)
     expect(html).toContain(">Web App<")
     expect(html).toContain(">React<")
     expect(html).toContain(">Container<")
-    expect(html).toContain(">internal<")
+    expect(html).not.toContain("external")
+    expect(html).not.toContain("internal")
     expect(html).toContain(">Where shoppers browse and buy.<")
   })
 
-  it("says external for something external", () => {
+  it("is filled with its palette row's colours, and nothing else colours it", () => {
+    const html = renderToString(<ElementCard data={card()} selected={false} />)
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain(PALETTE.container.className)
+    expect(html).not.toMatch(/dashed|stripe|tint|color-mix|muted-foreground/)
+  })
+
+  it("is drawn in the UI's neutral colours when it has no palette row", () => {
+    const html = renderToString(
+      <ElementCard
+        data={card({
+          element: element("deployment_node", "AWS"),
+          paletteRow: null,
+        })}
+        selected={false}
+      />
+    )
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain("bg-card")
+    expect(root).not.toContain("--c4-")
+  })
+
+  it("says external for something external, in words only", () => {
     const html = renderToString(
       <ElementCard
         data={card({
           element: element("software_system", "Payment Provider", {
             external: true,
           }),
-          tone: "external",
-          dashed: true,
+          paletteRow: "externalSoftwareSystem",
         })}
         selected={false}
       />
@@ -45,7 +67,9 @@ describe("a card on the canvas", () => {
     expect(html).toContain(">Payment Provider<")
     expect(html).toContain(">Software system<")
     expect(html).toContain(">external<")
-    expect(html).toContain("border-dashed")
+    const root = html.match(/^<div[^>]*>/)![0]
+    expect(root).toContain(PALETTE.externalSoftwareSystem.className)
+    expect(html).not.toContain("dashed")
   })
 
   it("renders a long name once, cut short, with the full name as its title", () => {

@@ -3,14 +3,15 @@ import { createElement, memo, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { elementIcon, kindInfo } from "../model/kinds"
-import { TONE } from "../model/tone"
+import { PALETTE } from "../model/c4Colour"
 import { type CardNodeData, HANDLE } from "./graph"
 import { ZoomButton } from "./ZoomIn"
 
 /**
  * A card as C4 draws one: the icon, the name, the technology, the start of the description,
- * the kind in words and whether it is internal or external. All cards have one size.
- * It needs no React Flow around it; `CardNode` puts it on the canvas.
+ * and the kind in words, with "external" after it for something external. The card is
+ * filled in its palette row's colours; a deployment element keeps the UI's neutral ones.
+ * All cards have one size. It needs no React Flow around it; `CardNode` puts it on the canvas.
  */
 export function ElementCard({
   data,
@@ -22,36 +23,25 @@ export function ElementCard({
   /** The handles, when the card is on the canvas. */
   children?: ReactNode
 }) {
-  const { element, tone, dashed, width, height } = data
-  const t = TONE[tone]
+  const { element, paletteRow, width, height } = data
   const Icon = elementIcon(element.kind, element.containerType)
-  // A container or component is as internal or external as its software system.
-  const external = element.external === true || tone === "external"
+  const external = paletteRow?.startsWith("external") ?? false
 
   return (
     <div
       style={{ width, height }}
       className={cn(
-        "group relative flex overflow-visible rounded-md border text-card-foreground shadow-sm",
-        t.tint,
-        t.border,
-        dashed && "border-dashed",
+        "group relative flex overflow-visible rounded-md border shadow-sm",
+        paletteRow
+          ? PALETTE[paletteRow].className
+          : "border-border bg-card text-card-foreground",
         selected && "outline-2 outline-offset-2 outline-foreground"
       )}
     >
-      <span
-        aria-hidden
-        className={cn("w-1 shrink-0 rounded-l-[5px]", t.stripe)}
-      />
       {children}
       <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5">
         <div className="flex items-start gap-2">
-          <span
-            className={cn(
-              "flex size-6 shrink-0 items-center justify-center rounded bg-current/15",
-              t.text
-            )}
-          >
+          <span className="flex size-6 shrink-0 items-center justify-center rounded bg-current/15">
             {Icon ? createElement(Icon, { className: "size-3.5" }) : null}
           </span>
           <div className="min-w-0 flex-1">
@@ -62,31 +52,24 @@ export function ElementCard({
               {element.name}
             </div>
             {element.technology ? (
-              <div className="mt-0.5 truncate font-mono text-[10.5px] text-muted-foreground">
+              <div className="mt-0.5 truncate font-mono text-[10.5px] opacity-80">
                 {element.technology}
               </div>
             ) : null}
           </div>
         </div>
         {element.description?.trim() ? (
-          <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 [overflow-wrap:anywhere] text-muted-foreground">
+          <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 [overflow-wrap:anywhere] opacity-85">
             {element.description.trim()}
           </p>
         ) : null}
-        <div className="mt-auto flex min-w-0 items-center gap-1.5 pt-1.5">
-          <span className="truncate text-[9.5px] font-medium tracking-wider text-muted-foreground uppercase">
-            {kindInfo(element.kind)?.singular}
-          </span>
-          {tone !== "neutral" ? (
-            <span
-              className={cn(
-                "shrink-0 rounded border px-1.5 py-px text-[9px] font-semibold tracking-wider uppercase",
-                t.text,
-                t.border
-              )}
-            >
-              {external ? "external" : "internal"}
-            </span>
+        <div className="mt-auto flex min-w-0 items-center gap-1 pt-1.5 text-[9.5px] font-medium tracking-wider uppercase opacity-90">
+          <span className="truncate">{kindInfo(element.kind)?.singular}</span>
+          {external ? (
+            <>
+              <span aria-hidden>·</span>
+              <span className="shrink-0">external</span>
+            </>
           ) : null}
         </div>
       </div>

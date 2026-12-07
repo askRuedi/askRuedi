@@ -2,9 +2,9 @@ import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
+import { PALETTE } from "./c4Colour"
 import { Overview } from "./Overview"
 import { bookshop } from "./testModel"
-import { TONE } from "./tone"
 
 describe("the overview", () => {
   it("shows people, internal systems and external systems, as the tree names them", () => {
@@ -40,22 +40,22 @@ describe("the overview", () => {
       </MemoryRouter>
     )
 
-  it("draws the icon and the left edge of a card in the tone of the element", () => {
+  it("puts the icon on a small tile filled in the element's colours, and nothing else", () => {
     const html = render(null)
-    const person = cardOf(html, "Shopper")
-    expect(person).toContain(TONE.person.text)
-    expect(person).toContain(TONE.person.stripe)
-    expect(person).not.toContain(TONE.external.stripe)
-    const internal = cardOf(html, "Online Store")
-    expect(internal).toContain(TONE.internal.text)
-    expect(internal).toContain(TONE.internal.stripe)
-    const external = cardOf(html, "Payment Provider")
-    expect(external).toContain(TONE.external.text)
-    expect(external).toContain(TONE.external.stripe)
-    expect(external).toContain("border-dashed")
+    expect(cardOf(html, "Shopper")).toContain(PALETTE.externalPerson.className)
+    expect(cardOf(html, "Support")).toContain(PALETTE.person.className)
+    expect(cardOf(html, "Online Store")).toContain(
+      PALETTE.softwareSystem.className
+    )
+    expect(cardOf(html, "Payment Provider")).toContain(
+      PALETTE.externalSoftwareSystem.className
+    )
+    for (const name of ["Shopper", "Online Store", "Payment Provider"]) {
+      expect(cardOf(html, name)).not.toMatch(/dashed|stripe|w-1\b/)
+    }
   })
 
-  it("marks the selected card with a neutral outline, never one of the three tones", () => {
+  it("marks the selected card with a neutral outline, never a palette colour", () => {
     const { model, shopper, payments } = bookshop()
     for (const selected of [shopper, payments]) {
       const html = render(selected.id, model)
@@ -63,8 +63,9 @@ describe("the overview", () => {
       expect(card).toContain("border-foreground")
       expect(card).toContain("ring-foreground/20")
       expect(card).not.toContain("primary")
-      // The tone's border classes, such as `border-person/45`; the stripe and icon stay.
-      expect(card).not.toMatch(/(?<![-:])border-(person|internal|external)/)
+      // The card's own border is neutral; only the icon's tile has the palette's border.
+      const own = card.match(/<a[^>]*>/)![0]
+      expect(own).not.toContain("--c4-")
       // Only the selected card is outlined.
       expect(cardOf(html, "Online Store")).not.toContain("ring-foreground")
     }

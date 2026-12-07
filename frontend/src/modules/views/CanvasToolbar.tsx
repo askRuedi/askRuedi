@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import type { PaletteRow } from "../model/c4Colour"
 import { AddElement } from "./AddElement"
 import { Legend } from "./Legend"
 
@@ -20,6 +21,7 @@ import { Legend } from "./Legend"
  * it discards the arrangement made by hand; the question closes once `onArrange` settles.
  */
 export function CanvasToolbar({
+  onView,
   addable,
   model,
   adding,
@@ -27,6 +29,8 @@ export function CanvasToolbar({
   arranging,
   onArrange,
 }: {
+  /** The palette rows of the cards on the view, for the legend. */
+  onView: (PaletteRow | null)[]
   /** What may be added to the view, in the order to list it. */
   addable: Element[]
   model: Model
@@ -41,7 +45,7 @@ export function CanvasToolbar({
   const [asking, setAsking] = useState(false)
   return (
     <div className="flex items-center gap-2 border-b px-3 py-2">
-      <Legend />
+      <Legend rows={onView} />
       <div className="ml-auto flex items-center gap-2">
         <AddElement
           elements={addable}

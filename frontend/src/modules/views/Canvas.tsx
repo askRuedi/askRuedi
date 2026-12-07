@@ -28,6 +28,7 @@ import type { Model, Relationship, View, ViewDetail } from "@/api/types"
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Button } from "@/components/ui/button"
 import { modulePath } from "@/shell/module"
+import { PALETTE } from "../model/c4Colour"
 import { labelOf } from "../model/kinds"
 import { useRelationshipMutations } from "../model/queries"
 import { copyText } from "../model/reference"
@@ -332,6 +333,7 @@ export function Canvas({
   return (
     <div className="flex h-full w-full flex-col">
       <CanvasToolbar
+        onView={graph.nodes.map((n) => n.data.paletteRow)}
         addable={addable}
         model={model}
         adding={mutations.place.isPending}
@@ -446,6 +448,7 @@ export function Canvas({
               position="bottom-right"
               style={MINIMAP}
               nodeColor={minimapColor}
+              nodeStrokeColor={minimapBorder}
             />
           </ReactFlow>
         </ZoomContext>
@@ -520,10 +523,15 @@ function lineKeys(data: LineEdgeData): string[] {
   ]
 }
 
-/** Cards in the minimap take their tone; frames stay in the background. */
+/** Cards in the minimap are filled in their colours; frames stay in the background. */
 function minimapColor(node: CanvasNode): string {
   if (node.type === "frame") return "var(--muted)"
-  return node.data.tone === "neutral"
-    ? "var(--muted-foreground)"
-    : `var(--${node.data.tone})`
+  if (!node.data.paletteRow) return "var(--muted-foreground)"
+  return PALETTE[node.data.paletteRow].fill
+}
+
+/** A card's border in the minimap is its palette border; anything else has none. */
+function minimapBorder(node: CanvasNode): string {
+  if (node.type === "frame" || !node.data.paletteRow) return "transparent"
+  return PALETTE[node.data.paletteRow].border
 }
