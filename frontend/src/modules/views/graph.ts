@@ -56,6 +56,7 @@ export function buildGraph(
   for (const placed of view.elements) {
     const element = elements.get(placed.element)
     if (!element) continue
+    const tone = toneOf(model, element)
     nodes.push({
       id: element.id,
       type: "card",
@@ -65,8 +66,9 @@ export function buildGraph(
       zIndex: CARD_LAYER,
       data: {
         element,
-        tone: toneOf(model, element),
-        dashed: element.external === true,
+        tone,
+        // Anything external: an external person, or software in an external system.
+        dashed: tone === "external" || element.external === true,
         width: view.cardWidth,
         height: view.cardHeight,
       },

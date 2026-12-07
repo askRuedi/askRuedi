@@ -26,6 +26,24 @@ describe("the graph of a view", () => {
     expect(card(provider.id).dashed).toBe(true)
   })
 
+  it("draws what sits inside an external system dashed too", () => {
+    const { detail, model, provider } = containerView()
+    const gateway = element("container", "Gateway", { parent: provider.id })
+    const withGateway = {
+      ...model,
+      elements: [...model.elements, gateway],
+    }
+    const view: ViewDetail = {
+      ...detail,
+      elements: [...detail.elements, { element: gateway.id, x: 0, y: 300 }],
+    }
+    const card = buildGraph(view, withGateway).nodes.find(
+      (n) => n.id === gateway.id
+    )!.data
+    expect(card.tone).toBe("external")
+    expect(card.dashed).toBe(true)
+  })
+
   it("has an edge per line", () => {
     const { detail, model } = containerView()
     expect(buildGraph(detail, model).edges).toHaveLength(5)
