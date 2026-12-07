@@ -4,6 +4,7 @@ import {
   ConnectionMode,
   Controls,
   type Edge,
+  type EdgeMouseHandler,
   MiniMap,
   type NodeMouseHandler,
   type OnBeforeDelete,
@@ -11,20 +12,46 @@ import {
   type ReactFlowInstance,
 } from "@xyflow/react"
 import { XIcon } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+import { useNavigate } from "react-router-dom"
 
-import type { Model, ViewDetail } from "@/api/types"
+import type { Model, Relationship, ViewDetail } from "@/api/types"
+import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Button } from "@/components/ui/button"
+import { modulePath } from "@/shell/module"
+import { labelOf } from "../model/kinds"
+import { useRelationshipMutations } from "../model/queries"
+import { copyText } from "../model/reference"
+import {
+  CardMenu,
+  type MenuAt,
+  referenceOfCard,
+  referenceOfRelationship,
+} from "./CardMenu"
 import { CanvasToolbar } from "./CanvasToolbar"
 import { addableElements } from "./choices"
 import { CardNode } from "./ElementCard"
 import { FRAME_HEADER_ATTRIBUTE, FrameNode } from "./FrameNode"
-import { buildGraph, type CanvasNode, type LineEdgeData } from "./graph"
+import {
+  buildGraph,
+  type CanvasNode,
+  LINE_LAYER,
+  type LineEdgeData,
+} from "./graph"
 import { Notice } from "./Notice"
 import { useViewMutations } from "./queries"
 import { type LineData, RelationshipLine } from "./RelationshipLine"
 import { useCardDrag } from "./useCardDrag"
+import { useConnect } from "./useConnect"
 import type { OnView } from "./useViews"
+import { removableFromView } from "./ViewDetails"
 
 const nodeTypes = { card: CardNode, frame: FrameNode }
 const edgeTypes = { line: RelationshipLine }
@@ -34,9 +61,10 @@ type LineEdge = Edge<LineData, "line">
 
 /**
  * A view drawn on React Flow: its cards, the frames around them and its lines, with the
- * toolbar, the notice and any refusal above. Dragging and the canvas's own selection of
- * several cards live in `useCardDrag`. What is selected for the details pane comes from the
- * address and goes back to it through `select`.
+ * toolbar, the notice and any refusal above, and the right-click menus. Dragging and the
+ * canvas's own selection of several cards live in `useCardDrag`; drawing and reattaching
+ * lines in `useConnect`. What is selected for the details pane comes from the address and
+ * goes back to it through `select`.
  * Mount it with the view's id as its key: it fits the view once, when it is opened.
  */
 export function Canvas({
@@ -53,11 +81,16 @@ export function Canvas({
   select: (on: OnView) => void
 }) {
   const mutations = useViewMutations(workspace)
+  const relationships = useRelationshipMutations(workspace)
+  const navigate = useNavigate()
   const [flow, setFlow] = useState<ReactFlowInstance<
     CanvasNode,
     LineEdge
   > | null>(null)
   const [refusal, setRefusal] = useState<string | null>(null)
+  const [menu, setMenu] = useState<MenuAt | null>(null)
+  // The relationship whose deletion waits for the person to confirm it.
+  const [deleting, setDeleting] = useState<Relationship | null>(null)
   const fitOnNextView = useRef(false)
 
   const graph = useMemo(() => buildGraph(view, model), [view, model])
@@ -80,25 +113,55 @@ export function Canvas({
     onRefused: refused,
   })
 
+  const lines = useConnect({
+    workspace,
+    view,
+    model,
+    select,
+    onRefused: refused,
+    onStart: () => setRefusal(null),
+  })
+
+  // A right-click on a line for one relationship selects it and opens its menu.
+  const cancelConnect = lines.cancel
+  const openLineMenu = useCallback(
+    (event: MouseEvent, data: LineEdgeData) => {
+      event.preventDefault()
+      if (!data.single) return
+      cancelConnect()
+      select(lineSelection(data))
+      setMenu({
+        type: "line",
+        x: event.clientX,
+        y: event.clientY,
+        relationship: data.single,
+      })
+    },
+    [cancelConnect, select]
+  )
+
   const edges = useMemo<LineEdge[]>(
     () =>
       graph.edges.map((edge) => {
         const data = edge.data!
+        const selected = lineKeys(data).includes(pickedLine ?? "")
         return {
           ...edge,
           type: "line",
-          deletable: false,
-          selected: lineKeys(data).includes(pickedLine ?? ""),
+          selected,
+          // The selected line lies above the others, so its grips can be taken where lines meet.
+          zIndex: selected ? LINE_LAYER + 1 : LINE_LAYER,
           data: {
             ...data,
             touching:
               focus !== null &&
               (edge.source === focus || edge.target === focus),
             onPick: () => select(lineSelection(data)),
+            onMenu: (event: MouseEvent) => openLineMenu(event, data),
           },
         }
       }),
-    [graph, pickedLine, focus, select]
+    [graph, pickedLine, focus, select, openLineMenu]
   )
 
   // After Arrange, the view is fitted once its new places are drawn.
@@ -111,12 +174,24 @@ export function Canvas({
 
   // Delete or Backspace takes the selected cards off the view; React Flow removes nothing
   // itself. The scope of a system context cannot go: the others do, and the refusal shows.
+  // On a selected line for one relationship it asks, then deletes the relationship from the
+  // model. React Flow adds the lines of deleted cards: those only go with their cards.
   const onBeforeDelete: OnBeforeDelete<CanvasNode, LineEdge> = async ({
     nodes: chosen,
+    edges: chosenLines,
   }) => {
     const ids = chosen.filter((n) => n.type === "card").map((n) => n.id)
-    if (ids.length > 0) removeCards(ids)
+    if (ids.length > 0) {
+      removeCards(ids)
+    } else if (chosenLines.length === 1 && chosenLines[0].data?.single) {
+      askToDelete(chosenLines[0].data.single)
+    }
     return false
+  }
+
+  const askToDelete = (relationship: Relationship) => {
+    relationships.remove.reset()
+    setDeleting(relationship)
   }
 
   const removeCards = (ids: string[]) => {
@@ -147,6 +222,11 @@ export function Canvas({
   const addable = useMemo(() => addableElements(view, model), [view, model])
 
   const onNodeClick: NodeMouseHandler<CanvasNode> = (event, node) => {
+    // While "Connect" waits, a click on a card is its target and selects nothing.
+    if (lines.from) {
+      if (node.type === "card") lines.pick(node.id)
+      return
+    }
     if (node.type === "card") {
       select({ type: "element", id: node.id })
     } else if (
@@ -157,6 +237,36 @@ export function Canvas({
       select({ type: "nothing" })
     }
   }
+
+  // A right-click on a card selects it and opens its menu where the pointer is.
+  const onNodeContextMenu: NodeMouseHandler<CanvasNode> = (event, node) => {
+    if (node.type !== "card") return
+    event.preventDefault()
+    lines.cancel()
+    select({ type: "element", id: node.id })
+    setMenu({
+      type: "card",
+      x: event.clientX,
+      y: event.clientY,
+      element: node.data.element,
+    })
+  }
+
+  const onEdgeContextMenu: EdgeMouseHandler<LineEdge> = (event, edge) => {
+    if (edge.data) openLineMenu(event, edge.data)
+  }
+
+  const copyReference = (at: MenuAt) =>
+    copyText(
+      navigator.clipboard,
+      at.type === "card"
+        ? referenceOfCard(at.element, workspace)
+        : referenceOfRelationship(model, at.relationship, workspace)
+    ).catch(refused)
+
+  const connectingFrom = lines.from
+    ? model.elements.find((e) => e.id === lines.from)
+    : undefined
 
   return (
     <div className="flex h-full w-full flex-col">
@@ -205,8 +315,17 @@ export function Canvas({
           </Button>
         </div>
       ) : null}
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
+        {connectingFrom ? (
+          <div
+            role="status"
+            className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded border bg-card px-2.5 py-1 text-xs text-card-foreground shadow-sm"
+          >
+            Connect: {connectingFrom.name}. Click the target.
+          </div>
+        ) : null}
         <ReactFlow<CanvasNode, LineEdge>
+          className={lines.connecting ? "connecting" : undefined}
           nodes={drag.nodes}
           edges={edges}
           nodeTypes={nodeTypes}
@@ -221,13 +340,26 @@ export function Canvas({
           deleteKeyCode={["Delete", "Backspace"]}
           // Arrow keys would move cards without a drop to save them.
           disableKeyboardA11y
-          nodesConnectable={false}
-          edgesReconnectable={false}
           connectionMode={ConnectionMode.Loose}
+          isValidConnection={lines.isValidConnection}
+          onConnect={lines.onConnect}
+          onConnectStart={lines.onConnectStart}
+          onConnectEnd={lines.onConnectEnd}
+          onReconnect={lines.onReconnect}
+          onReconnectStart={lines.onReconnectStart}
+          onReconnectEnd={lines.onReconnectEnd}
+          reconnectRadius={14}
           zIndexMode="manual"
           onNodeClick={onNodeClick}
-          onEdgeClick={(_, edge) => edge.data?.onPick()}
-          onPaneClick={() => select({ type: "nothing" })}
+          onEdgeClick={(_, edge) => {
+            if (!lines.from) edge.data?.onPick()
+          }}
+          onNodeContextMenu={onNodeContextMenu}
+          onEdgeContextMenu={onEdgeContextMenu}
+          onPaneClick={() => {
+            lines.cancel()
+            select({ type: "nothing" })
+          }}
           fitView
           fitViewOptions={FIT}
           minZoom={0.15}
@@ -248,6 +380,45 @@ export function Canvas({
           />
         </ReactFlow>
       </div>
+      {menu ? (
+        <CardMenu
+          key={`${menu.x},${menu.y}`}
+          menu={menu}
+          removable={
+            menu.type === "card" && removableFromView(view, menu.element.id)
+          }
+          onOpenInModel={(element) =>
+            navigate(`${modulePath(workspace, "model")}?element=${element.id}`)
+          }
+          onConnect={(element) => lines.start(element.id)}
+          onCopy={(at) => void copyReference(at)}
+          onRemove={(element) => removeCards([element.id])}
+          onDelete={askToDelete}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
+      {deleting ? (
+        <ConfirmDelete
+          open
+          title="Delete this relationship?"
+          pending={relationships.remove.isPending}
+          error={relationships.remove.error?.message}
+          onConfirm={() =>
+            relationships.remove.mutate(deleting, {
+              onSuccess: () => {
+                setDeleting(null)
+                if (on.type === "relationship" && on.id === deleting.id) {
+                  select({ type: "nothing" })
+                }
+              },
+            })
+          }
+          onClose={() => setDeleting(null)}
+        >
+          {labelOf(model, deleting.source)} → {labelOf(model, deleting.target)}.
+          The elements stay. This cannot be undone.
+        </ConfirmDelete>
+      ) : null}
     </div>
   )
 }

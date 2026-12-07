@@ -100,6 +100,9 @@ export function buildGraph(
         sourceHandle: HANDLE[line.sourceSide ?? "bottom"],
         targetHandle: HANDLE[line.targetSide ?? "top"],
         zIndex: LINE_LAYER,
+        // Only a line for one relationship has sides of its own to change, or one to delete.
+        reconnectable: line.relationships.length === 1,
+        deletable: line.relationships.length === 1,
         data: { line, label, single },
       }
     })

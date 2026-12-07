@@ -5,7 +5,7 @@ import {
   type EdgeProps,
   getSmoothStepPath,
 } from "@xyflow/react"
-import { memo, useId } from "react"
+import { memo, type MouseEvent, useId } from "react"
 
 import { cn } from "@/lib/utils"
 import type { LineEdgeData } from "./graph"
@@ -16,6 +16,8 @@ export type LineData = LineEdgeData & {
   touching: boolean
   /** Selects what the line stands for; its label is clickable too. */
   onPick: () => void
+  /** Opens the line's menu where the pointer is; its label can be right-clicked too. */
+  onMenu: (event: MouseEvent) => void
 }
 
 /**
@@ -82,6 +84,10 @@ function RelationshipLineComponent({
             onClick={(event) => {
               event.stopPropagation()
               data.onPick()
+            }}
+            onContextMenu={(event) => {
+              event.stopPropagation()
+              data.onMenu(event)
             }}
             className={cn(
               "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium text-card-foreground shadow-sm",

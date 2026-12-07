@@ -81,6 +81,19 @@ describe("the graph of a view", () => {
     const [edge] = buildGraph(two, model).edges
     expect(edge.data?.label).toBe("2 relationships")
     expect(edge.data?.single).toBeNull()
+    expect(edge.reconnectable).toBe(false)
+    expect(edge.deletable).toBe(false)
+  })
+
+  it("lets a line for one relationship be reattached and deleted", () => {
+    const { detail, model, r1, r3 } = containerView()
+    const { edges } = buildGraph(detail, model)
+    const direct = edges.find((e) => e.id === r1.id)!
+    const derived = edges.find((e) => e.data?.line.relationships[0] === r3.id)!
+    for (const edge of [direct, derived]) {
+      expect(edge.reconnectable).toBe(true)
+      expect(edge.deletable).toBe(true)
+    }
   })
 
   it("attaches to the stored sides, else from bottom to top", () => {

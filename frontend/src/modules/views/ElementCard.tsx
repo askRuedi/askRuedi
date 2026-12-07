@@ -100,7 +100,10 @@ const SIDES = [
   [Position.Left, HANDLE.left],
 ] as const
 
-/** A card on the canvas, with a handle on each side for its lines to attach to. */
+/**
+ * A card on the canvas, with a connection point on each side: lines attach to them, and a
+ * line is drawn by dragging from one to a point on another card. Any point connects to any.
+ */
 function CardNodeComponent({
   data,
   selected,
@@ -108,13 +111,7 @@ function CardNodeComponent({
   return (
     <ElementCard data={data} selected={selected}>
       {SIDES.map(([position, id]) => (
-        <Handle
-          key={id}
-          id={id}
-          type="source"
-          position={position}
-          isConnectable={false}
-        />
+        <Handle key={id} id={id} type="source" position={position} />
       ))}
     </ElementCard>
   )

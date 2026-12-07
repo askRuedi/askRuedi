@@ -94,6 +94,9 @@ export function useViewMutations(workspace: string) {
     viewReloaded(client, workspace, view)
   return {
     reloaded: answersAndList,
+    /** Reads a view again; a read already under way is dropped, so the answer is the latest. */
+    reread: (id: string) =>
+      client.invalidateQueries({ queryKey: detailKey(workspace, id) }),
     create: useMutation({
       mutationFn: (body: ViewCreate) => views.create(body),
       onSuccess: answersAndList,

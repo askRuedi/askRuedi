@@ -190,9 +190,31 @@
 .react-flow__edgelabel-renderer {
     z-index: 15;
 }
-/* The points a line attaches to; they become handles to drag from in a later stage. */
+/* The points a line attaches to and is drawn from: shown on the card under the pointer, and
+   on every card while a line or an end of one is being dragged. */
 .react-flow__handle {
-    width: 7px;
-    height: 7px;
+    width: 9px;
+    height: 9px;
     opacity: 0;
+    transition: opacity 120ms;
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow.connecting .react-flow__handle {
+    opacity: 1;
+}
+.react-flow__handle.connectingto.valid {
+    background: var(--foreground);
+    transform-origin: center;
+    scale: 1.4;
+}
+/* A selected line's ends are grips to drag to another side; other lines' ends are not. */
+.react-flow__edge.selected .react-flow__edgeupdater {
+    r: 5;
+    fill: var(--card);
+    stroke: var(--foreground);
+    stroke-width: 1.5;
+    cursor: move;
+}
+.react-flow__edge:not(.selected) .react-flow__edgeupdater {
+    pointer-events: none;
 }
