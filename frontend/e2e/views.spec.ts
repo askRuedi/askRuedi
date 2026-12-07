@@ -6,8 +6,13 @@ import {
   type Page,
 } from "@playwright/test"
 
-const WORKSPACE = "views-e2e"
-const API = `/api/workspaces/${WORKSPACE}`
+// A workspace of its own for each run: the test runs again and again on one server.
+let WORKSPACE = ""
+let API = ""
+test.beforeEach(() => {
+  WORKSPACE = `views-e2e-${crypto.randomUUID().slice(0, 8)}`
+  API = `/api/workspaces/${WORKSPACE}`
+})
 
 // The canvas needs room for the cards and for a drag of 200 pixels.
 test.use({ viewport: { width: 1600, height: 1000 } })
@@ -116,6 +121,23 @@ async function drag(
   await page.mouse.up()
 }
 
+/**
+ * Where something is once it has stopped moving (a fit of the viewport may still be
+ * animating): two reads in a row agree.
+ */
+async function settledBox(locator: Locator) {
+  let last = await locator.boundingBox()
+  await expect
+    .poll(async () => {
+      const now = await locator.boundingBox()
+      const same = now !== null && JSON.stringify(now) === JSON.stringify(last)
+      last = now
+      return same
+    })
+    .toBe(true)
+  return last!
+}
+
 /** A card on the canvas, by the name it shows. */
 const card = (page: Page, name: string): Locator =>
   page
@@ -128,7 +150,7 @@ test("a container view is made, arranged by hand and drawn on in the app, and re
 }) => {
   // The model, through REST: the shop's Online Store, with the person that uses it.
   const created = await request.post("/api/workspaces", {
-    data: { name: "Views e2e", key: WORKSPACE },
+    data: { name: `Views e2e ${WORKSPACE}`, key: WORKSPACE },
   })
   expect(created.status()).toBe(201)
   const store = await post(request, "/model/software-systems", {
@@ -186,7 +208,7 @@ test("a container view is made, arranged by hand and drawn on in the app, and re
   // Moving a card: the server has it where it was dropped, and keeps it through a reload.
   const first = await cardsOf(request, viewId, names)
   expect(Object.keys(first).sort()).toEqual(["Orders DB", "Shopper", "Web App"])
-  const box = (await card(page, "Orders DB").boundingBox())!
+  const box = await settledBox(card(page, "Orders DB"))
   const grab = centre(box)
   const room = grab.y + 200 < 960 ? 200 : -200
   await drag(page, grab, { x: grab.x, y: grab.y + room })
@@ -203,7 +225,10 @@ test("a container view is made, arranged by hand and drawn on in the app, and re
   expect((await cardsOf(request, viewId, names))["Orders DB"]).toEqual(moved)
   expect(moved).not.toEqual(first["Orders DB"])
 
-  // Drawing a line from a connection point of one card to one of the other.
+  // Drawing a line from a connection point of one card to one of the other, once both
+  // cards have stopped moving after the reload's fit.
+  await settledBox(card(page, "Web App"))
+  await settledBox(card(page, "Orders DB"))
   await card(page, "Web App").hover()
   const from = card(page, "Web App").getByLabel(
     /^Connection point .* of Web App$/
@@ -244,6 +269,15 @@ test("a container view is made, arranged by hand and drawn on in the app, and re
   )
   expect(made).toHaveLength(1)
   expect(made[0].description).toBe("reads and writes")
+
+  // The view keeps the sides of the two points the line was drawn between.
+  const drawn = await (await request.get(`${API}/views/${viewId}`)).json()
+  const line = drawn.lines.find(
+    (l: { relationships: string[] }) =>
+      l.relationships.length === 1 && l.relationships[0] === made[0].id
+  )
+  expect(line?.sourceSide).toBeTruthy()
+  expect(line?.targetSide).toBeTruthy()
 
   // An agent reads the line on the view through MCP.
   const outline = await callTool(request, "view_get", {

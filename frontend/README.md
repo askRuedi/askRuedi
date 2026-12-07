@@ -32,7 +32,8 @@ Model knows nothing about it; it uses Model's forms, icons, kinds and queries.
   is dropped.
 - **Smart add and the notice.** A new view is made from the form on the right and arranged
   by the server. When the model has moved on, a bar above the canvas says what now fits and
-  what no longer does, and offers to add, remove or dismiss. Nothing changes until someone acts.
+  what no longer does, and offers to add, remove or dismiss; a card left beside its own
+  ancestor can only be removed. Nothing changes until someone acts.
 - **Drawing relationships.** Dragging from a connection point of a card to one of another
   creates the relationship in the model, through Model's own mutation, and selects it. A
   selected line has a grip at each end to move it to another side of the same card.

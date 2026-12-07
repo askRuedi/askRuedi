@@ -22,10 +22,12 @@ half the mark's height around the logo. Do not recolour, stretch or re-set it.
 | Text | black | white |
 | Everything else | the UI's existing neutral greys, and the three model tones below | the same |
 
-There is one green. It is the same in light and dark mode and has no tints. White on
-it has a contrast of 5.0:1. It is also the person tone of the model colours below; in
-dark mode the person tone is a lighter green so that it can be read on a dark canvas.
-The three model tones are the only other colours.
+There is one brand green, for the logo, primary buttons and the focus ring. It is the
+same in light and dark mode. White on it has a contrast of 5.0:1. In light mode it is
+also the person tone of the model colours below; in dark mode the person tone is a
+lighter green so that it can be read on a dark canvas. Blue and amber, the other two
+model tones, are the only colours besides green. On cards and frames each tone also
+appears as a faint tint and a softer border of itself.
 
 ## Model colours
 
@@ -39,7 +41,7 @@ the tree, the cards, the forms and the views.
 | Amber | External software | `oklch(0.53 0.15 70)` | `oklch(0.8 0.14 76)` |
 
 - A person is green, whether internal or external. An external person stays green and
-  gets a dashed border.
+  gets a dashed border, and the card says "external".
 - A software system is blue, or amber when it is external.
 - A container or component takes the tone of its software system.
 - Deployment elements stay neutral for now.

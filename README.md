@@ -54,14 +54,15 @@ system context, container diagram and component diagram. Deployment views are no
   elements, remove them, or arrange them anew.
 - **The notice.** A view never changes by itself. When the model moves on, the view says
   what now fits and is not on it, and what no longer fits, and waits for you to add,
-  remove or dismiss.
+  remove or dismiss. A card left beside its own ancestor can only be removed.
 - **Drawing on the canvas.** Drag from a connection point of one card to one of another and
   the relationship is created in the model, through Model's own rules. Which relationships
   a view shows is never stored: it follows from the model. The view keeps where the cards
   are and which side of a card a line attaches to.
 - **In the app.** Views is the second entry in the rail, next to Model. Model's inspector
-  has a Views section for each element, and a card can zoom in to the view one level deeper.
-  A person is green, internal software blue and external software amber, everywhere.
+  has a Views section for each element, and a software system's or a container's card can
+  zoom in to the view one level deeper. A person is green, internal software blue and
+  external software amber, everywhere.
 - **For agents.** The same is possible over MCP with `view_list`, `view_get`, `view_create`,
   `view_update`, `view_delete`, `view_add_elements`, `view_remove_elements`,
   `view_move_elements`, `view_arrange`, `view_catch_up` and `view_set_attachment`.
