@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Link,
   Navigate,
@@ -24,6 +25,15 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { modulePath } from "./module"
 import { useModules } from "./ModulesContext"
 import { Rail } from "./Rail"
@@ -38,6 +48,9 @@ export function WorkspaceShell() {
   const modules = useModules()
   const workspace = useWorkspace(key)
   const active = modules.find((module) => module.id === moduleId)
+  const narrow = useIsMobile()
+  // Each change of address closes the drawers of a narrow screen: what was picked is shown.
+  const { key: visit } = useLocation()
 
   if (workspace.isError) {
     const missing =
@@ -103,28 +116,75 @@ export function WorkspaceShell() {
       </TopBar>
       <div className="flex min-h-0 flex-1">
         <Rail workspace={key} modules={modules} />
-        <ResizablePanelGroup
-          orientation="horizontal"
-          className="min-h-0 flex-1"
-        >
-          <ResizablePanel id="list" defaultSize="20%" minSize={200}>
-            <active.List key={active.id} workspace={key} />
-          </ResizablePanel>
-          <ResizableHandle />
-          <ResizablePanel id="main" minSize={280}>
-            <main aria-label={active.label} className="h-full">
+        {narrow ? (
+          // Three panes do not fit a narrow screen: the middle one stays, the others are drawers.
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="flex shrink-0 justify-between border-b p-1">
+              <Drawer key={`list:${visit}`} side="left" title="Explorer">
+                <active.List key={active.id} workspace={key} />
+              </Drawer>
+              <Drawer key={`details:${visit}`} side="right" title="Details">
+                <active.Details key={active.id} workspace={key} />
+              </Drawer>
+            </div>
+            <main aria-label={active.label} className="min-h-0 flex-1">
               <active.Main key={active.id} workspace={key} />
             </main>
-          </ResizablePanel>
-          <ResizableHandle />
-          <ResizablePanel id="details" defaultSize="26%" minSize={260}>
-            <aside aria-label="Details" className="h-full">
-              <active.Details key={active.id} workspace={key} />
-            </aside>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+          </div>
+        ) : (
+          <ResizablePanelGroup
+            orientation="horizontal"
+            className="min-h-0 flex-1"
+          >
+            <ResizablePanel id="list" defaultSize="20%" minSize={200}>
+              <active.List key={active.id} workspace={key} />
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel id="main" minSize={280}>
+              <main aria-label={active.label} className="h-full">
+                <active.Main key={active.id} workspace={key} />
+              </main>
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel id="details" defaultSize="26%" minSize={260}>
+              <aside aria-label="Details" className="h-full">
+                <active.Details key={active.id} workspace={key} />
+              </aside>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        )}
       </div>
     </div>
+  )
+}
+
+/** A side pane of a narrow screen: a button that slides the pane in over the main area. */
+function Drawer({
+  side,
+  title,
+  children,
+}: {
+  side: "left" | "right"
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        {title}
+      </SheetTrigger>
+      <SheetContent side={side} className="gap-0">
+        <SheetHeader className="border-b">
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {title} of this area
+          </SheetDescription>
+        </SheetHeader>
+        <div className="min-h-0 flex-1">{children}</div>
+      </SheetContent>
+    </Sheet>
   )
 }
 

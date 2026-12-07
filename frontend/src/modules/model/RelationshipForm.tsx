@@ -1,15 +1,19 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 
 import { api } from "@/api/client"
 import type { Model, Relationship } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
+import { ArrowLeftRightIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { leaving } from "@/app/unsaved"
 import { DetailsForm } from "./DetailsForm"
 import { keptTarget, labelsOf, targetChoices } from "./choices"
-import { KINDS, labelOf } from "./kinds"
+import { ElementPicker } from "./ElementPicker"
+import { labelOf } from "./kinds"
 import { useRelationshipMutations } from "./queries"
-import { Select } from "./Select"
 
 const NO_PROBLEM: FormProblem<Relationship> = { fields: {} }
 const FIELDS = ["source", "target", "description", "technology"]
@@ -26,11 +30,14 @@ export function RelationshipForm({
   onCreated,
   onDeleted,
   onCancel,
+  children,
 }: {
   workspace: string
   model: Model
   relationship?: Relationship
   source?: string
+  /** Shown below the form's own fields: what else the host knows about the relationship. */
+  children?: ReactNode
   onCreated: (relationship: Relationship) => void
   onDeleted: () => void
   onCancel: () => void
@@ -93,7 +100,7 @@ export function RelationshipForm({
         }
       )
     } else {
-      create.mutate(values, { onSuccess: onCreated, onError })
+      create.mutate(values, { onSuccess: leaving(onCreated), onError })
     }
   }
 
@@ -112,33 +119,11 @@ export function RelationshipForm({
     const allowed = new Set(targetChoices(model, source).map((e) => e.id))
     return model.elements.filter((e) => allowed.has(e.id) || e.id === target)
   }, [model, source, target])
-  const ends = (
-    value: string,
-    set: (id: string) => void,
-    props: object,
-    candidates: typeof model.elements
-  ) => (
-    <Select
-      {...props}
-      value={value}
-      onChange={(e) => edited(set)(e.target.value)}
-    >
-      {value ? null : <option value="">Choose…</option>}
-      {KINDS.map((info) => {
-        const ofKind = candidates.filter((e) => e.kind === info.kind)
-        if (ofKind.length === 0) return null
-        return (
-          <optgroup key={info.kind} label={info.plural}>
-            {ofKind.map((e) => (
-              <option key={e.id} value={e.id}>
-                {labels.get(e.id)}
-              </option>
-            ))}
-          </optgroup>
-        )
-      })}
-    </Select>
-  )
+  // The ends can change places where the target may point back at the source.
+  const reversible =
+    source !== "" &&
+    target !== "" &&
+    targetChoices(model, target).some((e) => e.id === source)
 
   return (
     <DetailsForm
@@ -146,6 +131,7 @@ export function RelationshipForm({
       what="relationship"
       problem={problem}
       existing={Boolean(base)}
+      unsaved={base ? dirty : description !== "" || technology !== ""}
       canSave={
         dirty &&
         source !== "" &&
@@ -169,27 +155,53 @@ export function RelationshipForm({
           pending: remove.isPending,
           error: remove.error?.message,
           onOpen: () => remove.reset(),
-          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+          onConfirm: () =>
+            remove.mutate(base, { onSuccess: leaving(onDeleted) }),
         }
       }
+      after={children}
     >
       <Field label="Source" error={problem.fields.source}>
-        {(props) =>
-          ends(
-            source,
-            (id) => {
-              setSource(id)
+        {(props) => (
+          <ElementPicker
+            {...props}
+            labels={labels}
+            candidates={model.elements}
+            value={source}
+            onChange={(id) => {
+              edited(setSource)(id)
               // A target the new source cannot point at is dropped, so it is chosen again.
               setTarget(keptTarget(model, id, target))
-            },
-            props,
-            model.elements
-          )
-        }
+            }}
+          />
+        )}
       </Field>
       <Field label="Target" error={problem.fields.target}>
-        {(props) => ends(target, setTarget, props, targets)}
+        {(props) => (
+          <ElementPicker
+            {...props}
+            labels={labels}
+            candidates={targets}
+            value={target}
+            onChange={edited(setTarget)}
+          />
+        )}
       </Field>
+      {reversible ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => {
+            edited(setSource)(target)
+            setTarget(source)
+          }}
+        >
+          <ArrowLeftRightIcon />
+          Reverse direction
+        </Button>
+      ) : null}
       <Field
         label="Description"
         error={problem.fields.description}

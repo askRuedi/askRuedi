@@ -32,7 +32,7 @@ describe("the model tree", () => {
     for (const text of ["People", "Internal systems", "External systems"]) {
       expect(html).toContain(text)
     }
-    expect(html).toContain(`href="/?element=${web.id}"`)
+    expect(html).toContain(`href="/?scope=${web.id}"`)
     expect(html).toContain("Basket")
     expect(html).toContain('aria-label="Elements"')
   })
@@ -42,7 +42,7 @@ describe("the model tree", () => {
     expect(html.match(/aria-current="true"/g)).toHaveLength(1)
     expect(html).toMatch(
       new RegExp(
-        `aria-current="true"[^>]*href="/\\?element=${web.id}"|href="/\\?element=${web.id}"[^>]*aria-current="true"`
+        `aria-current="true"[^>]*href="/\\?scope=${web.id}"|href="/\\?scope=${web.id}"[^>]*aria-current="true"`
       )
     )
   })
@@ -60,7 +60,7 @@ describe("the model tree", () => {
       filtering: true,
       defaultCollapsed: [`element:${store.id}`, `element:${web.id}`],
     })
-    expect(html).toContain(`href="/?element=${basket.id}"`)
+    expect(html).toContain(`href="/?scope=${basket.id}"`)
   })
 
   it("puts a row's icon on a small tile filled in the element's colours", () => {
@@ -78,9 +78,8 @@ describe("the model tree", () => {
     )
   })
 
-  it("marks external people", () => {
-    const html = render()
-    expect(html).toMatch(/Shopper<\/span>.*?>ext</s)
+  it("puts no tag behind an external person: the colour of the tile says it", () => {
+    expect(render()).not.toMatch(/>ext</)
   })
 
   it("offers to add inside a row, to copy a reference and to delete", () => {
@@ -96,14 +95,16 @@ describe("the model tree", () => {
     expect(html).not.toContain('aria-label="Add to Internal systems"')
   })
 
-  it("shows a group as a row that links to the group, with one + for its members", () => {
+  it("shows a system's group among the groups, as a link to it, and not inside the system", () => {
     const storefront = group("Storefront", store)
     const html = render({
       sections: buildTree(grouped(model, storefront, web), ""),
       selectedKey: `group:${storefront.id}`,
     })
     expect(html).toContain(`href="/?group=${storefront.id}"`)
-    expect(html).toContain('aria-label="Add container to Storefront"')
+    expect(html.match(/>Storefront</g)).toHaveLength(1)
+    expect(html.indexOf(">Storefront<")).toBeLessThan(html.indexOf(">People<"))
+    expect(html).not.toMatch(/aria-label="Add [^"]* to Storefront"/)
     expect(html.match(/aria-current="true"/g)).toHaveLength(1)
   })
 
@@ -136,5 +137,27 @@ describe("the model tree", () => {
     expect(
       render({ sections: buildTree(model, "zzz"), filtering: true })
     ).toContain("No match")
+  })
+
+  it("marks the scope apart from what is inspected inside it, and names a menu for each row", () => {
+    const html = render({
+      scopeKey: `element:${store.id}`,
+      selectedKey: `element:${web.id}`,
+    })
+    expect(html).toMatch(
+      new RegExp(`aria-current="page"[^>]*href="/\\?scope=${store.id}"`)
+    )
+    expect(html).toMatch(
+      new RegExp(`aria-current="true"[^>]*href="/\\?scope=${web.id}"`)
+    )
+    expect(html).toContain('aria-label="More actions for Web App"')
+  })
+
+  it("unfolds the rows above what the address points at", () => {
+    const html = render({
+      defaultCollapsed: [`element:${store.id}`, `element:${web.id}`],
+      selectedKey: `element:${basket.id}`,
+    })
+    expect(html).toContain("Basket")
   })
 })

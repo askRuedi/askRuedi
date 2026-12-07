@@ -7,7 +7,7 @@ export type SelectionTarget =
   | { newRelationshipFrom: string }
 
 /** Model's own address for a selection: the part after the `?` of its page. */
-function modelHref(target: SelectionTarget): string {
+export function modelHref(target: SelectionTarget): string {
   if ("element" in target) return `?element=${target.element}`
   if ("relationship" in target) return `?relationship=${target.relationship}`
   return `?new=relationship&source=${target.newRelationshipFrom}`

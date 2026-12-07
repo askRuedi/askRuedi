@@ -29,10 +29,19 @@ export type RuediModule = {
 
 export type PaneProps = { workspace: string }
 
+/**
+ * Where a section is shown: below the thing's fields (the default), as a tab of its main
+ * area, among the figures of its overview, among the actions of its heading, or as a note
+ * under a change of what it sits inside.
+ */
+export type SectionPlace = "details" | "tab" | "metrics" | "actions" | "move"
+
 export type DetailSection = {
   /** The kind of thing the section is about. The module that owns the thing names it: Model's is "element". */
   subject: string
+  /** The heading of a section below the fields; the name of a tab. */
   title: string
+  place?: SectionPlace
   Section: ComponentType<DetailSectionProps>
 }
 
@@ -63,14 +72,18 @@ export function modulePath(workspace: string, moduleId: string): string {
   return `/w/${encodeURIComponent(workspace)}/${moduleId}`
 }
 
-/** The sections every module contributes for one kind of thing, in module order. */
+/** The sections every module contributes for one kind of thing in one place, in module order. */
 export function sectionsFor(
   modules: RuediModule[],
-  subject: string
+  subject: string,
+  place: SectionPlace = "details"
 ): { module: RuediModule; section: DetailSection }[] {
   return modules.flatMap((module) =>
     (module.detailSections ?? [])
-      .filter((section) => section.subject === subject)
+      .filter(
+        (section) =>
+          section.subject === subject && (section.place ?? "details") === place
+      )
       .map((section) => ({ module, section }))
   )
 }

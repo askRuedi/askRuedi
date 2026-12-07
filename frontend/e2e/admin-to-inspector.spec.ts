@@ -42,7 +42,7 @@ test("a person created in the admin can be edited in the Model module and found 
     .getByRole("navigation", { name: "Elements" })
     .getByRole("link", { name: "Customer" })
     .click()
-  await expect(page).toHaveURL(/\/w\/bookshop\/model\?element=.+/)
+  await expect(page).toHaveURL(/\/w\/bookshop\/model\?scope=.+/)
   const inspector = page.getByRole("complementary", { name: "Details" })
   await expect(inspector.getByLabel("Name")).toHaveValue("Customer")
   await inspector.getByLabel("Name").fill("Online Customer")
@@ -56,10 +56,10 @@ test("a person created in the admin can be edited in the Model module and found 
     page
       .getByRole("navigation", { name: "Elements" })
       .getByRole("link", { name: /Online Customer/ })
-  ).toContainText("ext")
+  ).toBeVisible()
 
   // The change is what the REST API now returns.
-  const id = new URL(page.url()).searchParams.get("element")
+  const id = new URL(page.url()).searchParams.get("scope")
   const response = await request.get(
     `/api/workspaces/bookshop/model/people/${id}`
   )

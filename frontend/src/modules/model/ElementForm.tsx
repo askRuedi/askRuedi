@@ -7,8 +7,10 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { DeletionNotes } from "@/shell/DeletionNotes"
+import { Contributed } from "@/shell/DetailSections"
 import { chosenGroup, groupChoices, labelsOf, parentChoices } from "./choices"
 import { goingWith, whatGoesWith } from "./deletion"
+import { leaving } from "@/app/unsaved"
 import { DetailsForm } from "./DetailsForm"
 import {
   CONTAINER_TYPES,
@@ -214,7 +216,7 @@ export function ElementForm({
     } else {
       create.mutate(
         { kind: info.kind, body: values },
-        { onSuccess: onCreated, onError }
+        { onSuccess: leaving(onCreated), onError }
       )
     }
   }
@@ -242,6 +244,9 @@ export function ElementForm({
       what={what}
       problem={problem}
       existing={Boolean(base)}
+      unsaved={
+        base ? dirty : name !== "" || description !== "" || technology !== ""
+      }
       canSave={dirty && complete && !update.isPending && !create.isPending}
       saved={saved}
       onSubmit={submit}
@@ -266,7 +271,8 @@ export function ElementForm({
               pending: remove.isPending,
               error: remove.error?.message,
               onOpen: () => remove.reset(),
-              onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+              onConfirm: () =>
+                remove.mutate(base, { onSuccess: leaving(onDeleted) }),
             }
           : undefined
       }
@@ -382,9 +388,23 @@ export function ElementForm({
           label="Parent"
           error={problem.fields.parent ?? problem.fields.environment}
           hint={
-            base
-              ? `Choosing another ${parentWord} moves it there.`
-              : `The ${parentWord} it sits inside.`
+            !base ? (
+              `The ${parentWord} it sits inside.`
+            ) : parent === (base.parent ?? "") ? (
+              `Choosing another ${parentWord} moves it there.`
+            ) : (
+              // Before a move is saved: what it takes along, and what other modules make of it.
+              <>
+                Saving moves it there, with everything inside it. It keeps its
+                relationships; its group stays behind.{" "}
+                <Contributed
+                  workspace={workspace}
+                  subject={ELEMENT_SUBJECT}
+                  subjectId={base.id}
+                  place="move"
+                />
+              </>
+            )
           }
         >
           {(props) => (
@@ -437,7 +457,7 @@ export function ElementForm({
             groups.length > 0
               ? undefined
               : parent
-                ? "None yet. Add one with the + on the parent in the tree."
+                ? "None yet. Add one with the + on the parent in the tree; it is then listed in Groups."
                 : "None yet. Add one in Groups at the top of the tree."
           }
         >

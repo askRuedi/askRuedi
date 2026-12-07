@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 import type {
   DeploymentEnvironment,
@@ -39,6 +39,16 @@ export type Selection =
     }
   /** The address names something the model no longer has. */
   | { type: "missing"; what: Selectable }
+
+/**
+ * What the middle pane is about: the whole model, or one element with what is inside it.
+ * It is set by the tree; what is selected in the middle pane is inspected without changing it.
+ */
+export type Scope =
+  | { type: "root" }
+  | { type: "element"; element: Element }
+  /** The address names an element the model no longer has. */
+  | { type: "missing" }
 
 /**
  * `?element=<id>`, `?relationship=<id>` and `?group=<id>` select. `?new=<kind>` starts a
@@ -114,6 +124,59 @@ export function selectionOf(
   return { type: "none" }
 }
 
+/**
+ * `?scope=<id>` names the scope. An address without it, such as a link from Views or from the
+ * search, still lands somewhere sensible: an element is shown where it sits (inside its
+ * parent, or on its own at the top), a relationship at the element it starts from, and
+ * something new where it will go.
+ */
+export function scopeOf(
+  model: Model | undefined,
+  search: URLSearchParams,
+  selection: Selection
+): Scope {
+  if (!model) return { type: "root" }
+  const find = (id: string | null | undefined) =>
+    id ? model.elements.find((e) => e.id === id) : undefined
+  const named = search.get("scope")
+  if (named) {
+    const element = find(named)
+    return element ? { type: "element", element } : { type: "missing" }
+  }
+  const at = (element: Element | undefined): Scope => {
+    const scope = find(element?.parent) ?? element
+    return scope ? { type: "element", element: scope } : { type: "root" }
+  }
+  const inside = (id: string | null | undefined): Scope => {
+    const element = find(id)
+    return element ? { type: "element", element } : { type: "root" }
+  }
+  switch (selection.type) {
+    case "element":
+      return at(selection.element)
+    case "relationship":
+      return inside(selection.relationship.source)
+    case "group":
+      return inside(selection.group.parent)
+    case "new":
+      return inside(
+        selection.what === "relationship" ? selection.source : selection.parent
+      )
+    default:
+      return { type: "root" }
+  }
+}
+
+/**
+ * What the details pane shows: the selection, or the scope itself while nothing else is
+ * selected.
+ */
+export function inspectedOf(selection: Selection, scope: Scope): Selection {
+  return selection.type === "none" && scope.type === "element"
+    ? { type: "element", element: scope.element }
+    : selection
+}
+
 /** `<type>:<id>` of the selection, as the tree marks it. */
 export function selectedKeyOf(selection: Selection): string | null {
   if (selection.type === "element") return `element:${selection.element.id}`
@@ -124,18 +187,53 @@ export function selectedKeyOf(selection: Selection): string | null {
   return null
 }
 
-/** The model of a workspace and what is selected in it, shared by the module's three panes. */
+/**
+ * The part of Model's address after the `?` for a scope, a tab of it and what is selected
+ * there. Without a scope it is the address of the whole model.
+ */
+export function scopeHref(
+  scope: string | null,
+  tab?: string | null,
+  selected?: Record<string, string>
+): string {
+  const params = new URLSearchParams()
+  if (scope) params.set("scope", scope)
+  if (scope && tab) params.set("tab", tab)
+  for (const [key, value] of Object.entries(selected ?? {})) {
+    params.set(key, value)
+  }
+  return `?${params}`
+}
+
+/** The model of a workspace, its scope and what is selected in it, shared by the module's three panes. */
 export function useModel(workspace: string) {
-  const [search, setSearch] = useSearchParams()
+  const [search] = useSearchParams()
+  const navigate = useNavigate()
   const query = useModelData(workspace)
   const selection = selectionOf(query.data, search)
+  const scope = scopeOf(query.data, search, selection)
+  // A selection is made within the scope and the tab; both stay.
+  const here = (selected?: Record<string, string>) =>
+    scopeHref(
+      scope.type === "element" ? scope.element.id : null,
+      search.get("tab"),
+      selected
+    )
   return {
     model: query.data,
     loading: query.isPending,
     error: query.error,
     selection,
+    scope,
+    /** The tab the address asks for; the middle pane decides whether the scope has it. */
+    tab: search.get("tab"),
+    inspected: inspectedOf(selection, scope),
     selectedKey: selectedKeyOf(selection),
-    select: (type: Selectable, id: string) => setSearch({ [type]: id }),
-    clear: () => setSearch({}),
+    /** The address of a selection within the current scope and tab. */
+    here,
+    select: (type: Selectable, id: string) => navigate(here({ [type]: id })),
+    clear: () => navigate(here()),
+    /** Opens another scope, or the whole model. */
+    open: (scopeId: string | null) => navigate(scopeHref(scopeId)),
   }
 }

@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CopyIcon,
+  EllipsisIcon,
   FolderIcon,
   PlusIcon,
   LayersIcon,
@@ -18,31 +19,45 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-import { elementIcon } from "./kinds"
+import { elementIcon, kindInfo } from "./kinds"
 import { PaletteTile } from "./PaletteTile"
-import type { AddOption, TreeNode, TreeSection } from "./tree"
+import {
+  pathToRow,
+  type AddOption,
+  type TreeNode,
+  type TreeSection,
+} from "./tree"
+import { scopeHref } from "./useModel"
 
 const actionButton = buttonVariants({ variant: "ghost", size: "icon-xs" })
 
 /**
- * The left pane's tree: the model in sections, each row a link that selects it. Rows with
- * something inside fold. On hover or focus a row offers to add inside it, to copy a
- * reference for an agent, and to delete it.
+ * The left pane's tree: the model in sections. An element's row is a link that makes it the
+ * scope of the middle pane; rows with something inside fold. On hover or focus a row offers
+ * to add inside it, to copy a reference for an agent, to delete it, and a menu with all of
+ * that, which a right click opens too. The arrow keys move between rows and fold them.
  */
 export function ModelTree({
   sections,
   selectedKey,
+  scopeKey = null,
   filtering,
   defaultCollapsed = [],
+  tabs = [],
   onDelete,
   onCopy,
 }: {
   sections: TreeSection[]
-  /** `<type>:<id>` of what is selected, for example `element:<id>`. */
+  /** `<type>:<id>` of what the details pane shows, for example `element:<id>`. */
   selectedKey: string | null
+  /** `element:<id>` of the scope of the middle pane. It is marked apart from the selection. */
+  scopeKey?: string | null
+  /** The tabs other modules add to an element's scope; a row's menu opens each: "Open in Views". */
+  tabs?: { id: string; title: string }[]
   /** A filter is in use: every remaining row is shown, whatever was folded. */
   filtering: boolean
   defaultCollapsed?: string[]
@@ -55,6 +70,52 @@ export function ModelTree({
   const [copied, setCopied] = useState<{ key: string; ok: boolean } | null>(
     null
   )
+
+  // The row with the menu open; a right click opens it as the button does.
+  const [menu, setMenu] = useState<string | null>(null)
+  const nav = useRef<HTMLElement>(null)
+  const navigate = useNavigate()
+
+  // What the address points at is shown: the rows above it unfold when it changes, and it
+  // is scrolled to. Folding them again afterwards stays possible.
+  const target = selectedKey ?? scopeKey
+  const [revealed, setRevealed] = useState<string | null>(null)
+  if (target !== revealed) {
+    setRevealed(target)
+    const path = target ? pathToRow(sections, target) : null
+    if (path?.some((key) => collapsed.has(key))) {
+      setCollapsed(new Set([...collapsed].filter((key) => !path.includes(key))))
+    }
+  }
+  useEffect(() => {
+    nav.current
+      ?.querySelector("[aria-current]")
+      ?.scrollIntoView?.({ block: "nearest" })
+  }, [target])
+
+  // Up and Down move between the rows, Right and Left unfold and fold, Home and End jump.
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const row = (event.target as HTMLElement).closest("a[data-row]")
+    if (!row || !nav.current) return
+    const rows = [...nav.current.querySelectorAll<HTMLElement>("a[data-row]")]
+    const at = rows.indexOf(row as HTMLElement)
+    const fold = row.parentElement?.querySelector<HTMLElement>(
+      ":scope > button[aria-expanded]"
+    )
+    const go = {
+      ArrowDown: () => rows[at + 1]?.focus(),
+      ArrowUp: () => rows[at - 1]?.focus(),
+      Home: () => rows[0]?.focus(),
+      End: () => rows[rows.length - 1]?.focus(),
+      ArrowRight: () =>
+        fold?.getAttribute("aria-expanded") === "false" && fold.click(),
+      ArrowLeft: () =>
+        fold?.getAttribute("aria-expanded") === "true" && fold.click(),
+    }[event.key]
+    if (!go) return
+    event.preventDefault()
+    go()
+  }
 
   const toggle = (key: string) =>
     setCollapsed((current) => {
@@ -79,8 +140,11 @@ export function ModelTree({
 
   const row = (node: TreeNode, depth: number) => {
     const open = filtering || !collapsed.has(node.key)
-    const selected = `${node.type}:${node.id}` === selectedKey
+    const own = `${node.type}:${node.id}`
+    const selected = own === selectedKey
+    const scoped = own === scopeKey
     const Icon = iconOf(node)
+    const info = node.type === "element" ? kindInfo(node.kind) : undefined
     return (
       <li key={node.key}>
         <div
@@ -88,9 +152,17 @@ export function ModelTree({
             // While the row's menu is open the pointer is on the menu, not the row: the row
             // stays marked, and its actions stay, because the menu is anchored to them.
             "group/row flex h-7 items-center rounded-md pr-1 text-sm hover:bg-muted has-data-popup-open:bg-muted",
-            selected && "bg-muted font-medium"
+            scoped && "bg-muted font-medium",
+            // What is inspected inside the scope is marked in the accent colour and by weight.
+            selected &&
+              !scoped &&
+              "bg-primary/10 font-medium hover:bg-primary/15"
           )}
           style={{ paddingLeft: 4 + depth * 14 }}
+          onContextMenu={(event) => {
+            event.preventDefault()
+            setMenu(node.key)
+          }}
         >
           {node.children.length > 0 ? (
             <button
@@ -111,23 +183,16 @@ export function ModelTree({
             <span className="size-5 shrink-0" />
           )}
           <Link
-            to={`?${node.type}=${node.id}`}
-            aria-current={selected ? "true" : undefined}
-            className="flex h-full min-w-0 flex-1 items-center gap-2"
+            to={node.to}
+            data-row
+            aria-current={scoped ? "page" : selected ? "true" : undefined}
+            className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <PaletteTile row={node.paletteRow} icon={Icon} />
             <span className="min-w-0 truncate">{node.label}</span>
             {node.hint ? (
               <span className="min-w-0 shrink-[2] truncate text-xs font-normal text-muted-foreground">
                 {node.hint}
-              </span>
-            ) : null}
-            {node.external ? (
-              <span
-                title="External"
-                className="shrink-0 rounded-sm border px-1 text-[0.625rem] leading-4 font-medium tracking-wide text-muted-foreground uppercase"
-              >
-                ext
               </span>
             ) : null}
           </Link>
@@ -161,6 +226,63 @@ export function ModelTree({
             >
               <Trash2Icon />
             </button>
+            <DropdownMenu
+              open={menu === node.key}
+              onOpenChange={(open) => setMenu(open ? node.key : null)}
+            >
+              <DropdownMenuTrigger
+                aria-label={`More actions for ${node.label}`}
+                title="More actions"
+                className={actionButton}
+              >
+                <EllipsisIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuItem onClick={() => navigate(node.to)}>
+                  Open
+                </DropdownMenuItem>
+                {node.adds.map((add) => (
+                  <DropdownMenuItem
+                    key={add.to}
+                    onClick={() => navigate(add.to)}
+                  >
+                    Add {add.label.toLowerCase()}
+                  </DropdownMenuItem>
+                ))}
+                {info && info.parentKinds.length > 0 ? (
+                  // Moving is choosing another parent: the details open on it, where it sits.
+                  <DropdownMenuItem
+                    onClick={() =>
+                      navigate(`?element=${node.id}`, {
+                        state: { focus: "Parent" },
+                      })
+                    }
+                  >
+                    Move…
+                  </DropdownMenuItem>
+                ) : null}
+                {info && !info.deployment
+                  ? tabs.map((tab) => (
+                      <DropdownMenuItem
+                        key={tab.id}
+                        onClick={() => navigate(scopeHref(node.id, tab.id))}
+                      >
+                        Open in {tab.title}
+                      </DropdownMenuItem>
+                    ))
+                  : null}
+                <DropdownMenuItem onClick={() => copy(node)}>
+                  Copy a reference
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDelete(node)}
+                >
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
         {open && node.children.length > 0 ? (
@@ -171,7 +293,12 @@ export function ModelTree({
   }
 
   return (
-    <nav aria-label="Elements" className="min-h-0 flex-1 overflow-y-auto p-2">
+    <nav
+      ref={nav}
+      aria-label="Elements"
+      onKeyDown={onKeyDown}
+      className="min-h-0 flex-1 overflow-y-auto p-2"
+    >
       {sections.map((section) => (
         <section key={section.id} className="mb-4">
           <div className="flex h-6 items-center justify-between pr-1 pl-2">

@@ -6,6 +6,7 @@ import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { whatGoesWithEnvironment } from "./deletion"
+import { leaving } from "@/app/unsaved"
 import { DetailsForm } from "./DetailsForm"
 import { useEnvironmentMutations } from "./queries"
 
@@ -73,7 +74,7 @@ export function EnvironmentForm({
         }
       )
     } else {
-      create.mutate(values, { onSuccess: onCreated, onError })
+      create.mutate(values, { onSuccess: leaving(onCreated), onError })
     }
   }
 
@@ -83,6 +84,7 @@ export function EnvironmentForm({
       what="deployment environment"
       problem={problem}
       existing={Boolean(base)}
+      unsaved={base ? dirty : name !== "" || description !== ""}
       canSave={dirty && !update.isPending && !create.isPending}
       saved={saved}
       onSubmit={submit}
@@ -100,7 +102,8 @@ export function EnvironmentForm({
           pending: remove.isPending,
           error: remove.error?.message,
           onOpen: () => remove.reset(),
-          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+          onConfirm: () =>
+            remove.mutate(base, { onSuccess: leaving(onDeleted) }),
         }
       }
     >
