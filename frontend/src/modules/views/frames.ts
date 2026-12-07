@@ -78,6 +78,8 @@ export function framesOf(cards: Box[], model: Model): Frame[] {
   }
 
   // A model with a cycle of parents cannot be saved; `started` keeps one from looping here.
+  // Only a frame that is started and not yet done is part of a cycle: a done inner frame is
+  // still inside, whichever frame was computed first.
   const frames = new Map<string, Frame>()
   const started = new Set<string>()
   const frameOf = (id: string): Frame => {
@@ -85,7 +87,9 @@ export function framesOf(cards: Box[], model: Model): Frame[] {
     if (done) return done
     started.add(id)
     const entry = holds.get(id)!
-    const inner = [...entry.inner].filter((i) => !started.has(i)).map(frameOf)
+    const inner = [...entry.inner]
+      .filter((i) => frames.has(i) || !started.has(i))
+      .map(frameOf)
     const boxes: Box[] = [...entry.cards, ...inner]
     const left = Math.min(...boxes.map((b) => b.x))
     const top = Math.min(...boxes.map((b) => b.y))
