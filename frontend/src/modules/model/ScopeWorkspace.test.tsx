@@ -178,3 +178,12 @@ describe("the workspace of a scope", () => {
     expect(html).not.toContain(">Views<")
   })
 })
+
+describe("a scope's relationships beside the lists across the workspace", () => {
+  it("are filtered by direction, also while the scope has none", () => {
+    // The support person has no relationship: the table is still one about a scope.
+    const html = render(shop.support, { tab: "relationships" })
+    expect(html).toContain("Filter by direction")
+    expect(html).not.toContain("Filter by source")
+  })
+})

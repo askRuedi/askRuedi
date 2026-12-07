@@ -29,6 +29,8 @@ export function ElementPicker({
   value,
   onChange,
   className,
+  placeholder = "Choose…",
+  clearLabel,
   ...props
 }: {
   /** Every element's full path, from `labelsOf`. */
@@ -38,7 +40,12 @@ export function ElementPicker({
   value: string
   onChange: (id: string) => void
   className?: string
+  /** What the button says while nothing is chosen. */
+  placeholder?: string
+  /** With it, the list starts with an entry of this name that chooses nothing: for a filter. */
+  clearLabel?: string
   id?: string
+  "aria-label"?: string
   "aria-labelledby"?: string
   "aria-invalid"?: boolean
   "aria-describedby"?: string
@@ -49,7 +56,10 @@ export function ElementPicker({
       <PopoverTrigger
         {...props}
         // Named by the field's label and by what is chosen.
-        aria-labelledby={`${props["aria-labelledby"] ?? ""} ${props.id ?? ""}`.trim()}
+        aria-labelledby={
+          `${props["aria-labelledby"] ?? ""} ${props.id ?? ""}`.trim() ||
+          undefined
+        }
         role="combobox"
         className={cn(
           "flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-transparent px-2 py-1 text-left text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm dark:bg-input/30",
@@ -59,7 +69,7 @@ export function ElementPicker({
         <span
           className={cn("min-w-0 truncate", !value && "text-muted-foreground")}
         >
-          {value ? (labels.get(value) ?? "Deleted element") : "Choose…"}
+          {value ? (labels.get(value) ?? "Deleted element") : placeholder}
         </span>
         <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
@@ -75,6 +85,21 @@ export function ElementPicker({
           <CommandInput placeholder="Search elements…" />
           <CommandList>
             <CommandEmpty>No element matches.</CommandEmpty>
+            {clearLabel ? (
+              <CommandGroup>
+                <CommandItem
+                  value=""
+                  keywords={[clearLabel]}
+                  data-checked={value === ""}
+                  onSelect={() => {
+                    onChange("")
+                    setOpen(false)
+                  }}
+                >
+                  {clearLabel}
+                </CommandItem>
+              </CommandGroup>
+            ) : null}
             {KINDS.map((info) => {
               const ofKind = candidates.filter((e) => e.kind === info.kind)
               if (ofKind.length === 0) return null

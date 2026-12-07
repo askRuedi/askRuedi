@@ -1,8 +1,10 @@
-import { useState, type ReactNode } from "react"
+import { type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowRightIcon } from "lucide-react"
 
-import type { Model, Relationship } from "@/api/types"
+import type { Element, Model, Relationship } from "@/api/types"
+import { useKept } from "@/app/kept"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -12,14 +14,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { labelsOf } from "./choices"
+import { ancestorsOf, labelsOf } from "./choices"
+import { ElementPicker } from "./ElementPicker"
 import {
+  NO_RELATIONSHIP_FILTER,
   relationshipRows,
   sharedNames,
   type Direction,
+  type RelationshipFilter,
   type RelationshipRow,
+  type RelationshipSortKey,
+  type Sort,
 } from "./scope"
 import { Select } from "./Select"
+import { SortableHead } from "./SortableHead"
+
+const NOTHING = {
+  filter: NO_RELATIONSHIP_FILTER,
+  sort: null as Sort<RelationshipSortKey> | null,
+}
 
 const DIRECTIONS: Record<Direction, string> = {
   incoming: "Incoming",
@@ -28,15 +41,18 @@ const DIRECTIONS: Record<Direction, string> = {
 }
 
 /**
- * A table of relationships with its search and its filters by direction and technology. It
- * shows the rows it is given, so the same table serves one scope and any other list. A click
- * on a row inspects the relationship, never one of its ends.
+ * A table of relationships with its search, its filters and its sorting. It shows the rows
+ * it is given, so the same table serves one scope and any other list: rows that say where
+ * they stand to a scope are filtered by that direction, rows that do not by their source
+ * and target. A click on a row inspects the relationship, never one of its ends.
  */
 export function RelationshipTable({
   model,
   rows: all,
   selectedId,
   inspectHref,
+  ends: global = false,
+  stateKey,
   action,
   children,
   none,
@@ -46,6 +62,10 @@ export function RelationshipTable({
   rows: RelationshipRow[]
   selectedId: string | null
   inspectHref: (relationship: Relationship) => string
+  /** The rows are about no scope: they are filtered by source and target, not by a direction. */
+  ends?: boolean
+  /** With it, search, filters and sorting are still there when one comes back to the table. */
+  stateKey?: string
   /** Beside the filters: what creates a row. */
   action?: ReactNode
   /** Between the filters and the table: what the rows are the relationships of. */
@@ -53,25 +73,56 @@ export function RelationshipTable({
   /** Said while there is no relationship at all. */
   none: string
 }) {
-  const [query, setQuery] = useState("")
-  const [direction, setDirection] = useState<Direction | "">("")
-  const [technology, setTechnology] = useState("")
+  const [state, setState] = useKept(stateKey, NOTHING)
   const navigate = useNavigate()
 
   const labels = labelsOf(model)
   const shared = sharedNames(model)
   const names = new Map(model.elements.map((e) => [e.id, e.name]))
-  const directions = [...new Set(all.map((row) => row.direction))]
+  const directions = [...new Set(all.flatMap((row) => row.direction ?? []))]
+  const endsOn = (side: "source" | "target") => {
+    const ids = new Set(all.map((row) => row.relationship[side]))
+    return model.elements.filter((e) => ids.has(e.id))
+  }
+  const sources = endsOn("source")
+  const targets = endsOn("target")
   const technologies = [
     ...new Set(all.flatMap((row) => row.relationship.technology ?? [])),
   ].sort()
   // A filter whose value no row has any more is not applied.
+  const picked = (id: string) => model.elements.some((e) => e.id === id)
+  const filter: RelationshipFilter = {
+    query: state.filter.query,
+    direction:
+      state.filter.direction !== "" &&
+      directions.includes(state.filter.direction)
+        ? state.filter.direction
+        : "",
+    source: global && picked(state.filter.source) ? state.filter.source : "",
+    target: global && picked(state.filter.target) ? state.filter.target : "",
+    technology: technologies.includes(state.filter.technology)
+      ? state.filter.technology
+      : "",
+  }
+  const set = (change: Partial<RelationshipFilter>) =>
+    setState({ ...state, filter: { ...filter, ...change } })
+  const filtering = Object.values(filter).some((value) => value.trim() !== "")
+  const clear = () => setState({ ...state, filter: NO_RELATIONSHIP_FILTER })
+  const sort = state.sort
   const rows = relationshipRows(
+    model,
     all,
     (id) => labels.get(id) ?? "",
-    query,
-    direction !== "" && directions.includes(direction) ? direction : "",
-    technologies.includes(technology) ? technology : ""
+    filter,
+    sort
+  )
+  const sortable = (column: RelationshipSortKey, label: string) => (
+    <SortableHead
+      column={column}
+      label={label}
+      sort={sort}
+      onSort={(next) => setState({ ...state, sort: next })}
+    />
   )
   const selected = rows.some((row) => row.relationship.id === selectedId)
 
@@ -98,28 +149,60 @@ export function RelationshipTable({
           type="search"
           aria-label="Search relationships"
           placeholder="Search relationships…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={filter.query}
+          onChange={(e) => set({ query: e.target.value })}
           className="w-56"
         />
-        <Select
-          aria-label="Filter by direction"
-          value={direction}
-          onChange={(e) => setDirection(e.target.value as Direction | "")}
-          className="w-40"
-        >
-          <option value="">All directions</option>
-          {directions.map((d) => (
-            <option key={d} value={d}>
-              {DIRECTIONS[d]}
-            </option>
-          ))}
-        </Select>
+        {global ? (
+          // An element stands for itself and for everything inside it.
+          <>
+            <span title="Relationships that start at this element or inside it">
+              <ElementPicker
+                aria-label="Filter by source"
+                labels={labels}
+                candidates={withAncestors(model, sources)}
+                value={filter.source}
+                onChange={(source) => set({ source })}
+                placeholder="Any source"
+                clearLabel="Any source"
+                className="w-44"
+              />
+            </span>
+            <span title="Relationships that end at this element or inside it">
+              <ElementPicker
+                aria-label="Filter by target"
+                labels={labels}
+                candidates={withAncestors(model, targets)}
+                value={filter.target}
+                onChange={(target) => set({ target })}
+                placeholder="Any target"
+                clearLabel="Any target"
+                className="w-44"
+              />
+            </span>
+          </>
+        ) : (
+          <Select
+            aria-label="Filter by direction"
+            value={filter.direction}
+            onChange={(e) =>
+              set({ direction: e.target.value as Direction | "" })
+            }
+            className="w-40"
+          >
+            <option value="">All directions</option>
+            {directions.map((d) => (
+              <option key={d} value={d}>
+                {DIRECTIONS[d]}
+              </option>
+            ))}
+          </Select>
+        )}
         {technologies.length > 0 ? (
           <Select
             aria-label="Filter by technology"
-            value={technologies.includes(technology) ? technology : ""}
-            onChange={(e) => setTechnology(e.target.value)}
+            value={filter.technology}
+            onChange={(e) => set({ technology: e.target.value })}
             className="w-44"
           >
             <option value="">All technologies</option>
@@ -127,6 +210,11 @@ export function RelationshipTable({
               <option key={t}>{t}</option>
             ))}
           </Select>
+        ) : null}
+        {filtering ? (
+          <Button variant="ghost" onClick={clear}>
+            Clear filters
+          </Button>
         ) : null}
         <div className="ml-auto flex gap-2">{action}</div>
       </div>
@@ -141,11 +229,7 @@ export function RelationshipTable({
               <button
                 type="button"
                 className="underline underline-offset-3"
-                onClick={() => {
-                  setQuery("")
-                  setDirection("")
-                  setTechnology("")
-                }}
+                onClick={clear}
               >
                 Show all
               </button>
@@ -156,13 +240,13 @@ export function RelationshipTable({
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow>
-              <TableHead>Source</TableHead>
+              {sortable("source", "Source")}
               <TableHead className="w-0">
                 <span className="sr-only">Direction</span>
               </TableHead>
-              <TableHead>Target</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Technology</TableHead>
+              {sortable("target", "Target")}
+              {sortable("description", "Description")}
+              {sortable("technology", "Technology")}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -185,9 +269,9 @@ export function RelationshipTable({
                       {end(r.source)}
                     </Link>
                   </TableCell>
-                  <TableCell title={DIRECTIONS[d]}>
+                  <TableCell title={d ? DIRECTIONS[d] : undefined}>
                     <ArrowRightIcon
-                      aria-label={`${DIRECTIONS[d]}: to`}
+                      aria-label={d ? `${DIRECTIONS[d]}: to` : "to"}
                       className="size-3.5 text-muted-foreground"
                     />
                   </TableCell>
@@ -212,4 +296,12 @@ export function RelationshipTable({
       ) : null}
     </div>
   )
+}
+
+/** The elements with everything they sit inside, so that a filter can name a whole system. */
+function withAncestors(model: Model, elements: Element[]): Element[] {
+  const ids = new Set(
+    elements.flatMap((e) => [e.id, ...ancestorsOf(model, e.id)])
+  )
+  return model.elements.filter((e) => ids.has(e.id))
 }

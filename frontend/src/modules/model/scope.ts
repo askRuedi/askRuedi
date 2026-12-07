@@ -56,36 +56,120 @@ export function sharedNames(model: Model): Set<string> {
   return shared
 }
 
-export type SortKey = "name" | "technology"
-export type Sort = { key: SortKey; descending: boolean }
+/** A column to order by, and which way. */
+export type Sort<K extends string = string> = { key: K; descending: boolean }
 
-/** The rows of an element table: those matching the search and the type, in the asked order. */
+/** The rows in the asked order, by a text of each; without an order, as they came. */
+function sorted<T>(
+  rows: T[],
+  sort: Sort | null,
+  textOf: (row: T, key: string) => string | null | undefined
+): T[] {
+  if (!sort) return rows
+  const ordered = rows.toSorted((a, b) =>
+    (textOf(a, sort.key) ?? "").localeCompare(textOf(b, sort.key) ?? "")
+  )
+  return sort.descending ? ordered.reverse() : ordered
+}
+
+export type ElementSortKey = "name" | "kind" | "parent" | "technology"
+
+/** What an element table narrows its rows by; an empty text narrows by nothing. */
+export type ElementFilter = {
+  query: string
+  /** A type as `typeLabelOf` says it. */
+  type: string
+  kind: string
+  /** The id of the element the rows sit directly inside. */
+  parent: string
+  external: "" | "internal" | "external"
+  technology: string
+}
+export const NO_ELEMENT_FILTER: ElementFilter = {
+  query: "",
+  type: "",
+  kind: "",
+  parent: "",
+  external: "",
+  technology: "",
+}
+
+/**
+ * The rows of an element table: those matching the search and every filter, in the asked
+ * order. The search goes over name, description, technology, kind and type, and over where
+ * the element sits when `parentPathOf` says it.
+ */
 export function elementRows(
   elements: Element[],
-  query: string,
-  type: string,
-  sort: Sort | null
+  filter: ElementFilter,
+  sort: Sort<ElementSortKey> | null,
+  parentPathOf: (element: Element) => string = () => ""
 ): Element[] {
-  const needle = query.trim().toLowerCase()
+  const needle = filter.query.trim().toLowerCase()
+  const kindOf = (e: Element) => kindInfo(e.kind)?.singular ?? e.kind
   const rows = elements.filter(
     (e) =>
-      (type === "" || typeLabelOf(e) === type) &&
-      [e.name, e.technology, typeLabelOf(e)].some((text) =>
-        text?.toLowerCase().includes(needle)
-      )
+      (filter.type === "" || typeLabelOf(e) === filter.type) &&
+      (filter.kind === "" || e.kind === filter.kind) &&
+      (filter.parent === "" || e.parent === filter.parent) &&
+      (filter.external === "" ||
+        e.external === (filter.external === "external")) &&
+      (filter.technology === "" || e.technology === filter.technology) &&
+      [
+        e.name,
+        e.description,
+        e.technology,
+        kindOf(e),
+        typeLabelOf(e),
+        parentPathOf(e),
+      ].some((text) => text?.toLowerCase().includes(needle))
   )
-  if (!sort) return rows
-  const sorted = rows.toSorted((a, b) =>
-    (a[sort.key] ?? "").localeCompare(b[sort.key] ?? "")
+  return sorted(rows, sort, (e, key) =>
+    key === "kind"
+      ? kindOf(e)
+      : key === "parent"
+        ? parentPathOf(e)
+        : e[key as "name" | "technology"]
   )
-  return sort.descending ? sorted.reverse() : sorted
 }
 
 /** Where a relationship stands to a scope: into it, out of it, or between two things inside it. */
 export type Direction = "incoming" | "outgoing" | "internal"
 export type RelationshipRow = {
   relationship: Relationship
-  direction: Direction
+  /** Left out in a list that is about no scope. */
+  direction?: Direction
+}
+
+export type RelationshipSortKey =
+  "source" | "target" | "description" | "technology"
+
+/** What a relationship table narrows its rows by; an empty text narrows by nothing. */
+export type RelationshipFilter = {
+  query: string
+  direction: Direction | ""
+  /** The id of an element: the relationships that start at it or at anything inside it. */
+  source: string
+  /** The id of an element: the relationships that end at it or at anything inside it. */
+  target: string
+  technology: string
+}
+export const NO_RELATIONSHIP_FILTER: RelationshipFilter = {
+  query: "",
+  direction: "",
+  source: "",
+  target: "",
+  technology: "",
+}
+
+/** Every relationship of the workspace, each once, as the rows of a table about no scope. */
+export function allRelationships(model: Model): RelationshipRow[] {
+  return model.relationships.map((relationship) => ({ relationship }))
+}
+
+/** The people, software systems, containers and components: what C4 calls the static model. */
+export function staticElements(model: Model): Element[] {
+  return model.elements.filter((e) => !kindInfo(e.kind)?.deployment)
 }
 
 /**
@@ -110,22 +194,36 @@ export function relationshipsOf(
   })
 }
 
-/** The relationship rows matching a search over both ends and the label, a direction and a technology. */
+/**
+ * The relationship rows matching a search over both ends and the label, and every filter,
+ * in the asked order. An end is found by its full path, so by what it sits inside as well.
+ */
 export function relationshipRows(
+  model: Model,
   rows: RelationshipRow[],
-  nameOf: (id: string) => string,
-  query: string,
-  direction: Direction | "",
-  technology: string
+  pathOf: (id: string) => string,
+  filter: RelationshipFilter,
+  sort: Sort<RelationshipSortKey> | null = null
 ): RelationshipRow[] {
-  const needle = query.trim().toLowerCase()
-  return rows.filter(
+  const needle = filter.query.trim().toLowerCase()
+  const within = (id: string) =>
+    id === "" ? null : descendantsOf(model, id).add(id)
+  const sources = within(filter.source)
+  const targets = within(filter.target)
+  const kept = rows.filter(
     ({ relationship: r, direction: d }) =>
-      (direction === "" || d === direction) &&
-      (technology === "" || r.technology === technology) &&
-      [nameOf(r.source), nameOf(r.target), r.description, r.technology].some(
+      (filter.direction === "" || d === filter.direction) &&
+      (!sources || sources.has(r.source)) &&
+      (!targets || targets.has(r.target)) &&
+      (filter.technology === "" || r.technology === filter.technology) &&
+      [pathOf(r.source), pathOf(r.target), r.description, r.technology].some(
         (text) => text?.toLowerCase().includes(needle)
       )
+  )
+  return sorted(kept, sort, ({ relationship: r }, key) =>
+    key === "source" || key === "target"
+      ? pathOf(r[key])
+      : r[key as "description" | "technology"]
   )
 }
 

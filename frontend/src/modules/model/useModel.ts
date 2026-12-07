@@ -50,6 +50,28 @@ export type Scope =
   /** The address names an element the model no longer has. */
   | { type: "missing" }
 
+/** The lists across the whole workspace: every element, or every relationship. */
+export type Inventory = "elements" | "relationships"
+
+/**
+ * `?all=elements` and `?all=relationships` name a list across the workspace. It is a place
+ * at the root of the model, so an address that also names a scope is about that scope.
+ */
+export function inventoryOf(search: URLSearchParams): Inventory | null {
+  const all = search.get("all")
+  return !search.get("scope") && (all === "elements" || all === "relationships")
+    ? all
+    : null
+}
+
+/** The part of Model's address after the `?` for a list across the workspace and what is selected in it. */
+export function inventoryHref(
+  inventory: Inventory,
+  selected?: Record<string, string>
+): string {
+  return `?${new URLSearchParams({ all: inventory, ...selected })}`
+}
+
 /**
  * `?element=<id>`, `?relationship=<id>` and `?group=<id>` select. `?new=<kind>` starts a
  * new element, with `&parent=<id>`, `&external=true` or `&group=<id>`;
@@ -143,6 +165,8 @@ export function scopeOf(
     const element = find(named)
     return element ? { type: "element", element } : { type: "missing" }
   }
+  // What is picked in a list across the workspace is inspected there; the list stays.
+  if (inventoryOf(search)) return { type: "root" }
   const at = (element: Element | undefined): Scope => {
     const scope = find(element?.parent) ?? element
     return scope ? { type: "element", element: scope } : { type: "root" }
@@ -212,19 +236,24 @@ export function useModel(workspace: string) {
   const query = useModelData(workspace)
   const selection = selectionOf(query.data, search)
   const scope = scopeOf(query.data, search, selection)
-  // A selection is made within the scope and the tab; both stay.
+  const inventory = inventoryOf(search)
+  // A selection is made within the list across the workspace, or the scope and the tab; they stay.
   const here = (selected?: Record<string, string>) =>
-    scopeHref(
-      scope.type === "element" ? scope.element.id : null,
-      search.get("tab"),
-      selected
-    )
+    inventory
+      ? inventoryHref(inventory, selected)
+      : scopeHref(
+          scope.type === "element" ? scope.element.id : null,
+          search.get("tab"),
+          selected
+        )
   return {
     model: query.data,
     loading: query.isPending,
     error: query.error,
     selection,
     scope,
+    /** The list across the workspace the address names, if any. */
+    inventory,
     /** The tab the address asks for; the middle pane decides whether the scope has it. */
     tab: search.get("tab"),
     inspected: inspectedOf(selection, scope),
