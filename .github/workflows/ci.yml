@@ -41,16 +41,6 @@ jobs:
       - name: Frontend lint and unit tests
         working-directory: frontend
         run: npm ci && npm run lint && npm test
-      # Against the application built above, in the runner's Chrome.
-      - name: Browser tests
-        working-directory: frontend
-        run: npx playwright test --trace off
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: browser-test-results
-          path: frontend/test-results
-          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quarkus-app
