@@ -13,6 +13,7 @@ import com.askruedi.views.domain.Decision
 import com.askruedi.views.domain.NewView
 import com.askruedi.views.domain.Placement
 import com.askruedi.views.domain.Side
+import com.askruedi.views.domain.SideChange
 import com.askruedi.views.domain.View
 import com.askruedi.views.domain.ViewChange
 import com.askruedi.views.domain.ViewDetail
@@ -55,7 +56,7 @@ internal class ViewTools(
     ): ToolResponse = tool {
         val found = service.list(
             workspace,
-            ViewFilter(kind = kind?.let(::kind), scope = textParam(scope), element = textParam(element)),
+            ViewFilter(kind = textParam(kind)?.let(::kind), scope = textParam(scope), element = textParam(element)),
             PageRequest.of(page, size, null, ViewService.SORTABLE, "name,asc"),
         )
         McpJson.encodeToString(Page.serializer(View.serializer()), found)
@@ -63,7 +64,7 @@ internal class ViewTools(
 
     @Tool(
         name = "view_get",
-        description = "One view, compact: its fields, one line per card with id, kind, name and position, one line per line between cards, and what is pending, the changes in the model it has not caught up with yet.",
+        description = "One view, compact: its fields, one line per card with id, kind, name and position, one line per line between cards, and what is pending, the changes in the model it has not caught up with yet. A line whose sides were set ends in [sides source→target], where auto is a side left automatic.",
         annotations = Tool.Annotations(readOnlyHint = true),
     )
     fun get(
@@ -160,7 +161,7 @@ internal class ViewTools(
 
     @Tool(
         name = "view_set_attachment",
-        description = "Sets the side of its card a relationship's line leaves from and arrives at on this view. A side you leave out stays as it is; an empty string puts it back to automatic. It applies to the line that stands for exactly that relationship.",
+        description = "Sets the side of its card a relationship's line leaves from and arrives at on this view. A side you leave out stays as it is; an empty string puts it back to automatic. It applies to the line that stands for exactly that relationship. The answer, like view_get, ends such a line in [sides source→target], auto for an automatic side.",
     )
     fun setAttachment(
         @ToolArg(description = "Workspace key") workspace: String,
@@ -169,17 +170,7 @@ internal class ViewTools(
         @ToolArg(description = "Where the line leaves its source card: $SIDES. Empty means automatic.", required = false) sourceSide: String?,
         @ToolArg(description = "Where the line arrives at its target card: $SIDES. Empty means automatic.", required = false) targetSide: String?,
     ): ToolResponse = tool {
-        val source = side("sourceSide", sourceSide)
-        val target = side("targetSide", targetSide)
-        val (storedSource, storedTarget) = service.sidesOf(workspace, view, relationship)
-        outline(
-            workspace,
-            service.attach(
-                workspace, view, relationship,
-                if (sourceSide == null) storedSource else source,
-                if (targetSide == null) storedTarget else target,
-            ),
-        )
+        outline(workspace, service.attach(workspace, view, relationship, change("sourceSide", sourceSide), change("targetSide", targetSide)))
     }
 
     /** The text of [view], with the names and descriptions it needs from the model. */
@@ -193,8 +184,10 @@ internal class ViewTools(
         Decision.parse(it) ?: throw RuediException.invalid(field, "must be one of ${Decision.entries.joinToString(", ") { d -> d.wire }}")
     }
 
-    /** A side to set; null for automatic, which is what an empty string means. A value left out is not asked here. */
-    private fun side(field: String, value: String?): Side? = value?.takeIf { it.isNotEmpty() }?.let {
-        Side.parse(it) ?: throw RuediException.invalid(field, "must be $SIDES, or empty for automatic")
+    /** A side left out is kept, an empty string is automatic, anything else must name a side. */
+    private fun change(field: String, value: String?): SideChange = when {
+        value == null -> SideChange.Keep
+        value.isEmpty() -> SideChange.To(null)
+        else -> SideChange.To(Side.parse(value) ?: throw RuediException.invalid(field, "must be $SIDES, or empty for automatic"))
     }
 }

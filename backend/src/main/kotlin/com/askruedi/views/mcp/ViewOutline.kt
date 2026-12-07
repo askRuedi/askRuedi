@@ -6,7 +6,8 @@ import com.askruedi.views.domain.ViewDetail
 
 /**
  * A view as text, one line per thing: the view itself, its cards, its lines and what is pending. A section
- * with nothing in it is left out. [elements] and [relationships] are those of the view's workspace; they
+ * with nothing in it is left out. A line whose sides are stored ends in `[sides bottom→top]`, `auto` for a side
+ * that is not. [elements] and [relationships] are those of the view's workspace; they
  * give the names and descriptions the view itself does not carry.
  */
 internal fun viewOutline(view: ViewDetail, elements: List<Element>, relationships: List<Relationship>): String {
@@ -33,7 +34,9 @@ internal fun viewOutline(view: ViewDetail, elements: List<Element>, relationship
                 else -> " · ${line.relationships.size} relationships"
             }
             val origin = if (line.derived) "derived from ${line.relationships.joinToString(", ")}" else "relationship ${line.relationships.single()}"
-            out += "- ${line.source} \"${name(line.source)}\" -> ${line.target} \"${name(line.target)}\"$label [$origin]"
+            val sides = if (line.sourceSide == null && line.targetSide == null) "" else
+                " [sides ${line.sourceSide?.wire ?: "auto"}→${line.targetSide?.wire ?: "auto"}]"
+            out += "- ${line.source} \"${name(line.source)}\" -> ${line.target} \"${name(line.target)}\"$label [$origin]$sides"
         }
     }
 

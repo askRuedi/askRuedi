@@ -211,15 +211,22 @@ class McpViewsTest {
         assertFalse(caught.contains("\npending:"), caught)
 
         // set the sides of a line, keep one, put it back
+        // the outline shows the sides that are stored at the end of the line, `auto` for one that is not
+        val r2Line = "- ${e["Web App"]} \"Web App\" -> ${e["Order Service"]} \"Order Service\" · places orders [relationship ${r["r2"]}]"
         assertEquals(null to null, sidesOf(id, r["r2"]!!))
-        ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "right")
+        val rightSet = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "right")
         assertEquals("right" to null, sidesOf(id, r["r2"]!!))
-        ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "targetSide" to "left")
+        assertTrue(section(rightSet, "lines").contains("$r2Line [sides right→auto]"), rightSet)
+        val leftSet = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "targetSide" to "left")
         assertEquals("right" to "left", sidesOf(id, r["r2"]!!), "a side left out stays")
-        ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "")
+        assertTrue(section(leftSet, "lines").contains("$r2Line [sides right→left]"), leftSet)
+        val sourceBack = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "")
         assertEquals(null to "left", sidesOf(id, r["r2"]!!))
-        ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "targetSide" to "")
+        assertTrue(section(sourceBack, "lines").contains("$r2Line [sides auto→left]"), sourceBack)
+        val bothBack = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "targetSide" to "")
         assertEquals(null to null, sidesOf(id, r["r2"]!!))
+        assertTrue(section(bothBack, "lines").contains(r2Line), "a line with no side stored shows none: $bothBack")
+        assertFalse(bothBack.contains("[sides "), bothBack)
 
         // update
         val renamed = ok("view_update", "workspace" to ws, "view" to id, "version" to 1, "name" to "Renamed", "description" to "Some words")
@@ -244,6 +251,8 @@ class McpViewsTest {
         assertEquals(setOf(id, other), listed("element" to e["Payment Provider"]!!).toSet())
         assertEquals(listOf(id), listed("element" to ordersDb))
         assertEquals(emptyList<String>(), listed("kind" to "component"))
+        assertEquals(setOf(id, other), listed("kind" to "").toSet(), "a blank kind is absent, as in REST")
+        assertEquals(setOf(id, other), listed("kind" to "  ").toSet(), "a blank kind is absent, as in REST")
         val paged = call("view_list", "workspace" to ws, "size" to 1, "page" to 2).json
         assertEquals(1, paged["items"]!!.jsonArray.size)
         assertEquals("2", paged["total"]!!.jsonPrimitive.content)
@@ -331,6 +340,9 @@ class McpViewsTest {
         )) {
             assertTrue(guide.contains(expected), "guide should mention $expected")
         }
+        // only for a system context is the scope itself a primary element
+        assertTrue(guide.contains("ends at the scope itself counts for nothing"), "a relationship of the scope itself fits nothing on a container or component view")
+        assertTrue(guide.contains("the scope of a system_context is always a card"), "rule 2 names the exception of a system context")
         assertTrue(guide.indexOf("# The model (C4)") < guide.indexOf("# Views (C4 diagrams)"), "views come after the model")
         assertFalse(Regex("""\bruedi\b""").containsMatchIn(guide.substringAfter("# Views (C4 diagrams)")), "the brand is written with an uppercase R")
     }

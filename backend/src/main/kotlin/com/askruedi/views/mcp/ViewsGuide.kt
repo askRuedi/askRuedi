@@ -34,8 +34,10 @@ What fits: `view_create` puts on the new view exactly what fits, and arranges it
 - container: every container of the scope, and every person and other software system connected to one of them.
 - component: every component of the scope, every other container of the same software system, and every person and other
   software system connected to one of those components.
-"Connected" is read from the model's relationships: one counts when one end is the scope's own (the scope, or something
-inside it) and the other end is not. The other end is shown as the nearest thing the view may show: the person or software
+"Connected" is read from the model's relationships. The primary elements are the scope itself on a system_context, the
+scope's containers on a container view and the scope's components on a component view. A relationship counts when one end
+is a primary element or inside one, and the other end is neither. So on a container or component view a relationship that
+ends at the scope itself counts for nothing: it does not make its other end fit. The other end is shown as the nearest thing the view may show: the person or software
 system it is or sits in, and on a component view the container of the same software system it is or sits in. So a component
 that calls a software system makes that software system fit the context and container views of its own software system.
 
@@ -59,7 +61,8 @@ view or inside cards that are. `view_set_attachment` chooses the side of its car
 
 Rules Ruedi enforces, each as an error:
 1. A view shows only the kinds of element its row above allows. A deployment element is never on a view.
-2. An element is never on a view together with one of its ancestors, and the scope, or what the scope sits inside, is never a card.
+2. An element is never on a view together with one of its ancestors. On a container or component view the scope, or what the
+   scope sits inside, is never a card; the scope of a system_context is always a card and cannot be taken off.
 3. name is required, at most ${ViewService.MAX_NAME} characters, and unique among the views of the workspace ("Context" and "context" are the same name).
    description is at most ${ViewService.MAX_DESCRIPTION} characters.
 4. Adding elements is all or nothing: one that does not fit refuses the call, and the error names it.

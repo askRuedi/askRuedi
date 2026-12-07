@@ -16,6 +16,7 @@ import com.askruedi.views.persistence.ViewsViewElementTable
 import com.askruedi.views.persistence.ViewsViewRelationshipTable
 import com.askruedi.views.persistence.ViewsViewTable
 import jakarta.enterprise.context.ApplicationScoped
+import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -261,33 +262,35 @@ class ViewService(
      * Sets the sides of the cards the line of [relationship] attaches to on this view; null is automatic.
      * Both null forgets them.
      */
-    fun attach(workspace: String, id: String, relationship: String, sourceSide: Side?, targetSide: Side?): ViewDetail = db.tx {
+    fun attach(workspace: String, id: String, relationship: String, sourceSide: Side?, targetSide: Side?): ViewDetail =
+        attach(workspace, id, relationship, SideChange.To(sourceSide), SideChange.To(targetSide))
+
+    /**
+     * Changes the sides of the line of [relationship] on this view, each kept as stored or set anew, in one
+     * transaction, so the side kept is the one stored when the other is written. Both automatic forgets them.
+     */
+    fun attach(workspace: String, id: String, relationship: String, sourceSide: SideChange, targetSide: SideChange): ViewDetail = db.tx {
         val workspaceId = workspaces.lockForWrite(workspace)
         val row = findRow(workspaceId, id) ?: throw notFound(id)
         val model = snapshot(workspace)
         if (model.links.none { it.id == relationship }) throw RuediException.notFound("relationship", relationship)
+        val stored = sides.selectAll().where { (sides.viewId eq id) and (sides.relationshipId eq relationship) }.singleOrNull()
+        fun resolve(change: SideChange, column: Column<String?>): Side? = when (change) {
+            SideChange.Keep -> stored?.get(column)?.let { Side.parse(it) }
+            is SideChange.To -> change.side
+        }
+        val source = resolve(sourceSide, sides.sourceSide)
+        val target = resolve(targetSide, sides.targetSide)
         sides.deleteWhere { (viewId eq id) and (relationshipId eq relationship) }
-        if (sourceSide != null || targetSide != null) {
+        if (source != null || target != null) {
             sides.insert {
                 it[viewId] = id
                 it[relationshipId] = relationship
-                it[sides.sourceSide] = sourceSide?.wire
-                it[sides.targetSide] = targetSide?.wire
+                it[sides.sourceSide] = source?.wire
+                it[sides.targetSide] = target?.wire
             }
         }
         detail(workspace, row, model)
-    }
-
-    /**
-     * The sides stored for the line of [relationship] on this view, source first; null is automatic. A line only
-     * carries them while it shows, so this is the way to read what [attach] would replace.
-     */
-    fun sidesOf(workspace: String, id: String, relationship: String): Pair<Side?, Side?> = db.tx {
-        val workspaceId = workspaces.idOf(workspace)
-        findRow(workspaceId, id) ?: throw notFound(id)
-        sides.selectAll().where { (sides.viewId eq id) and (sides.relationshipId eq relationship) }.singleOrNull()
-            ?.let { stored -> stored[sides.sourceSide]?.let { Side.parse(it) } to stored[sides.targetSide]?.let { Side.parse(it) } }
-            ?: (null to null)
     }
 
     private fun findRow(workspaceId: String, id: String): ResultRow? =

@@ -46,6 +46,12 @@ enum class Side(val wire: String) {
     }
 }
 
+/** What to do with one stored side of a line: keep it as it is, or set it, where null is automatic. */
+sealed interface SideChange {
+    data object Keep : SideChange
+    data class To(val side: Side?) : SideChange
+}
+
 /**
  * One line on a view, between two cards. A direct line is one relationship whose two ends are cards;
  * its [id] is the relationship's id. A derived line stands for every other relationship between the same
