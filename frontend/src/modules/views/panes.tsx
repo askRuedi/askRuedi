@@ -8,8 +8,9 @@ import { useModelData } from "../model/queries"
 import { copyText } from "../model/reference"
 import { Canvas } from "./Canvas"
 import { VIEW_KINDS } from "./kinds"
-import { useViewMutations } from "./queries"
+import { useFollowModel, useViewMutations } from "./queries"
 import { useViews } from "./useViews"
+import { ViewDetails } from "./ViewDetails"
 import { ViewForm } from "./ViewForm"
 import { referenceOfView, ViewList } from "./ViewList"
 
@@ -71,6 +72,7 @@ export function ViewsMain({ workspace }: PaneProps) {
     useViews(workspace)
   const modelQuery = useModelData(workspace)
   const model = modelQuery.data
+  useFollowModel(workspace)
 
   if (selection.type === "view") {
     if (missing) return <Message>{MISSING}</Message>
@@ -120,7 +122,8 @@ function Message({ children }: { children: string }) {
 
 /** The right pane: the new-view form, the open view's form, or what to do. */
 export function ViewsDetails({ workspace }: PaneProps) {
-  const { view, missing, loading, selection, open, clear } = useViews(workspace)
+  const { view, missing, loading, selection, open, select, clear } =
+    useViews(workspace)
   const modelQuery = useModelData(workspace)
   const model = modelQuery.data
 
@@ -139,6 +142,17 @@ export function ViewsDetails({ workspace }: PaneProps) {
     )
   }
   if (selection.type === "view" && view && model) {
+    if (selection.on.type !== "nothing") {
+      return (
+        <ViewDetails
+          workspace={workspace}
+          view={view}
+          model={model}
+          on={selection.on}
+          select={select}
+        />
+      )
+    }
     return (
       <ViewForm
         key={view.id}

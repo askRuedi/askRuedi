@@ -87,7 +87,7 @@ export function DetailsForm({
               >
                 {deleteLabel}
               </Button>
-            ) : (
+            ) : existing ? null : (
               <Button type="button" variant="outline" onClick={onCancel}>
                 Cancel
               </Button>

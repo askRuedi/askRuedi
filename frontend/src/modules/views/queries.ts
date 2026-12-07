@@ -5,10 +5,11 @@ import {
   type QueryClient,
 } from "@tanstack/react-query"
 
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 
 import { api } from "@/api/client"
 import type { CatchUp, Side, View, ViewCreate, ViewDetail } from "@/api/types"
+import { useModelData } from "../model/queries"
 
 /** Everything the module has cached for a workspace. */
 export const viewsKey = (workspace: string) =>
@@ -35,6 +36,30 @@ export function useViewData(workspace: string, id: string | null) {
     enabled: id !== null,
     retry: false,
   })
+}
+
+/**
+ * Whether the model has news since it was last seen. `dataUpdatedAt` is 0 until there is
+ * data, so the first load is not news: only a later, newer answer is.
+ */
+export function modelChanged(seen: number, now: number): boolean {
+  return seen > 0 && now > seen
+}
+
+/**
+ * A view shows the model, so it follows it: whenever the model has new data, the open view
+ * and the list are read again. Mount it once, where the module is shown.
+ */
+export function useFollowModel(workspace: string) {
+  const client = useQueryClient()
+  const { dataUpdatedAt } = useModelData(workspace)
+  const seen = useRef(dataUpdatedAt)
+  useEffect(() => {
+    if (modelChanged(seen.current, dataUpdatedAt)) {
+      void client.invalidateQueries({ queryKey: viewsKey(workspace) })
+    }
+    seen.current = dataUpdatedAt
+  }, [client, workspace, dataUpdatedAt])
 }
 
 /** Writes the answer of a call into the cache, so the panes show it without a second read. */

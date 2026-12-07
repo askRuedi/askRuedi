@@ -50,6 +50,7 @@ export function ElementForm({
   onCreated,
   onDeleted,
   onCancel,
+  deletable = true,
   children,
 }: {
   workspace: string
@@ -66,6 +67,8 @@ export function ElementForm({
   onCreated: (element: Element) => void
   onDeleted: () => void
   onCancel: () => void
+  /** Whether the form offers Delete. A host that does not let elements go here turns it off. */
+  deletable?: boolean
   /** Shown below the form's own fields: relationships, and what other modules know. */
   children?: ReactNode
 }) {
@@ -215,19 +218,21 @@ export function ElementForm({
       onReload={reload}
       onCancel={onCancel}
       deletion={
-        base && {
-          title: `Delete ${what} "${base.name}"?`,
-          body: (
-            <>
-              It is removed from this workspace's model.{" "}
-              {whatGoesWith(model, base.id)} This cannot be undone.
-            </>
-          ),
-          pending: remove.isPending,
-          error: remove.error?.message,
-          onOpen: () => remove.reset(),
-          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
-        }
+        base && deletable
+          ? {
+              title: `Delete ${what} "${base.name}"?`,
+              body: (
+                <>
+                  It is removed from this workspace's model.{" "}
+                  {whatGoesWith(model, base.id)} This cannot be undone.
+                </>
+              ),
+              pending: remove.isPending,
+              error: remove.error?.message,
+              onOpen: () => remove.reset(),
+              onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+            }
+          : undefined
       }
       after={children}
     >

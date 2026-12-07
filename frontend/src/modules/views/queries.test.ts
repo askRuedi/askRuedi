@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it, vi } from "vitest"
 
-import { moveQueue, viewReloaded, viewsKey } from "./queries"
+import { modelChanged, moveQueue, viewReloaded, viewsKey } from "./queries"
 import { containerView } from "./testViews"
 
 describe("reloading a view that was changed elsewhere", () => {
@@ -70,5 +70,17 @@ describe("the queue of moves", () => {
     )
     await queue([{ element: "b", x: 0, y: 0 }])
     expect(sent).toEqual(["a", "b"])
+  })
+})
+
+describe("when the model has news for the views", () => {
+  it("is when its data was updated after it was first seen", () => {
+    expect(modelChanged(1000, 2000)).toBe(true)
+  })
+
+  it("is not the first load, nor an answer that is not newer, nor no data at all", () => {
+    expect(modelChanged(0, 1000)).toBe(false)
+    expect(modelChanged(1000, 1000)).toBe(false)
+    expect(modelChanged(1000, 0)).toBe(false)
   })
 })
