@@ -1,4 +1,7 @@
+/* React Flow's stylesheet sits in its own layer `xyflow`: after base, before utilities. */
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/schibsted-grotesk";
@@ -41,6 +44,12 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-person: var(--person);
+    --color-internal: var(--internal);
+    --color-external: var(--external);
+    --color-canvas: var(--canvas);
+    --color-canvas-dot: var(--canvas-dot);
+    --color-edge: var(--edge);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -83,6 +92,13 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.527 0.154 150.069);
+    /* The three tones of C4 elements, and the canvas they are drawn on. */
+    --person: var(--primary);
+    --internal: oklch(0.49 0.18 258);
+    --external: oklch(0.53 0.15 70);
+    --canvas: oklch(0.975 0 0);
+    --canvas-dot: oklch(0.86 0 0);
+    --edge: oklch(0.48 0 0);
 }
 
 .dark {
@@ -117,6 +133,12 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.527 0.154 150.069);
+    --person: oklch(0.72 0.16 150);
+    --internal: oklch(0.74 0.145 258);
+    --external: oklch(0.8 0.14 76);
+    --canvas: oklch(0.13 0 0);
+    --canvas-dot: oklch(0.36 0 0);
+    --edge: oklch(0.65 0 0);
 }
 
 @layer base {
@@ -129,4 +151,48 @@
   html {
     @apply font-sans;
     }
+}
+/* React Flow, themed from the tokens: no colour of its own. */
+.react-flow {
+    --xy-background-color: var(--canvas);
+    --xy-edge-stroke-default: var(--edge);
+    --xy-edge-stroke-selected-default: var(--foreground);
+    --xy-attribution-background-color: transparent;
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-background-color-hover: var(--accent);
+    --xy-controls-button-color: var(--card-foreground);
+    --xy-controls-button-color-hover: var(--accent-foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-minimap-background-color: var(--card);
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+    --xy-minimap-node-background-color: var(--muted-foreground);
+    --xy-handle-background-color: var(--muted-foreground);
+    --xy-handle-border-color: var(--card);
+}
+.react-flow__attribution {
+    font-size: 10px;
+    opacity: 0.5;
+}
+.react-flow__controls {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.react-flow__minimap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.react-flow__minimap-node {
+    opacity: 0.55;
+}
+/* Frames lie under the lines, the lines under the cards; labels above lines, below cards. */
+.react-flow__edgelabel-renderer {
+    z-index: 15;
+}
+/* The points a line attaches to; they become handles to drag from in a later stage. */
+.react-flow__handle {
+    width: 7px;
+    height: 7px;
+    opacity: 0;
 }

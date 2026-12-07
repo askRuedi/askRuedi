@@ -82,9 +82,15 @@ export function useViewMutations(workspace: string) {
         }),
       onSuccess: answersAndList,
     }),
+    /**
+     * Deletes a view. `leave` runs first, before the cached view is dropped: the address
+     * must stop naming the view, or the open pane reads it again and finds it gone.
+     */
     remove: useMutation({
-      mutationFn: (view: Pick<View, "id">) => views.remove(view.id),
-      onSuccess: (_, view) => {
+      mutationFn: (args: { view: Pick<View, "id">; leave?: () => void }) =>
+        views.remove(args.view.id),
+      onSuccess: (_, { view, leave }) => {
+        leave?.()
         client.removeQueries({ queryKey: detailKey(workspace, view.id) })
         return refreshList()
       },

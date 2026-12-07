@@ -236,7 +236,7 @@ export function ViewForm({
           pending: remove.isPending,
           error: remove.error?.message,
           onOpen: () => remove.reset(),
-          onConfirm: () => remove.mutate(base, { onSuccess: onDeleted }),
+          onConfirm: () => remove.mutate({ view: base, leave: onDeleted }),
         }
       }
     >

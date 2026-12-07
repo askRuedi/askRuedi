@@ -1,0 +1,104 @@
+import {
+  BaseEdge,
+  type Edge,
+  EdgeLabelRenderer,
+  type EdgeProps,
+  getSmoothStepPath,
+} from "@xyflow/react"
+import { memo, useId } from "react"
+
+import { cn } from "@/lib/utils"
+import type { LineEdgeData } from "./graph"
+
+/** A line as the canvas draws it: the graph's data and what the canvas adds about focus. */
+export type LineData = LineEdgeData & {
+  /** It touches the selected card, so it is drawn stronger. */
+  touching: boolean
+  /** Selects what the line stands for; its label is clickable too. */
+  onPick: () => void
+}
+
+/**
+ * A line for one or more relationships: a smooth-step path with a closed arrowhead and its
+ * label in a small box at the middle. A derived line is thinner.
+ */
+function RelationshipLineComponent({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  selected,
+  data,
+}: EdgeProps<Edge<LineData, "line">>) {
+  const marker = `arrow-${useId().replace(/:/g, "")}`
+  const [path, labelX, labelY] = getSmoothStepPath({
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+    sourcePosition,
+    targetPosition,
+    borderRadius: 8,
+    offset: 24,
+  })
+  const strong = selected || data?.touching
+  const color = strong ? "var(--foreground)" : "var(--edge)"
+  const base = data?.line.derived ? 1 : 1.5
+  const width = selected ? base + 1.5 : strong ? base + 1 : base
+
+  return (
+    <>
+      <defs>
+        <marker
+          id={marker}
+          viewBox="0 0 12 12"
+          refX="11"
+          refY="6"
+          markerWidth="14"
+          markerHeight="14"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path
+            d="M1,1 L11,6 L1,11 Z"
+            style={{ fill: color, stroke: color }}
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+        </marker>
+      </defs>
+      <BaseEdge
+        id={id}
+        path={path}
+        markerEnd={`url(#${marker})`}
+        style={{ stroke: color, strokeWidth: width }}
+      />
+      {data?.label ? (
+        <EdgeLabelRenderer>
+          <div
+            onClick={(event) => {
+              event.stopPropagation()
+              data.onPick()
+            }}
+            className={cn(
+              "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium text-card-foreground shadow-sm",
+              "line-clamp-3 [overflow-wrap:anywhere]",
+              strong ? "border-foreground/60" : "border-border",
+              selected && "outline-2 outline-offset-1 outline-foreground"
+            )}
+            style={{
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            }}
+          >
+            {data.label}
+          </div>
+        </EdgeLabelRenderer>
+      ) : null}
+    </>
+  )
+}
+
+export const RelationshipLine = memo(RelationshipLineComponent)

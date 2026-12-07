@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import type { PaneProps } from "@/shell/module"
 import { useModelData } from "../model/queries"
 import { copyText } from "../model/reference"
+import { Canvas } from "./Canvas"
 import { VIEW_KINDS } from "./kinds"
 import { useViewMutations } from "./queries"
 import { useViews } from "./useViews"
@@ -51,12 +52,10 @@ export function ViewsList({ workspace }: PaneProps) {
             // Decided before the delete: the open view may be the one that goes.
             const closes =
               selection.type === "view" && selection.viewId === deleting.id
-            remove.mutate(deleting, {
-              onSuccess: () => {
-                setDeleting(null)
-                if (closes) clear()
-              },
-            })
+            remove.mutate(
+              { view: deleting, leave: closes ? clear : undefined },
+              { onSuccess: () => setDeleting(null) }
+            )
           }}
         >
           The model is not changed. This cannot be undone.
@@ -66,22 +65,31 @@ export function ViewsList({ workspace }: PaneProps) {
   )
 }
 
-/** The middle pane. The canvas takes its place here; for now the view's name, or the kinds to create. */
+/** The middle pane: the open view on its canvas, or the kinds to create. */
 export function ViewsMain({ workspace }: PaneProps) {
-  const { view, missing, loading, selection, startNew } = useViews(workspace)
+  const { view, missing, loading, selection, select, startNew } =
+    useViews(workspace)
+  const modelQuery = useModelData(workspace)
+  const model = modelQuery.data
 
   if (selection.type === "view") {
     if (missing) return <Message>{MISSING}</Message>
-    if (view) {
+    if (view && model) {
       return (
-        <div className="p-4">
-          <h1 className="text-lg font-semibold tracking-tight">{view.name}</h1>
-        </div>
+        <Canvas
+          key={view.id}
+          view={view}
+          model={model}
+          on={selection.on}
+          select={select}
+        />
       )
     }
     return (
       <Message>
-        {loading ? "Loading…" : "The view could not be loaded."}
+        {loading || modelQuery.isPending
+          ? "Loading…"
+          : "The view could not be loaded."}
       </Message>
     )
   }

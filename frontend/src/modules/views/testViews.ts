@@ -158,3 +158,32 @@ export function containerView() {
   }
   return { ...s, detail }
 }
+
+/**
+ * The component diagram of Order Service, as the server answers it: its two components in a
+ * row, Web App above them, Orders DB below and Payment Provider beside them.
+ */
+export function componentView() {
+  const s = shop()
+  const at = (e: Element, x: number, y: number) => ({ element: e.id, x, y })
+  const detail: ViewDetail = {
+    ...view("component", "Order Service: components", s.orders),
+    cardWidth: 240,
+    cardHeight: 128,
+    elements: [
+      at(s.web, 0, 0),
+      at(s.checkout, 300, 200),
+      at(s.paymentClient, 600, 200),
+      at(s.ordersDb, 300, 450),
+      at(s.provider, 1000, 200),
+    ],
+    lines: [
+      line(s.web, s.checkout, [s.r9], false),
+      line(s.checkout, s.paymentClient, [s.r8], false),
+      line(s.checkout, s.ordersDb, [s.r3], false),
+      line(s.paymentClient, s.provider, [s.r4], false),
+    ],
+    pending: { add: [], remove: [], conflicts: [] },
+  }
+  return { ...s, detail }
+}
