@@ -168,6 +168,9 @@
     --xy-minimap-node-background-color: var(--muted-foreground);
     --xy-handle-background-color: var(--muted-foreground);
     --xy-handle-border-color: var(--card);
+    /* The selection box and the rectangle around several selected cards: never a model tone. */
+    --xy-selection-background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --xy-selection-border: 1px dotted color-mix(in oklab, var(--foreground) 60%, transparent);
 }
 .react-flow__attribution {
     font-size: 10px;

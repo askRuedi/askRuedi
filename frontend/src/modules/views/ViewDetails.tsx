@@ -90,6 +90,7 @@ function Selected({
     return (
       <div className="flex h-full flex-col">
         <Strip
+          key={element.id}
           workspace={workspace}
           view={view}
           element={element.id}

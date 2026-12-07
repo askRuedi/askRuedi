@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react"
 import { XIcon } from "lucide-react"
 import {
+  type KeyboardEvent,
   type MouseEvent,
   useCallback,
   useEffect,
@@ -22,6 +23,7 @@ import {
 } from "react"
 import { useNavigate } from "react-router-dom"
 
+import { isApiError } from "@/api/client"
 import type { Model, Relationship, View, ViewDetail } from "@/api/types"
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Button } from "@/components/ui/button"
@@ -36,7 +38,7 @@ import {
   referenceOfRelationship,
 } from "./CardMenu"
 import { CanvasToolbar } from "./CanvasToolbar"
-import { addableElements } from "./choices"
+import { addableElements, samePlaces } from "./choices"
 import { CardNode } from "./ElementCard"
 import { FRAME_HEADER_ATTRIBUTE, FrameNode } from "./FrameNode"
 import {
@@ -80,6 +82,11 @@ const FIT = {
 
 type LineEdge = Edge<LineData, "line">
 
+/** The keys that take the selected cards off the view, or delete the selected relationship. */
+const DELETE_KEYS = ["Delete", "Backspace"]
+/** Where a key press is typing, as React Flow tells: fields, and what is marked `nokey`. */
+const TYPING = "input, textarea, select, [contenteditable], .nokey"
+
 /**
  * A view drawn on React Flow: its cards, the frames around them and its lines, with the
  * toolbar, the notice and any refusal above, and the right-click menus. Dragging and the
@@ -113,7 +120,10 @@ export function Canvas({
   const [menu, setMenu] = useState<MenuAt | null>(null)
   // The relationship whose deletion waits for the person to confirm it.
   const [deleting, setDeleting] = useState<Relationship | null>(null)
-  const fitOnNextView = useRef(false)
+  // Arrange's answer, until the canvas has fitted it; `fitAsked` draws the canvas again once
+  // it is set, so an answer equal to what is shown is fitted too.
+  const fitAfter = useRef<ViewDetail | null>(null)
+  const [fitAsked, setFitAsked] = useState(0)
 
   const graph = useMemo(() => buildGraph(view, model), [view, model])
   const focus = on.type === "element" ? on.id : null
@@ -186,16 +196,32 @@ export function Canvas({
     [graph, pickedLine, focus, select, openLineMenu]
   )
 
-  // After Arrange, the view is fitted once its new places are drawn.
+  // After Arrange, the view is fitted once, as soon as the answer's places are drawn.
   useEffect(() => {
-    if (fitOnNextView.current && flow) {
-      fitOnNextView.current = false
-      void flow.fitView(FIT)
-    }
-  }, [view, flow])
+    const answer = fitAfter.current
+    if (!answer || !flow || !samePlaces(view, answer)) return
+    fitAfter.current = null
+    void flow.fitView(FIT)
+  }, [view, flow, fitAsked])
 
-  // Delete or Backspace takes the selected cards off the view; React Flow removes nothing
-  // itself. The scope of a system context cannot go: the others do, and the refusal shows.
+  // Delete or Backspace, pressed on the canvas itself (a card, a line, the pane), takes the
+  // selected cards off the view; anywhere else on the page (the list, the details pane, a
+  // popover or a dialog) it does nothing here. React Flow's own key handler, which listens
+  // on the whole document, is off.
+  const onCanvasKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement
+    if (!flow || !DELETE_KEYS.includes(event.key)) return
+    // Events from portals bubble through React, not through the canvas element.
+    if (!event.currentTarget.contains(target) || target.closest(TYPING)) return
+    event.preventDefault()
+    void flow.deleteElements({
+      nodes: flow.getNodes().filter((n) => n.selected),
+      edges: flow.getEdges().filter((e) => e.selected),
+    })
+  }
+
+  // React Flow removes nothing itself. The scope of a system context cannot go: the others
+  // do, and the refusal shows.
   // On a selected line for one relationship it asks, then deletes the relationship from the
   // model. React Flow adds the lines of deleted cards: those only go with their cards.
   const onBeforeDelete: OnBeforeDelete<CanvasNode, LineEdge> = async ({
@@ -211,7 +237,9 @@ export function Canvas({
     return false
   }
 
+  // While a confirmation is open, asking again does nothing: the delete in flight stays.
   const askToDelete = (relationship: Relationship) => {
+    if (deleting) return
     relationships.remove.reset()
     setDeleting(relationship)
   }
@@ -226,12 +254,23 @@ export function Canvas({
       {
         onSuccess: () => removed(ids),
         onError: (error) => {
-          refused(error)
           // Only the scope of a system context is refused this way; without it, try again.
           const others = ids.filter((id) => id !== view.scope)
           const scopeRefused =
-            view.kind === "system_context" && others.length < ids.length
-          if (!scopeRefused || others.length === 0) return
+            view.kind === "system_context" &&
+            others.length < ids.length &&
+            isApiError(error) &&
+            error.status === 400 &&
+            error.code === "validation_failed"
+          if (!scopeRefused) {
+            refused(error)
+            return
+          }
+          const scope = model.elements.find((e) => e.id === view.scope)
+          setRefusal(
+            `${scope?.name ?? "Its scope"} is what this view is about and stays on it.`
+          )
+          if (others.length === 0) return
           mutations.removeElements.mutate(
             { id: view.id, ids: others },
             { onSuccess: () => removed(others), onError: refused }
@@ -306,9 +345,10 @@ export function Canvas({
         arranging={mutations.arrange.isPending}
         onArrange={() => {
           setRefusal(null)
-          return mutations.arrange.mutateAsync(view.id).then(() => {
+          return mutations.arrange.mutateAsync(view.id).then((answer) => {
             drag.release()
-            fitOnNextView.current = true
+            fitAfter.current = answer
+            setFitAsked((n) => n + 1)
           }, refused)
         }}
       />
@@ -337,7 +377,12 @@ export function Canvas({
           </Button>
         </div>
       ) : null}
-      <div className="relative min-h-0 flex-1">
+      <div
+        className="relative min-h-0 flex-1 outline-none"
+        // Focusable, so that a click on the pane moves the focus here from elsewhere.
+        tabIndex={-1}
+        onKeyDown={onCanvasKeyDown}
+      >
         {connectingFrom ? (
           <div
             role="status"
@@ -360,7 +405,7 @@ export function Canvas({
             onSelectionDragStart={drag.onDragStart}
             onSelectionDragStop={(_, dropped) => drag.onDragStop(dropped)}
             onBeforeDelete={onBeforeDelete}
-            deleteKeyCode={["Delete", "Backspace"]}
+            deleteKeyCode={null}
             // Arrow keys would move cards without a drop to save them.
             disableKeyboardA11y
             connectionMode={ConnectionMode.Loose}

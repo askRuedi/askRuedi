@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest"
 import { ApiError } from "@/api/client"
 import type { Relationship, ViewDetail } from "@/api/types"
 import { deployedBookshop, relationship } from "../model/testModel"
-import { connect, isReattach, mayDrop, sideOfHandle } from "./connect"
+import {
+  connect,
+  isReattach,
+  mayDrop,
+  sideOfHandle,
+  waitingSource,
+} from "./connect"
 import { containerView } from "./testViews"
 
 describe("where a line may be dropped", () => {
@@ -149,5 +155,26 @@ describe("moving an end of a line", () => {
     expect(isReattach(line, { source: web.id, target: ordersDb.id })).toBe(
       false
     )
+  })
+})
+
+describe("the wait after Connect", () => {
+  it("goes on while its source is a card on the view", () => {
+    const { detail, web } = containerView()
+    expect(waitingSource(web.id, detail)).toBe(web.id)
+  })
+
+  it("ends when its source is no longer a card on the view", () => {
+    const { detail, web } = containerView()
+    const without = {
+      ...detail,
+      elements: detail.elements.filter((e) => e.element !== web.id),
+    }
+    expect(waitingSource(web.id, without)).toBeNull()
+  })
+
+  it("is nothing when nothing waits", () => {
+    const { detail } = containerView()
+    expect(waitingSource(null, detail)).toBeNull()
   })
 })

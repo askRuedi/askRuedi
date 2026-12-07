@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { ViewDetail } from "@/api/types"
-import { addableElements, movesOf } from "./choices"
+import { addableElements, movesOf, samePlaces } from "./choices"
 import { containerView, shop, view } from "./testViews"
 
 describe("what may be added to a view", () => {
@@ -62,5 +62,23 @@ describe("what a drag changed", () => {
     ])
 
     expect(moves).toEqual([{ element: "b", x: 341, y: 12 }])
+  })
+})
+
+describe("whether a view shows an answer's places", () => {
+  it("does when every card is where the answer has it", () => {
+    const { detail } = containerView()
+    expect(samePlaces(detail, structuredClone(detail))).toBe(true)
+  })
+
+  it("does not when a card is elsewhere, or the cards differ", () => {
+    const { detail } = containerView()
+    const [first, ...rest] = detail.elements
+    const moved = {
+      ...detail,
+      elements: [{ ...first, x: first.x + 40 }, ...rest],
+    }
+    expect(samePlaces(detail, moved)).toBe(false)
+    expect(samePlaces(detail, { ...detail, elements: rest })).toBe(false)
   })
 })

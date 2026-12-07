@@ -73,3 +73,17 @@ export function isReattach(
 ): boolean {
   return line.source === connection.source && line.target === connection.target
 }
+
+/**
+ * The card "Connect" waits on, while it is still a card on the view. Once it is not (taken
+ * off here, by the notice or by someone else), the wait is over: no relationship may be drawn
+ * from it.
+ */
+export function waitingSource(
+  from: string | null,
+  view: ViewDetail
+): string | null {
+  return from !== null && view.elements.some((e) => e.element === from)
+    ? from
+    : null
+}

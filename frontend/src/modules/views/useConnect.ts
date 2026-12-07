@@ -3,7 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { Model, ViewDetail, ViewLine } from "@/api/types"
 import { useRelationshipMutations } from "../model/queries"
-import { connect, isReattach, mayDrop, sideOfHandle } from "./connect"
+import {
+  connect,
+  isReattach,
+  mayDrop,
+  sideOfHandle,
+  waitingSource,
+} from "./connect"
 import type { LineEdgeData } from "./graph"
 import { useViewMutations } from "./queries"
 import type { OnView } from "./useViews"
@@ -41,13 +47,16 @@ export function useConnect({
   const reattaching = useRef<ViewLine | null>(null)
   const [connecting, setConnecting] = useState(false)
   // The card "Connect" was chosen on, waiting for a click on the target.
-  const [from, setFrom] = useState<string | null>(null)
-  const cancel = useCallback(() => setFrom(null), [])
+  const [chosen, setChosen] = useState<string | null>(null)
+  const cancel = useCallback(() => setChosen(null), [])
+  // The wait ends once its card is no longer on the view, however it went.
+  const from = waitingSource(chosen, view)
+  if (chosen !== null && from === null) setChosen(null)
 
   useEffect(() => {
     if (!from) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFrom(null)
+      if (event.key === "Escape") setChosen(null)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
@@ -129,7 +138,7 @@ export function useConnect({
       setConnecting(false)
     },
     /** "Connect" on a card's menu: the next click on a card is the target. */
-    start: (element: string) => setFrom(element),
+    start: (element: string) => setChosen(element),
     /** Ends the wait for a target. */
     cancel,
     /**
@@ -138,7 +147,7 @@ export function useConnect({
      */
     pick: (target: string) => {
       if (!from || !mayDrop(model, from, target)) return
-      setFrom(null)
+      setChosen(null)
       draw({ source: from, target })
     },
   }

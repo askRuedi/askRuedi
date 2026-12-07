@@ -72,3 +72,13 @@ export function movesOf(
     return [{ element: card.id, x, y }]
   })
 }
+
+/** Whether view `a` has every card where `b` has it, and no other cards: an answer is drawn. */
+export function samePlaces(a: ViewDetail, b: ViewDetail): boolean {
+  if (a.elements.length !== b.elements.length) return false
+  const at = new Map(b.elements.map((e) => [e.element, e]))
+  return a.elements.every((e) => {
+    const other = at.get(e.element)
+    return other !== undefined && other.x === e.x && other.y === e.y
+  })
+}
