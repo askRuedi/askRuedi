@@ -1,9 +1,8 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="design/logo-on-dark.svg">
-    <img src="design/logo.svg" alt="askRuedi" width="320">
-  </picture>
+  <img src="design/mark.svg" alt="" width="96">
 </p>
+
+<h1 align="center">askRuedi</h1>
 
 <p align="center">
   <a href="https://github.com/askruedi/askruedi/actions/workflows/ci.yml"><img src="https://github.com/askruedi/askruedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
