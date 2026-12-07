@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { elementIcon, kindInfo } from "../model/kinds"
 import { TONE } from "../model/tone"
 import { type CardNodeData, HANDLE } from "./graph"
+import { ZoomButton } from "./ZoomIn"
 
 /**
  * A card as C4 draws one: the icon, the name, the technology, the start of the description,
@@ -31,7 +32,7 @@ export function ElementCard({
     <div
       style={{ width, height }}
       className={cn(
-        "relative flex overflow-visible rounded-md border text-card-foreground shadow-sm",
+        "group relative flex overflow-visible rounded-md border text-card-foreground shadow-sm",
         t.tint,
         t.border,
         dashed && "border-dashed",
@@ -103,6 +104,7 @@ const SIDES = [
 /**
  * A card on the canvas, with a connection point on each side: lines attach to them, and a
  * line is drawn by dragging from one to a point on another card. Any point connects to any.
+ * A software system or container also offers to zoom in, one level deeper.
  */
 function CardNodeComponent({
   data,
@@ -113,6 +115,7 @@ function CardNodeComponent({
       {SIDES.map(([position, id]) => (
         <Handle key={id} id={id} type="source" position={position} />
       ))}
+      <ZoomButton element={data.element} />
     </ElementCard>
   )
 }

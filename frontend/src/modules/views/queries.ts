@@ -28,6 +28,18 @@ export function useViewList(workspace: string) {
   })
 }
 
+/**
+ * The views that show an element or are scoped to it. Kept under the list's key, so whatever
+ * reloads the list reloads this too.
+ */
+export function useViewsOf(workspace: string, element: string) {
+  return useQuery({
+    queryKey: [...listKey(workspace), { element }],
+    queryFn: () => api.views(workspace).listAll({ element, sort: "name,asc" }),
+    retry: false,
+  })
+}
+
 /** One view in full; nothing is read while `id` is null. */
 export function useViewData(workspace: string, id: string | null) {
   return useQuery({

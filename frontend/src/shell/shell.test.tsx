@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom"
 import { BoxesIcon, LayoutDashboardIcon } from "lucide-react"
 import { describe, expect, it } from "vitest"
 
+import { DeletionNotes } from "./DeletionNotes"
 import { DetailSections } from "./DetailSections"
 import { modulePath, sectionsFor, type RuediModule } from "./module"
 import { ModulesContext } from "./ModulesContext"
@@ -91,5 +92,39 @@ describe("sections in the details pane", () => {
     expect(details([model, views], "decision")).toBe("")
     expect(sectionsFor([model, views], "element")).toHaveLength(1)
     expect(sectionsFor([model, views], "decision")).toHaveLength(0)
+  })
+})
+
+describe("notes in a delete confirmation", () => {
+  // As Views will be: it knows what its own things lose when the element goes.
+  const withNote: RuediModule = {
+    ...views,
+    deletionNotes: [
+      {
+        subject: "element",
+        Note: ({ workspace, subjectIds }) => (
+          <span>{`${subjectIds.length} views go in ${workspace}`}</span>
+        ),
+      },
+    ],
+  }
+  const notes = (modules: RuediModule[], subject: string) =>
+    renderToString(
+      <ModulesContext value={modules}>
+        <DeletionNotes
+          workspace="acme"
+          subject={subject}
+          subjectIds={["e1", "e2"]}
+        />
+      </ModulesContext>
+    )
+
+  it("shows the note a module has for that kind of thing, with the ids that go", () => {
+    expect(notes([model, withNote], "element")).toContain("2 views go in acme")
+  })
+
+  it("shows nothing for another kind of thing, or when no module has a note", () => {
+    expect(notes([model, withNote], "decision")).toBe("")
+    expect(notes([model, views], "element")).toBe("")
   })
 })

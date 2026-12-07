@@ -10,15 +10,22 @@ import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { DeletionNotes } from "@/shell/DeletionNotes"
 import {
   chosenGroup,
   groupChoices,
   labelsOf,
   parentChoices,
 } from "./choices"
-import { whatGoesWith } from "./deletion"
+import { goingWith, whatGoesWith } from "./deletion"
 import { DetailsForm } from "./DetailsForm"
-import { CONTAINER_TYPES, kindInfo, newTitleOf, type KindInfo } from "./kinds"
+import {
+  CONTAINER_TYPES,
+  ELEMENT_SUBJECT,
+  kindInfo,
+  newTitleOf,
+  type KindInfo,
+} from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
 
@@ -224,7 +231,13 @@ export function ElementForm({
               body: (
                 <>
                   It is removed from this workspace's model.{" "}
-                  {whatGoesWith(model, base.id)} This cannot be undone.
+                  {whatGoesWith(model, base.id)}{" "}
+                  <DeletionNotes
+                    workspace={workspace}
+                    subject={ELEMENT_SUBJECT}
+                    subjectIds={[...goingWith(model, base.id)]}
+                  />{" "}
+                  This cannot be undone.
                 </>
               ),
               pending: remove.isPending,

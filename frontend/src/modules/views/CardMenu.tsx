@@ -1,9 +1,12 @@
-import type { Element, Model, Relationship } from "@/api/types"
+import type { Element, Model, Relationship, View } from "@/api/types"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { referenceOf } from "../model/reference"
@@ -39,13 +42,16 @@ export function referenceOfRelationship(
 
 /**
  * The right-click menu of a card or a line, opened where the pointer is. A card offers Open
- * in Model, Connect, Copy reference and Remove from view; a line for one relationship offers
+ * in Model, Containers or Components (to zoom in, where the card has one), Connect, Copy
+ * reference and Remove from view; a line for one relationship offers
  * Copy reference and Delete relationship.
  */
 export function CardMenu({
   menu,
   removable,
+  zoom,
   onOpenInModel,
+  onZoom,
   onConnect,
   onCopy,
   onRemove,
@@ -55,7 +61,11 @@ export function CardMenu({
   menu: MenuAt
   /** Whether the card may go from this view. */
   removable: boolean
+  /** The way down from the card: its name and the views already there. Null when there is none. */
+  zoom: { label: string; deeper: View[] } | null
   onOpenInModel: (element: Element) => void
+  /** Opens the view; without one, the form for a new view. */
+  onZoom: (element: Element, view?: View) => void
   onConnect: (element: Element) => void
   onCopy: (menu: MenuAt) => void
   onRemove: (element: Element) => void
@@ -77,6 +87,27 @@ export function CardMenu({
             <DropdownMenuItem onClick={() => onOpenInModel(menu.element)}>
               Open in Model
             </DropdownMenuItem>
+            {zoom && zoom.deeper.length > 1 ? (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>{zoom.label}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-56">
+                  {zoom.deeper.map((view) => (
+                    <DropdownMenuItem
+                      key={view.id}
+                      onClick={() => onZoom(menu.element, view)}
+                    >
+                      {view.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            ) : zoom ? (
+              <DropdownMenuItem
+                onClick={() => onZoom(menu.element, zoom.deeper[0])}
+              >
+                {zoom.label}
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem onClick={() => onConnect(menu.element)}>
               Connect
             </DropdownMenuItem>

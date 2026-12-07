@@ -2,18 +2,20 @@ import { useState } from "react"
 
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Input } from "@/components/ui/input"
+import { DeletionNotes } from "@/shell/DeletionNotes"
 import { DetailSections } from "@/shell/DetailSections"
 import type { PaneProps } from "@/shell/module"
 import type { Model } from "@/api/types"
 import {
   closesSelection,
+  goingWith,
   whatGoesWith,
   whatGoesWithEnvironment,
 } from "./deletion"
 import { ElementForm } from "./ElementForm"
 import { EnvironmentForm } from "./EnvironmentForm"
 import { GroupForm } from "./GroupForm"
-import { kindInfo } from "./kinds"
+import { ELEMENT_SUBJECT, kindInfo } from "./kinds"
 import { ModelTree } from "./ModelTree"
 import { Overview } from "./Overview"
 import { RelationshipForm } from "./RelationshipForm"
@@ -26,9 +28,6 @@ import {
 import { copyText, referenceOf } from "./reference"
 import { buildTree, type TreeNode } from "./tree"
 import { useModel, type Selection } from "./useModel"
-
-/** What other modules call the things of this module when they add sections to their details. */
-export const ELEMENT_SUBJECT = "element"
 
 /** The left pane: the model as a tree, with a filter. */
 export function ModelList({ workspace }: PaneProps) {
@@ -76,6 +75,14 @@ export function ModelList({ workspace }: PaneProps) {
           what: kindInfo(element.kind)?.singular.toLowerCase() ?? "element",
           name: element.name,
           consequence: `It is removed from this workspace's model. ${whatGoesWith(model, element.id) ?? ""}`,
+          // What other modules lose with it, as more sentences.
+          notes: (
+            <DeletionNotes
+              workspace={workspace}
+              subject={ELEMENT_SUBJECT}
+              subjectIds={[...goingWith(model, element.id)]}
+            />
+          ),
           remove: elements.remove,
           run: (done: () => void) =>
             elements.remove.mutate(element, { onSuccess: done }),
@@ -134,7 +141,8 @@ export function ModelList({ workspace }: PaneProps) {
             })
           }}
         >
-          {subject.consequence} This cannot be undone.
+          {subject.consequence} {"notes" in subject ? subject.notes : null} This
+          cannot be undone.
         </ConfirmDelete>
       ) : null}
     </div>

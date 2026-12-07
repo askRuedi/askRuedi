@@ -22,7 +22,7 @@ import {
 } from "react"
 import { useNavigate } from "react-router-dom"
 
-import type { Model, Relationship, ViewDetail } from "@/api/types"
+import type { Model, Relationship, View, ViewDetail } from "@/api/types"
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Button } from "@/components/ui/button"
 import { modulePath } from "@/shell/module"
@@ -48,6 +48,8 @@ import {
 import { Notice } from "./Notice"
 import { useViewMutations } from "./queries"
 import { type LineData, RelationshipLine } from "./RelationshipLine"
+import { deeperViews, zoomLabel } from "./zoom"
+import { ZoomContext, useZoomIn } from "./ZoomIn"
 import { useCardDrag } from "./useCardDrag"
 import { useConnect } from "./useConnect"
 import type { OnView } from "./useViews"
@@ -83,6 +85,7 @@ export function Canvas({
   const mutations = useViewMutations(workspace)
   const relationships = useRelationshipMutations(workspace)
   const navigate = useNavigate()
+  const zoom = useZoomIn(workspace)
   const [flow, setFlow] = useState<ReactFlowInstance<
     CanvasNode,
     LineEdge
@@ -324,61 +327,63 @@ export function Canvas({
             Connect: {connectingFrom.name}. Click the target.
           </div>
         ) : null}
-        <ReactFlow<CanvasNode, LineEdge>
-          className={lines.connecting ? "connecting" : undefined}
-          nodes={drag.nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          onInit={setFlow}
-          onNodesChange={drag.onNodesChange}
-          onNodeDragStart={drag.onDragStart}
-          onNodeDragStop={(_, __, dropped) => drag.onDragStop(dropped)}
-          onSelectionDragStart={drag.onDragStart}
-          onSelectionDragStop={(_, dropped) => drag.onDragStop(dropped)}
-          onBeforeDelete={onBeforeDelete}
-          deleteKeyCode={["Delete", "Backspace"]}
-          // Arrow keys would move cards without a drop to save them.
-          disableKeyboardA11y
-          connectionMode={ConnectionMode.Loose}
-          isValidConnection={lines.isValidConnection}
-          onConnect={lines.onConnect}
-          onConnectStart={lines.onConnectStart}
-          onConnectEnd={lines.onConnectEnd}
-          onReconnect={lines.onReconnect}
-          onReconnectStart={lines.onReconnectStart}
-          onReconnectEnd={lines.onReconnectEnd}
-          reconnectRadius={14}
-          zIndexMode="manual"
-          onNodeClick={onNodeClick}
-          onEdgeClick={(_, edge) => {
-            if (!lines.from) edge.data?.onPick()
-          }}
-          onNodeContextMenu={onNodeContextMenu}
-          onEdgeContextMenu={onEdgeContextMenu}
-          onPaneClick={() => {
-            lines.cancel()
-            select({ type: "nothing" })
-          }}
-          fitView
-          fitViewOptions={FIT}
-          minZoom={0.15}
-          maxZoom={2.5}
-        >
-          <Background
-            variant={BackgroundVariant.Dots}
-            gap={18}
-            size={1}
-            color="var(--canvas-dot)"
-          />
-          <Controls showInteractive={false} position="bottom-left" />
-          <MiniMap<CanvasNode>
-            pannable
-            zoomable
-            position="bottom-right"
-            nodeColor={minimapColor}
-          />
-        </ReactFlow>
+        <ZoomContext value={zoom}>
+          <ReactFlow<CanvasNode, LineEdge>
+            className={lines.connecting ? "connecting" : undefined}
+            nodes={drag.nodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            onInit={setFlow}
+            onNodesChange={drag.onNodesChange}
+            onNodeDragStart={drag.onDragStart}
+            onNodeDragStop={(_, __, dropped) => drag.onDragStop(dropped)}
+            onSelectionDragStart={drag.onDragStart}
+            onSelectionDragStop={(_, dropped) => drag.onDragStop(dropped)}
+            onBeforeDelete={onBeforeDelete}
+            deleteKeyCode={["Delete", "Backspace"]}
+            // Arrow keys would move cards without a drop to save them.
+            disableKeyboardA11y
+            connectionMode={ConnectionMode.Loose}
+            isValidConnection={lines.isValidConnection}
+            onConnect={lines.onConnect}
+            onConnectStart={lines.onConnectStart}
+            onConnectEnd={lines.onConnectEnd}
+            onReconnect={lines.onReconnect}
+            onReconnectStart={lines.onReconnectStart}
+            onReconnectEnd={lines.onReconnectEnd}
+            reconnectRadius={14}
+            zIndexMode="manual"
+            onNodeClick={onNodeClick}
+            onEdgeClick={(_, edge) => {
+              if (!lines.from) edge.data?.onPick()
+            }}
+            onNodeContextMenu={onNodeContextMenu}
+            onEdgeContextMenu={onEdgeContextMenu}
+            onPaneClick={() => {
+              lines.cancel()
+              select({ type: "nothing" })
+            }}
+            fitView
+            fitViewOptions={FIT}
+            minZoom={0.15}
+            maxZoom={2.5}
+          >
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={18}
+              size={1}
+              color="var(--canvas-dot)"
+            />
+            <Controls showInteractive={false} position="bottom-left" />
+            <MiniMap<CanvasNode>
+              pannable
+              zoomable
+              position="bottom-right"
+              nodeColor={minimapColor}
+            />
+          </ReactFlow>
+        </ZoomContext>
       </div>
       {menu ? (
         <CardMenu
@@ -387,6 +392,8 @@ export function Canvas({
           removable={
             menu.type === "card" && removableFromView(view, menu.element.id)
           }
+          zoom={zoomOf(zoom, menu)}
+          onZoom={(element, view) => zoom?.go(element, view)}
           onOpenInModel={(element) =>
             navigate(`${modulePath(workspace, "model")}?element=${element.id}`)
           }
@@ -421,6 +428,16 @@ export function Canvas({
       ) : null}
     </div>
   )
+}
+
+/** The zoom action of the card a menu is open on, once the views are known. */
+function zoomOf(
+  zoom: ReturnType<typeof useZoomIn>,
+  menu: MenuAt
+): { label: string; deeper: View[] } | null {
+  if (!zoom || menu.type !== "card") return null
+  const label = zoomLabel(menu.element.kind)
+  return label ? { label, deeper: deeperViews(zoom.views, menu.element) } : null
 }
 
 /** A line selects its relationship when it stands for one, else itself. */

@@ -75,6 +75,22 @@ export function viewHref(
   return `${modulePath(workspace, "views")}?${paramsOf(viewId, on)}`
 }
 
+/** The part of the address after the `?` for the form of a new view. */
+function newParams(kind: ViewKind, scope?: string): URLSearchParams {
+  const params = new URLSearchParams({ new: kind })
+  if (scope) params.set("scope", scope)
+  return params
+}
+
+/** Where the form for a new view of this kind lies, for links from other places. */
+export function newViewHref(
+  workspace: string,
+  kind: ViewKind,
+  scope?: string
+): string {
+  return `${modulePath(workspace, "views")}?${newParams(kind, scope)}`
+}
+
 /** The views of a workspace and what is open, shared by the module's three panes. */
 export function useViews(workspace: string): {
   views: View[] | undefined
@@ -113,11 +129,7 @@ export function useViews(workspace: string): {
     selection,
     open: (viewId) => setSearch(paramsOf(viewId, { type: "nothing" })),
     select,
-    startNew: (kind, scope) => {
-      const params = new URLSearchParams({ new: kind })
-      if (scope) params.set("scope", scope)
-      setSearch(params)
-    },
+    startNew: (kind, scope) => setSearch(newParams(kind, scope)),
     clear: () => setSearch({}),
   }
 }
