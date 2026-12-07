@@ -10,7 +10,7 @@ import org.eclipse.microprofile.openapi.annotations.info.License
     info = Info(
         title = "askRuedi API",
         version = "1",
-        description = "Workspaces and their C4 models. Errors are RFC 9457 problem documents with a stable `code`.",
+        description = "Workspaces, their C4 models and the views that draw them. Errors are RFC 9457 problem documents with a stable `code`.",
         license = License(name = "See the repository"),
     ),
 )

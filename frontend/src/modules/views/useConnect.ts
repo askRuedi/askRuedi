@@ -102,10 +102,10 @@ export function useConnect({
         relationship: data.single.id,
         sourceSide: sourceMoved
           ? sideOfHandle(connection.sourceHandle)
-          : data.line.sourceSide,
+          : (data.line.sourceSide ?? null),
         targetSide: targetMoved
           ? sideOfHandle(connection.targetHandle)
-          : data.line.targetSide,
+          : (data.line.targetSide ?? null),
       },
       { onError: onRefused }
     )

@@ -3,7 +3,8 @@
 askRuedi (askruedi.com) is an open-source, AI-native software and enterprise architecture tool.
 It manages C4 models, per workspace, through a web app, a REST API and an MCP server for AI
 agents: people, software systems, containers and components, the relationships between
-them, named groups, and the deployment of the software per environment.
+them, named groups, and the deployment of the software per environment. Views turn the
+model into saved C4 diagrams.
 
 ## Run it
 
@@ -41,6 +42,34 @@ Connect an agent, for example Claude Code:
 ```shell
 claude mcp add --transport http ruedi http://localhost:8080/mcp
 ```
+
+## Views
+
+A view is a saved C4 diagram of a workspace's model. There are four kinds: system landscape,
+system context, container diagram and component diagram. Deployment views are not built yet.
+
+- **Smart add.** A new view starts with what C4 says belongs on it, for example every
+  container of a software system and the people and systems around them. The cards are
+  arranged for you, on the server, with the Eclipse Layout Kernel. You can move them, add
+  elements, remove them, or arrange them anew.
+- **The notice.** A view never changes by itself. When the model moves on, the view says
+  what now fits and is not on it, and what no longer fits, and waits for you to add,
+  remove or dismiss.
+- **Drawing on the canvas.** Drag from a connection point of one card to one of another and
+  the relationship is created in the model, through Model's own rules. Which relationships
+  a view shows is never stored: it follows from the model. The view keeps where the cards
+  are and which side of a card a line attaches to.
+- **In the app.** Views is the second entry in the rail, next to Model. Model's inspector
+  has a Views section for each element, and a card can zoom in to the view one level deeper.
+  A person is green, internal software blue and external software amber, everywhere.
+- **For agents.** The same is possible over MCP with `view_list`, `view_get`, `view_create`,
+  `view_update`, `view_delete`, `view_add_elements`, `view_remove_elements`,
+  `view_move_elements`, `view_arrange`, `view_catch_up` and `view_set_attachment`.
+  `modeling_guide` says what each kind shows. Relationships are created with Model's tools.
+  The REST API is under `/api/workspaces/{workspace}/views`.
+
+Ruedi ships the Eclipse Layout Kernel and the libraries it needs under their own licences:
+see `THIRD-PARTY-NOTICES.md`.
 
 ## Configuration
 
@@ -102,7 +131,9 @@ Inside the backend, the package `com.askruedi.core` holds configuration, the dat
 workspaces and the error, paging and MCP conventions. `com.askruedi.model` is the Model
 module: the elements of a C4 model (people, software systems, containers, components and
 the deployment kinds), relationships, groups and deployment environments, with their REST
-resources and MCP tools. Later modules become packages beside it.
+resources and MCP tools. `com.askruedi.views` is the Views module beside it: saved diagrams,
+smart add, arranging, with REST resources and MCP tools too. Model never depends on Views.
+Later modules become packages beside them.
 
 Migrations live in `backend/src/main/resources/db/migration/{sqlite,mysql,postgres}`. A
 migration is written once per database, with the same file name in all three folders.

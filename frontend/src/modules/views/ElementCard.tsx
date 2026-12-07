@@ -113,7 +113,13 @@ function CardNodeComponent({
   return (
     <ElementCard data={data} selected={selected}>
       {SIDES.map(([position, id]) => (
-        <Handle key={id} id={id} type="source" position={position} />
+        <Handle
+          key={id}
+          id={id}
+          type="source"
+          position={position}
+          aria-label={`Connection point ${position} of ${data.element.name}`}
+        />
       ))}
       <ZoomButton element={data.element} />
     </ElementCard>

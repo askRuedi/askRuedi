@@ -115,7 +115,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   // A person and a software system, from the + of their sections.
   await tree.getByRole("link", { name: "Add person", exact: true }).click()
   await details.getByLabel("Name").fill("Shopper")
-  await details.getByRole("radio", { name: "External" }).click()
+  await details.getByRole("checkbox", { name: /External/ }).click()
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^Shopper/ })).toContainText(
     "ext"
