@@ -278,6 +278,18 @@ class ViewService(
         detail(workspace, row, model)
     }
 
+    /**
+     * The sides stored for the line of [relationship] on this view, source first; null is automatic. A line only
+     * carries them while it shows, so this is the way to read what [attach] would replace.
+     */
+    fun sidesOf(workspace: String, id: String, relationship: String): Pair<Side?, Side?> = db.tx {
+        val workspaceId = workspaces.idOf(workspace)
+        findRow(workspaceId, id) ?: throw notFound(id)
+        sides.selectAll().where { (sides.viewId eq id) and (sides.relationshipId eq relationship) }.singleOrNull()
+            ?.let { stored -> stored[sides.sourceSide]?.let { Side.parse(it) } to stored[sides.targetSide]?.let { Side.parse(it) } }
+            ?: (null to null)
+    }
+
     private fun findRow(workspaceId: String, id: String): ResultRow? =
         t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }.singleOrNull()
 
