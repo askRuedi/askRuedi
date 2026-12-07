@@ -27,6 +27,9 @@ docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ghcr.io/as
 Then open <http://localhost:8080>. With no configuration Ruedi keeps its data in a SQLite
 file on the `ruedi-data` volume.
 
+A new install starts with one workspace, Acme Corp: a showcase of what Model and Views can
+do. Change it or delete it as you like; once deleted, it does not come back.
+
 Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
 it to a network you do not trust.
 
@@ -114,6 +117,7 @@ beats the yml file, which beats the defaults.
 | `ruedi.mcp.enabled` | `RUEDI_MCP_ENABLED` | `true` | switches the MCP server off; `/mcp` then answers 404 |
 | `ruedi.http.host` | `RUEDI_HTTP_HOST` | `0.0.0.0` | listen address |
 | `ruedi.http.port` | `RUEDI_HTTP_PORT` | `8080` | listen port |
+| `ruedi.showcase.enabled` | `RUEDI_SHOWCASE_ENABLED` | `true` | whether a new install starts with the Acme Corp workspace |
 
 The yml file is the first of: the path in `RUEDI_CONFIG`, `./ruedi.yml`, `./config/ruedi.yml`.
 
