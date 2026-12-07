@@ -30,6 +30,14 @@ class Db(private val config: RuediConfig) {
 
     val kind: DbKind get() = config.db().kind()
 
+    /**
+     * Whether the database was new at this start: it had no schema history, so every migration ran
+     * just now. Work that only a new install should do asks this.
+     */
+    val isNew: Boolean get() = new
+
+    private var new = false
+
     @PostConstruct
     fun start() {
         val db = config.db()
@@ -56,8 +64,12 @@ class Db(private val config: RuediConfig) {
             .table("ruedi_schema_history")
             .load()
             .migrate()
+        new = result.initialSchemaVersion == null
         database = Database.connect(pool)
-        log.infof("Database ready: %s (%d migrations applied now)", db.kind().folder, result.migrationsExecuted)
+        log.infof(
+            "Database ready: %s (%d migrations applied now%s)",
+            db.kind().folder, result.migrationsExecuted, if (isNew) ", new database" else "",
+        )
     }
 
     @PreDestroy

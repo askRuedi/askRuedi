@@ -77,6 +77,8 @@ tasks.withType<Test> {
     val file = layout.buildDirectory.file("test-db/ruedi-test.db").get().asFile
     doFirst { file.parentFile.deleteRecursively() }
     systemProperty("ruedi.db.kind", db)
+    // The tests expect an empty install; the showcase's own tests switch it on or call it directly.
+    systemProperty("ruedi.showcase.enabled", "false")
     when (db) {
         "sqlite" -> systemProperty("ruedi.db.path", file.absolutePath)
         "mysql" -> {

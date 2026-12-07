@@ -1,0 +1,241 @@
+package com.askruedi
+
+import com.askruedi.core.web.RuediException
+import com.askruedi.showcase.ShowcaseSeeder
+import io.quarkus.test.junit.QuarkusTest
+import io.restassured.RestAssured.given
+import io.restassured.path.json.JsonPath
+import jakarta.inject.Inject
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+
+/**
+ * The showcase checked through REST against the tables of the design
+ * (docs/superpowers/specs/2026-12-07-showcase-workspace-design.md). The key `acme` is fixed, so the
+ * workspace is deleted before and after each test: the test database may be reused.
+ */
+@QuarkusTest
+class ShowcaseTest {
+
+    @Inject
+    lateinit var seeder: ShowcaseSeeder
+
+    private val model = "/api/workspaces/acme/model"
+    private val views = "/api/workspaces/acme/views"
+
+    @BeforeEach
+    @AfterEach
+    fun clean() {
+        given().delete("/api/workspaces/acme")
+    }
+
+    private fun read(path: String): JsonPath = given().get(path).then().statusCode(200).extract().jsonPath()
+
+    @Test
+    fun `the showcase holds what the design lists`() {
+        seeder.create()
+
+        val workspace = read("/api/workspaces/acme")
+        assertEquals("Acme Corp", workspace.getString("name"))
+        assertEquals(
+            "A showcase: the software of a fictional online retailer, to explore what Ruedi's Model and Views can do. " +
+                "Change it or delete it as you like.",
+            workspace.getString("description"),
+        )
+
+        val m = read(model)
+        val elements = m.getList<Map<String, Any?>>("elements")
+        val byId = elements.associateBy { it["id"] as String }
+        val groups = m.getList<Map<String, Any?>>("groups").associateBy { it["id"] as String }
+        fun name(id: Any?) = id?.let { byId.getValue(it as String)["name"] as String } ?: "-"
+        fun group(id: Any?) = id?.let { groups.getValue(it as String)["name"] as String } ?: "-"
+        fun of(kind: String) = elements.filter { it["kind"] == kind }
+
+        // People: name | external | group
+        assertEquals(
+            setOf(
+                "Customer | yes | -",
+                "Support Agent | no | Customer Care",
+                "Warehouse Worker | no | Logistics",
+            ),
+            of("person").map { "${it["name"]} | ${if (it["external"] == true) "yes" else "no"} | ${group(it["group"])}" }.toSet(),
+        )
+
+        // Software systems: name | external | group | what it is
+        assertEquals(
+            setOf(
+                "Online Shop | no | Sales | Where customers browse the catalogue and place orders",
+                "Warehouse System | no | Logistics | Tracks stock and directs picking and shipping",
+                "Support Desk | no | Customer Care | Tickets, returns and conversations with customers",
+                "Payment Provider | yes | - | Takes card payments",
+                "Parcel Carrier | yes | - | Delivers parcels and reports where they are",
+                "Email Service | yes | - | Sends order confirmations and other mail",
+            ),
+            of("software_system").map {
+                "${it["name"]} | ${if (it["external"] == true) "yes" else "no"} | ${group(it["group"])} | ${it["description"]}"
+            }.toSet(),
+        )
+
+        // Containers: system | name | type | technology | group
+        assertEquals(
+            setOf(
+                "Online Shop | Web Shop | web_app | React, TypeScript | Storefront",
+                "Online Shop | Mobile App | mobile_app | Kotlin Multiplatform | Storefront",
+                "Online Shop | Shop API | api | Kotlin, Quarkus | Backend",
+                "Online Shop | Order Service | service | Kotlin, Quarkus | Backend",
+                "Online Shop | Recommendation Agent | ai_agent | Python, LLM API | Backend",
+                "Online Shop | Order Database | database | PostgreSQL 16 | Data",
+                "Online Shop | Event Bus | message_broker | Kafka | Data",
+                "Online Shop | Audit Log | database | PostgreSQL 16 | Data",
+                "Warehouse System | Warehouse API | api | Kotlin, Quarkus | -",
+                "Warehouse System | Picking Worker | worker | Kotlin | -",
+                "Warehouse System | Stock Database | database | PostgreSQL 16 | -",
+            ),
+            of("container").map {
+                "${name(it["parent"])} | ${it["name"]} | ${it["containerType"]} | ${it["technology"]} | ${group(it["group"])}"
+            }.toSet(),
+        )
+
+        // Components: container | name | technology | group
+        assertEquals(
+            setOf(
+                "Order Service | Checkout Controller | REST | -",
+                "Order Service | Order Repository | Exposed | -",
+                "Order Service | Payment Client | HTTP client | Adapters",
+                "Order Service | Shipping Notifier | Kafka producer | Adapters",
+            ),
+            of("component").map { "${name(it["parent"])} | ${it["name"]} | ${it["technology"]} | ${group(it["group"])}" }.toSet(),
+        )
+
+        // Groups: owner | name
+        assertEquals(
+            setOf(
+                "- | Sales", "- | Logistics", "- | Customer Care",
+                "Online Shop | Storefront", "Online Shop | Backend", "Online Shop | Data",
+                "Order Service | Adapters",
+            ),
+            groups.values.map { "${name(it["parent"])} | ${it["name"]}" }.toSet(),
+        )
+
+        // Deployment
+        val environments = m.getList<Map<String, Any?>>("deploymentEnvironments")
+        assertEquals(1, environments.size)
+        val production = environments.single()
+        assertEquals("Production", production["name"])
+        assertEquals("How Acme runs the Online Shop for its customers.", production["description"])
+        assertEquals(
+            setOf(
+                "deployment_node | Cloud Region | AWS eu-central-1 | 1 | -",
+                "infrastructure_node | Load Balancer | Application Load Balancer | null | Cloud Region",
+                "deployment_node | Kubernetes Cluster | Amazon EKS | 3 | Cloud Region",
+                "container_instance | Shop API | null | null | Kubernetes Cluster",
+                "container_instance | Order Service | null | null | Kubernetes Cluster",
+                "deployment_node | Managed Database | Amazon RDS | 1 | Cloud Region",
+                "container_instance | Order Database | null | null | Managed Database",
+            ),
+            elements.filter { it["environment"] != null }
+                .map { "${it["kind"]} | ${it["name"]} | ${it["technology"]} | ${it["instances"]} | ${name(it["parent"])}" }.toSet(),
+        )
+        assertTrue(elements.filter { it["environment"] != null }.all { it["environment"] == production["id"] })
+        for (instance in of("container_instance")) {
+            assertEquals(instance["name"], name(instance["instanceOf"]))
+            assertEquals("container", byId.getValue(instance["instanceOf"] as String)["kind"])
+        }
+        assertEquals(3 + 6 + 11 + 4 + 7, elements.size)
+
+        // Every element that has a description of its own has one; instances take theirs from what they instantiate.
+        for (element in elements.filter { !(it["kind"] as String).endsWith("_instance") }) {
+            assertFalse((element["description"] as String?).isNullOrBlank(), "${element["name"]} has no description")
+        }
+
+        // Relationships: source -> target | description | technology
+        assertEquals(
+            setOf(
+                "Customer -> Web Shop | Browses and orders | HTTPS",
+                "Customer -> Mobile App | Browses and orders | HTTPS",
+                "Customer -> Support Desk | Asks for help | -",
+                "Web Shop -> Shop API | Loads the catalogue and places orders | JSON/HTTPS",
+                "Mobile App -> Shop API | Loads the catalogue and places orders | JSON/HTTPS",
+                "Shop API -> Order Service | Hands over checkouts | gRPC",
+                "Shop API -> Recommendation Agent | Asks for product suggestions | JSON/HTTPS",
+                "Checkout Controller -> Order Repository | Stores the order | -",
+                "Order Repository -> Order Database | Reads and writes orders | JDBC",
+                "Checkout Controller -> Payment Client | Charges the card | -",
+                "Payment Client -> Payment Provider | Takes the payment | JSON/HTTPS",
+                "Checkout Controller -> Shipping Notifier | Announces a paid order | -",
+                "Shipping Notifier -> Event Bus | Publishes paid orders | Kafka",
+                "Order Service -> Email Service | Sends order confirmations | SMTP",
+                "Picking Worker -> Event Bus | Reads paid orders | Kafka",
+                "Picking Worker -> Stock Database | Reserves stock | JDBC",
+                "Warehouse API -> Stock Database | Reads stock levels | JDBC",
+                "Warehouse Worker -> Warehouse System | Picks and packs orders | -",
+                "Warehouse API -> Parcel Carrier | Books shipments | JSON/HTTPS",
+                "Parcel Carrier -> Warehouse API | Reports delivery status | Webhook",
+                "Support Agent -> Support Desk | Handles tickets and returns | -",
+                "Support Desk -> Online Shop | Looks up orders | JSON/HTTPS",
+                "Load Balancer -> Shop API | Routes requests to | HTTPS",
+                "Order Service -> Audit Log | Records every change to an order | JDBC",
+            ),
+            m.getList<Map<String, Any?>>("relationships").map {
+                "${name(it["source"])} -> ${name(it["target"])} | ${it["description"]} | ${it["technology"] ?: "-"}"
+            }.toSet(),
+        )
+        val relationships = m.getList<Map<String, Any?>>("relationships")
+        assertEquals(24, relationships.size)
+        val routes = relationships.single { it["description"] == "Routes requests to" }
+        assertEquals("container_instance", byId.getValue(routes["target"] as String)["kind"])
+        val audit = relationships.single { it["description"] == "Records every change to an order" }
+        assertEquals("container", byId.getValue(audit["source"] as String)["kind"])
+
+        // Views: name | kind | scope
+        val list = read("$views?size=200").getList<Map<String, Any?>>("items")
+        assertEquals(
+            setOf(
+                "Acme landscape | system_landscape | -",
+                "Online Shop: context | system_context | Online Shop",
+                "Online Shop: containers | container | Online Shop",
+                "Order Service: components | component | Order Service",
+            ),
+            list.map { "${it["name"]} | ${it["kind"]} | ${name(it["scope"])}" }.toSet(),
+        )
+        val auditLog = of("container").single { it["name"] == "Audit Log" }["id"]
+        for (view in list) {
+            assertFalse((view["description"] as String?).isNullOrBlank(), "${view["name"]} has no description")
+            val detail = read("$views/${view["id"]}")
+            val width = detail.getInt("cardWidth")
+            val height = detail.getInt("cardHeight")
+            val cards = detail.getList<Map<String, Any?>>("elements")
+            assertTrue(cards.isNotEmpty(), "${view["name"]} has no cards")
+            for (a in cards) for (b in cards) {
+                if (a === b) continue
+                val ax = a["x"] as Int; val ay = a["y"] as Int; val bx = b["x"] as Int; val by = b["y"] as Int
+                assertTrue(ax + width <= bx || bx + width <= ax || ay + height <= by || by + height <= ay, "${view["name"]}: $a and $b overlap")
+            }
+            val pendingAdd = detail.getList<String>("pending.add")
+            if (view["name"] == "Online Shop: containers") assertEquals(listOf(auditLog), pendingAdd)
+            else assertEquals(emptyList<String>(), pendingAdd, "${view["name"]} has something pending")
+            assertEquals(emptyList<String>(), detail.getList<String>("pending.remove"))
+            assertEquals(emptyList<String>(), detail.getList<String>("pending.conflicts"))
+        }
+    }
+
+    @Test
+    fun `creating it a second time fails and changes nothing`() {
+        seeder.create()
+        val workspace = given().get("/api/workspaces/acme").then().statusCode(200).extract().asString()
+        val content = given().get(model).then().statusCode(200).extract().asString()
+        val viewList = given().get("$views?size=200").then().statusCode(200).extract().asString()
+
+        assertThrows(RuediException::class.java) { seeder.create() }
+
+        assertEquals(workspace, given().get("/api/workspaces/acme").then().statusCode(200).extract().asString())
+        assertEquals(content, given().get(model).then().statusCode(200).extract().asString())
+        assertEquals(viewList, given().get("$views?size=200").then().statusCode(200).extract().asString())
+        assertEquals(1, read("/api/workspaces?q=acme&size=200").getList<String>("items.key").count { it == "acme" })
+    }
+}

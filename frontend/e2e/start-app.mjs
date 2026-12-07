@@ -1,5 +1,6 @@
 // Starts the packaged application for the browser test, on an empty SQLite file in a
-// temporary folder that is removed when the application stops.
+// temporary folder that is removed when the application stops. The showcase is off, so the
+// install stays empty.
 import { spawn } from "node:child_process"
 import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -28,6 +29,7 @@ const app = spawn(java, ["-jar", jar], {
     RUEDI_HTTP_PORT: process.env.RUEDI_E2E_PORT ?? "18085",
     RUEDI_DB_KIND: "sqlite",
     RUEDI_DB_PATH: join(data, "ruedi.db"),
+    RUEDI_SHOWCASE_ENABLED: "false",
   },
 })
 

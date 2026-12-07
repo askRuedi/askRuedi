@@ -10,6 +10,7 @@ interface RuediConfig {
     fun db(): Db
     fun mcp(): Mcp
     fun http(): Http
+    fun showcase(): Showcase
 
     interface Db {
         @WithDefault("sqlite")
@@ -34,6 +35,12 @@ interface RuediConfig {
     }
 
     interface Mcp {
+        @WithDefault("true")
+        fun enabled(): Boolean
+    }
+
+    interface Showcase {
+        /** Whether a new install starts with the Acme Corp workspace. Only a new database gets it. */
         @WithDefault("true")
         fun enabled(): Boolean
     }
