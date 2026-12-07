@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest something askRuedi should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you have in mind?
+      description: askRuedi follows the C4 model (c4model.com); say how the idea fits it.

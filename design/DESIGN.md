@@ -8,6 +8,7 @@
 | `logo-on-dark.svg` | Mark and wordmark, on dark backgrounds |
 | `mark.svg` | The mark alone: favicon, app icon, top bar |
 | `mark-mono.svg` | The R in one colour (`currentColor`), where the tile cannot be used |
+| `github-icon.png` | The mark as a full square, 1024 px: the GitHub organisation picture, which GitHub rounds itself |
 
 The wordmark is "ask" in black (white on dark) and "Ruedi" in green, set in Schibsted
 Grotesk Bold and converted to outlines, so the files need no font. Keep clear space of
