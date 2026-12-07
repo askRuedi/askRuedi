@@ -109,8 +109,9 @@ written in CSS in `frontend/src/index.css`:
 --c4-line: #666666;
 ```
 
-`--c4-base` is the only blue written anywhere. The external greys, the boundary and the
-line do not depend on it: external is the same ladder without colour, whatever the base.
+`--c4-base` is the only blue in the palette. Every other element colour is computed from
+it or is one of the fixed greys. The external greys, the boundary and the line do not
+depend on it: external is the same ladder without colour, whatever the base.
 
 With the default base a browser computes all eight fills exactly as in the table above.
 Two borders come out one step off in one channel: Person `#073C6F` (C4-PlantUML:

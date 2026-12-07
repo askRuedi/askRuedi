@@ -3,7 +3,7 @@ import { createElement, memo, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { elementIcon, kindInfo } from "../model/kinds"
-import { PALETTE } from "../model/c4Colour"
+import { c4TypeName, PALETTE } from "../model/c4Colour"
 import { type CardNodeData, HANDLE } from "./graph"
 import { ZoomButton } from "./ZoomIn"
 
@@ -25,7 +25,7 @@ export function ElementCard({
 }) {
   const { element, paletteRow, width, height } = data
   const Icon = elementIcon(element.kind, element.containerType)
-  const external = paletteRow?.startsWith("external") ?? false
+  const external = paletteRow ? PALETTE[paletteRow].external : false
 
   return (
     <div
@@ -41,7 +41,7 @@ export function ElementCard({
       {children}
       <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5">
         <div className="flex items-start gap-2">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded bg-current/15">
+          <span className="flex size-6 shrink-0 items-center justify-center">
             {Icon ? createElement(Icon, { className: "size-3.5" }) : null}
           </span>
           <div className="min-w-0 flex-1">
@@ -64,7 +64,9 @@ export function ElementCard({
           </p>
         ) : null}
         <div className="mt-auto flex min-w-0 items-center gap-1 pt-1.5 text-[9.5px] font-medium tracking-wider uppercase opacity-90">
-          <span className="truncate">{kindInfo(element.kind)?.singular}</span>
+          <span className="truncate">
+            {c4TypeName(element.kind) ?? kindInfo(element.kind)?.singular}
+          </span>
           {external ? (
             <>
               <span aria-hidden>·</span>

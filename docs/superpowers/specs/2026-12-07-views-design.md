@@ -374,7 +374,7 @@ selected on the canvas. `?new=<kind>&scope=<id>` starts a new view.
 │              │ ☺ Shopper    │                                      │
 │              └──────┬───────┘                                      │
 │                     │ places orders                                │
-│   ┌─ Online Store · Software system ─────────┐                     │
+│   ┌─ Online Store [Software System] ─────────┐                     │
 │   │  ┌────────────┐        ┌────────────┐    │    ┌─────────────┐  │
 │   │  │ Web App    │───────▶│ Orders DB  │    │    │ Payment     │  │
 │   │  └─────┬──────┘        └────────────┘    │    │ Provider    │  │

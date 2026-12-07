@@ -523,15 +523,16 @@ function lineKeys(data: LineEdgeData): string[] {
   ]
 }
 
-/** Cards in the minimap are filled in their colours; frames stay in the background. */
+/** Cards in the minimap are filled in their colours; a frame, as on the canvas, is not. */
 function minimapColor(node: CanvasNode): string {
-  if (node.type === "frame") return "var(--muted)"
+  if (node.type === "frame") return "transparent"
   if (!node.data.paletteRow) return "var(--muted-foreground)"
   return PALETTE[node.data.paletteRow].fill
 }
 
-/** A card's border in the minimap is its palette border; anything else has none. */
+/** In the minimap a card has its palette border and a frame the boundary colour. */
 function minimapBorder(node: CanvasNode): string {
-  if (node.type === "frame" || !node.data.paletteRow) return "transparent"
+  if (node.type === "frame") return "var(--c4-boundary)"
+  if (!node.data.paletteRow) return "transparent"
   return PALETTE[node.data.paletteRow].border
 }

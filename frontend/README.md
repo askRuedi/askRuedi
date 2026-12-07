@@ -43,7 +43,9 @@ Model knows nothing about it; it uses Model's forms, icons, kinds and queries.
   external give one of eight rows. The colours are the `--c4-*` tokens in `src/index.css`,
   with one base colour, `--c4-base`, that the other blues are computed from;
   `src/modules/model/c4Colour.ts` gives an element its row. Selection is a neutral
-  outline, never one of the palette's colours.
+  outline, never one of the palette's colours. The blues use CSS relative colour syntax
+  with no fallback, so the app needs a current browser: Chrome 125, Safari 18, Firefox 128
+  or later.
 - **MCP.** An agent does the same with the `view_*` tools: `view_list`, `view_get`,
   `view_create`, `view_update`, `view_delete`, `view_add_elements`, `view_remove_elements`,
   `view_move_elements`, `view_arrange`, `view_catch_up` and `view_set_attachment`.

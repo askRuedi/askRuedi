@@ -3,7 +3,7 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import type { Model } from "@/api/types"
-import { PALETTE, PALETTE_ROWS, paletteRowOf } from "./c4Colour"
+import { c4TypeName, PALETTE, PALETTE_ROWS, paletteRowOf } from "./c4Colour"
 import { element } from "./testModel"
 
 /** One element of each of the eight kinds, and two deployment elements. */
@@ -120,6 +120,33 @@ describe("the palette", () => {
       expect(className).toContain(black ? "text-black" : "text-white")
     }
   })
+
+  it("knows which rows are external and the C4 type of each", () => {
+    expect(PALETTE_ROWS.filter((r) => PALETTE[r].external)).toEqual([
+      "externalPerson",
+      "externalSoftwareSystem",
+      "externalContainer",
+      "externalComponent",
+    ])
+    expect(PALETTE_ROWS.map((r) => PALETTE[r].type)).toEqual([
+      "Person",
+      "Software System",
+      "Container",
+      "Component",
+      "Person",
+      "Software System",
+      "Container",
+      "Component",
+    ])
+  })
+
+  it("names the four C4 types with C4's names, and no deployment kind", () => {
+    expect(c4TypeName("person")).toBe("Person")
+    expect(c4TypeName("software_system")).toBe("Software System")
+    expect(c4TypeName("container")).toBe("Container")
+    expect(c4TypeName("component")).toBe("Component")
+    expect(c4TypeName("deployment_node")).toBeUndefined()
+  })
 })
 
 describe("the palette's tokens in index.css", () => {
@@ -156,6 +183,46 @@ describe("the palette's tokens in index.css", () => {
     expect(token("c4-external-component-border")).toBe("#BFBFBF")
     expect(token("c4-boundary")).toBe("#444444")
     expect(token("c4-line")).toBe("#666666")
+  })
+
+  /** Every `--c4-*` token set in a block of the stylesheet, with its value. */
+  const c4Tokens = (block: string) =>
+    [...block.matchAll(/--(c4-[a-z-]+):\s*([^;]+);/g)].map((m) => ({
+      name: m[1],
+      value: m[2].trim(),
+    }))
+
+  it("redefines only the boundary and the line in dark mode", () => {
+    const dark = css.match(/\.dark\s*\{([^}]*)\}/)![1]
+    expect(c4Tokens(dark).map((t) => t.name)).toEqual([
+      "c4-boundary",
+      "c4-line",
+    ])
+  })
+
+  it("gives every --c4- token the base, a function of it, or a grey", () => {
+    const tokens = c4Tokens(css)
+    expect(tokens.length).toBeGreaterThan(20)
+    const grey = (value: string) => {
+      const hex = value.match(/^#([0-9a-f]{6})$/i)?.[1]
+      if (hex) {
+        const [r, g, b] = [0, 2, 4].map((i) => hex.slice(i, i + 2))
+        return r === g && g === b
+      }
+      // An OKLCH colour without chroma, as the dark mode's neutral.
+      return /^oklch\(\s*[\d.]+%?\s+0\s+0\s*\)$/.test(value)
+    }
+    for (const { name, value } of tokens) {
+      const ok =
+        (name === "c4-base" && value === "#1168BD") ||
+        value === "var(--c4-base)" ||
+        value.startsWith("hsl(from var(--c4-base) h calc(s ") ||
+        grey(value)
+      expect(ok, `--${name}: ${value}`).toBe(true)
+    }
+    expect(
+      tokens.filter((t) => t.value.startsWith("hsl(from var(--c4-base)"))
+    ).toHaveLength(7)
   })
 
   it("writes no other blue: the base is the only colour the blues are built from", () => {

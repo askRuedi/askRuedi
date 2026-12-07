@@ -18,5 +18,7 @@ describe("a frame", () => {
     expect(root).toContain("bg-transparent")
     expect(html).toContain("text-(--c4-boundary)")
     expect(html).toContain(">Online Store<")
+    // C4's name for the type, as the legend writes it.
+    expect(html).toMatch(/>\[(<!-- -->)?Software System(<!-- -->)?\]</)
   })
 })

@@ -3,6 +3,7 @@ import { memo } from "react"
 
 import type { Element } from "@/api/types"
 import { cn } from "@/lib/utils"
+import { c4TypeName } from "../model/c4Colour"
 import { kindInfo } from "../model/kinds"
 
 /**
@@ -36,7 +37,10 @@ function FrameNodeComponent({ data }: NodeProps<Node<FrameNodeData, "frame">>) {
           {data.element.name}
         </span>
         <span className="shrink-0">
-          [{kindInfo(data.element.kind)?.singular}]
+          [
+          {c4TypeName(data.element.kind) ??
+            kindInfo(data.element.kind)?.singular}
+          ]
         </span>
       </div>
     </div>

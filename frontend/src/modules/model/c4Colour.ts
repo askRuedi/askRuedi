@@ -14,63 +14,90 @@ export type PaletteRow =
   | "externalContainer"
   | "externalComponent"
 
+/** C4's names for its four types: what Views writes wherever it names an element's type. */
+const TYPE_NAMES: Partial<Record<Element["kind"], string>> = {
+  person: "Person",
+  software_system: "Software System",
+  container: "Container",
+  component: "Component",
+}
+
+/** C4's name for an element's type; none for a deployment kind. */
+export function c4TypeName(kind: Element["kind"]): string | undefined {
+  return TYPE_NAMES[kind]
+}
+
+/** A row's type name, whether it is external, and its name in the legend. */
+function named(kind: Element["kind"], external: boolean) {
+  const type = TYPE_NAMES[kind]!
+  return { type, external, label: external ? `External ${type}` : type }
+}
+
 /**
- * What a component needs to draw an element in its row: C4's name for it, the fill and
- * border tokens as CSS values, and the class names that fill a shape with the fill colour
- * and give it the border colour and the text colour. The tokens are in `index.css`.
- * Written out in full, so that Tailwind finds every class.
+ * What a component needs to draw an element in its row: C4's name for its type, whether it
+ * is external, the row's name in the legend, the fill and border tokens as CSS values, and
+ * the class names that fill a shape with the fill colour and give it the border colour and
+ * the text colour. The tokens are in `index.css`. Written out in full, so that Tailwind
+ * finds every class.
  */
 export const PALETTE: Record<
   PaletteRow,
-  { label: string; fill: string; border: string; className: string }
+  {
+    type: string
+    external: boolean
+    label: string
+    fill: string
+    border: string
+    className: string
+  }
 > = {
   person: {
-    label: "Person",
+    ...named("person", false),
     fill: "var(--c4-person)",
     border: "var(--c4-person-border)",
     className: "border-(--c4-person-border) bg-(--c4-person) text-white",
   },
   softwareSystem: {
-    label: "Software System",
+    ...named("software_system", false),
     fill: "var(--c4-system)",
     border: "var(--c4-system-border)",
     className: "border-(--c4-system-border) bg-(--c4-system) text-white",
   },
   container: {
-    label: "Container",
+    ...named("container", false),
     fill: "var(--c4-container)",
     border: "var(--c4-container-border)",
     className: "border-(--c4-container-border) bg-(--c4-container) text-white",
   },
   component: {
-    label: "Component",
+    ...named("component", false),
     fill: "var(--c4-component)",
     border: "var(--c4-component-border)",
     className: "border-(--c4-component-border) bg-(--c4-component) text-black",
   },
   externalPerson: {
-    label: "External Person",
+    ...named("person", true),
     fill: "var(--c4-external-person)",
     border: "var(--c4-external-person-border)",
     className:
       "border-(--c4-external-person-border) bg-(--c4-external-person) text-white",
   },
   externalSoftwareSystem: {
-    label: "External Software System",
+    ...named("software_system", true),
     fill: "var(--c4-external-system)",
     border: "var(--c4-external-system-border)",
     className:
       "border-(--c4-external-system-border) bg-(--c4-external-system) text-white",
   },
   externalContainer: {
-    label: "External Container",
+    ...named("container", true),
     fill: "var(--c4-external-container)",
     border: "var(--c4-external-container-border)",
     className:
       "border-(--c4-external-container-border) bg-(--c4-external-container) text-white",
   },
   externalComponent: {
-    label: "External Component",
+    ...named("component", true),
     fill: "var(--c4-external-component)",
     border: "var(--c4-external-component-border)",
     className:

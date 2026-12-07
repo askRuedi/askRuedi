@@ -34,7 +34,9 @@ describe("a card on the canvas", () => {
     const html = renderToString(<ElementCard data={card()} selected={false} />)
     const root = html.match(/^<div[^>]*>/)![0]
     expect(root).toContain(PALETTE.container.className)
-    expect(html).not.toMatch(/dashed|stripe|tint|color-mix|muted-foreground/)
+    expect(html).not.toMatch(
+      /dashed|stripe|tint|color-mix|muted-foreground|bg-current/
+    )
   })
 
   it("is drawn in the UI's neutral colours when it has no palette row", () => {
@@ -65,7 +67,7 @@ describe("a card on the canvas", () => {
       />
     )
     expect(html).toContain(">Payment Provider<")
-    expect(html).toContain(">Software system<")
+    expect(html).toContain(">Software System<")
     expect(html).toContain(">external<")
     const root = html.match(/^<div[^>]*>/)![0]
     expect(root).toContain(PALETTE.externalSoftwareSystem.className)
