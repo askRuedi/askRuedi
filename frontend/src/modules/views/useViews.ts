@@ -1,0 +1,116 @@
+import { useSearchParams } from "react-router-dom"
+
+import { isApiError } from "@/api/client"
+import type { View, ViewDetail, ViewKind } from "@/api/types"
+import { modulePath } from "@/shell/module"
+import { viewKindInfo } from "./kinds"
+import { useViewData, useViewList } from "./queries"
+
+/** What is selected on the open view. */
+export type OnView =
+  | { type: "nothing" }
+  | { type: "element"; id: string }
+  | { type: "relationship"; id: string }
+  | { type: "line"; id: string }
+  /** A relationship about to be drawn from this element. */
+  | { type: "newRelationship"; source: string }
+
+/** What the module shows. It is read from the address, so a link can point at it. */
+export type ViewsSelection =
+  | { type: "none" }
+  | { type: "new"; kind: ViewKind; scope?: string }
+  | { type: "view"; viewId: string; on: OnView }
+
+/** The part of the address after the `?` for a view and what is selected on it. */
+function paramsOf(viewId: string, on: OnView): URLSearchParams {
+  const params = new URLSearchParams({ view: viewId })
+  if (on.type === "element") params.set("element", on.id)
+  else if (on.type === "relationship") params.set("relationship", on.id)
+  else if (on.type === "line") params.set("line", on.id)
+  else if (on.type === "newRelationship") {
+    params.set("new", "relationship")
+    params.set("source", on.source)
+  }
+  return params
+}
+
+/**
+ * `?view=<id>` opens a view, with `&element=<id>`, `&relationship=<id>` or `&line=<id>`
+ * selecting something on it, or `&new=relationship&source=<id>` starting a relationship.
+ * `?new=<kind>` starts a new view, with `&scope=<id>`. An open view wins over a new one.
+ */
+export function viewsSelectionOf(search: URLSearchParams): ViewsSelection {
+  const viewId = search.get("view")
+  if (viewId) return { type: "view", viewId, on: onViewOf(search) }
+
+  const kind = viewKindInfo(search.get("new"))?.kind
+  if (kind) {
+    const scope = search.get("scope") ?? undefined
+    return scope ? { type: "new", kind, scope } : { type: "new", kind }
+  }
+  return { type: "none" }
+}
+
+function onViewOf(search: URLSearchParams): OnView {
+  const source = search.get("source")
+  if (search.get("new") === "relationship" && source) {
+    return { type: "newRelationship", source }
+  }
+  const element = search.get("element")
+  if (element) return { type: "element", id: element }
+  const relationship = search.get("relationship")
+  if (relationship) return { type: "relationship", id: relationship }
+  const line = search.get("line")
+  if (line) return { type: "line", id: line }
+  return { type: "nothing" }
+}
+
+/** Where a view lies, with what is selected on it. For links from other places. */
+export function viewHref(
+  workspace: string,
+  viewId: string,
+  on: OnView = { type: "nothing" }
+): string {
+  return `${modulePath(workspace, "views")}?${paramsOf(viewId, on)}`
+}
+
+/** The views of a workspace and what is open, shared by the module's three panes. */
+export function useViews(workspace: string): {
+  views: View[] | undefined
+  view: ViewDetail | undefined
+  /** The address names a view the workspace does not have. */
+  missing: boolean
+  loading: boolean
+  selection: ViewsSelection
+  open: (viewId: string) => void
+  select: (on: OnView) => void
+  startNew: (kind: ViewKind, scope?: string) => void
+  clear: () => void
+} {
+  const [search, setSearch] = useSearchParams()
+  const selection = viewsSelectionOf(search)
+  const openId = selection.type === "view" ? selection.viewId : null
+  const list = useViewList(workspace)
+  const detail = useViewData(workspace, openId)
+  return {
+    views: list.data,
+    view: detail.data,
+    missing:
+      openId !== null &&
+      detail.isError &&
+      isApiError(detail.error) &&
+      detail.error.code === "not_found",
+    loading: list.isPending || (openId !== null && detail.isPending),
+    selection,
+    open: (viewId) => setSearch(paramsOf(viewId, { type: "nothing" })),
+    select: (on) => {
+      if (openId !== null) setSearch(paramsOf(openId, on))
+    },
+    startNew: (kind, scope) => {
+      const params = new URLSearchParams({ new: kind })
+      if (scope) params.set("scope", scope)
+      setSearch(params)
+    },
+    clear: () => setSearch({}),
+  }
+}

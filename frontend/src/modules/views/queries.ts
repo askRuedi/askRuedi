@@ -1,0 +1,117 @@
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query"
+
+import { api } from "@/api/client"
+import type { CatchUp, Side, View, ViewCreate, ViewDetail } from "@/api/types"
+
+/** Everything the module has cached for a workspace. */
+export const viewsKey = (workspace: string) =>
+  ["workspaces", workspace, "views"] as const
+
+const listKey = (workspace: string) => [...viewsKey(workspace), "list"] as const
+const detailKey = (workspace: string, id: string) =>
+  [...viewsKey(workspace), "view", id] as const
+
+/** The workspace's views, without their contents. */
+export function useViewList(workspace: string) {
+  return useQuery({
+    queryKey: listKey(workspace),
+    queryFn: () => api.views(workspace).listAll(),
+    retry: false,
+  })
+}
+
+/** One view in full; nothing is read while `id` is null. */
+export function useViewData(workspace: string, id: string | null) {
+  return useQuery({
+    queryKey: detailKey(workspace, id ?? ""),
+    queryFn: () => api.views(workspace).get(id!),
+    enabled: id !== null,
+    retry: false,
+  })
+}
+
+/** Writes the answer of a call into the cache, so the panes show it without a second read. */
+function keep(client: QueryClient, workspace: string, view: ViewDetail) {
+  client.setQueryData(detailKey(workspace, view.id), view)
+}
+
+/**
+ * Everything that changes a view. A call that answers with the view writes it into the cache;
+ * creating, renaming and deleting also reload the list.
+ */
+export function useViewMutations(workspace: string) {
+  const client = useQueryClient()
+  const views = api.views(workspace)
+  const refreshList = () =>
+    client.invalidateQueries({ queryKey: listKey(workspace) })
+  const answers = (view: ViewDetail) => keep(client, workspace, view)
+  const answersAndList = (view: ViewDetail) => {
+    keep(client, workspace, view)
+    return refreshList()
+  }
+  return {
+    refresh: refreshList,
+    create: useMutation({
+      mutationFn: (body: ViewCreate) => views.create(body),
+      onSuccess: answersAndList,
+    }),
+    update: useMutation({
+      mutationFn: (
+        view: Pick<View, "id" | "name" | "description" | "version">
+      ) =>
+        views.update(view.id, {
+          name: view.name,
+          description: view.description,
+          version: view.version,
+        }),
+      onSuccess: answersAndList,
+    }),
+    remove: useMutation({
+      mutationFn: (view: Pick<View, "id">) => views.remove(view.id),
+      onSuccess: (_, view) => {
+        client.removeQueries({ queryKey: detailKey(workspace, view.id) })
+        return refreshList()
+      },
+    }),
+    place: useMutation({
+      mutationFn: (args: {
+        id: string
+        elements: { element: string; x?: number; y?: number }[]
+        move?: boolean
+      }) => views.place(args.id, { elements: args.elements, move: args.move }),
+      onSuccess: answers,
+    }),
+    removeElements: useMutation({
+      mutationFn: (args: { id: string; ids: string[] }) =>
+        views.removeElements(args.id, args.ids),
+      onSuccess: answers,
+    }),
+    arrange: useMutation({
+      mutationFn: (id: string) => views.arrange(id),
+      onSuccess: answers,
+    }),
+    catchUp: useMutation({
+      mutationFn: (args: { id: string; body: CatchUp }) =>
+        views.catchUp(args.id, args.body),
+      onSuccess: answers,
+    }),
+    attach: useMutation({
+      mutationFn: (args: {
+        id: string
+        relationship: string
+        sourceSide: Side | null
+        targetSide: Side | null
+      }) =>
+        views.attach(args.id, args.relationship, {
+          sourceSide: args.sourceSide,
+          targetSide: args.targetSide,
+        }),
+      onSuccess: answers,
+    }),
+  }
+}

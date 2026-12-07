@@ -19,6 +19,8 @@ export function DetailsForm({
   onReload,
   onCancel,
   deletion,
+  saveLabel = "Save",
+  deleteLabel = "Delete",
   children,
   after,
 }: {
@@ -43,6 +45,9 @@ export function DetailsForm({
     onOpen: () => void
     onConfirm: () => void
   }
+  /** The words on the buttons, where "Save" and "Delete" are not specific enough. */
+  saveLabel?: string
+  deleteLabel?: string
   /** The fields. */
   children: ReactNode
   /** Shown below the buttons: what else is known about the thing. */
@@ -69,7 +74,7 @@ export function DetailsForm({
           {children}
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <Button type="submit" disabled={!canSave || Boolean(problem.stale)}>
-              Save
+              {saveLabel}
             </Button>
             {existing && deletion ? (
               <Button
@@ -80,7 +85,7 @@ export function DetailsForm({
                   setConfirming(true)
                 }}
               >
-                Delete
+                {deleteLabel}
               </Button>
             ) : (
               <Button type="button" variant="outline" onClick={onCancel}>
