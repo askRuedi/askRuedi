@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import type { ViewDetail } from "@/api/types"
+import type { Side, ViewDetail } from "@/api/types"
 import { element } from "../model/testModel"
-import { buildGraph, HANDLE, sidesBetween } from "./graph"
+import { buildGraph, HANDLE, routeCrosses, sidesBetween } from "./graph"
 import { containerView } from "./testViews"
 
 describe("the graph of a view", () => {
@@ -187,6 +187,100 @@ describe("the sides of a line", () => {
     const other = buildGraph(beside, model).edges.find((e) => e.id === r1.id)
     expect(other?.sourceHandle).toBe("r")
     expect(other?.targetHandle).toBe("t")
+  })
+})
+
+describe("a line and the cards in its way", () => {
+  const card = (x: number, y: number) => ({
+    id: `${x},${y}`,
+    x,
+    y,
+    width: 240,
+    height: 128,
+  })
+  const source = card(0, 0)
+  const target = card(0, 448)
+  const between = card(40, 224)
+
+  it("a line goes round a card that stands in its way", () => {
+    const sides = sidesBetween(source, target, [between])
+    expect(sides).not.toEqual({ sourceSide: "bottom", targetSide: "top" })
+    expect(routeCrosses(source, target, sides, [between])).toBe(false)
+    // The first choice really does cross it.
+    expect(
+      routeCrosses(
+        source,
+        target,
+        { sourceSide: "bottom", targetSide: "top" },
+        [between]
+      )
+    ).toBe(true)
+  })
+
+  it("without anything in the way the sides are as before", () => {
+    expect(sidesBetween(source, target)).toEqual({
+      sourceSide: "bottom",
+      targetSide: "top",
+    })
+    expect(sidesBetween(source, target, [])).toEqual({
+      sourceSide: "bottom",
+      targetSide: "top",
+    })
+  })
+
+  it("when every way is blocked the first choice stands", () => {
+    // One card straight between them, one on each side, where the lines round them would run.
+    const others = [card(0, 224), card(250, 224), card(-250, 224)]
+    const blocked: [Side, Side][] = [
+      ["bottom", "top"],
+      ["right", "right"],
+      ["left", "left"],
+      ["left", "right"],
+    ]
+    for (const [sourceSide, targetSide] of blocked) {
+      expect(
+        routeCrosses(source, target, { sourceSide, targetSide }, others)
+      ).toBe(true)
+    }
+    expect(sidesBetween(source, target, others)).toEqual(
+      sidesBetween(source, target)
+    )
+  })
+
+  it("a stored side limits the choice", () => {
+    const { detail, model, shopper, web, orders, r1 } = containerView()
+    const inTheWay: ViewDetail = {
+      ...detail,
+      elements: detail.elements.map((p) =>
+        p.element === shopper.id
+          ? { ...p, x: 0, y: 0 }
+          : p.element === orders.id
+            ? { ...p, x: 40, y: 224 }
+            : p.element === web.id
+              ? { ...p, x: 0, y: 448 }
+              : { ...p, x: 2000 }
+      ),
+      lines: detail.lines.map((l) =>
+        l.id === r1.id ? { ...l, sourceSide: "bottom" } : l
+      ),
+    }
+    const edge = buildGraph(inTheWay, model).edges.find((e) => e.id === r1.id)
+    expect(edge?.sourceHandle).toBe("b")
+  })
+
+  it("a line from the first of three cards in a column to the third goes round the second", () => {
+    const { detail, model, shopper, web, orders, r1 } = containerView()
+    const column: ViewDetail = {
+      ...detail,
+      elements: [
+        { element: shopper.id, x: 0, y: 0 },
+        { element: orders.id, x: 0, y: 224 },
+        { element: web.id, x: 0, y: 448 },
+      ],
+      lines: detail.lines.filter((l) => l.id === r1.id),
+    }
+    const [edge] = buildGraph(column, model).edges
+    expect([edge.sourceHandle, edge.targetHandle]).not.toEqual(["b", "t"])
   })
 })
 

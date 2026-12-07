@@ -8,7 +8,7 @@ import {
 import { memo, type MouseEvent, useId } from "react"
 
 import { cn } from "@/lib/utils"
-import type { LineEdgeData } from "./graph"
+import { LINE_OFFSET, type LineEdgeData } from "./graph"
 
 /** A line as the canvas draws it: the graph's data and what the canvas adds about focus. */
 export type LineData = LineEdgeData & {
@@ -47,7 +47,7 @@ function RelationshipLineComponent({
     sourcePosition,
     targetPosition,
     borderRadius: 8,
-    offset: 24,
+    offset: LINE_OFFSET,
   })
   const strong = selected || data?.touching
   const color = strong ? "var(--foreground)" : "var(--edge)"
