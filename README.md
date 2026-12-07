@@ -27,8 +27,9 @@ docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ghcr.io/as
 Then open <http://localhost:8080>. With no configuration Ruedi keeps its data in a SQLite
 file on the `ruedi-data` volume.
 
-A new install starts with one workspace, Acme Corp: a showcase of what Model and Views can
-do. Change it or delete it as you like; once deleted, it does not come back.
+A new install, on a new database, starts with one workspace, Acme Corp: a showcase of what
+Model and Views can do; an existing install is not touched. Change it or delete it as you
+like; once deleted, it does not come back.
 
 Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
 it to a network you do not trust.

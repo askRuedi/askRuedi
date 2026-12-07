@@ -204,13 +204,32 @@ class ShowcaseTest {
             list.map { "${it["name"]} | ${it["kind"]} | ${name(it["scope"])}" }.toSet(),
         )
         val auditLog = of("container").single { it["name"] == "Audit Log" }["id"]
+        // What smart add puts on each view: the cards by name.
+        val shows = mapOf(
+            "Acme landscape" to setOf(
+                "Customer", "Support Agent", "Warehouse Worker", "Online Shop", "Warehouse System", "Support Desk",
+                "Payment Provider", "Parcel Carrier", "Email Service",
+            ),
+            "Online Shop: context" to setOf(
+                "Online Shop", "Customer", "Warehouse System", "Support Desk", "Payment Provider", "Email Service",
+            ),
+            "Online Shop: containers" to setOf(
+                "Web Shop", "Mobile App", "Shop API", "Order Service", "Recommendation Agent", "Order Database", "Event Bus",
+                "Customer", "Warehouse System", "Payment Provider", "Email Service",
+            ),
+            "Order Service: components" to setOf(
+                "Checkout Controller", "Order Repository", "Payment Client", "Shipping Notifier",
+                "Order Database", "Event Bus", "Payment Provider",
+            ),
+        )
         for (view in list) {
             assertFalse((view["description"] as String?).isNullOrBlank(), "${view["name"]} has no description")
             val detail = read("$views/${view["id"]}")
             val width = detail.getInt("cardWidth")
             val height = detail.getInt("cardHeight")
             val cards = detail.getList<Map<String, Any?>>("elements")
-            assertTrue(cards.isNotEmpty(), "${view["name"]} has no cards")
+            assertEquals(shows.getValue(view["name"] as String), cards.map { name(it["element"]) }.toSet(), "the cards of ${view["name"]}")
+            assertEquals(cards.size, cards.map { it["element"] }.toSet().size, "${view["name"]} shows an element twice")
             for (a in cards) for (b in cards) {
                 if (a === b) continue
                 val ax = a["x"] as Int; val ay = a["y"] as Int; val bx = b["x"] as Int; val by = b["y"] as Int
