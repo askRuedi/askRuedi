@@ -15,6 +15,8 @@ REST API and an MCP server for AI agents: people, software systems, containers a
 components, the relationships between them, named groups, and the deployment of the
 software per environment.
 
+![The Model module: the model tree, an overview and the details of a software system](docs/screenshot.png)
+
 ## Run it
 
 ```shell
