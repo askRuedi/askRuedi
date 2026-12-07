@@ -137,3 +137,23 @@ data class ViewFilter(
     val q: String? = null,
     val ids: List<String>? = null,
 )
+
+/** An element to put on a view, or a card to move: with [x] and [y] it goes there, without them the server places it. */
+data class Placement(val element: String, val x: Int? = null, val y: Int? = null)
+
+/** What to do with what the notice reports. */
+@Serializable
+@Schema(enumeration = ["accept", "dismiss"])
+enum class Decision(val wire: String) {
+    @SerialName("accept") ACCEPT("accept"),
+    @SerialName("dismiss") DISMISS("dismiss");
+
+    companion object {
+        fun parse(value: String): Decision? = entries.firstOrNull { it.wire == value }
+    }
+}
+
+/**
+ * What to do with each list of [Pending]; null leaves it as it is. [conflicts] can only be accepted.
+ */
+data class CatchUp(val add: Decision? = null, val remove: Decision? = null, val conflicts: Decision? = null)

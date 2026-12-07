@@ -105,7 +105,7 @@ class ViewService(
         requireFree(workspaceId, nameKey(name), exceptId = null)
 
         val fits = ViewRules.fits(new.kind, scope, model)
-        val at = arrange(fits, model)
+        val at = layout(fits, model)
         val now = System.currentTimeMillis()
         val id = UUID.randomUUID().toString()
         t.insert {
@@ -167,23 +167,138 @@ class ViewService(
         Unit
     }
 
+    /**
+     * Puts elements on the view by hand, or moves cards already on it. An element already on the view moves
+     * when both x and y are given; a new one is checked against the cards and the other new ones, and without
+     * a position is placed where it overlaps nothing. With [moveOnly], an element not on the view is skipped.
+     * Nothing is stored unless every entry is fine.
+     */
+    fun place(workspace: String, id: String, placements: List<Placement>, moveOnly: Boolean = false): ViewDetail = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val row = findRow(workspaceId, id) ?: throw notFound(id)
+        val view = toView(row, workspace)
+        val model = snapshot(workspace)
+        val on = onView(entries(id))
+
+        val v = Validation()
+        val moves = linkedMapOf<String, Point>()
+        val added = linkedMapOf<String, Point?>()
+        placements.forEachIndexed { i, placement ->
+            v.check(placement.x == null || placement.y != null, "elements[$i].y", "is required when x is given")
+            v.check(placement.y == null || placement.x != null, "elements[$i].x", "is required when y is given")
+            val at = if (placement.x != null && placement.y != null) Point(placement.x, placement.y) else null
+            when (placement.element) {
+                in on -> if (at != null) moves[placement.element] = at
+                in added -> if (at != null) added[placement.element] = at
+                else -> if (!moveOnly) {
+                    val refusal = ViewRules.refusal(view.kind, view.scope, on.keys + added.keys, placement.element, model)
+                    if (refusal == null) added[placement.element] = at else v.check(false, "elements[$i].element", refusal)
+                }
+            }
+        }
+        v.throwIfInvalid()
+
+        move(id, moves)
+        val positioned = added.filterValues { it != null }.mapValues { it.value!! }
+        val placed = placeAmong(added.keys - positioned.keys, on + moves + positioned, model)
+        store(id, added.keys, Origin.HAND, positioned + placed)
+        detail(workspace, row, model)
+    }
+
+    /**
+     * Takes elements off the view by hand. One that fits is remembered as taken off, so it is not offered
+     * again; one that does not fit is simply gone. Elements not on the view are ignored.
+     */
+    fun remove(workspace: String, id: String, elements: List<String>): ViewDetail = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val row = findRow(workspaceId, id) ?: throw notFound(id)
+        val view = toView(row, workspace)
+        if (view.kind == ViewKind.SYSTEM_CONTEXT && view.scope in elements) {
+            throw RuediException.invalid("ids", "cannot include the scope of a system context, which is always on it")
+        }
+        val model = snapshot(workspace)
+        val fits = ViewRules.fits(view.kind, view.scope, model)
+        val (remembered, forgotten) = onView(entries(id)).keys.filter { it in elements }.partition { it in fits }
+        store(id, remembered, Origin.REMOVED)
+        forget(id, forgotten)
+        detail(workspace, row, model)
+    }
+
+    /** Arranges every card anew. Stored sides stay. */
+    fun arrange(workspace: String, id: String): ViewDetail = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val row = findRow(workspaceId, id) ?: throw notFound(id)
+        val model = snapshot(workspace)
+        move(id, layout(onView(entries(id)).keys, model))
+        detail(workspace, row, model)
+    }
+
+    /**
+     * Acts on what the notice reports. Accepted additions go on by the rule, placed where they overlap
+     * nothing; dismissed ones count as taken off by hand. Accepted removals and conflicts leave the view;
+     * dismissed removals stay as added by hand. Conflicts cannot be dismissed.
+     */
+    fun catchUp(workspace: String, id: String, decisions: CatchUp): ViewDetail = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val row = findRow(workspaceId, id) ?: throw notFound(id)
+        if (decisions.conflicts == Decision.DISMISS) {
+            throw RuediException.invalid("conflicts", "cannot be dismissed: a card beside its own ancestor, or one that contains the scope, has to go")
+        }
+        val view = toView(row, workspace)
+        val model = snapshot(workspace)
+        val entries = entries(id)
+        val pending = pending(view.kind, view.scope, entries, model)
+
+        val gone = (if (decisions.remove == Decision.ACCEPT) pending.remove else emptyList()) +
+            (if (decisions.conflicts == Decision.ACCEPT) pending.conflicts else emptyList())
+        forget(id, gone)
+        if (decisions.remove == Decision.DISMISS) store(id, pending.remove, Origin.HAND, onView(entries))
+        when (decisions.add) {
+            Decision.ACCEPT -> store(id, pending.add, Origin.RULE, placeAmong(pending.add, onView(entries) - gone.toSet(), model))
+            Decision.DISMISS -> store(id, pending.add, Origin.REMOVED)
+            null -> Unit
+        }
+        detail(workspace, row, model)
+    }
+
+    /**
+     * Sets the sides of the cards the line of [relationship] attaches to on this view; null is automatic.
+     * Both null forgets them.
+     */
+    fun attach(workspace: String, id: String, relationship: String, sourceSide: Side?, targetSide: Side?): ViewDetail = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val row = findRow(workspaceId, id) ?: throw notFound(id)
+        val model = snapshot(workspace)
+        if (model.links.none { it.id == relationship }) throw RuediException.notFound("relationship", relationship)
+        sides.deleteWhere { (viewId eq id) and (relationshipId eq relationship) }
+        if (sourceSide != null || targetSide != null) {
+            sides.insert {
+                it[viewId] = id
+                it[relationshipId] = relationship
+                it[sides.sourceSide] = sourceSide?.wire
+                it[sides.targetSide] = targetSide?.wire
+            }
+        }
+        detail(workspace, row, model)
+    }
+
     private fun findRow(workspaceId: String, id: String): ResultRow? =
         t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }.singleOrNull()
 
     /** The model as the view rules see it. */
     private fun snapshot(workspace: String) = ModelSnapshot(
-        elements.all(workspace).map { Node(it.id, it.kind, it.parent) },
+        elements.all(workspace).map { Node(it.id, it.kind, it.parent, it.name) },
         relationships.all(workspace).map { Link(it.id, it.source, it.target) },
     )
 
     /**
-     * The view in full: its stored fields and cards with the lines the model gives them today. Every call
-     * that returns a view builds it here, so that they all answer alike.
+     * The view in full: its stored fields and cards with the lines and the notice the model gives them today.
+     * Every call that returns a view builds it here, so that they all answer alike.
      */
     private fun detail(workspace: String, row: ResultRow, model: ModelSnapshot): ViewDetail {
         val id = row[t.id]
-        val placed = cards.selectAll().where { (cards.viewId eq id) and (cards.origin neq Origin.REMOVED.wire) }
-            .map { ViewElement(it[cards.elementId], it[cards.x] ?: 0, it[cards.y] ?: 0) }
+        val entries = entries(id)
+        val placed = onView(entries).map { (element, at) -> ViewElement(element, at.x, at.y) }
             .sortedWith(compareBy({ it.y }, { it.x }, { it.element }))
         val storedSides = sides.selectAll().where { sides.viewId eq id }.associate { stored ->
             stored[sides.relationshipId] to (stored[sides.sourceSide]?.let { Side.parse(it) } to stored[sides.targetSide]?.let { Side.parse(it) })
@@ -203,15 +318,83 @@ class ViewService(
             cardHeight = Arranger.CARD_HEIGHT,
             elements = placed,
             lines = ViewRules.lines(placed.mapTo(linkedSetOf()) { it.element }, model, storedSides),
-            pending = Pending(),
+            pending = pending(view.kind, view.scope, entries, model),
         )
     }
 
-    /** Where each of [cardIds] goes. A card is framed by its ancestors that are not cards themselves. */
-    private fun arrange(cardIds: Set<String>, model: ModelSnapshot): Map<String, Point> {
-        val ordered = cardIds.sorted().map { card -> Card(card, model.ancestors(card).filter { it !in cardIds }.reversed()) }
+    /** Where each of [cardIds] goes. */
+    private fun layout(cardIds: Set<String>, model: ModelSnapshot): Map<String, Point> {
+        val ordered = cardIds.sorted().map { card(it, cardIds, model) }
         val lines = ViewRules.lines(cardIds, model).map { it.source to it.target }
         return arranger.arrange(ordered, lines)
+    }
+
+    /** [element] as a card among [cardIds]: framed by its ancestors that are not cards themselves. */
+    private fun card(element: String, cardIds: Set<String>, model: ModelSnapshot) =
+        Card(element, model.ancestors(element).filter { it !in cardIds }.reversed())
+
+    /** Where [new] go around the cards in [placed], which do not move. */
+    private fun placeAmong(new: Collection<String>, placed: Map<String, Point>, model: ModelSnapshot): Map<String, Point> {
+        val all = placed.keys + new
+        return arranger.place(
+            new.sorted().map { card(it, all, model) },
+            placed.entries.sortedBy { it.key }.map { (element, at) -> Placed(card(element, all, model), at) },
+        )
+    }
+
+    /** Stores [at] as the positions of cards already on view [id]. */
+    private fun move(id: String, at: Map<String, Point>) {
+        for ((element, point) in at) {
+            cards.update({ (cards.viewId eq id) and (cards.elementId eq element) }) {
+                it[x] = point.x
+                it[y] = point.y
+            }
+        }
+    }
+
+    /** Stores [elements] on view [id] with [origin], at [at] or without a position; rows they had are replaced. */
+    private fun store(id: String, elements: Collection<String>, origin: Origin, at: Map<String, Point?> = emptyMap()) {
+        if (elements.isEmpty()) return
+        cards.deleteWhere { (viewId eq id) and (elementId inList elements) }
+        cards.batchInsert(elements.sorted()) { element ->
+            this[cards.viewId] = id
+            this[cards.elementId] = element
+            this[cards.x] = at[element]?.x
+            this[cards.y] = at[element]?.y
+            this[cards.origin] = origin.wire
+        }
+    }
+
+    /** Takes [elements] off view [id] without remembering them. */
+    private fun forget(id: String, elements: Collection<String>) {
+        if (elements.isNotEmpty()) cards.deleteWhere { (viewId eq id) and (elementId inList elements) }
+    }
+
+    /** Every row of view [id]: its cards and what was taken off it by hand. */
+    private fun entries(id: String): List<Entry> = cards.selectAll().where { cards.viewId eq id }
+        .map { Entry(it[cards.elementId], it[cards.x], it[cards.y], Origin.entries.first { o -> o.wire == it[cards.origin] }) }
+
+    /** The cards among [entries], by element, at their positions. */
+    private fun onView(entries: List<Entry>): Map<String, Point> =
+        entries.filter { it.origin != Origin.REMOVED }.associate { it.element to Point(it.x ?: 0, it.y ?: 0) }
+
+    /**
+     * What the notice reports for a view of [kind] and [scope] that holds [entries]. Each list is ordered by
+     * the element's name, then id.
+     */
+    private fun pending(kind: ViewKind, scope: String?, entries: List<Entry>, model: ModelSnapshot): Pending {
+        val on = onView(entries).keys
+        val removed = entries.filter { it.origin == Origin.REMOVED }.mapTo(hashSetOf()) { it.element }
+        val conflicts = ViewRules.conflicts(kind, scope, on, model)
+        val fits = ViewRules.fits(kind, scope, model)
+        // Nothing is offered while one of its ancestors, or something inside it, is a card.
+        val add = fits.filter { element ->
+            element !in on && element !in removed &&
+                model.ancestors(element).none { it in on } && on.none { element in model.ancestors(it) }
+        }
+        val remove = entries.filter { it.origin == Origin.RULE && it.element !in fits && it.element !in conflicts }.map { it.element }
+        fun byName(ids: Collection<String>) = ids.sortedWith(compareBy({ nameKey(model.node(it)?.name ?: "") }, { it }))
+        return Pending(byName(add), byName(remove), byName(conflicts))
     }
 
     /** The scope the view is to have, or null: none is wanted, or the reason is recorded in [v]. */
@@ -273,3 +456,6 @@ class ViewService(
         val SORTABLE = setOf("name", "kind", "createdAt", "updatedAt")
     }
 }
+
+/** One row of a view's contents: a card, or an element taken off by hand, which has no position. */
+private data class Entry(val element: String, val x: Int?, val y: Int?, val origin: Origin)

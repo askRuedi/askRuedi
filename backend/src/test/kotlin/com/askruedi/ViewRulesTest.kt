@@ -18,18 +18,18 @@ import org.junit.jupiter.api.Test
 class ViewRulesTest {
 
     private val shopNodes = listOf(
-        Node("shopper", Kind.PERSON, null),
-        Node("support", Kind.PERSON, null),
-        Node("store", Kind.SOFTWARE_SYSTEM, null),
-        Node("web", Kind.CONTAINER, "store"),
-        Node("orders", Kind.CONTAINER, "store"),
-        Node("db", Kind.CONTAINER, "store"),
-        Node("checkout", Kind.COMPONENT, "orders"),
-        Node("payclient", Kind.COMPONENT, "orders"),
-        Node("back", Kind.SOFTWARE_SYSTEM, null),
-        Node("admin", Kind.CONTAINER, "back"),
-        Node("pp", Kind.SOFTWARE_SYSTEM, null),
-        Node("mail", Kind.SOFTWARE_SYSTEM, null),
+        Node("shopper", Kind.PERSON, null, "Shopper"),
+        Node("support", Kind.PERSON, null, "Support Agent"),
+        Node("store", Kind.SOFTWARE_SYSTEM, null, "Online Store"),
+        Node("web", Kind.CONTAINER, "store", "Web App"),
+        Node("orders", Kind.CONTAINER, "store", "Order Service"),
+        Node("db", Kind.CONTAINER, "store", "Orders DB"),
+        Node("checkout", Kind.COMPONENT, "orders", "Checkout Controller"),
+        Node("payclient", Kind.COMPONENT, "orders", "Payment Client"),
+        Node("back", Kind.SOFTWARE_SYSTEM, null, "Back Office"),
+        Node("admin", Kind.CONTAINER, "back", "Admin UI"),
+        Node("pp", Kind.SOFTWARE_SYSTEM, null, "Payment Provider"),
+        Node("mail", Kind.SOFTWARE_SYSTEM, null, "Mail Service"),
     )
 
     private val r1 = Link("r1", "shopper", "web")
@@ -134,7 +134,7 @@ class ViewRulesTest {
     fun `refusal`() {
         // a component on a landscape, a deployment node anywhere
         assertNotNull(ViewRules.refusal(ViewKind.SYSTEM_LANDSCAPE, null, landscape, "checkout", shop))
-        val deployed = ModelSnapshot(shopNodes + Node("prod", Kind.DEPLOYMENT_NODE, null), shopLinks)
+        val deployed = ModelSnapshot(shopNodes + Node("prod", Kind.DEPLOYMENT_NODE, null, "Production"), shopLinks)
         for (kind in ViewKind.entries) {
             val scope = when (kind.scopeKind) { null -> null; Kind.SOFTWARE_SYSTEM -> "store"; else -> "orders" }
             assertNotNull(ViewRules.refusal(kind, scope, emptySet(), "prod", deployed), kind.wire)
@@ -156,9 +156,15 @@ class ViewRulesTest {
 
     @Test
     fun `refusal names the ancestor that is already on the view`() {
-        val withCart = ModelSnapshot(shopNodes + Node("cart", Kind.COMPONENT, "web"), shopLinks)
-        assertNotNull(ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("web"), "cart", withCart))
-        assertNotNull(ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("cart"), "web", withCart))
+        val withCart = ModelSnapshot(shopNodes + Node("cart", Kind.COMPONENT, "web", "Cart"), shopLinks)
+        assertEquals(
+            "Cart is part of Web App, which is already on this view.",
+            ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("web"), "cart", withCart),
+        )
+        assertEquals(
+            "Cart is part of Web App, which is already on this view.",
+            ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("cart"), "web", withCart),
+        )
         assertNull(ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("db"), "web", withCart))
     }
 

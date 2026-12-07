@@ -3,8 +3,8 @@ package com.askruedi.views.domain
 import com.askruedi.model.domain.Hierarchy
 import com.askruedi.model.domain.Kind
 
-/** An element as the view rules see it: what it is and what it sits inside. */
-internal data class Node(val id: String, val kind: Kind, val parent: String?)
+/** An element as the view rules see it: what it is, what it sits inside, and the name refusals call it by. */
+internal data class Node(val id: String, val kind: Kind, val parent: String?, val name: String)
 
 /** A relationship as the view rules see it. */
 internal data class Link(val id: String, val source: String, val target: String)
@@ -22,7 +22,7 @@ internal class ModelSnapshot(nodes: Collection<Node>, val links: List<Link>) {
     fun ancestors(id: String): List<String> = hierarchy.ancestors(id)
 }
 
-/** What fits a view, which lines it shows and what may not be put on it. Pure: no database, no names. */
+/** What fits a view, which lines it shows and what may not be put on it. Pure: no database. */
 internal object ViewRules {
 
     /** The elements the rule of [kind] puts on a view of [scope]: what smart add adds. */
@@ -95,13 +95,14 @@ internal object ViewRules {
     /** Why [element] may not be put on the view, or null when it may. */
     fun refusal(kind: ViewKind, scope: String?, cards: Set<String>, element: String, model: ModelSnapshot): String? {
         val node = model.node(element) ?: return "Element $element does not exist in this workspace."
+        fun name(id: String) = model.node(id)?.name ?: id
         if (node.kind !in kind.shows) return "A ${kind.label} cannot show a ${node.kind.label}."
         if (kind.scopeKind != null && scope != null) {
-            if (element == scope && kind != ViewKind.SYSTEM_CONTEXT) return "$element is the scope of this ${kind.label}, which is drawn as its frame."
-            if (element in model.ancestors(scope)) return "$element contains the scope of this ${kind.label}, which is drawn as its frame."
+            if (element == scope && kind != ViewKind.SYSTEM_CONTEXT) return "${node.name} is the scope of this ${kind.label}, which is drawn as its frame."
+            if (element in model.ancestors(scope)) return "${node.name} contains the scope of this ${kind.label}, which is drawn as its frame."
         }
-        model.ancestors(element).firstOrNull { it in cards }?.let { return "$element is part of $it, which is on this view." }
-        cards.firstOrNull { element in model.ancestors(it) }?.let { return "$it is part of $element, and is on this view." }
+        model.ancestors(element).firstOrNull { it in cards }?.let { return "${node.name} is part of ${name(it)}, which is already on this view." }
+        cards.firstOrNull { element in model.ancestors(it) }?.let { return "${name(it)} is part of ${node.name}, which is already on this view." }
         return null
     }
 

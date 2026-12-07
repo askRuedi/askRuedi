@@ -5,8 +5,12 @@ import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
 import com.askruedi.model.rest.idsParam
 import com.askruedi.model.rest.textParam
+import com.askruedi.views.domain.CatchUp
+import com.askruedi.views.domain.Decision
 import com.askruedi.views.domain.NewView
 import com.askruedi.views.domain.Pending
+import com.askruedi.views.domain.Placement
+import com.askruedi.views.domain.Side
 import com.askruedi.views.domain.View
 import com.askruedi.views.domain.ViewChange
 import com.askruedi.views.domain.ViewDetail
@@ -56,6 +60,29 @@ data class ViewUpdate(
     val pending: Pending? = null,
 )
 
+/** One element to put on a view or move: without [x] and [y] the server places it. */
+@Serializable
+data class ViewElementEntry(val element: String, val x: Int? = null, val y: Int? = null)
+
+/** Elements to put on a view or move. With [move], an element that is not on the view is skipped. */
+@Serializable
+data class ViewElementsPut(val elements: List<ViewElementEntry>, val move: Boolean = false)
+
+/** What to do with each list the notice reports: `accept` or `dismiss`; left out, it stays as it is. */
+@Serializable
+data class ViewCatchUp(
+    @field:Schema(implementation = Decision::class) val add: String? = null,
+    @field:Schema(implementation = Decision::class) val remove: String? = null,
+    @field:Schema(enumeration = ["accept"]) val conflicts: String? = null,
+)
+
+/** The sides of the cards a relationship's line attaches to; left out or null, a side is automatic. */
+@Serializable
+data class ViewSides(
+    @field:Schema(implementation = Side::class) val sourceSide: String? = null,
+    @field:Schema(implementation = Side::class) val targetSide: String? = null,
+)
+
 @Path("/workspaces/{workspace}/views")
 internal class ViewResource(private val service: ViewService) {
 
@@ -102,6 +129,50 @@ internal class ViewResource(private val service: ViewService) {
     fun delete(@PathParam("workspace") workspace: String, @PathParam("id") id: String): Response {
         service.delete(workspace, id)
         return Response.noContent().build()
+    }
+
+    /** Puts elements on the view, or moves cards already on it. */
+    @PUT
+    @Path("{id}/elements")
+    fun place(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: ViewElementsPut): ViewDetail =
+        service.place(workspace, id, body.elements.map { Placement(it.element, it.x, it.y) }, body.move)
+
+    /** Takes the elements named by `ids` off the view. */
+    @DELETE
+    @Path("{id}/elements")
+    fun remove(
+        @PathParam("workspace") workspace: String,
+        @PathParam("id") id: String,
+        @Parameter(description = "Element ids, comma-separated") @QueryParam("ids") ids: String?,
+    ): ViewDetail = service.remove(workspace, id, idsParam(ids) ?: emptyList())
+
+    /** Arranges every card anew. */
+    @POST
+    @Path("{id}/arrange")
+    fun arrange(@PathParam("workspace") workspace: String, @PathParam("id") id: String): ViewDetail = service.arrange(workspace, id)
+
+    /** Accepts or dismisses what the notice reports. */
+    @POST
+    @Path("{id}/catch-up")
+    fun catchUp(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: ViewCatchUp): ViewDetail =
+        service.catchUp(workspace, id, CatchUp(decision("add", body.add), decision("remove", body.remove), decision("conflicts", body.conflicts)))
+
+    /** Sets the sides a relationship's line attaches to on this view. */
+    @PUT
+    @Path("{id}/relationships/{relationship}")
+    fun attach(
+        @PathParam("workspace") workspace: String,
+        @PathParam("id") id: String,
+        @PathParam("relationship") relationship: String,
+        body: ViewSides,
+    ): ViewDetail = service.attach(workspace, id, relationship, side("sourceSide", body.sourceSide), side("targetSide", body.targetSide))
+
+    private fun decision(field: String, value: String?): Decision? = value?.let {
+        Decision.parse(it) ?: throw RuediException.invalid(field, "must be one of ${Decision.entries.joinToString(", ") { d -> d.wire }}")
+    }
+
+    private fun side(field: String, value: String?): Side? = value?.let {
+        Side.parse(it) ?: throw RuediException.invalid(field, "must be one of ${Side.entries.joinToString(", ") { s -> s.wire }}")
     }
 
     private fun kindParam(value: String?): ViewKind? = value?.takeIf { it.isNotBlank() }?.let {
