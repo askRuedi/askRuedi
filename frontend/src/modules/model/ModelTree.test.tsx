@@ -74,8 +74,10 @@ describe("the model tree", () => {
     expect(html).toContain('aria-label="Copy a reference to Online Store"')
     expect(html).toContain('aria-label="Delete Online Store"')
     expect(html).toContain('aria-label="Add person"')
-    // So can the section of software systems: a system or a group.
-    expect(html).toContain('aria-label="Add to Internal systems"')
+    // So does each section: its own kind, straight to the form.
+    expect(html).toContain('aria-label="Add internal system"')
+    expect(html).toContain('aria-label="Add external system"')
+    expect(html).not.toContain('aria-label="Add to Internal systems"')
   })
 
   it("shows a group as a row that links to the group, with one + for its members", () => {
@@ -87,6 +89,16 @@ describe("the model tree", () => {
     expect(html).toContain(`href="/?group=${storefront.id}"`)
     expect(html).toContain('aria-label="Add container to Storefront"')
     expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+  })
+
+  it("shows the workspace's groups first, by name, with a + only on the section", () => {
+    const bank = group("Big Bank")
+    const html = render({ sections: buildTree(grouped(model, bank, store), "") })
+    expect(html.indexOf(">Groups<")).toBeLessThan(html.indexOf(">People<"))
+    expect(html).toContain(`href="/?group=${bank.id}"`)
+    expect(html).toContain('aria-label="Add group"')
+    expect(html).not.toContain('aria-label="Add to Big Bank"')
+    expect(html).not.toMatch(/aria-label="Add [^"]* to Big Bank"/)
   })
 
   it("says so when a section is empty or nothing matches", () => {

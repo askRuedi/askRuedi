@@ -77,7 +77,7 @@ class McpTest {
     }
 
     @Test
-    fun `the guide names the kinds, the locations and the rules`() {
+    fun `the guide names the kinds, the external flag and the rules`() {
         val guide = call("modeling_guide")
         assertFalse(guide.error)
         for (expected in listOf("person", "software_system", "internal", "external", "stale_version", "bounded contexts", "\"CRM\" and \"crm\"")) {
@@ -88,19 +88,19 @@ class McpTest {
     @Test
     fun `an element created over MCP is compact json and is visible over REST`() {
         val created = call("element_create", "workspace" to ws, "kind" to "software_system", "name" to "Payment Provider",
-            "description" to "Takes card payments", "location" to "external")
+            "description" to "Takes card payments", "external" to true)
         assertFalse(created.error, created.text)
         assertFalse(created.text.contains("\n"), "one line")
         assertTrue(created.text.contains("\"kind\":\"software_system\""))
-        assertTrue(created.text.contains("\"location\":\"external\""))
+        assertTrue(created.text.contains("\"external\":true"))
 
         given().get("/api/workspaces/$ws/model/software-systems/${created.field("id")}").then()
-            .statusCode(200).body("name", equalTo("Payment Provider")).body("location", equalTo("external"))
+            .statusCode(200).body("name", equalTo("Payment Provider")).body("external", equalTo(true))
     }
 
     @Test
     fun `an element created over REST is visible over MCP, in the outline and on its own`() {
-        val id: String = given().contentType(ContentType.JSON).body("""{"name":"Customer","location":"external"}""")
+        val id: String = given().contentType(ContentType.JSON).body("""{"name":"Customer","external":true}""")
             .post("/api/workspaces/$ws/model/people").then().statusCode(201).extract().path("id")
 
         val outline = call("model_outline", "workspace" to ws)
@@ -117,11 +117,11 @@ class McpTest {
         val created = call("element_create", "workspace" to ws, "kind" to "person", "name" to "Clerk", "description" to "Files things")
         val id = created.field("id")
 
-        val moved = call("element_update", "workspace" to ws, "id" to id, "version" to 1, "location" to "external")
+        val moved = call("element_update", "workspace" to ws, "id" to id, "version" to 1, "external" to true)
         assertFalse(moved.error, moved.text)
         assertEquals("Clerk", moved.field("name"))
         assertEquals("Files things", moved.field("description"))
-        assertEquals("external", moved.field("location"))
+        assertEquals("true", moved.field("external"))
         assertEquals(2, moved.json["version"]!!.jsonPrimitive.int)
 
         val cleared = call("element_update", "workspace" to ws, "id" to id, "version" to 2, "description" to "")
@@ -152,7 +152,7 @@ class McpTest {
     @Test
     fun `rule violations carry the same codes as REST`() {
         assertEquals("validation_failed", call("element_create", "workspace" to ws, "kind" to "container", "name" to "X").field("code"))
-        assertEquals("validation_failed", call("element_create", "workspace" to ws, "kind" to "person", "name" to "X", "location" to "partner").field("code"))
+        assertEquals("validation_failed", call("element_create", "workspace" to ws, "kind" to "person", "name" to "X", "technology" to "Java").field("code"))
         call("element_create", "workspace" to ws, "kind" to "person", "name" to "Twin")
         assertEquals("name_taken", call("element_create", "workspace" to ws, "kind" to "person", "name" to "twin").field("code"))
         assertEquals("not_found", call("element_get", "workspace" to ws, "id" to "missing").field("code"))

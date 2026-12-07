@@ -99,10 +99,10 @@ describe("the selection in the address", () => {
       what: "container",
       parent: store.id,
     })
-    expect(at("new=software_system&location=external")).toEqual({
+    expect(at("new=software_system&external=true")).toEqual({
       type: "new",
       what: "software_system",
-      location: "external",
+      external: true,
     })
     expect(at("new=nonsense")).toEqual({ type: "none" })
   })

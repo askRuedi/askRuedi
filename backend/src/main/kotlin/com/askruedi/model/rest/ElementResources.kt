@@ -3,14 +3,14 @@ package com.askruedi.model.rest
 import com.askruedi.core.web.Page
 import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
+import com.askruedi.model.domain.ContainerType
 import com.askruedi.model.domain.Element
 import com.askruedi.model.domain.ElementChange
 import com.askruedi.model.domain.ElementFilter
 import com.askruedi.model.domain.ElementService
 import com.askruedi.model.domain.Kind
-import com.askruedi.model.domain.Location
 import com.askruedi.model.domain.NewElement
-import com.askruedi.model.domain.hasLocation
+import com.askruedi.model.domain.canBeExternal
 import com.askruedi.model.domain.isInstance
 import com.askruedi.model.domain.needsParent
 import jakarta.ws.rs.DELETE
@@ -32,8 +32,9 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse
 data class ElementCreate(
     val name: String? = null,
     val description: String? = null,
-    val location: Location? = null,
+    val external: Boolean? = null,
     val technology: String? = null,
+    val containerType: ContainerType? = null,
     val parent: String? = null,
     val group: String? = null,
     val environment: String? = null,
@@ -46,8 +47,9 @@ data class ElementCreate(
 data class ElementUpdate(
     val name: String? = null,
     val description: String? = null,
-    val location: Location? = null,
+    val external: Boolean? = null,
     val technology: String? = null,
+    val containerType: ContainerType? = null,
     val parent: String? = null,
     val group: String? = null,
     val environment: String? = null,
@@ -61,8 +63,8 @@ data class ElementUpdate(
     val updatedAt: String? = null,
 )
 
-internal fun locationParam(value: String?): Location? = value?.takeIf { it.isNotBlank() }?.let {
-    Location.parse(it) ?: throw RuediException.invalid("location", "must be internal or external")
+internal fun externalParam(value: String?): Boolean? = value?.takeIf { it.isNotBlank() }?.let {
+    it.toBooleanStrictOrNull() ?: throw RuediException.invalid("external", "must be true or false")
 }
 
 internal fun kindParam(value: String?): Kind? = value?.takeIf { it.isNotBlank() }?.let {
@@ -84,7 +86,7 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
         @Parameter(required = false) @QueryParam("sort") sort: String?,
         @Parameter(required = false) @QueryParam("q") q: String?,
         @Parameter(required = false) @QueryParam("ids") ids: String?,
-        @Parameter(required = false) @QueryParam("location") location: String?,
+        @Parameter(required = false) @QueryParam("external") external: String?,
         @Parameter(required = false) @QueryParam("parent") parent: String?,
         @Parameter(required = false) @QueryParam("group") group: String?,
         @Parameter(required = false) @QueryParam("environment") environment: String?,
@@ -92,7 +94,7 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
     ): Page<Element> = service.list(
         workspace,
         ElementFilter(
-            kind, q, idsParam(ids), locationParam(location), textParam(parent), textParam(group),
+            kind, q, idsParam(ids), externalParam(external), textParam(parent), textParam(group),
             textParam(environment), textParam(instanceOf),
         ),
         PageRequest.of(page, size, sort, ElementService.SORTABLE, "name,asc"),
@@ -106,8 +108,8 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
                 service.create(
                     workspace,
                     NewElement(
-                        kind, body.name, body.description, body.location, body.technology, body.parent, body.group,
-                        body.environment, body.instances, body.instanceOf,
+                        kind, body.name, body.description, body.external, body.technology, body.parent, body.group,
+                        body.environment, body.instances, body.instanceOf, body.containerType?.wire,
                     ),
                 ),
             )
@@ -125,19 +127,20 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
         if (body.kind != null && body.kind != kind) throw RuediException.invalid("kind", "cannot change")
         if (body.workspace != null && body.workspace != workspace) throw RuediException.invalid("workspace", "cannot change")
         if (!kind.isInstance() && body.name == null) throw RuediException.invalid("name", "is required")
-        if (kind.hasLocation() && body.location == null) throw RuediException.invalid("location", "is required")
+        if (kind.canBeExternal() && body.external == null) throw RuediException.invalid("external", "is required")
         if (kind.needsParent() && body.parent.isNullOrBlank()) throw RuediException.invalid("parent", "is required")
         val change = ElementChange(
             version = body.version,
             name = body.name,
             description = body.description ?: "",
-            location = body.location,
+            external = body.external,
             technology = body.technology ?: "",
             parent = body.parent ?: "",
             group = body.group ?: "",
             instances = body.instances ?: "",
             environment = body.environment,
             instanceOf = body.instanceOf,
+            containerType = body.containerType?.wire ?: "",
         )
         return service.update(workspace, id, change, kind)
     }

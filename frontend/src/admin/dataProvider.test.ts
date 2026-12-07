@@ -59,7 +59,7 @@ const customer = {
   kind: "person",
   name: "Customer",
   description: "Buys things",
-  location: "external",
+  external: true,
   createdAt: "2026-12-05T10:00:00Z",
   updatedAt: "2026-12-05T10:00:00Z",
   version: 4,
@@ -77,7 +77,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe("lists", () => {
-  it("translates paging, sorting, search and the location filter", async () => {
+  it("translates paging, sorting, search and the external filter", async () => {
     fetchMock.mockResolvedValue(
       respond(200, { items: [customer], total: 41, page: 3, size: 10 })
     )
@@ -85,11 +85,11 @@ describe("lists", () => {
     const result = await provider.getList("people", {
       pagination: { page: 3, perPage: 10 },
       sort: { field: "updatedAt", order: "DESC" },
-      filter: { q: "cust", location: "external" },
+      filter: { q: "cust", external: "true" },
     })
 
     expect(calls()[0].request).toBe(
-      "GET /api/workspaces/acme/model/people?page=3&size=10&sort=updatedAt%2Cdesc&q=cust&location=external"
+      "GET /api/workspaces/acme/model/people?page=3&size=10&sort=updatedAt%2Cdesc&q=cust&external=true"
     )
     expect(result).toEqual({ data: [customer], total: 41 })
   })
@@ -220,7 +220,7 @@ describe("single records", () => {
       data: {
         name: "Customer",
         description: "Buys things",
-        location: "external",
+        external: true,
       },
     })
 
@@ -229,7 +229,7 @@ describe("single records", () => {
       body: {
         name: "Customer",
         description: "Buys things",
-        location: "external",
+        external: true,
         group: null,
       },
     })
@@ -267,7 +267,7 @@ describe("single records", () => {
 
     await provider.update("people", {
       id: "p1",
-      data: { name: "Shopper", description: "", location: "internal" },
+      data: { name: "Shopper", description: "", external: false },
       previousData: customer,
     })
 
@@ -276,7 +276,7 @@ describe("single records", () => {
       body: {
         name: "Shopper",
         description: null,
-        location: "internal",
+        external: false,
         group: null,
         version: 4,
       },
@@ -353,7 +353,7 @@ describe("the model beyond people and software systems", () => {
         name: "Basket",
         description: "Holds the order",
         technology: "",
-        location: null,
+        external: null,
         parent: "c1",
         group: "g1",
         version: 3,

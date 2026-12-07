@@ -32,11 +32,11 @@ class RelationshipApiTest {
     fun model() {
         ws = "rel-${UUID.randomUUID().toString().take(8)}"
         post("/api/workspaces", """{"name":"Relationship test","key":"$ws"}""").then().statusCode(201)
-        customer = id(people, """{"name":"Customer","location":"external"}""")
+        customer = id(people, """{"name":"Customer","external":true}""")
         store = id(systems, """{"name":"Online Store"}""")
         web = id(containers, """{"name":"Web App","parent":"$store"}""")
         basket = id(components, """{"name":"Basket","parent":"$web"}""")
-        payments = id(systems, """{"name":"Payment Provider","location":"external"}""")
+        payments = id(systems, """{"name":"Payment Provider","external":true}""")
     }
 
     private fun post(path: String, body: String) = given().contentType(ContentType.JSON).body(body).post(path)

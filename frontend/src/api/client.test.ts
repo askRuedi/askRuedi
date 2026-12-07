@@ -63,12 +63,12 @@ describe("requests", () => {
         sort: "name,desc",
         q: "",
         ids: ["a", "b"],
-        location: "external",
+        external: true,
       })
 
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe(
-      "/api/workspaces/acme/model/people?page=2&size=10&sort=name%2Cdesc&ids=a%2Cb&location=external"
+      "/api/workspaces/acme/model/people?page=2&size=10&sort=name%2Cdesc&ids=a%2Cb&external=true"
     )
     expect(init.method).toBe("GET")
   })
@@ -178,7 +178,7 @@ describe("errors", () => {
     const stale = await failure(
       api
         .elements("acme", "people")
-        .update("p1", { name: "Mine", location: "internal", version: 2 })
+        .update("p1", { name: "Mine", external: false, version: 2 })
     )
     expect(stale.code).toBe("stale_version")
     expect(stale.current()).toEqual(current)

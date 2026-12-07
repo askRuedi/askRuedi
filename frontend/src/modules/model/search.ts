@@ -1,6 +1,6 @@
 import { api } from "@/api/client"
 import { modulePath, type SearchHit } from "@/shell/module"
-import { kindInfo } from "./kinds"
+import { containerTypeInfo, kindInfo } from "./kinds"
 
 const HITS = 10
 
@@ -17,7 +17,13 @@ export async function searchModel(
     label: element.name,
     hint: [
       kindInfo(element.kind)?.singular,
-      element.technology ?? element.location,
+      containerTypeInfo(element.containerType)?.label ??
+        element.technology ??
+        (element.external == null
+          ? undefined
+          : element.external
+            ? "external"
+            : "internal"),
     ]
       .filter(Boolean)
       .join(" · "),

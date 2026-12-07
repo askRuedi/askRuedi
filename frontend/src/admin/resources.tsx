@@ -3,6 +3,8 @@ import { useEditContext, useNotify, type HttpError } from "ra-core"
 
 import { StaleNotice } from "@/app/form"
 import { AutocompleteInput } from "@/components/admin/autocomplete-input"
+import { BooleanField } from "@/components/admin/boolean-field"
+import { BooleanInput } from "@/components/admin/boolean-input"
 import { Create } from "@/components/admin/create"
 import { CreateButton } from "@/components/admin/create-button"
 import { DataTable } from "@/components/admin/data-table"
@@ -11,16 +13,15 @@ import { Edit } from "@/components/admin/edit"
 import { EditButton } from "@/components/admin/edit-button"
 import { List } from "@/components/admin/list"
 import { ReferenceInput } from "@/components/admin/reference-input"
-import { RadioButtonGroupInput } from "@/components/admin/radio-button-group-input"
 import { SearchInput } from "@/components/admin/search-input"
 import { SelectInput } from "@/components/admin/select-input"
 import { SimpleForm } from "@/components/admin/simple-form"
 import { TextInput } from "@/components/admin/text-input"
 import { ConfirmDeleteButton } from "./ConfirmDeleteButton"
 
-const LOCATION_CHOICES = [
-  { id: "internal", name: "Internal" },
-  { id: "external", name: "External" },
+const EXTERNAL_CHOICES = [
+  { id: "false", name: "Internal" },
+  { id: "true", name: "External" },
 ]
 
 // The kit's default actions include an export, which asks for more rows than the API gives per page.
@@ -137,9 +138,9 @@ export const ElementList = () => (
     filters={[
       <SearchInput source="q" alwaysOn />,
       <SelectInput
-        source="location"
-        choices={LOCATION_CHOICES}
-        emptyText="Any location"
+        source="external"
+        choices={EXTERNAL_CHOICES}
+        emptyText="Internal and external"
         alwaysOn
       />,
     ]}
@@ -147,7 +148,9 @@ export const ElementList = () => (
   >
     <DataTable bulkActionButtons={false}>
       <DataTable.Col source="name" />
-      <DataTable.Col source="location" />
+      <DataTable.Col source="external" label="External">
+        <BooleanField source="external" />
+      </DataTable.Col>
       <DataTable.Col source="description" disableSort />
       <DataTable.Col source="updatedAt" label="Updated">
         <DateField source="updatedAt" showTime />
@@ -161,11 +164,7 @@ const elementInputs = (
   <>
     <TextInput source="name" />
     <TextInput source="description" multiline />
-    <RadioButtonGroupInput
-      source="location"
-      label="Location"
-      choices={LOCATION_CHOICES}
-    />
+    <BooleanInput source="external" label="External" />
     <ReferenceInput
       source="group"
       reference="groups"
@@ -178,7 +177,7 @@ const elementInputs = (
 
 export const ElementCreate = () => (
   <Create redirect="list">
-    <SimpleForm defaultValues={{ location: "internal" }}>
+    <SimpleForm defaultValues={{ external: false }}>
       {elementInputs}
     </SimpleForm>
   </Create>

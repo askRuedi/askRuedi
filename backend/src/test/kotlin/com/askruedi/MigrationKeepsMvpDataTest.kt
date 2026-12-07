@@ -69,11 +69,11 @@ class MigrationKeepsMvpDataTest {
         flyway(null).migrate()
         connect(url, user, password).use { c ->
             c.createStatement().use { s ->
-                val rows = s.executeQuery("SELECT id, name, location, version, scope_id, parent_id FROM model_element ORDER BY id")
+                val rows = s.executeQuery("SELECT id, name, external, version, scope_id, parent_id FROM model_element ORDER BY id")
                 val seen = mutableListOf<String>()
                 while (rows.next()) {
                     seen += listOf(
-                        rows.getString("id"), rows.getString("name"), rows.getString("location"),
+                        rows.getString("id"), rows.getString("name"), (if (rows.getBoolean("external")) "external" else "internal"),
                         rows.getInt("version").toString(), rows.getString("scope_id"), rows.getString("parent_id") ?: "null",
                     ).joinToString("|")
                 }

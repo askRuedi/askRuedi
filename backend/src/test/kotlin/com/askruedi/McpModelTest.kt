@@ -91,8 +91,27 @@ class McpModelTest {
     }
 
     @Test
+    fun `a container's type is set, shown in the outline and cleared over MCP`() {
+        val sys = create("software_system", "Online Store")
+        val agent = call("element_create", "workspace" to ws, "kind" to "container", "name" to "Planner",
+            "containerType" to "ai_agent", "technology" to "Python", "parent" to sys)
+        assertFalse(agent.error, agent.text)
+        assertEquals("ai_agent", agent.field("containerType"))
+        assertTrue(call("model_outline", "workspace" to ws).text.contains("container Planner (ai_agent) [Python]"))
+
+        val bad = call("element_create", "workspace" to ws, "kind" to "container", "name" to "Odd",
+            "containerType" to "docker", "parent" to sys)
+        assertTrue(bad.error, bad.text)
+        assertTrue(bad.text.contains("ai_function"), "the error lists the types: ${bad.text}")
+
+        val cleared = call("element_update", "workspace" to ws, "id" to agent.field("id"), "version" to 1, "containerType" to "")
+        assertFalse(cleared.error, cleared.text)
+        assertFalse(cleared.json.containsKey("containerType"))
+    }
+
+    @Test
     fun `a relationship created over MCP is visible over REST, and the reverse`() {
-        val customer = create("person", "Customer", "location" to "external")
+        val customer = create("person", "Customer", "external" to true)
         val sys = create("software_system", "Online Store")
         val web = create("container", "Web App", "parent" to sys)
 

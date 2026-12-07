@@ -3,7 +3,7 @@ import type { components } from "./schema"
 type Schemas = components["schemas"]
 
 export type Kind = Schemas["Kind"]
-export type Location = Schemas["Location"]
+export type ContainerType = Schemas["ContainerType"]
 
 export type Info = Schemas["Info"]
 export type Workspace = Schemas["Workspace"]
@@ -68,5 +68,3 @@ export const COLLECTION_OF: Record<Kind, ElementCollection> = {
   software_system_instance: "software-system-instances",
   container_instance: "container-instances",
 }
-
-export const LOCATIONS: Location[] = ["internal", "external"]

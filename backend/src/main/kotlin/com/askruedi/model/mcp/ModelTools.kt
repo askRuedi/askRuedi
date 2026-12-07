@@ -12,7 +12,6 @@ import com.askruedi.model.domain.ElementChange
 import com.askruedi.model.domain.ElementFilter
 import com.askruedi.model.domain.ElementService
 import com.askruedi.model.domain.Kind
-import com.askruedi.model.domain.Location
 import com.askruedi.model.domain.ModelService
 import com.askruedi.model.domain.NewElement
 import io.quarkiverse.mcp.server.Tool
@@ -21,7 +20,10 @@ import io.quarkiverse.mcp.server.ToolResponse
 
 private const val KINDS =
     "person, software_system, container, component, deployment_node, infrastructure_node, software_system_instance or container_instance"
-private const val LOCATIONS = "internal (inside the organisation the workspace describes) or external (outside it)"
+private const val CONTAINER_TYPES =
+    "Containers only: what it is, one of web_app, mobile_app, desktop_app, command_line_app, api, service, worker, " +
+        "serverless_function, ai_agent, ai_function, database, message_broker, object_store, cache. Leave it out when none fits."
+private const val EXTERNAL = "true if it is outside the organisation the workspace describes (a customer, a partner, a third-party or cloud service), false if inside"
 private const val INSTANCES = "Deployment nodes only: how many there are, a number or a range such as 4, 1..3 or 1..N. Defaults to 1."
 private const val GROUP = "Id of a group with the same parent as the element (a group of the workspace for a person or software system)"
 private const val PARENT =
@@ -77,8 +79,9 @@ internal class ModelTools(
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "Unique among the elements of its kind with the same parent, compared without regard to case. Required, except for an instance, which has none of its own.", required = false) name: String?,
         @ToolArg(description = "One or two sentences: responsibilities at a glance", required = false) description: String?,
-        @ToolArg(description = "People and software systems only. $LOCATIONS. Defaults to internal.", required = false) location: String?,
+        @ToolArg(description = "People and software systems only. $EXTERNAL. Defaults to false.", required = false) external: Boolean?,
         @ToolArg(description = "Containers, components, deployment nodes and infrastructure nodes, for example 'Kotlin, Quarkus' or 'PostgreSQL 16'", required = false) technology: String?,
+        @ToolArg(description = CONTAINER_TYPES, required = false) containerType: String?,
         @ToolArg(description = "$PARENT. Required for all of these but a deployment node.", required = false) parent: String?,
         @ToolArg(description = GROUP, required = false) group: String?,
         @ToolArg(description = "Id of the deployment environment. Required for a deployment node without a parent; everything else in a deployment takes it from its parent.", required = false) environment: String?,
@@ -86,7 +89,8 @@ internal class ModelTools(
         @ToolArg(description = "Instances only, and required there: id of the software system or container this is an instance of", required = false) instanceOf: String?,
     ): ToolResponse = tool {
         val new = NewElement(
-            kind(kind), name, description, location(location), technology, parent, group, environment, instances, instanceOf,
+            kind(kind), name, description, external, technology, parent, group, environment, instances, instanceOf,
+            containerType,
         )
         json(service.create(workspace, new))
     }
@@ -98,13 +102,17 @@ internal class ModelTools(
         @ToolArg(description = "The version you last read") version: Int,
         @ToolArg(required = false) name: String?,
         @ToolArg(required = false) description: String?,
-        @ToolArg(description = LOCATIONS, required = false) location: String?,
+        @ToolArg(description = "People and software systems only. $EXTERNAL.", required = false) external: Boolean?,
         @ToolArg(required = false) technology: String?,
+        @ToolArg(description = "$CONTAINER_TYPES Empty clears it.", required = false) containerType: String?,
         @ToolArg(description = "$PARENT. Empty moves a deployment node to the top of its environment.", required = false) parent: String?,
         @ToolArg(description = "$GROUP. Empty takes it out of its group.", required = false) group: String?,
         @ToolArg(description = INSTANCES, required = false) instances: String?,
     ): ToolResponse = tool {
-        val change = ElementChange(version, name, description, location(location), technology, parent, group, instances)
+        val change = ElementChange(
+            version, name, description, external, technology, parent, group, instances,
+            containerType = containerType,
+        )
         json(service.update(workspace, id, change))
     }
 
@@ -120,8 +128,6 @@ internal class ModelTools(
 
     private fun kind(value: String): Kind = Kind.parse(value) ?: throw RuediException.invalid("kind", "must be $KINDS")
 
-    private fun location(value: String?): Location? =
-        value?.let { Location.parse(it) ?: throw RuediException.invalid("location", "must be internal or external") }
 
     private fun json(e: Element) = McpJson.encodeToString(Element.serializer(), e)
 }

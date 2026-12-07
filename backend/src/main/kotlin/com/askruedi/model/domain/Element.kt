@@ -27,18 +27,6 @@ enum class Kind(val wire: String, val label: String) {
     }
 }
 
-/** Whether an element is inside or outside the organisation the workspace describes. */
-@Serializable
-@Schema(enumeration = ["internal", "external"])
-enum class Location(val wire: String) {
-    @SerialName("internal") INTERNAL("internal"),
-    @SerialName("external") EXTERNAL("external");
-
-    companion object {
-        fun parse(value: String): Location? = entries.firstOrNull { it.wire == value }
-    }
-}
-
 /** One element of any kind. Fields that do not apply to its kind are null. */
 @Serializable
 data class Element(
@@ -51,8 +39,11 @@ data class Element(
     val description: String?,
     /** Containers, components, deployment nodes and infrastructure nodes. */
     val technology: String?,
+    /** Containers: what it is, when it is one of the usual things (a database, an AI agent ...). */
+    val containerType: ContainerType?,
     /** People and software systems. */
-    val location: Location?,
+    /** People and software systems: outside the organisation the workspace describes, such as a customer or a partner. */
+    val external: Boolean?,
     /** Id of the element this one sits inside. */
     val parent: String?,
     /** Id of the group it is in: one of the groups of its parent, or of the workspace for a top-level element. */
@@ -72,13 +63,15 @@ data class NewElement(
     val kind: Kind,
     val name: String?,
     val description: String? = null,
-    val location: Location? = null,
+    val external: Boolean? = null,
     val technology: String? = null,
     val parent: String? = null,
     val group: String? = null,
     val environment: String? = null,
     val instances: String? = null,
     val instanceOf: String? = null,
+    /** The wire value of a [ContainerType]; the service refuses any other. */
+    val containerType: String? = null,
 )
 
 /**
@@ -92,13 +85,15 @@ data class ElementChange(
     val version: Int,
     val name: String? = null,
     val description: String? = null,
-    val location: Location? = null,
+    val external: Boolean? = null,
     val technology: String? = null,
     val parent: String? = null,
     val group: String? = null,
     val instances: String? = null,
     val environment: String? = null,
     val instanceOf: String? = null,
+    /** The wire value of a [ContainerType]; empty clears it. */
+    val containerType: String? = null,
 )
 
 /** Which elements a list should contain. A null field does not narrow it. */
@@ -106,7 +101,7 @@ data class ElementFilter(
     val kind: Kind? = null,
     val q: String? = null,
     val ids: List<String>? = null,
-    val location: Location? = null,
+    val external: Boolean? = null,
     val parent: String? = null,
     val group: String? = null,
     val environment: String? = null,

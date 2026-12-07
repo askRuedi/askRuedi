@@ -79,7 +79,8 @@ async function addInside(page: Page, tree: Locator, row: string, what: string) {
       )
     )
   // Move to the item the way a person does: the pointer leaves the row on its way. The
-  // menu must stay where it opened, below its + button.
+  // menu must stay where it opened, next to its + button (below it, or above it when
+  // there is no room below).
   const anchor = (await trigger.boundingBox())!
   const target = (await item.boundingBox())!
   await page.mouse.move(target.x + 10, target.y + target.height / 2, {
@@ -87,7 +88,8 @@ async function addInside(page: Page, tree: Locator, row: string, what: string) {
   })
   const after = (await item.boundingBox())!
   expect(Math.abs(after.y - target.y)).toBeLessThan(2)
-  expect(after.y).toBeGreaterThan(anchor.y)
+  expect(Math.abs(after.y - anchor.y)).toBeLessThan(200)
+  expect(Math.abs(after.x - anchor.x)).toBeLessThan(250)
   await expect(trigger).toBeVisible()
   await item.click()
 }
@@ -119,10 +121,11 @@ test("a model is built in the app and read back through REST and MCP", async ({
     "ext"
   )
 
+  // A section's + goes straight to the form of its own kind.
   await tree
-    .getByRole("button", { name: "Add to Internal systems", exact: true })
+    .getByRole("link", { name: "Add internal system", exact: true })
     .click()
-  await page.getByRole("menuitem", { name: "Internal system" }).click()
+  await expect(details.getByText("New internal system")).toBeVisible()
   await details.getByLabel("Name").fill("Online Store")
   await save(page, details)
 

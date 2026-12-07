@@ -5,7 +5,6 @@ import type {
   Element,
   Group,
   Kind,
-  Location,
   Model,
   Relationship,
 } from "@/api/types"
@@ -30,7 +29,7 @@ export type Selection =
       what: NewWhat
       /** Where a new element or group goes. */
       parent?: string
-      location?: Location
+      external?: boolean
       /** The group a new element starts in. */
       group?: string
       /** The deployment environment a new deployment node stands in. */
@@ -43,7 +42,7 @@ export type Selection =
 
 /**
  * `?element=<id>`, `?relationship=<id>` and `?group=<id>` select. `?new=<kind>` starts a
- * new element, with `&parent=<id>`, `&location=external` or `&group=<id>`;
+ * new element, with `&parent=<id>`, `&external=true` or `&group=<id>`;
  * `?new=relationship&source=<id>` a relationship; `?new=group&parent=<id>` a group;
  * `?new=environment` a deployment environment, and `?new=deployment_node&environment=<id>`
  * a node at its top. `?environment=<id>` selects an environment.
@@ -72,7 +71,7 @@ export function selectionOf(
       type: "new",
       what: kind,
       parent,
-      location: search.get("location") === "external" ? "external" : undefined,
+      external: search.get("external") === "true" ? true : undefined,
       group: search.get("group") ?? undefined,
       environment: search.get("environment") ?? undefined,
     }

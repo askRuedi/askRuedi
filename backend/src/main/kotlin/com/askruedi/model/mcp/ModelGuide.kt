@@ -1,14 +1,14 @@
 package com.askruedi.model.mcp
 
 import com.askruedi.core.mcp.GuideSection
+import com.askruedi.model.domain.ContainerType
 import com.askruedi.model.domain.ElementService
 import com.askruedi.model.domain.GroupService
 import com.askruedi.model.domain.INSTANCES_PATTERN
 import com.askruedi.model.domain.needsParent
 import com.askruedi.model.domain.Kind
-import com.askruedi.model.domain.Location
 import com.askruedi.model.domain.RelationshipService
-import com.askruedi.model.domain.hasLocation
+import com.askruedi.model.domain.canBeExternal
 import com.askruedi.model.domain.hasTechnology
 import com.askruedi.model.domain.mayConnect
 import com.askruedi.model.domain.parentKindsOf
@@ -52,9 +52,13 @@ $parents
 Technology: ${kinds.filter { it.hasTechnology() }.joinToString(", ") { it.wire }} carry a technology ("Kotlin, Quarkus", "PostgreSQL 16",
 "Kubernetes"). C4 expects one on every container and component.
 
-Location: ${Location.entries.joinToString(", ") { it.wire }}. It applies to ${kinds.filter { it.hasLocation() }.joinToString(" and ") { it.wire }}; what is inside a software system follows it.
-- internal: inside the organisation the workspace describes (its staff, the systems it owns).
-- external: outside it (customers, partners, third-party and cloud services).
+Container type: a container may say what it is: ${ContainerType.entries.joinToString(", ") { it.wire }}. Leave it out when none fits.
+Use ai_agent for a container that decides its own steps (it plans, calls tools, loops until done) and ai_function for one that
+makes a single model call with a fixed purpose (classify, summarise, extract). It applies to containers only.
+
+External: ${kinds.filter { it.canBeExternal() }.joinToString(" and ") { it.wire }} say whether they are external: true or false, false when left out. What is inside a software system follows it.
+- false (internal; the outline shows [internal]): inside the organisation the workspace describes (its staff, the systems it owns).
+- true (external; the outline shows [external]): outside it (customers, partners, third-party and cloud services).
 
 Deployment: where the software runs, one deployment environment at a time (Production, Staging, a developer's laptop).
 - deployment_node: where an instance of a software system or container runs: a server, a virtual machine, a Kubernetes
@@ -86,7 +90,7 @@ Rules Ruedi enforces, each as an error:
 1. kind is one of the kinds above and cannot change after creation.
 2. The parent is of the kind listed above. An update with another parent moves the element.
 3. name is required, at most ${ElementService.MAX_NAME} characters, and unique among the elements of its kind with the same parent. "CRM" and "crm" are the same name.
-4. location is internal or external, on people and software systems only. technology (at most ${ElementService.MAX_TECHNOLOGY} characters) is for ${kinds.filter { it.hasTechnology() }.joinToString(", ") { it.wire }} only. A field that does not apply to the kind is refused.
+4. external is true or false, on people and software systems only. technology (at most ${ElementService.MAX_TECHNOLOGY} characters) is for ${kinds.filter { it.hasTechnology() }.joinToString(", ") { it.wire }} only. A field that does not apply to the kind is refused.
 5. description is at most ${ElementService.MAX_DESCRIPTION} characters on an element and ${RelationshipService.MAX_DESCRIPTION} on a relationship; a relationship's technology is at most ${RelationshipService.MAX_TECHNOLOGY}.
 6. A relationship connects two different elements of the workspace, and never an element with one it sits inside: a container has no relationship with its own software system or its own components.
 7. Two relationships with the same source and target must differ in their description (code relationship_exists).

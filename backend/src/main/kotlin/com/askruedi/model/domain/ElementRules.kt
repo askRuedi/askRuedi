@@ -20,8 +20,11 @@ fun Kind.needsParent(): Boolean = parentKindsOf(this).isNotEmpty() && this != Ki
 fun Kind.hasTechnology(): Boolean =
     this == Kind.CONTAINER || this == Kind.COMPONENT || this == Kind.DEPLOYMENT_NODE || this == Kind.INFRASTRUCTURE_NODE
 
-/** Inside or outside the organisation is a fact about people and software systems; what is inside a system follows it. */
-fun Kind.hasLocation(): Boolean = this == Kind.PERSON || this == Kind.SOFTWARE_SYSTEM
+/** Only a container says what sort of container it is: a database, an AI agent, a web app. */
+fun Kind.hasContainerType(): Boolean = this == Kind.CONTAINER
+
+/** Being outside the organisation is a fact about people and software systems; what is inside a system follows it. */
+fun Kind.canBeExternal(): Boolean = this == Kind.PERSON || this == Kind.SOFTWARE_SYSTEM
 
 /** People, software systems, containers and components can be put into a group of their parent. */
 fun Kind.hasGroup(): Boolean = this in STATIC

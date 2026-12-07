@@ -7,7 +7,7 @@ describe("the model as a tree", () => {
   const { model, store, web } = bookshop()
 
   it("nests containers under their system and components under their container", () => {
-    const [people, systems, external] = buildTree(model, "")
+    const [, people, systems, external] = buildTree(model, "")
     expect(people.title).toBe("People")
     expect(people.nodes.map((n) => n.label)).toEqual(["Shopper", "Support"])
     expect(systems.title).toBe("Internal systems")
@@ -27,14 +27,24 @@ describe("the model as a tree", () => {
     expect(external.nodes.map((n) => n.label)).toEqual(["Payment Provider"])
   })
 
+  it("carries a container's type, so that its row can show the type's icon", () => {
+    const [, , systems] = buildTree(model, "")
+    const [webApp, ordersDb] = systems.nodes[0].children
+    expect(webApp.containerType).toBeNull()
+    expect(ordersDb).toMatchObject({
+      label: "Orders DB",
+      containerType: "database",
+    })
+  })
+
   it("marks external people and leaves them under People", () => {
-    const [people] = buildTree(model, "")
+    const [, people] = buildTree(model, "")
     expect(people.nodes[0]).toMatchObject({ label: "Shopper", external: true })
     expect(people.nodes[1].external).toBeFalsy()
   })
 
   it("keeps a match and its ancestors when filtering", () => {
-    const [people, systems, external] = buildTree(model, "bask")
+    const [, people, systems, external] = buildTree(model, "bask")
     expect(people.nodes).toEqual([])
     expect(external.nodes).toEqual([])
     expect(systems.nodes).toHaveLength(1)
@@ -45,12 +55,12 @@ describe("the model as a tree", () => {
   })
 
   it("filters by technology too, without regard to case", () => {
-    const [, systems] = buildTree(model, "POSTGRES")
+    const [, , systems] = buildTree(model, "POSTGRES")
     expect(systems.nodes[0].children.map((n) => n.label)).toEqual(["Orders DB"])
   })
 
   it("offers what may be created inside a row and in a section", () => {
-    const [people, systems, external] = buildTree(model, "")
+    const [, people, systems, external] = buildTree(model, "")
     expect(people.adds).toEqual([{ label: "Person", to: "?new=person" }])
     expect(systems.adds[0]).toEqual({
       label: "Internal system",
@@ -59,7 +69,7 @@ describe("the model as a tree", () => {
     expect(external.adds).toEqual([
       {
         label: "External system",
-        to: "?new=software_system&location=external",
+        to: "?new=software_system&external=true",
       },
     ])
     expect(systems.nodes[0].adds).toEqual([
@@ -76,7 +86,7 @@ describe("the model as a tree", () => {
   })
 
   it("has a deployment section even when nothing is deployed", () => {
-    const deployment = buildTree(model, "")[3]
+    const deployment = buildTree(model, "")[4]
     expect(deployment).toMatchObject({
       id: "deployment",
       title: "Deployment environments",
@@ -101,7 +111,7 @@ describe("the model as a tree", () => {
 })
 
 describe("groups in the tree", () => {
-  const { model, support, store, web, payments } = bookshop()
+  const { model, support, store, web } = bookshop()
   const bank = group("Big Bank")
   const storefront = group("Storefront", store)
   const withGroups = grouped(
@@ -110,36 +120,43 @@ describe("groups in the tree", () => {
     web
   )
 
-  it("puts members inside their group and shows a workspace group in every section it has members in", () => {
-    const [people, systems, external] = buildTree(withGroups, "")
+  it("lists the workspace's groups once, in their own section at the top, by name only", () => {
+    const [groups, people, systems, external] = buildTree(withGroups, "")
+    expect(groups).toMatchObject({ id: "groups", title: "Groups" })
+    expect(groups.nodes).toEqual([
+      {
+        key: `group:${bank.id}`,
+        type: "group",
+        id: bank.id,
+        label: "Big Bank",
+        adds: [],
+        children: [],
+      },
+    ])
+    // People and systems are plain lists: a member of a group is not inside it.
     expect(people.nodes.map((n) => [n.type, n.label])).toEqual([
-      ["group", "Big Bank"],
       ["element", "Shopper"],
+      ["element", "Support"],
     ])
-    expect(people.nodes[0].children.map((n) => n.label)).toEqual(["Support"])
-    expect(systems.nodes).toHaveLength(1)
-    expect(systems.nodes[0]).toMatchObject({ type: "group", label: "Big Bank" })
-    expect(systems.nodes[0].children.map((n) => n.label)).toEqual([
-      "Online Store",
+    expect(systems.nodes.map((n) => [n.type, n.label])).toEqual([
+      ["element", "Online Store"],
     ])
-    expect(external.nodes.some((n) => n.type === "group")).toBe(false)
-    expect(external.nodes.map((n) => n.label)).toEqual(["Payment Provider"])
-  })
-
-  it("shows a workspace group under external systems when it has members there", () => {
-    const [, , external] = buildTree(grouped(withGroups, bank, payments), "")
-    expect(external.nodes[0]).toMatchObject({
-      type: "group",
-      label: "Big Bank",
-    })
-    expect(external.nodes[0].children.map((n) => n.label)).toEqual([
-      "Payment Provider",
+    expect(external.nodes.map((n) => [n.type, n.label])).toEqual([
+      ["element", "Payment Provider"],
     ])
   })
 
-  it("groups the containers of a system, before the ungrouped ones", () => {
-    const [, systems] = buildTree(withGroups, "")
-    const inStore = systems.nodes[0].children[0].children
+  it("lists a group nobody is in yet among the groups", () => {
+    const empty = group("Empty")
+    const [groups, people, systems] = buildTree({ ...model, groups: [empty] }, "")
+    expect(groups.nodes.map((n) => n.label)).toEqual(["Empty"])
+    expect(people.nodes.some((n) => n.type === "group")).toBe(false)
+    expect(systems.nodes.some((n) => n.type === "group")).toBe(false)
+  })
+
+  it("groups the containers of a system inside the system, before the ungrouped ones", () => {
+    const [, , systems] = buildTree(withGroups, "")
+    const inStore = systems.nodes[0].children
     expect(inStore.map((n) => [n.type, n.label])).toEqual([
       ["group", "Storefront"],
       ["element", "Orders DB"],
@@ -147,53 +164,32 @@ describe("groups in the tree", () => {
     expect(inStore[0].children.map((n) => n.label)).toEqual(["Web App"])
   })
 
-  it("shows a group without members under software systems, or under its parent", () => {
-    const empty = group("Empty")
+  it("shows a group of a system without members under the system", () => {
     const emptyInStore = group("Nothing yet", store)
-    const [people, systems] = buildTree(
-      { ...model, groups: [empty, emptyInStore] },
-      ""
-    )
-    expect(people.nodes.map((n) => n.label)).not.toContain("Empty")
-    expect(systems.nodes.map((n) => n.label)).toEqual(["Empty", "Online Store"])
-    expect(systems.nodes[1].children[0]).toMatchObject({
+    const [groups, , systems] = buildTree({ ...model, groups: [emptyInStore] }, "")
+    expect(groups.nodes).toEqual([])
+    expect(systems.nodes[0].children[0]).toMatchObject({
       type: "group",
       label: "Nothing yet",
       children: [],
     })
   })
 
-  it("shows a group of people only under People, not as an empty row under internal systems", () => {
-    const customers = group("Customers")
-    const [people, systems, external] = buildTree(
-      grouped(model, customers, support),
-      ""
-    )
-    expect(people.nodes[0]).toMatchObject({ type: "group", label: "Customers" })
-    expect(systems.nodes.map((n) => n.label)).toEqual(["Online Store"])
-    expect(external.nodes.map((n) => n.label)).toEqual(["Payment Provider"])
-  })
-
-  it("gives a group shown twice two keys and one id", () => {
-    const [people, systems] = buildTree(withGroups, "")
-    expect(people.nodes[0].id).toBe(bank.id)
-    expect(systems.nodes[0].id).toBe(bank.id)
-    expect(people.nodes[0].key).not.toBe(systems.nodes[0].key)
-  })
-
-  it("offers to add a group where groups can be, and members inside a group", () => {
-    const [people, systems] = buildTree(withGroups, "")
+  it("offers a section's own kind only: a group is added in Groups, not with people or systems", () => {
+    const [groups, people, systems, external] = buildTree(withGroups, "")
+    expect(people.adds).toEqual([{ label: "Person", to: "?new=person" }])
+    expect(groups.adds).toEqual([{ label: "Group", to: "?new=group" }])
     expect(systems.adds).toEqual([
       { label: "Internal system", to: "?new=software_system" },
-      { label: "Group", to: "?new=group" },
     ])
-    expect(people.nodes[0].adds).toEqual([
-      { label: "Person", to: `?new=person&group=${bank.id}` },
+    expect(external.adds).toEqual([
+      { label: "External system", to: "?new=software_system&external=true" },
     ])
-    expect(systems.nodes[0].adds).toEqual([
-      { label: "Internal system", to: `?new=software_system&group=${bank.id}` },
-    ])
-    const storeNode = systems.nodes[0].children[0]
+  })
+
+  it("offers to add a group inside a system, and containers inside that group", () => {
+    const [, , systems] = buildTree(withGroups, "")
+    const storeNode = systems.nodes[0]
     expect(storeNode.adds).toEqual([
       { label: "Container", to: `?new=container&parent=${store.id}` },
       { label: "Group", to: `?new=group&parent=${store.id}` },
@@ -206,14 +202,18 @@ describe("groups in the tree", () => {
     ])
   })
 
-  it("keeps a group when the filter matches its name or one of its members", () => {
-    const byMember = buildTree(withGroups, "web app")[1]
-    expect(byMember.nodes[0].label).toBe("Big Bank")
-    expect(byMember.nodes[0].children[0].children.map((n) => n.label)).toEqual([
+  it("filters groups by name, and keeps a system's group when one of its members matches", () => {
+    expect(buildTree(withGroups, "big")[0].nodes.map((n) => n.label)).toEqual([
+      "Big Bank",
+    ])
+    expect(buildTree(withGroups, "web app")[0].nodes).toEqual([])
+    const byMember = buildTree(withGroups, "web app")[2]
+    expect(byMember.nodes[0].label).toBe("Online Store")
+    expect(byMember.nodes[0].children.map((n) => n.label)).toEqual([
       "Storefront",
     ])
-    const byName = buildTree(withGroups, "storefr")[1]
-    expect(byName.nodes[0].children[0].children[0]).toMatchObject({
+    const byName = buildTree(withGroups, "storefr")[2]
+    expect(byName.nodes[0].children[0]).toMatchObject({
       label: "Storefront",
       children: [],
     })
@@ -224,7 +224,7 @@ describe("deployment in the tree", () => {
   const { model, live, staging, aws, eks, webInstance } = deployedBookshop()
 
   it("shows deployment by environment, with instances named after what they instantiate", () => {
-    const deployment = buildTree(model, "")[3]
+    const deployment = buildTree(model, "")[4]
     expect(deployment.nodes.map((n) => [n.type, n.label])).toEqual([
       ["environment", "Live"],
       ["environment", "Staging"],
@@ -249,7 +249,7 @@ describe("deployment in the tree", () => {
   })
 
   it("keeps deployment out of the other sections", () => {
-    const [people, systems, external] = buildTree(model, "")
+    const [, people, systems, external] = buildTree(model, "")
     const labels = [people, systems, external].flatMap((s) =>
       s.nodes.map((n) => n.label)
     )
@@ -262,7 +262,7 @@ describe("deployment in the tree", () => {
   })
 
   it("offers what a deployment can hold", () => {
-    const [inLive] = buildTree(model, "")[3].nodes
+    const [inLive] = buildTree(model, "")[4].nodes
     expect(inLive.adds).toEqual([
       {
         label: "Deployment node",
@@ -290,16 +290,16 @@ describe("deployment in the tree", () => {
   })
 
   it("filters deployment like the rest: a match keeps its ancestors and its environment", () => {
-    const deployment = buildTree(model, "web app")[3]
+    const deployment = buildTree(model, "web app")[4]
     expect(deployment.nodes.map((n) => n.label)).toEqual(["Live"])
     expect(
       deployment.nodes[0].children[0].children.map((n) => n.label)
     ).toEqual(["EKS"])
-    expect(buildTree(model, "stag")[3].nodes).toMatchObject([
+    expect(buildTree(model, "stag")[4].nodes).toMatchObject([
       { label: "Staging", children: [] },
     ])
     expect(
-      buildTree(model, "kubern")[3].nodes[0].children[0].children[0].id
+      buildTree(model, "kubern")[4].nodes[0].children[0].children[0].id
     ).toBe(eks.id)
     expect(staging.name).toBe("Staging")
   })

@@ -70,7 +70,7 @@ test("a person created in the admin can be edited in the Model module and found 
     kind: "person",
     name: "Online Customer",
     description: "Buys books in the online store",
-    location: "external",
+    external: true,
     version: 2,
   })
   const list = await (

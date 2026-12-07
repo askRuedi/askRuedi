@@ -15,11 +15,11 @@ export const ELEMENTS = "elements"
  */
 const MODEL_RESOURCES: Record<string, { fields: string[]; sort: string }> = {
   people: {
-    fields: ["name", "description", "location", "group"],
+    fields: ["name", "description", "external", "group"],
     sort: "name",
   },
   "software-systems": {
-    fields: ["name", "description", "location", "group"],
+    fields: ["name", "description", "external", "group"],
     sort: "name",
   },
   containers: {
@@ -51,7 +51,7 @@ const NEVER_NULL = ["name", "source", "target"]
 
 /** What a list can be narrowed by, beyond the search. */
 const FILTERS = [
-  "location",
+  "external",
   "kind",
   "parent",
   "group",

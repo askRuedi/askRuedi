@@ -26,7 +26,7 @@ internal class ElementsResource(private val service: ElementService) {
         @Parameter(required = false) @QueryParam("q") q: String?,
         @Parameter(required = false) @QueryParam("ids") ids: String?,
         @Parameter(required = false) @QueryParam("kind") kind: String?,
-        @Parameter(required = false) @QueryParam("location") location: String?,
+        @Parameter(required = false) @QueryParam("external") external: String?,
         @Parameter(required = false) @QueryParam("parent") parent: String?,
         @Parameter(required = false) @QueryParam("group") group: String?,
         @Parameter(required = false) @QueryParam("environment") environment: String?,
@@ -34,7 +34,7 @@ internal class ElementsResource(private val service: ElementService) {
     ): Page<Element> = service.list(
         workspace,
         ElementFilter(
-            kindParam(kind), q, idsParam(ids), locationParam(location), textParam(parent), textParam(group),
+            kindParam(kind), q, idsParam(ids), externalParam(external), textParam(parent), textParam(group),
             textParam(environment), textParam(instanceOf),
         ),
         PageRequest.of(page, size, sort, ElementService.SORTABLE, "name,asc"),

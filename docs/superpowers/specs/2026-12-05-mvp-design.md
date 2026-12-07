@@ -247,7 +247,7 @@ Two tables in this MVP.
 | `name` | required, at most 255 characters |
 | `name_key` | the name in normalised form; unique within workspace and kind |
 | `description` | optional, at most 2,000 characters |
-| `location` | `internal` or `external`: inside or outside the organisation the workspace describes. Applies to people and software systems alike. Defaults to `internal`. |
+| `external` | `true` or `false`: whether it is outside the organisation the workspace describes. Applies to people and software systems alike. Defaults to `false`. |
 | `created_at`, `updated_at`, `version` | as above |
 
 **Rules enforced in the MVP.** Each is an error when broken, through REST and MCP alike:
@@ -256,7 +256,7 @@ Two tables in this MVP.
 2. People and software systems are top-level. Nothing in the MVP can be given a parent.
 3. `name` is required, is not blank after trimming, is at most 255 characters and is unique
    within its workspace and kind, by the rule under "Names" below.
-4. `location` is `internal` or `external`.
+4. `external` is `true` or `false`.
 5. `description`, when given, is at most 2,000 characters.
 
 A workspace's name and description have the same two length limits.
@@ -307,7 +307,7 @@ because the site's text alone does not say how inside and outside are shown.
 | "A software system is the highest level of abstraction." | Software systems have no parent. A workspace is a container for a model, like a file; it is not a C4 abstraction. |
 | People (actors, roles, personas, named individuals) use software systems. They are not part of the containment hierarchy. | Person is a top-level element and can never have children or a parent. |
 | Every element should have a name, an explicit type and a short description. Technology is specified for containers and components. | Name and kind are required. Description is optional in the model, because C4 words it as a recommendation; the agent guide asks for one on every element. Person and Software System have no technology field. |
-| People and software systems are inside or outside the organisation being described. In the official landscape example, bank staff and the bank's systems sit inside a "Big Bank" boundary, while the customer and a cloud email service sit outside it. The context example shows the same elements without drawing the boundary, so this is a fact about the element and not about a diagram. | Person and Software System both carry `location`: `internal` or `external`. Which system a diagram has in scope is a separate matter and will belong to the view. |
+| People and software systems are inside or outside the organisation being described. In the official landscape example, bank staff and the bank's systems sit inside a "Big Bank" boundary, while the customer and a cloud email service sit outside it. The context example shows the same elements without drawing the boundary, so this is a fact about the element and not about a diagram. | Person and Software System both carry `external`: `internal` or `external`. Which system a diagram has in scope is a separate matter and will belong to the view. |
 | "Think about the software architecture model as being a data structure that you can visualise in different ways." | The Model module stores no geometry or styling. Views will reference elements. |
 | The abstractions are a fixed hierarchy. Adding levels is "an advanced manoeuvre". Product domains, bounded contexts, business capabilities and teams are not software systems. | `kind` is a closed list. There is no "custom" kind. The agent guide repeats what a software system is not. |
 | Relationships are unidirectional and labelled. | Not built yet. Every element is addressable by one id, so relationships can be added without reshaping the model. |
@@ -331,7 +331,7 @@ The module name is part of the path, so each module owns a clear part of the API
 
 - **Lists** accept `page`, `size`, `sort` (for example `name,asc`), `q` for text search and
   `ids` for fetching several records at once. `page` starts at 1; `size` defaults to 25 and
-  may not exceed 200. People and software systems can also be filtered by `location`. Lists
+  may not exceed 200. People and software systems can also be filtered by `external`. Lists
   return
   `{ "items": [...], "total": 42, "page": 1, "size": 25 }`.
 - **Updates** use `PUT`, which replaces every editable field and must carry `version`. The
@@ -361,7 +361,7 @@ Quarkus platform pins.
 | `workspace_list`, `workspace_create`, `workspace_update`, `workspace_delete` | workspaces |
 | `model_outline` | the whole model of a workspace in a compact form, for orientation |
 | `element_get` | one element in full |
-| `element_create`, `element_update`, `element_delete` | elements. Create takes `kind`, name, description and `location`; update can change everything except `kind`. |
+| `element_create`, `element_update`, `element_delete` | elements. Create takes `kind`, name, description and `external`; update can change everything except `kind`. |
 
 - Tools call the same services as the REST resources.
 - `workspace_update` and `element_update` change only the fields they are given, so an agent
@@ -427,7 +427,8 @@ The look is the neutral shadcn default.
 | --- | --- |
 | `/` | Home: the list of workspaces with create, edit and delete; a card showing whether MCP is on and its address; a link to the admin UI. |
 | `/w/{workspace}/{module}` | One module of a workspace, in three panes, described below. `/w/{workspace}` leads to the first module. The selected element is part of the URL, so a link can point at it. |
-| `/settings/mcp` | MCP status and address, with ready-to-copy instructions for connecting a client such as Claude Code. |
+| `?mcp` on any screen | A dialog with MCP status and address, and ready-to-copy instructions for connecting a client such as Claude Code. It opens from the top bar over whatever screen is showing; `/settings/mcp` redirects to it. |
+| `?settings` on any screen | A dialog with the settings of the person using Ruedi, opened from the profile icon at the end of the top bar. The only setting so far is the colour mode: light, dark or system, kept in the browser. It closes like the MCP dialog; `/settings` redirects to it. The icon is where sign-in and the profile will go once Ruedi has authentication. |
 | `/admin` | The admin UI for all entities. |
 
 **Modules in the UI.** A workspace is shown in one fixed frame: the top bar, a rail on the
@@ -451,7 +452,7 @@ The sketch below shows the three panes of the Model module; the rail sits to the
 │  Customer  ext │ │ external  │ │ internal  │         │ [Online Store  ] │
 │  Support       │ └───────────┘ └───────────┘         │ Description      │
 │                │ SOFTWARE SYSTEMS                    │ [              ] │
-│ SYSTEMS      + │ ┌───────────┐ ┌───────────┐         │ Location         │
+│ SYSTEMS      + │ ┌───────────┐ ┌───────────┐         │ External         │
 │  Online Store  │ │ Online    │ │ Payment   │         │ (•) internal     │
 │  Payment   ext │ │ Store     │ │ Provider  │         │ ( ) external     │
 │                │ │ internal  │ │ external  │         │                  │
@@ -462,10 +463,10 @@ The sketch below shows the three panes of the Model module; the rail sits to the
 - **Explorer, left.** The people and software systems of the workspace, with a filter, a
   marker on external ones and a button to add each kind.
 - **Overview, middle.** The same elements as cards, grouped by kind as in the sketch, with
-  internal ones before external ones and the location shown on each card. It arranges itself
+  internal ones before external ones and whether it is external shown on each card. It arranges itself
   and stores nothing. The diagram canvas will take this place
   once Views exist.
-- **Inspector, right.** The selected element's name, description and location, with Save and
+- **Inspector, right.** The selected element's name, description and whether it is external, with Save and
   Delete. Adding an element opens the inspector on an empty form.
 
 Behaviour that applies on every screen:
@@ -479,7 +480,7 @@ Behaviour that applies on every screen:
 
 **Admin UI.** `/admin` has three resources: Workspaces, People and Software Systems. Each
 has a list with search, sorting and paging, plus create, edit and delete; People and
-Software Systems can be filtered by location. A workspace selector in its header decides
+Software Systems can be filtered by external. A workspace selector in its header decides
 which workspace they show. It is loaded on demand so its size does not weigh on `/`. A small
 data provider written for ruedi translates the admin's calls to the API above. Which
 react-admin flavour it uses is under "Open questions".
@@ -495,7 +496,7 @@ Notes for the design session, which commit to nothing now:
 - StructSmith saves each field as it is edited, with no Save button. The canvas will
   therefore want partial updates, which this MVP's full-record `PUT` does not yet offer.
 - StructSmith shows an INTERNAL or EXTERNAL badge on every card and groups external systems
-  separately in its element list. The `location` attribute supports the same.
+  separately in its element list. The `external` attribute supports the same.
 
 ### Packaging
 
@@ -576,7 +577,7 @@ the plan is written.
 1. **ruedi creates its own connection pool** (HikariCP) and does not use Quarkus
    datasources.
 2. **One `model_element` table** for all element kinds, with typed REST resources on top.
-3. **`location` is an attribute with two values, defaulting to `internal`,** on both Person
+3. **`external` is a yes-or-no attribute, defaulting to `false`,** on both Person
    and Software System. The official C4 example expresses the same fact with named groups,
    which ruedi adds later. An earlier draft left the attribute out; the product owner
    challenged that and was right.

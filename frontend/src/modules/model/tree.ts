@@ -1,4 +1,5 @@
 import type {
+  ContainerType,
   DeploymentEnvironment,
   Element,
   Group,
@@ -17,6 +18,8 @@ export type TreeNode = {
   id: string
   label: string
   kind?: Kind
+  /** A container that is one of the usual things has an icon of its own. */
+  containerType?: ContainerType | null
   /** A few muted words after the name, such as the technology. */
   hint?: string
   /** A person outside the organisation; external systems have a section of their own. */
@@ -26,7 +29,7 @@ export type TreeNode = {
 }
 
 export type TreeSection = {
-  id: "people" | "systems" | "external" | "deployment"
+  id: "people" | "groups" | "systems" | "external" | "deployment"
   title: string
   adds: AddOption[]
   nodes: TreeNode[]
@@ -56,13 +59,12 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
     if (siblings) siblings.push(element)
     else inside.set(element.parent, [element])
   }
-  const inUse = new Set(model.elements.map((e) => e.group).filter(Boolean))
   const groupsOf = (parent: string | null) =>
     model.groups.filter((group) => group.parent === parent)
 
   /**
-   * Elements that share a parent as rows: each group of that parent with its members
-   * inside it, then the ungrouped ones. `scope` is the address part that puts a new
+   * The elements inside a system or container as rows: each group of that parent with its
+   * members inside it, then the ungrouped ones. `scope` is the address part that puts a new
    * element where these are; `kinds` is what can be added there.
    */
   const listed = (
@@ -70,17 +72,13 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
     groups: Group[],
     section: string,
     kinds: KindInfo[],
-    scope: string,
-    emptyGroups: boolean
+    scope: string
   ): TreeNode[] => {
     const known = new Set(groups.map((group) => group.id))
     const rows: TreeNode[] = []
     for (const group of groups) {
       const members = elements.filter((e) => e.group === group.id)
-      // A group nobody is in yet shows where `emptyGroups` says; one with members, only beside them.
-      if (members.length === 0 && (!emptyGroups || inUse.has(group.id))) continue
       rows.push({
-        // A group of the workspace can show in several sections; each row folds on its own.
         key: `group:${group.id}@${section}`,
         type: "group",
         id: group.id,
@@ -109,9 +107,10 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
       id: element.id,
       label: element.name,
       kind: element.kind,
+      containerType: element.containerType,
       hint: hintOf(element),
       external:
-        element.kind === "person" && element.location === "external"
+        element.kind === "person" && element.external === true
           ? true
           : undefined,
       adds: [
@@ -128,8 +127,7 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
         groupsOf(element.id),
         section,
         kinds,
-        scope,
-        true
+        scope
       ),
     }
   }
@@ -161,55 +159,52 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
           .filter((n) => matches(n) || n.children.length > 0)
       : nodes
 
-  /**
-   * A section of top-level elements of one kind, with the workspace's groups. `one` is
-   * what the section calls one of its elements, for adding one to a group.
-   */
+  /** A section of top-level elements of one kind, as a plain list. */
   const top = (
     section: TreeSection["id"],
     kind: Kind,
-    one: string,
-    scope: string,
-    keep: (element: Element) => boolean,
-    emptyGroups: boolean
+    keep: (element: Element) => boolean
   ) =>
     prune(
-      listed(
-        model.elements.filter((e) => e.kind === kind && keep(e)),
-        groupsOf(null),
-        section,
-        KINDS.filter((k) => k.kind === kind).map((k) => ({
-          ...k,
-          singular: one,
-        })),
-        scope,
-        emptyGroups
-      )
+      model.elements
+        .filter((e) => e.kind === kind && keep(e))
+        .map((e) => node(e, section))
     )
 
+  /**
+   * The groups of the workspace, each once and by name only: a group is a named boundary
+   * around people and software systems, not something they sit inside. Who is in one is
+   * set on the person or system.
+   */
+  const workspaceGroups = prune(
+    groupsOf(null).map((group) => ({
+      key: `group:${group.id}`,
+      type: "group" as const,
+      id: group.id,
+      label: group.name,
+      adds: [],
+      children: [],
+    }))
+  )
+
   return [
+    {
+      id: "groups",
+      title: "Groups",
+      adds: [{ label: "Group", to: "?new=group" }],
+      nodes: workspaceGroups,
+    },
     {
       id: "people",
       title: "People",
       adds: [{ label: "Person", to: "?new=person" }],
-      nodes: top("people", "person", "Person", "", () => true, false),
+      nodes: top("people", "person", () => true),
     },
     {
       id: "systems",
       title: "Internal systems",
-      adds: [
-        { label: "Internal system", to: "?new=software_system" },
-        { label: "Group", to: "?new=group" },
-      ],
-      // A group nobody is in yet has to show somewhere: here.
-      nodes: top(
-        "systems",
-        "software_system",
-        "Internal system",
-        "",
-        (e) => e.location !== "external",
-        true
-      ),
+      adds: [{ label: "Internal system", to: "?new=software_system" }],
+      nodes: top("systems", "software_system", (e) => !e.external),
     },
     {
       id: "external",
@@ -217,17 +212,10 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
       adds: [
         {
           label: "External system",
-          to: "?new=software_system&location=external",
+          to: "?new=software_system&external=true",
         },
       ],
-      nodes: top(
-        "external",
-        "software_system",
-        "External system",
-        "&location=external",
-        (e) => e.location === "external",
-        false
-      ),
+      nodes: top("external", "software_system", (e) => e.external === true),
     },
     {
       id: "deployment",

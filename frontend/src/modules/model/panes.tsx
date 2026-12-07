@@ -196,13 +196,13 @@ export function ModelDetails({ workspace }: PaneProps) {
     }
     return (
       <ElementForm
-        key={`new:${selection.what}:${selection.parent ?? ""}:${selection.location ?? ""}:${selection.group ?? ""}:${selection.environment ?? ""}`}
+        key={`new:${selection.what}:${selection.parent ?? ""}:${selection.external ?? ""}:${selection.group ?? ""}:${selection.environment ?? ""}`}
         workspace={workspace}
         model={model}
         info={kindInfo(selection.what)!}
         defaults={{
           parent: selection.parent,
-          location: selection.location,
+          external: selection.external,
           group: selection.group,
           environment: selection.environment,
         }}

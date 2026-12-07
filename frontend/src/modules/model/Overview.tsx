@@ -12,12 +12,12 @@ const SECTIONS: { title: string; kind: Kind; keep: (e: Element) => boolean }[] =
     {
       title: "Internal systems",
       kind: "software_system",
-      keep: (e) => e.location !== "external",
+      keep: (e) => !e.external,
     },
     {
       title: "External systems",
       kind: "software_system",
-      keep: (e) => e.location === "external",
+      keep: (e) => e.external === true,
     },
   ]
 
@@ -63,7 +63,7 @@ export function Overview({
                       }
                       className={cn(
                         "flex h-full min-h-24 flex-col gap-2 rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-foreground/30",
-                        element.location === "external" && "border-dashed",
+                        element.external === true && "border-dashed",
                         element.id === selectedId &&
                           "border-solid border-primary ring-2 ring-primary/20 hover:border-primary"
                       )}
@@ -81,13 +81,13 @@ export function Overview({
                       ) : null}
                       <Badge
                         variant={
-                          element.location === "internal"
+                          !element.external
                             ? "secondary"
                             : "outline"
                         }
                         className="mt-auto"
                       >
-                        {element.location}
+                        {element.external ? "external" : "internal"}
                       </Badge>
                     </Link>
                   </li>

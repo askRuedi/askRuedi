@@ -41,7 +41,8 @@ internal fun outlineOf(workspace: Workspace, model: Model): String = buildString
             return
         }
         append(e.name)
-        e.location?.let { append(" [${it.wire}]") }
+        e.external?.let { append(if (it) " [external]" else " [internal]") }
+        e.containerType?.let { append(" (${it.wire})") }
         if (e.kind.hasTechnology()) append(" [${e.technology ?: "NO TECHNOLOGY"}]")
         e.instances?.takeIf { it != DEFAULT_INSTANCES }?.let { append(" x $it") }
         append(" id=${e.id} version=${e.version} | ${e.description ?: "NO DESCRIPTION"}")

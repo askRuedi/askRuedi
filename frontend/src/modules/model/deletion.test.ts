@@ -109,7 +109,7 @@ describe("whether a delete from the tree closes what the details pane has open",
       open({ type: "element", element: d.aws }),
       open({ type: "environment", environment: d.live }),
       open({ type: "new", what: "person" }),
-      open({ type: "new", what: "software_system", location: "external" }),
+      open({ type: "new", what: "software_system", external: true }),
     ]) {
       expect(closesSelection(model, deleting, stays), JSON.stringify(stays)).toBe(false)
     }

@@ -36,7 +36,7 @@ class HierarchyApiTest {
         val sys = id(systems, """{"name":"Online Store"}""")
         val web = post(containers, """{"name":"Web App","technology":"React","parent":"$sys"}""").then().statusCode(201)
             .body("kind", equalTo("container")).body("parent", equalTo(sys)).body("technology", equalTo("React"))
-            .body("location", equalTo(null as String?)).extract().path<String>("id")
+            .body("external", equalTo(null as Boolean?)).extract().path<String>("id")
         post(components, """{"name":"Basket","technology":"TypeScript","parent":"$web"}""").then().statusCode(201)
             .body("kind", equalTo("component")).body("parent", equalTo(web))
         given().get("$systems/$sys").then().statusCode(200)
@@ -65,8 +65,8 @@ class HierarchyApiTest {
         val sys = id(systems, """{"name":"Online Store"}""")
         post(people, """{"name":"Coder","technology":"Java"}""").then().statusCode(400)
             .body("code", equalTo("validation_failed")).body("errors.field", hasItems("technology"))
-        post(containers, """{"name":"Web App","parent":"$sys","location":"external"}""").then().statusCode(400)
-            .body("errors.field", hasItems("location"))
+        post(containers, """{"name":"Web App","parent":"$sys","external":true}""").then().statusCode(400)
+            .body("errors.field", hasItems("external"))
     }
 
     @Test
@@ -145,9 +145,37 @@ class HierarchyApiTest {
     }
 
     @Test
-    fun `a person must keep a location`() {
+    fun `a container has an optional type, among them the AI ones`() {
+        val sys = id(systems, """{"name":"Online Store"}""")
+        val plain = id(containers, """{"name":"Plain","parent":"$sys"}""")
+        given().get("$containers/$plain").then().body("containerType", equalTo(null as String?))
+        for (type in listOf("ai_agent", "ai_function", "database", "web_app")) {
+            post(containers, """{"name":"As $type","parent":"$sys","containerType":"$type"}""").then().statusCode(201)
+                .body("containerType", equalTo(type))
+        }
+        // A PUT replaces every field, so the type stays only if it is sent back, and is cleared when left out.
+        val agent = id(containers, """{"name":"Planner","parent":"$sys","containerType":"ai_agent"}""")
+        put("$containers/$agent", """{"name":"Planner","parent":"$sys","containerType":"ai_function","version":1}""").then()
+            .statusCode(200).body("containerType", equalTo("ai_function"))
+        put("$containers/$agent", """{"name":"Planner","parent":"$sys","version":2}""").then()
+            .statusCode(200).body("containerType", equalTo(null as String?))
+    }
+
+    @Test
+    fun `a container type must be a known one and only a container has it`() {
+        val sys = id(systems, """{"name":"Online Store"}""")
+        val web = id(containers, """{"name":"Web App","parent":"$sys"}""")
+        post(containers, """{"name":"Odd","parent":"$sys","containerType":"docker"}""").then().statusCode(400)
+        post(systems, """{"name":"Typed","containerType":"database"}""").then().statusCode(400)
+            .body("errors.field", hasItems("containerType"))
+        post(components, """{"name":"Typed","parent":"$web","containerType":"database"}""").then().statusCode(400)
+            .body("errors.field", hasItems("containerType"))
+    }
+
+    @Test
+    fun `a person must keep its external flag`() {
         val person = id(people, """{"name":"Customer"}""")
         put("$people/$person", """{"name":"Customer","version":1}""").then().statusCode(400)
-            .body("errors.field", hasItems("location"))
+            .body("errors.field", hasItems("external"))
     }
 }

@@ -1,16 +1,31 @@
 import {
   AppWindowIcon,
+  BotIcon,
   BoxIcon,
+  BoxesIcon,
+  CogIcon,
+  DatabaseIcon,
+  HardDriveIcon,
+  HexagonIcon,
+  MonitorIcon,
   NetworkIcon,
   PackageIcon,
+  PlugIcon,
   PuzzleIcon,
   ServerIcon,
+  SmartphoneIcon,
+  SparklesIcon,
+  SquareFunctionIcon,
+  TerminalIcon,
   UserIcon,
+  WorkflowIcon,
+  ZapIcon,
   type LucideIcon,
 } from "lucide-react"
 
 import {
   COLLECTION_OF,
+  type ContainerType,
   type Element,
   type ElementCollection,
   type Kind,
@@ -37,7 +52,8 @@ export type KindInfo = {
   /** Which fields it has beyond name and description. */
   fields: {
     technology: boolean
-    location: boolean
+    containerType: boolean
+    external: boolean
     group: boolean
     instances: boolean
   }
@@ -64,7 +80,8 @@ function info(
     ...more,
     fields: {
       technology: false,
-      location: false,
+      containerType: false,
+      external: false,
       group: false,
       instances: false,
       ...more.fields,
@@ -79,14 +96,14 @@ const IN_A_NODE = {
 
 export const KINDS: KindInfo[] = [
   info("person", "Person", "People", UserIcon, {
-    fields: { location: true, group: true },
+    fields: { external: true, group: true },
   }),
   info("software_system", "Software system", "Software systems", BoxIcon, {
-    fields: { location: true, group: true },
+    fields: { external: true, group: true },
   }),
-  info("container", "Container", "Containers", AppWindowIcon, {
+  info("container", "Container", "Containers", BoxesIcon, {
     parentKinds: ["software_system"],
-    fields: { technology: true, group: true },
+    fields: { technology: true, containerType: true, group: true },
   }),
   info("component", "Component", "Components", PuzzleIcon, {
     parentKinds: ["container"],
@@ -119,6 +136,44 @@ export const KINDS: KindInfo[] = [
     { ...IN_A_NODE, instantiates: "container" }
   ),
 ]
+
+/** What a container can be, in the order a form offers it, each with its own icon. */
+export const CONTAINER_TYPES: {
+  value: ContainerType
+  label: string
+  icon: LucideIcon
+}[] = [
+  { value: "web_app", label: "Web app", icon: AppWindowIcon },
+  { value: "mobile_app", label: "Mobile app", icon: SmartphoneIcon },
+  { value: "desktop_app", label: "Desktop app", icon: MonitorIcon },
+  { value: "command_line_app", label: "Command-line app", icon: TerminalIcon },
+  { value: "api", label: "API", icon: PlugIcon },
+  { value: "service", label: "Service", icon: HexagonIcon },
+  { value: "worker", label: "Worker", icon: CogIcon },
+  {
+    value: "serverless_function",
+    label: "Serverless function",
+    icon: SquareFunctionIcon,
+  },
+  { value: "ai_agent", label: "AI agent", icon: BotIcon },
+  { value: "ai_function", label: "AI function", icon: SparklesIcon },
+  { value: "database", label: "Database", icon: DatabaseIcon },
+  { value: "message_broker", label: "Message broker", icon: WorkflowIcon },
+  { value: "object_store", label: "File or object store", icon: HardDriveIcon },
+  { value: "cache", label: "Cache", icon: ZapIcon },
+]
+
+export function containerTypeInfo(type: ContainerType | null | undefined) {
+  return CONTAINER_TYPES.find((t) => t.value === type)
+}
+
+/** The icon of an element: its container type's if it has one, else its kind's. */
+export function elementIcon(
+  kind: Kind | undefined,
+  containerType?: ContainerType | null
+): LucideIcon | undefined {
+  return containerTypeInfo(containerType)?.icon ?? kindInfo(kind)?.icon
+}
 
 export function kindInfo(
   kind: string | null | undefined
@@ -153,8 +208,8 @@ export function canConnect(source: Kind, target: Kind): boolean {
 /** Internal elements before external ones; within each, the order they came in (by name). */
 export function internalFirst(elements: Element[]): Element[] {
   return [
-    ...elements.filter((e) => e.location === "internal"),
-    ...elements.filter((e) => e.location !== "internal"),
+    ...elements.filter((e) => e.external === false),
+    ...elements.filter((e) => e.external !== false),
   ]
 }
 
@@ -182,4 +237,15 @@ export function labelOf(model: Model, id: string): string {
   )
   if (environment && !top?.parent) names.unshift(environment.name)
   return names.join(" / ")
+}
+
+/**
+ * The title of the form for a new element: its kind, except that a software system is an
+ * internal or an external one, as the tree calls them.
+ */
+export function newTitleOf(info: KindInfo, external?: boolean | null): string {
+  if (info.kind === "software_system") {
+    return external ? "New external system" : "New internal system"
+  }
+  return `New ${info.singular.toLowerCase()}`
 }

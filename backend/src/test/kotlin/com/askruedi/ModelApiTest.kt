@@ -31,25 +31,24 @@ class ModelApiTest {
     fun `create returns a person that is internal unless told otherwise`() {
         post(people, """{"name":"Support Agent","description":"Answers customer questions"}""").then()
             .statusCode(201)
-            .body("kind", equalTo("person")).body("location", equalTo("internal"))
+            .body("kind", equalTo("person")).body("external", equalTo(false))
             .body("workspace", equalTo(ws)).body("version", equalTo(1))
             .body("description", equalTo("Answers customer questions"))
-        post(people, """{"name":"Customer","location":"external"}""").then()
-            .statusCode(201).body("location", equalTo("external")).body("description", equalTo(null as String?))
+        post(people, """{"name":"Customer","external":true}""").then()
+            .statusCode(201).body("external", equalTo(true)).body("description", equalTo(null as String?))
     }
 
     @Test
     fun `software systems are a separate resource of the same shape`() {
-        val sid = id(systems, """{"name":"Online Store","location":"internal"}""")
+        val sid = id(systems, """{"name":"Online Store","external":false}""")
         given().get("$systems/$sid").then().statusCode(200).body("kind", equalTo("software_system"))
         given().get("$people/$sid").then().statusCode(404).body("code", equalTo("not_found"))
     }
 
     @Test
-    fun `location must be internal or external, in exactly that spelling`() {
-        post(people, """{"name":"X","location":"EXTERNAL"}""").then().statusCode(400).body("code", equalTo("validation_failed"))
-        post(people, """{"name":"X","location":"partner"}""").then().statusCode(400).body("code", equalTo("validation_failed"))
-        given().queryParam("location", "partner").get(people).then().statusCode(400).body("errors.field", hasItems("location"))
+    fun `external must be true or false`() {
+        post(people, """{"name":"X","external":"yes"}""").then().statusCode(400).body("code", equalTo("validation_failed"))
+        given().queryParam("external", "partner").get(people).then().statusCode(400).body("errors.field", hasItems("external"))
     }
 
     @Test
@@ -89,30 +88,30 @@ class ModelApiTest {
 
     @Test
     fun `put accepts the record that get returned`() {
-        val pid = id(people, """{"name":"Round Trip","description":"d","location":"external"}""")
+        val pid = id(people, """{"name":"Round Trip","description":"d","external":true}""")
         val record = given().get("$people/$pid").then().statusCode(200).extract().asString()
         put("$people/$pid", record).then().statusCode(200)
-            .body("version", equalTo(2)).body("name", equalTo("Round Trip")).body("location", equalTo("external"))
+            .body("version", equalTo(2)).body("name", equalTo("Round Trip")).body("external", equalTo(true))
     }
 
     @Test
-    fun `put replaces name, description and location`() {
+    fun `put replaces name, description and the external flag`() {
         val pid = id(people, """{"name":"Before","description":"old"}""")
-        put("$people/$pid", """{"name":"After","location":"external","version":1}""").then().statusCode(200)
-            .body("name", equalTo("After")).body("location", equalTo("external"))
+        put("$people/$pid", """{"name":"After","external":true,"version":1}""").then().statusCode(200)
+            .body("name", equalTo("After")).body("external", equalTo(true))
             .body("description", equalTo(null as String?)).body("version", equalTo(2))
     }
 
     @Test
     fun `put refuses a stale or missing version, a changed kind and a changed id`() {
         val pid = id(people, """{"name":"Guarded"}""")
-        put("$people/$pid", """{"name":"One","location":"internal","version":1}""").then().statusCode(200)
-        put("$people/$pid", """{"name":"Two","location":"internal","version":1}""").then().statusCode(409)
+        put("$people/$pid", """{"name":"One","external":false,"version":1}""").then().statusCode(200)
+        put("$people/$pid", """{"name":"Two","external":false,"version":1}""").then().statusCode(409)
             .body("code", equalTo("stale_version")).body("current.name", equalTo("One")).body("current.version", equalTo(2))
-        put("$people/$pid", """{"name":"Two","location":"internal"}""").then().statusCode(400).body("errors.field", hasItems("version"))
-        put("$people/$pid", """{"name":"Two","location":"internal","version":2,"kind":"software_system"}""").then()
+        put("$people/$pid", """{"name":"Two","external":false}""").then().statusCode(400).body("errors.field", hasItems("version"))
+        put("$people/$pid", """{"name":"Two","external":false,"version":2,"kind":"software_system"}""").then()
             .statusCode(400).body("errors.field", hasItems("kind"))
-        put("$people/$pid", """{"name":"Two","location":"internal","version":2,"id":"another"}""").then()
+        put("$people/$pid", """{"name":"Two","external":false,"version":2,"id":"another"}""").then()
             .statusCode(400).body("errors.field", hasItems("id"))
     }
 
@@ -120,8 +119,8 @@ class ModelApiTest {
     fun `renaming onto another element's name is refused, keeping one's own is not`() {
         id(systems, """{"name":"Billing"}""")
         val sid = id(systems, """{"name":"Payments"}""")
-        put("$systems/$sid", """{"name":"billing","location":"internal","version":1}""").then().statusCode(409).body("code", equalTo("name_taken"))
-        put("$systems/$sid", """{"name":"PAYMENTS","location":"internal","version":1}""").then().statusCode(200).body("name", equalTo("PAYMENTS"))
+        put("$systems/$sid", """{"name":"billing","external":false,"version":1}""").then().statusCode(409).body("code", equalTo("name_taken"))
+        put("$systems/$sid", """{"name":"PAYMENTS","external":false,"version":1}""").then().statusCode(200).body("name", equalTo("PAYMENTS"))
     }
 
     @Test
@@ -136,21 +135,21 @@ class ModelApiTest {
     }
 
     @Test
-    fun `list filters by location, searches, sorts and pages`() {
-        id(people, """{"name":"Customer","location":"external"}""")
-        id(people, """{"name":"auditor","location":"external"}""")
-        id(people, """{"name":"Back Office","location":"internal"}""")
+    fun `list filters by external, searches, sorts and pages`() {
+        id(people, """{"name":"Customer","external":true}""")
+        id(people, """{"name":"auditor","external":true}""")
+        id(people, """{"name":"Back Office","external":false}""")
         id(systems, """{"name":"Not a person"}""")
 
         given().get(people).then().statusCode(200).body("total", equalTo(3))
             .body("items.name", contains("auditor", "Back Office", "Customer"))
-        given().queryParam("location", "external").get(people).then().body("items.name", contains("auditor", "Customer"))
+        given().queryParam("external", true).get(people).then().body("items.name", contains("auditor", "Customer"))
         given().queryParam("q", "OFFICE").get(people).then().body("items.name", contains("Back Office"))
         given().queryParam("sort", "name,desc").queryParam("size", 2).get(people).then()
             .body("total", equalTo(3)).body("items.name", contains("Customer", "Back Office"))
         given().queryParam("sort", "name,desc").queryParam("size", 2).queryParam("page", 2).get(people).then()
             .body("items.name", contains("auditor"))
-        given().queryParam("sort", "location,asc").get(people).then().body("items.name", contains("auditor", "Customer", "Back Office"))
+        given().queryParam("sort", "external,asc").get(people).then().body("items.name", contains("Back Office", "auditor", "Customer"))
     }
 
     @Test

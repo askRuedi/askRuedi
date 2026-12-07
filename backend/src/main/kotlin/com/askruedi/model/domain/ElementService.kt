@@ -48,7 +48,7 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         val workspaceId = workspaces.idOf(workspace)
         val query = t.selectAll().where { t.workspaceId eq workspaceId }
         filter.kind?.let { kind -> query.andWhere { t.kind eq kind.wire } }
-        filter.location?.let { location -> query.andWhere { t.location eq location.wire } }
+        filter.external?.let { external -> query.andWhere { t.external eq external } }
         filter.parent?.let { parent -> query.andWhere { t.parentId eq parent } }
         filter.group?.let { group -> query.andWhere { t.groupId eq group } }
         filter.environment?.let { environment -> query.andWhere { t.environmentId eq environment } }
@@ -64,7 +64,7 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         filter.ids?.let { ids -> query.andWhere { t.id inList ids } }
         val total = query.count()
         val column = when (request.sortField) {
-            "location" -> t.location
+            "external" -> t.external
             "technology" -> t.technology
             "kind" -> t.kind
             "createdAt" -> t.createdAt
@@ -95,16 +95,17 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         val name = new.name?.trim().orEmpty()
         val description = new.description?.trim()?.ifEmpty { null }
         val technology = new.technology?.trim()?.ifEmpty { null }
-        val location = if (kind.hasLocation()) new.location ?: Location.INTERNAL else null
+        val external = if (kind.canBeExternal()) new.external ?: false else null
 
         val v = Validation()
+        val containerType = containerTypeFor(v, kind, new.containerType)
         if (kind.isInstance()) {
             v.check(name.isEmpty(), "name", NO_OWN_NAME)
             v.check(description == null, "description", NO_OWN_DESCRIPTION)
         } else {
             validateText(v, name, description, technology)
         }
-        refuseWhatDoesNotApply(v, kind, new.technology, new.location, new.instances, new.instanceOf)
+        refuseWhatDoesNotApply(v, kind, new.technology, new.external, new.instances, new.instanceOf)
         val parent = parentFor(v, workspaceId, workspace, kind, new.parent)
         val environmentId = environmentFor(v, workspaceId, kind, parent, new.environment)
         val instances = instancesFor(v, kind, new.instances)
@@ -124,8 +125,9 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
             it[t.name] = name
             it[nameKey] = key
             it[t.description] = description
-            it[t.location] = location?.wire
+            it[t.external] = external
             it[t.technology] = technology
+            it[t.containerType] = containerType?.wire
             it[t.parentId] = parent?.id
             it[t.groupId] = groupId
             it[t.environmentId] = environmentId
@@ -146,9 +148,10 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         val name = change.name?.trim() ?: current.name
         val description = if (change.description == null) current.description else change.description.trim().ifEmpty { null }
         val technology = if (change.technology == null) current.technology else change.technology.trim().ifEmpty { null }
-        val location = if (its.hasLocation()) change.location ?: current.location else null
+        val external = if (its.canBeExternal()) change.external ?: current.external else null
 
         val v = Validation()
+        val containerType = if (change.containerType == null) current.containerType else containerTypeFor(v, its, change.containerType)
         if (its.isInstance()) {
             // Sending back the name that was read is fine; it still is not the instance's own.
             v.check(name == current.name, "name", NO_OWN_NAME)
@@ -156,7 +159,7 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         } else {
             validateText(v, name, description, technology)
         }
-        refuseWhatDoesNotApply(v, its, change.technology, change.location, change.instances, instanceOf = null)
+        refuseWhatDoesNotApply(v, its, change.technology, change.external, change.instances, instanceOf = null)
         v.check(change.environment == null || change.environment == current.environment, "environment", "cannot change")
         v.check(change.instanceOf == null || change.instanceOf == current.instanceOf, "instanceOf", "cannot change")
         val instances = when {
@@ -192,8 +195,9 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
                 it[nameKey] = key
             }
             it[t.description] = description
-            it[t.location] = location?.wire
+            it[t.external] = external
             it[t.technology] = technology
+            it[t.containerType] = containerType?.wire
             it[t.parentId] = parentId
             it[t.groupId] = groupId
             it[t.instances] = instances
@@ -391,12 +395,25 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
 
     /** A field counts as given when it has a value; an empty text is how a caller says "none". */
     private fun refuseWhatDoesNotApply(
-        v: Validation, kind: Kind, technology: String?, location: Location?, instances: String?, instanceOf: String?,
+        v: Validation, kind: Kind, technology: String?, external: Boolean?, instances: String?, instanceOf: String?,
     ) {
         v.check(kind.hasTechnology() || technology.isNullOrBlank(), "technology", "does not apply to a ${kind.label}")
-        v.check(kind.hasLocation() || location == null, "location", "does not apply to a ${kind.label}; it follows its software system")
+        v.check(kind.canBeExternal() || external == null, "external", "does not apply to a ${kind.label}; it follows its software system")
         v.check(kind.hasInstances() || instances.isNullOrBlank(), "instances", "applies to deployment nodes only")
         v.check(kind.isInstance() || instanceOf.isNullOrBlank(), "instanceOf", "does not apply to a ${kind.label}")
+    }
+
+    /** The type a caller named, if any: empty means none, and only a container may have one. */
+    private fun containerTypeFor(v: Validation, kind: Kind, value: String?): ContainerType? {
+        val text = value?.trim().orEmpty()
+        if (text.isEmpty()) return null
+        if (!kind.hasContainerType()) {
+            v.check(false, "containerType", "does not apply to a ${kind.label}")
+            return null
+        }
+        val type = ContainerType.parse(text)
+        v.check(type != null, "containerType", "must be one of ${ContainerType.entries.joinToString(", ") { it.wire }}")
+        return type
     }
 
     private fun notFound(kind: Kind?, id: String) = RuediException.notFound(kind?.label ?: "element", id)
@@ -414,7 +431,8 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
                 name = row[t.instanceOfId]?.let { names[it] } ?: row[t.name],
                 description = row[t.description],
                 technology = row[t.technology],
-                location = row[t.location]?.let { Location.parse(it) },
+                containerType = row[t.containerType]?.let { ContainerType.parse(it) },
+                external = row[t.external],
                 parent = row[t.parentId],
                 group = row[t.groupId],
                 environment = row[t.environmentId],
@@ -431,7 +449,7 @@ class ElementService(private val db: Db, private val workspaces: WorkspaceServic
         const val MAX_NAME = 255
         const val MAX_DESCRIPTION = 2000
         const val MAX_TECHNOLOGY = 255
-        val SORTABLE = setOf("name", "location", "technology", "kind", "createdAt", "updatedAt")
+        val SORTABLE = setOf("name", "external", "technology", "kind", "createdAt", "updatedAt")
         private const val NO_OWN_NAME = "cannot be set: an instance goes by the name of what it is an instance of"
         private const val NO_OWN_DESCRIPTION = "cannot be set: an instance has no description of its own"
     }

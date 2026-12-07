@@ -3,7 +3,6 @@ import type {
   Element,
   Group,
   Kind,
-  Location,
   Model,
   Relationship,
 } from "@/api/types"
@@ -25,7 +24,8 @@ export function element(
     name,
     description: null,
     technology: null,
-    location: topLevel ? ("internal" as Location) : null,
+    containerType: null,
+    external: topLevel ? false : null,
     parent: null,
     group: null,
     environment: null,
@@ -105,7 +105,7 @@ export function relationship(
 
 /** A small bookshop: two people, a system with a container and a component, an external system. */
 export function bookshop() {
-  const shopper = element("person", "Shopper", { location: "external" })
+  const shopper = element("person", "Shopper", { external: true })
   const support = element("person", "Support")
   const store = element("software_system", "Online Store")
   const web = element("container", "Web App", {
@@ -116,9 +116,10 @@ export function bookshop() {
   const database = element("container", "Orders DB", {
     parent: store.id,
     technology: "PostgreSQL",
+    containerType: "database",
   })
   const payments = element("software_system", "Payment Provider", {
-    location: "external",
+    external: true,
   })
   const buys = relationship(shopper, web, {
     description: "Buys books",

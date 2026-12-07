@@ -1,10 +1,14 @@
 import { useMemo, useState, type ReactNode } from "react"
 
 import { api } from "@/api/client"
-import { LOCATIONS, type Element, type Location, type Model } from "@/api/types"
+import {
+  type ContainerType,
+  type Element,
+  type Model,
+} from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import {
   chosenGroup,
@@ -14,7 +18,7 @@ import {
 } from "./choices"
 import { whatGoesWith } from "./deletion"
 import { DetailsForm } from "./DetailsForm"
-import { kindInfo, type KindInfo } from "./kinds"
+import { CONTAINER_TYPES, kindInfo, newTitleOf, type KindInfo } from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
 
@@ -22,8 +26,9 @@ const NO_PROBLEM: FormProblem<Element> = { fields: {} }
 const FIELDS = [
   "name",
   "description",
-  "location",
+  "external",
   "technology",
+  "containerType",
   "parent",
   "group",
   "environment",
@@ -51,10 +56,10 @@ export function ElementForm({
   model: Model
   info: KindInfo
   element?: Element
-  /** Where a new element starts: inside this parent, at this location, in this group or environment. */
+  /** Where a new element starts: inside this parent, external or not, in this group or environment. */
   defaults?: {
     parent?: string
-    location?: Location
+    external?: boolean
     group?: string
     environment?: string
   }
@@ -69,8 +74,11 @@ export function ElementForm({
   const [name, setName] = useState(element?.name ?? "")
   const [description, setDescription] = useState(element?.description ?? "")
   const [technology, setTechnology] = useState(element?.technology ?? "")
-  const [location, setLocation] = useState<Location>(
-    element?.location ?? defaults?.location ?? "internal"
+  const [containerType, setContainerType] = useState<ContainerType | "">(
+    element?.containerType ?? ""
+  )
+  const [external, setExternal] = useState(
+    element?.external ?? defaults?.external ?? false
   )
   const [parent, setParent] = useState(
     element?.parent ?? defaults?.parent ?? ""
@@ -114,7 +122,8 @@ export function ElementForm({
     setName(record.name)
     setDescription(record.description ?? "")
     setTechnology(record.technology ?? "")
-    setLocation(record.location ?? "internal")
+    setContainerType(record.containerType ?? "")
+    setExternal(record.external ?? false)
     setParent(record.parent ?? "")
     setGroup(record.group ?? "")
     setInstances(record.instances ?? "1")
@@ -135,7 +144,9 @@ export function ElementForm({
     name !== base.name ||
     description !== (base.description ?? "") ||
     technology !== (base.technology ?? "") ||
-    (info.fields.location && location !== base.location) ||
+    (info.fields.containerType &&
+      containerType !== (base.containerType ?? "")) ||
+    (info.fields.external && external !== (base.external ?? false)) ||
     parent !== (base.parent ?? "") ||
     group !== (base.group ?? "") ||
     (info.fields.instances && instances !== (base.instances ?? "1"))
@@ -152,7 +163,8 @@ export function ElementForm({
       name: isInstance ? (base?.name ?? null) : name,
       description: isInstance ? null : description || null,
       technology: info.fields.technology ? technology || null : null,
-      location: info.fields.location ? location : null,
+      containerType: info.fields.containerType ? containerType || null : null,
+      external: info.fields.external ? external : null,
       parent: hasParent ? parent || null : null,
       group: group || null,
       instances: info.fields.instances ? instances || null : null,
@@ -193,7 +205,7 @@ export function ElementForm({
 
   return (
     <DetailsForm
-      title={base ? info.singular : `New ${what}`}
+      title={base ? info.singular : newTitleOf(info, external)}
       what={what}
       problem={problem}
       existing={Boolean(base)}
@@ -270,6 +282,26 @@ export function ElementForm({
           </Field>
         </>
       )}
+      {info.fields.containerType ? (
+        <Field label="Type" error={problem.fields.containerType}>
+          {(props) => (
+            <Select
+              {...props}
+              value={containerType}
+              onChange={(e) =>
+                edited(setContainerType)(e.target.value as ContainerType | "")
+              }
+            >
+              <option value="">Not specified</option>
+              {CONTAINER_TYPES.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      ) : null}
       {info.fields.technology ? (
         <Field
           label="Technology"
@@ -338,8 +370,36 @@ export function ElementForm({
           )}
         </Field>
       ) : null}
-      {info.fields.group && groups.length > 0 ? (
-        <Field label="Group" error={problem.fields.group}>
+      {info.fields.external ? (
+        <Field label="External" error={problem.fields.external}>
+          {(props) => (
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox
+                {...props}
+                checked={external}
+                onCheckedChange={(checked) =>
+                  edited(setExternal)(checked === true)
+                }
+              />
+              {info.kind === "person"
+                ? "External person: outside the organisation, such as a customer or a partner"
+                : "External system: owned and run by someone else"}
+            </label>
+          )}
+        </Field>
+      ) : null}
+      {info.fields.group ? (
+        <Field
+          label="Group"
+          error={problem.fields.group}
+          hint={
+            groups.length > 0
+              ? undefined
+              : parent
+                ? "None yet. Add one with the + on the parent in the tree."
+                : "None yet. Add one in Groups at the top of the tree."
+          }
+        >
           {(props) => (
             <Select
               {...props}
@@ -353,28 +413,6 @@ export function ElementForm({
                 </option>
               ))}
             </Select>
-          )}
-        </Field>
-      ) : null}
-      {info.fields.location ? (
-        <Field label="Location" error={problem.fields.location}>
-          {(props) => (
-            <RadioGroup
-              {...props}
-              value={location}
-              onValueChange={(value) => edited(setLocation)(value as Location)}
-              className="gap-2"
-            >
-              {LOCATIONS.map((option) => (
-                <label
-                  key={option}
-                  className="flex items-center gap-2 text-sm capitalize"
-                >
-                  <RadioGroupItem value={option} />
-                  {option}
-                </label>
-              ))}
-            </RadioGroup>
           )}
         </Field>
       ) : null}

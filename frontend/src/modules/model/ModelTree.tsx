@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-import { kindInfo } from "./kinds"
+import { elementIcon } from "./kinds"
 import type { AddOption, TreeNode, TreeSection } from "./tree"
 
 const actionButton = buttonVariants({ variant: "ghost", size: "icon-xs" })
@@ -194,7 +194,7 @@ export function ModelTree({
 function iconOf(node: TreeNode): LucideIcon {
   if (node.type === "group") return FolderIcon
   if (node.type === "environment") return LayersIcon
-  return kindInfo(node.kind)?.icon ?? FolderIcon
+  return elementIcon(node.kind, node.containerType) ?? FolderIcon
 }
 
 /**

@@ -10,7 +10,6 @@ import type {
   GroupCreate,
   GroupUpdate,
   Info,
-  Location,
   Model,
   Page,
   Problem,
@@ -69,7 +68,7 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError
 }
 
-type Query = Record<string, string | number | undefined | null>
+type Query = Record<string, string | number | boolean | undefined | null>
 
 async function request<T>(
   method: string,
@@ -139,7 +138,8 @@ export type ListParams = {
   sort?: string
   q?: string
   ids?: string[]
-  location?: Location | ""
+  /** People and software systems: only the external ones (true) or the internal ones (false). */
+  external?: boolean
   /** Elements: only those of this kind. */
   kind?: string
   /** Elements: only what sits directly inside this element. */
@@ -161,7 +161,7 @@ function listQuery(params: ListParams): Query {
     sort: params.sort,
     q: params.q,
     ids: params.ids?.join(","),
-    location: params.location,
+    external: params.external,
     kind: params.kind,
     parent: params.parent,
     group: params.group,

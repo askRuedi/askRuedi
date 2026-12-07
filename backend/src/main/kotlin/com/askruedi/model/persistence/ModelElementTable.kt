@@ -12,8 +12,12 @@ internal object ModelElementTable : Table("model_element") {
     val name = varchar("name", 255)
     val nameKey = varchar("name_key", 255)
     val description = text("description").nullable()
-    val location = varchar("location", 16).nullable()
+    val external = bool("external").nullable()
     val technology = varchar("technology", 255).nullable()
+
+    /** Containers: what kind of container it is, if it is one of the usual ones. */
+    val containerType = varchar("container_type", 32).nullable()
+
     val parentId = varchar("parent_id", 36).nullable()
     val groupId = varchar("group_id", 36).nullable()
 

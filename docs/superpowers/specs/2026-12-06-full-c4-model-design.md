@@ -89,7 +89,7 @@ cookbook pages on groups, deployment and implied relationships.
 | Structurizr | Permitted relationships: person, software system, container and component may each connect to any of the four. Deployment node → deployment node. Infrastructure node → deployment node, infrastructure node, software system instance, container instance. Software system instance → infrastructure node. Container instance → infrastructure node. | Ruedi enforces exactly this table. |
 | Structurizr | A deployment node has name, description, technology and `instances`, "a static number, or a range (e.g. 0..1, 1..3, 5..10, 0..N, 1..N)". | The same fields. |
 | Structurizr | Instances name the software system or container they are an instance of and have no name of their own. | The same. An instance is shown under the name of what it instantiates. |
-| Structurizr | It has no internal/external attribute any more; groups took its place. | Ruedi keeps `location` on people and software systems, as decided for the MVP, and adds groups beside it. |
+| Structurizr | It has no internal/external attribute any more; groups took its place. | Ruedi keeps `external` on people and software systems, as decided for the MVP, and adds groups beside it. |
 
 ## Approaches considered
 
@@ -133,8 +133,8 @@ The list stays closed. Four kinds are added to the static model and four make up
 
 | Kind | Parent | Fields beyond name and description |
 | --- | --- | --- |
-| `person` | none | `location`, `group` |
-| `software_system` | none | `location`, `group` |
+| `person` | none | `external`, `group` |
+| `software_system` | none | `external`, `group` |
 | `container` | a software system, required | `technology`, `group` |
 | `component` | a container, required | `technology`, `group` |
 | `deployment_node` | another deployment node, or none | `environment`, `technology`, `instances` |
@@ -145,7 +145,7 @@ The list stays closed. Four kinds are added to the static model and four make up
 Every element keeps `id`, `workspace`, `kind`, `createdAt`, `updatedAt` and `version`.
 
 - **`technology`** is optional text of at most 255 characters.
-- **`location`** applies to people and software systems only. Containers and components take
+- **`external`** applies to people and software systems only. Containers and components take
   theirs from their software system; it is not stored and the API returns it as `null`.
 - **`environment`** is the id of the deployment environment. It is required when a
   deployment node is created without a parent. Every other deployment element takes it from
@@ -172,7 +172,7 @@ Each is an error when broken, through REST and MCP alike.
 4. A deployment node holds at most one instance of a given software system or container.
    More copies are what the node's `instances` is for.
 5. A field that does not apply to the kind is rejected: `technology` on a person,
-   `location` on a container, and so on.
+   `external` on a container, and so on.
 6. `group`, when given, is a group whose parent is the element's parent (see Groups).
 7. **Moving.** An update may change the parent of a container, a component, a deployment
    node, an infrastructure node or an instance. The new parent must be of the allowed kind.
@@ -258,7 +258,7 @@ All paths are under `/api/workspaces/{workspace}/model`.
 | Path | Purpose |
 | --- | --- |
 | `GET /` | The whole model in one answer: `elements`, `relationships`, `groups`, `deploymentEnvironments`. Not paged. The app loads a workspace with it. |
-| `GET /elements`, `GET /elements/{id}` | Elements of any kind. Read only. Filters: `kind`, `parent`, `environment`, `group`, `location`, `q`, `ids`. |
+| `GET /elements`, `GET /elements/{id}` | Elements of any kind. Read only. Filters: `kind`, `parent`, `environment`, `group`, `external`, `q`, `ids`. |
 | `/people`, `/software-systems` | As today, plus `group`. |
 | `/containers`, `/components` | List, create, read, update, delete. Filter: `parent`. |
 | `/relationships` | List, create, read, update, delete. Filters: `source`, `target`, `element` (either end), `q` on the description. |
@@ -344,7 +344,7 @@ External systems, the names the tree uses (the product owner asked for the two t
 
 **Inspector, right.** It shows what is selected.
 
-- **An element:** name, description, and the fields of its kind: technology; location;
+- **An element:** name, description, and the fields of its kind: technology; external;
   parent, as a list to move it; group; instances; what it is an instance of (read only).
   Below them a Relationships section lists outgoing and incoming relationships as
   `→ Target · description [technology]`, each a link to that relationship, with a button to
@@ -415,7 +415,7 @@ Claude decided these. Any can change before the plan is written.
    itself.
 7. **Elements can be moved to another parent**; a deployment element cannot leave its
    environment.
-8. **Containers and components have no `location` of their own.**
+8. **Containers and components have no `external` of their own.**
 9. **Description and technology on a relationship are optional**, with the guide asking for
    both. This follows the MVP's stance on descriptions.
 10. **The tree's first section is called People**, C4's word, where StructSmith says Actors.
@@ -426,6 +426,12 @@ Claude decided these. Any can change before the plan is written.
     can show up to three times.
 14. **A `PUT` on an instance may echo the name it read.** Settled after the builder's
     review, to keep "read, change, send back" working.
+15. **The attribute `location` is now `external`, a boolean.** The product owner decided this:
+    a person or software system is either outside the organisation the workspace describes or
+    not. The word "ownership" was tried and rejected, and `external` is also what C4-PlantUML and
+    StructSmith store. `internal` and `external` as words stay in the app's labels and in the
+    outline. The column, the API field and filter (`?external=true`), the MCP argument and the
+    `?external=true` address all change; migrations `V202612061500` and `V202612061600` do it.
 
 ## Left to the builder
 

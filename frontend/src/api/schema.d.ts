@@ -258,7 +258,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -428,7 +428,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -598,7 +598,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -940,7 +940,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1111,7 +1111,7 @@ export interface paths {
                     ids?: string | null;
                     instanceOf?: string | null;
                     kind?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1373,7 +1373,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1543,7 +1543,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -1888,7 +1888,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -2058,7 +2058,7 @@ export interface paths {
                     group?: string | null;
                     ids?: string | null;
                     instanceOf?: string | null;
-                    location?: string | null;
+                    external?: string | null;
                     page?: number | null;
                     parent?: string | null;
                     q?: string | null;
@@ -2217,6 +2217,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        ContainerType: "web_app" | "mobile_app" | "desktop_app" | "command_line_app" | "api" | "service" | "worker" | "serverless_function" | "ai_agent" | "ai_function" | "database" | "message_broker" | "object_store" | "cache";
         DeploymentEnvironment: {
             id: string;
             workspace: string;
@@ -2234,7 +2236,8 @@ export interface components {
             name: string;
             description: string | null;
             technology: string | null;
-            location: components["schemas"]["Location"] | null;
+            containerType: components["schemas"]["ContainerType"] | null;
+            external: boolean | null;
             parent: string | null;
             group: string | null;
             environment: string | null;
@@ -2248,8 +2251,9 @@ export interface components {
         ElementCreate: {
             name?: string | null;
             description?: string | null;
-            location?: components["schemas"]["Location"] | null;
+            external?: boolean | null;
             technology?: string | null;
+            containerType?: components["schemas"]["ContainerType"] | null;
             parent?: string | null;
             group?: string | null;
             environment?: string | null;
@@ -2259,8 +2263,9 @@ export interface components {
         ElementUpdate: {
             name?: string | null;
             description?: string | null;
-            location?: components["schemas"]["Location"] | null;
+            external?: boolean | null;
             technology?: string | null;
+            containerType?: components["schemas"]["ContainerType"] | null;
             parent?: string | null;
             group?: string | null;
             environment?: string | null;
@@ -2320,8 +2325,6 @@ export interface components {
         };
         /** @enum {string} */
         Kind: "person" | "software_system" | "container" | "component" | "deployment_node" | "infrastructure_node" | "software_system_instance" | "container_instance";
-        /** @enum {string} */
-        Location: "internal" | "external";
         McpInfo: {
             enabled: boolean;
             path: string;
