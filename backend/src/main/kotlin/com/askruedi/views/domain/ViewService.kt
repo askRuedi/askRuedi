@@ -206,8 +206,8 @@ class ViewService(
     }
 
     /**
-     * Takes elements off the view by hand. One that fits is remembered as taken off, so it is not offered
-     * again; one that does not fit is simply gone. Elements not on the view are ignored.
+     * Takes elements off the view by hand. Each is remembered as taken off, so it is not offered again, even
+     * when it comes to fit later. Elements not on the view are ignored.
      */
     fun remove(workspace: String, id: String, elements: List<String>): ViewDetail = db.tx {
         val workspaceId = workspaces.lockForWrite(workspace)
@@ -216,12 +216,8 @@ class ViewService(
         if (view.kind == ViewKind.SYSTEM_CONTEXT && view.scope in elements) {
             throw RuediException.invalid("ids", "cannot include the scope of a system context, which is always on it")
         }
-        val model = snapshot(workspace)
-        val fits = ViewRules.fits(view.kind, view.scope, model)
-        val (remembered, forgotten) = onView(entries(id)).keys.filter { it in elements }.partition { it in fits }
-        store(id, remembered, Origin.REMOVED)
-        forget(id, forgotten)
-        detail(workspace, row, model)
+        store(id, onView(entries(id)).keys.filter { it in elements }, Origin.REMOVED)
+        detail(workspace, row, snapshot(workspace))
     }
 
     /** Arranges every card anew. Stored sides stay. */

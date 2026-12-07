@@ -162,7 +162,7 @@ class ViewRulesTest {
             ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("web"), "cart", withCart),
         )
         assertEquals(
-            "Cart is part of Web App, which is already on this view.",
+            "Cart is part of Web App and is already on this view.",
             ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("cart"), "web", withCart),
         )
         assertNull(ViewRules.refusal(ViewKind.COMPONENT, "orders", setOf("db"), "web", withCart))

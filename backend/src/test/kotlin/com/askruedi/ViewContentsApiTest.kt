@@ -182,6 +182,16 @@ class ViewContentsApiTest {
     }
 
     @Test
+    fun `a removal by hand is remembered even for what did not fit`() {
+        placed(store, "Mail Service")
+        remove(store, "Mail Service").then().statusCode(200)
+        relationship("r10", "Web App", "Mail Service", "sends mail with")
+        val view = read(store)
+        assertFalse("Mail Service" in cards(view))
+        assertFalse("Mail Service" in pending(view, "add"))
+    }
+
+    @Test
     fun `adding by hand what was removed by hand forgets the removal`() {
         remove(store, "Web App").then().statusCode(200)
         val back = placed(store, "Web App")

@@ -102,7 +102,7 @@ internal object ViewRules {
             if (element in model.ancestors(scope)) return "${node.name} contains the scope of this ${kind.label}, which is drawn as its frame."
         }
         model.ancestors(element).firstOrNull { it in cards }?.let { return "${node.name} is part of ${name(it)}, which is already on this view." }
-        cards.firstOrNull { element in model.ancestors(it) }?.let { return "${name(it)} is part of ${node.name}, which is already on this view." }
+        cards.firstOrNull { element in model.ancestors(it) }?.let { return "${name(it)} is part of ${node.name} and is already on this view." }
         return null
     }
 
