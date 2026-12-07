@@ -1,7 +1,7 @@
 # askRuedi UI
 
 The React app that Ruedi serves at `/`: the home screen, the workspace screen (`/w/<key>/<module>`),
-the MCP settings (`/settings/mcp`) and the admin (`/admin`, loaded on demand).
+the MCP settings (a dialog opened from the top bar, or with `?mcp` on any screen) and the admin (`/admin`, loaded on demand).
 
 Vite, React 19, TypeScript, Tailwind 4, shadcn components (Base UI flavour), TanStack Query,
 React Router. The admin is [shadcn-admin-kit](https://marmelab.com/shadcn-admin-kit/):

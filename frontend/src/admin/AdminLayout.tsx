@@ -15,6 +15,7 @@ import { Loading } from "@/components/admin/loading"
 import { Notification } from "@/components/admin/notification"
 import { RefreshButton } from "@/components/admin/refresh-button"
 import { ThemeModeToggle } from "@/components/admin/theme-mode-toggle"
+import { Logo } from "@/components/Logo"
 import {
   Select,
   SelectContent,
@@ -182,8 +183,9 @@ function AdminSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton render={<Link to="/admin" />}>
-              <span className="text-base font-semibold">ruedi admin</span>
+            <SidebarMenuButton size="lg" render={<Link to="/admin" />}>
+              <Logo className="h-8! w-auto!" />
+              <span className="font-medium text-muted-foreground">admin</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

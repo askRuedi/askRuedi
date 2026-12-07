@@ -202,7 +202,7 @@ function McpCard() {
           <Copyable text={mcpUrl(info.data)} label="MCP address" />
         ) : null}
         <Link
-          to="/settings/mcp"
+          to={{ search: "?mcp" }}
           className="text-sm underline underline-offset-3"
         >
           How to connect a client

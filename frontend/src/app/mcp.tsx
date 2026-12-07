@@ -13,7 +13,7 @@ export function mcpUrl(info: Info): string {
 export function McpStatus({ info }: { info: Info }) {
   return info.mcp.enabled ? (
     <Badge variant="secondary">
-      <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />
+      <span aria-hidden className="size-1.5 rounded-full bg-primary" />
       On
     </Badge>
   ) : (
