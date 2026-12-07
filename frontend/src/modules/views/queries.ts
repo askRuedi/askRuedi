@@ -5,6 +5,8 @@ import {
   type QueryClient,
 } from "@tanstack/react-query"
 
+import { useMemo } from "react"
+
 import { api } from "@/api/client"
 import type { CatchUp, Side, View, ViewCreate, ViewDetail } from "@/api/types"
 
@@ -131,4 +133,44 @@ export function useViewMutations(workspace: string) {
       onSuccess: answers,
     }),
   }
+}
+
+/** Where a card was dropped, in whole pixels. */
+export type Move = { element: string; x: number; y: number }
+
+/**
+ * Sends moves one after the other: the next goes when the one before is answered, failed or
+ * not. Each call's promise settles with its own answer. `place` is what sends one.
+ */
+export function moveQueue(
+  place: (body: { elements: Move[]; move: true }) => Promise<unknown>
+): (moves: Move[]) => Promise<void> {
+  let last: Promise<unknown> = Promise.resolve()
+  return (moves) => {
+    const sent = last.then(() => place({ elements: moves, move: true }))
+    last = sent.catch(() => undefined)
+    return sent.then(() => undefined)
+  }
+}
+
+/**
+ * Sends moves one after the other, so that a second drag started before the first is answered
+ * is not lost. Each answer is written into the cache. The returned promise rejects when that
+ * move was refused.
+ */
+export function useMoveQueue(
+  workspace: string,
+  viewId: string
+): (moves: Move[]) => Promise<void> {
+  const client = useQueryClient()
+  return useMemo(
+    () =>
+      moveQueue((body) =>
+        api
+          .views(workspace)
+          .place(viewId, body)
+          .then((view) => keep(client, workspace, view))
+      ),
+    [client, workspace, viewId]
+  )
 }

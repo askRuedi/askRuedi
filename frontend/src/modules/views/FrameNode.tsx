@@ -6,8 +6,12 @@ import { cn } from "@/lib/utils"
 import { kindInfo } from "../model/kinds"
 import { type Tone, TONE } from "../model/tone"
 
-/** What a frame shows: the element whose cards it holds, in that element's tone. */
-export type FrameNodeData = { element: Element; tone: Tone }
+/**
+ * What a frame shows: the element whose cards it holds, in that element's tone. `focused`
+ * when that element is what the address selects; a frame is never selected the way cards
+ * are, or it would be dragged along with them.
+ */
+export type FrameNodeData = { element: Element; tone: Tone; focused: boolean }
 
 /** Marks a frame's header: a click there selects the framed element, elsewhere nothing. */
 export const FRAME_HEADER_ATTRIBUTE = "data-frame-header"
@@ -16,10 +20,7 @@ export const FRAME_HEADER_ATTRIBUTE = "data-frame-header"
  * A frame around the cards of an element that is not on the view: a header with its name
  * and kind, and a faint tint of its tone behind the cards.
  */
-function FrameNodeComponent({
-  data,
-  selected,
-}: NodeProps<Node<FrameNodeData, "frame">>) {
+function FrameNodeComponent({ data }: NodeProps<Node<FrameNodeData, "frame">>) {
   const t = TONE[data.tone]
   return (
     <div
@@ -27,7 +28,7 @@ function FrameNodeComponent({
         "h-full w-full overflow-hidden rounded-lg border",
         t.tint,
         t.border,
-        selected && "outline-2 outline-offset-2 outline-foreground"
+        data.focused && "outline-2 outline-offset-2 outline-foreground"
       )}
     >
       <div

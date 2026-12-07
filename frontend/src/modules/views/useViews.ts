@@ -1,4 +1,5 @@
-import { useSearchParams } from "react-router-dom"
+import { useCallback } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 import { isApiError } from "@/api/client"
 import type { View, ViewDetail, ViewKind } from "@/api/types"
@@ -88,10 +89,18 @@ export function useViews(workspace: string): {
   clear: () => void
 } {
   const [search, setSearch] = useSearchParams()
+  const navigate = useNavigate()
   const selection = viewsSelectionOf(search)
   const openId = selection.type === "view" ? selection.viewId : null
   const list = useViewList(workspace)
   const detail = useViewData(workspace, openId)
+  // Stable while the same view is open, so the canvas's memos do not rebuild on every render.
+  const select = useCallback(
+    (on: OnView) => {
+      if (openId !== null) navigate(`?${paramsOf(openId, on)}`)
+    },
+    [navigate, openId]
+  )
   return {
     views: list.data,
     view: detail.data,
@@ -103,9 +112,7 @@ export function useViews(workspace: string): {
     loading: list.isPending || (openId !== null && detail.isPending),
     selection,
     open: (viewId) => setSearch(paramsOf(viewId, { type: "nothing" })),
-    select: (on) => {
-      if (openId !== null) setSearch(paramsOf(openId, on))
-    },
+    select,
     startNew: (kind, scope) => {
       const params = new URLSearchParams({ new: kind })
       if (scope) params.set("scope", scope)

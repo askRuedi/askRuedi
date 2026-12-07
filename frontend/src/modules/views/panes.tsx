@@ -78,6 +78,7 @@ export function ViewsMain({ workspace }: PaneProps) {
       return (
         <Canvas
           key={view.id}
+          workspace={workspace}
           view={view}
           model={model}
           on={selection.on}
