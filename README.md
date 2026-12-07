@@ -5,8 +5,8 @@
 <h1 align="center">askRuedi</h1>
 
 <p align="center">
-  <a href="https://github.com/askruedi/askruedi/actions/workflows/ci.yml"><img src="https://github.com/askruedi/askruedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/askruedi/askruedi"><img src="https://api.scorecard.dev/projects/github.com/askruedi/askruedi/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml"><img src="https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/askRuedi/askRuedi"><img src="https://api.scorecard.dev/projects/github.com/askRuedi/askRuedi/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803D" alt="MIT licence"></a>
 </p>
 
@@ -44,7 +44,7 @@ Container Registry by [CI](.github/workflows/ci.yml):
 | `1.2.3`, `1.2` | a release, from the git tag `v1.2.3` |
 
 Each release also has a signed archive of the application on the
-[releases page](https://github.com/askruedi/askruedi/releases); [SECURITY.md](SECURITY.md#verifying-a-release)
+[releases page](https://github.com/askRuedi/askRuedi/releases); [SECURITY.md](SECURITY.md#verifying-a-release)
 shows how to verify it.
 
 Without Docker, on Java 25:
