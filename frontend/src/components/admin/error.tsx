@@ -18,7 +18,7 @@ import type { HtmlHTMLAttributes, ErrorInfo } from "react";
  *
  * @see {@link https://marmelab.com/shadcn-admin-kit/docs/error Error documentation}
  */
-export const Error = (props: InternalErrorProps & {}) => {
+export const ErrorPage = (props: InternalErrorProps) => {
   const { error, errorInfo, resetErrorBoundary, ...rest } = props;
 
   useResetErrorBoundaryOnLocationChange(resetErrorBoundary);

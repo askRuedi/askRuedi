@@ -130,7 +130,7 @@ const ListViewGuesser = (
             ),
           ),
         )
-        .sort();
+        .sort((a, b) => a.localeCompare(b));
 
       if (enableLog) {
         // eslint-disable-next-line no-console

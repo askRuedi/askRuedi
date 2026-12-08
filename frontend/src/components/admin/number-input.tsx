@@ -120,7 +120,7 @@ const convertStringToNumber = (value?: string | null) => {
   if (value == null || value === "") {
     return null;
   }
-  const float = parseFloat(value);
+  const float = Number.parseFloat(value);
 
-  return isNaN(float) ? 0 : float;
+  return Number.isNaN(float) ? 0 : float;
 };

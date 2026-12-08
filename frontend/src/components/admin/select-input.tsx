@@ -244,7 +244,7 @@ export const SelectInput = (props: SelectInputProps) => {
   }
 
   // Handle reset functionality
-  const handleReset = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleReset = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     field.onChange(emptyValue);
   };
@@ -297,6 +297,12 @@ export const SelectInput = (props: SelectInputProps) => {
               {field.value && field.value !== emptyValue ? (
                 <div
                   role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    handleReset(e);
+                  }}
                   className="p-0 ml-auto pointer-events-auto hover:bg-transparent text-muted-foreground opacity-50 hover:opacity-100"
                   onClick={handleReset}
                 >

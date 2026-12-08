@@ -88,7 +88,7 @@ export function RelationshipTable({
   const targets = endsOn("target")
   const technologies = [
     ...new Set(all.flatMap((row) => row.relationship.technology ?? [])),
-  ].sort()
+  ].sort((a, b) => a.localeCompare(b))
   // A filter whose value no row has any more is not applied.
   const picked = (id: string) => model.elements.some((e) => e.id === id)
   const filter: RelationshipFilter = {

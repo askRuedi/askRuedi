@@ -381,6 +381,8 @@ export function Canvas({
       ) : null}
       <div
         className="relative min-h-0 flex-1 outline-none"
+        role="application"
+        aria-label="Diagram"
         // Focusable, so that a click on the pane moves the focus here from elsewhere.
         tabIndex={-1}
         onKeyDown={onCanvasKeyDown}

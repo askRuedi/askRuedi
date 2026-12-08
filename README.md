@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml"><img src="https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://sonarcloud.io/summary/overall?id=askRuedi_askRuedi&branch=master"><img src="https://sonarcloud.io/api/project_badges/measure?project=askRuedi_askRuedi&metric=alert_status" alt="Sonar quality gate"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/askRuedi/askRuedi"><img src="https://api.scorecard.dev/projects/github.com/askRuedi/askRuedi/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803D" alt="MIT licence"></a>
 </p>

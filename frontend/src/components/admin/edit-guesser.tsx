@@ -84,7 +84,7 @@ const EditViewGuesser = (props: EditGuesserProps) => {
             ),
           ),
         )
-        .sort();
+        .sort((a, b) => a.localeCompare(b));
 
       // eslint-disable-next-line no-console
       console.log(

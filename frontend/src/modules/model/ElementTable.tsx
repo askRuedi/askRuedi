@@ -85,13 +85,13 @@ export function ElementTable({
     (e.parent
       ? labels?.get(e.parent)
       : environments.get(e.environment ?? "")) ?? ""
-  const types = [...new Set(elements.map(typeLabelOf))].sort()
+  const types = [...new Set(elements.map(typeLabelOf))].sort((a, b) => a.localeCompare(b))
   const kinds = KINDS.filter((k) => elements.some((e) => e.kind === k.kind))
   const parentIds = new Set(elements.map((e) => e.parent))
   const parents = model.elements.filter((e) => parentIds.has(e.id))
   const technologies = [
     ...new Set(elements.flatMap((e) => e.technology ?? [])),
-  ].sort()
+  ].sort((a, b) => a.localeCompare(b))
   // A value no element has any more is not filtered by; one of the other mode neither.
   const kept = (value: string, among: string[], use = true) =>
     use && among.includes(value) ? value : ""

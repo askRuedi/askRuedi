@@ -66,11 +66,13 @@ function onViewOf(search: URLSearchParams): OnView {
   return { type: "nothing" }
 }
 
+const NOTHING: OnView = { type: "nothing" }
+
 /** Where a view lies, with what is selected on it. For links from other places. */
 export function viewHref(
   workspace: string,
   viewId: string,
-  on: OnView = { type: "nothing" }
+  on: OnView = NOTHING
 ): string {
   return `${modulePath(workspace, "views")}?${paramsOf(viewId, on)}`
 }
