@@ -77,8 +77,14 @@ export function ElementTable({
   const navigate = useNavigate()
 
   const labels = inventory ? labelsOf(model) : null
+  const environments = new Map(
+    model.deploymentEnvironments.map((env) => [env.id, env.name])
+  )
+  // Where an element sits: inside its parent, or, at the top of a deployment, in its environment.
   const parentPathOf = (e: Element) =>
-    (e.parent ? labels?.get(e.parent) : null) ?? ""
+    (e.parent
+      ? labels?.get(e.parent)
+      : environments.get(e.environment ?? "")) ?? ""
   const types = [...new Set(elements.map(typeLabelOf))].sort()
   const kinds = KINDS.filter((k) => elements.some((e) => e.kind === k.kind))
   const parentIds = new Set(elements.map((e) => e.parent))

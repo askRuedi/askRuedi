@@ -39,7 +39,7 @@ describe("all elements", () => {
     expect(html).not.toContain('role="tab"')
   })
 
-  it("lists every element of the static model with its kind, type, parent and technology", () => {
+  it("lists every element with its kind, type, parent and technology", () => {
     for (const element of model.elements) expect(html).toContain(element.name)
     for (const head of ["C4 kind", "Parent", "Technology", "External"]) {
       expect(html).toContain(head)
@@ -51,11 +51,15 @@ describe("all elements", () => {
     expect(html).toContain(`${model.elements.length} elements`)
   })
 
-  it("leaves the deployment out", () => {
+  it("holds the deployment too, each element under its environment", () => {
     const deployed = deployedBookshop()
     const page = render("elements", { model: deployed.model })
-    expect(page).not.toContain(deployed.aws.name)
-    expect(page).toContain(`${model.elements.length} elements`)
+    expect(page).toContain(deployed.balancer.name)
+    expect(page).toContain("Container instance")
+    // A node at the top sits in its environment; one below it, on the path from there.
+    expect(page).toContain(`>${deployed.live.name}</td>`)
+    expect(page).toContain("Live / AWS / EKS")
+    expect(page).toContain(`${deployed.model.elements.length} elements`)
   })
 
   it("inspects a row in the list and opens it in its own scope", () => {

@@ -15,7 +15,6 @@ import {
   relationshipRows,
   relationshipsOf,
   sharedNames,
-  staticElements,
   typeLabelOf,
   type ElementFilter,
   type ElementSortKey,
@@ -24,7 +23,7 @@ import {
   type RelationshipSortKey,
   type Sort,
 } from "./scope"
-import { bookshop, deployedBookshop, element, relationship } from "./testModel"
+import { bookshop, element, relationship } from "./testModel"
 
 const shop = bookshop()
 const { model, shopper, store, web, basket, database, payments } = shop
@@ -99,7 +98,7 @@ describe("the rows of an element table", () => {
 })
 
 describe("the rows of a list across the model", () => {
-  const all = staticElements(model)
+  const all = model.elements
   const labels = labelsOf(model)
   const parentPathOf = (e: Element) =>
     (e.parent ? labels.get(e.parent) : null) ?? ""
@@ -113,19 +112,6 @@ describe("the rows of a list across the model", () => {
       sort,
       parentPathOf
     ).map((e) => e.name)
-
-  it("holds every kind of the static model, and nothing of a deployment", () => {
-    expect(new Set(all.map((e) => e.kind))).toEqual(
-      new Set(["person", "software_system", "container", "component"])
-    )
-    const deployed = deployedBookshop().model
-    expect(staticElements(deployed).map((e) => e.kind)).not.toContain(
-      "deployment_node"
-    )
-    expect(staticElements(deployed).length).toBeLessThan(
-      deployed.elements.length
-    )
-  })
 
   it("filters by kind, parent, external and technology, alone and together", () => {
     expect(names({ kind: "container" }).sort()).toEqual([

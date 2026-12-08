@@ -1,7 +1,8 @@
 # Handover — WP2 Model explorer
 
 Branch `feat/model-explorer`, off `master` at `6929c71` (WP1 and its handover). Commits:
-`3a0cb06` the specification, `87e904c` the implementation, then this document. Committed
+`3a0cb06` the specification, `87e904c` the implementation, this document, and a commit that
+puts the deployment into All elements. Committed
 locally, **not pushed**.
 
 WP2 is a frontend change. The backend, the database schema, REST and MCP are untouched:
@@ -17,11 +18,12 @@ scope from wherever one is.
 **All elements** (`?all=elements`). A page of its own: breadcrumb "Model / All elements",
 heading, no tabs.
 
-- Rows: every person, software system, container and component of the workspace.
-  Deployment elements are not listed (the specification names the four static kinds).
+- Rows: every element of the workspace: people, software systems, containers and
+  components, and the deployment (nodes, infrastructure nodes, instances).
 - Columns: Name, C4 kind (with a container's type on a second line, so kind and subtype
   stay apart), Parent as a full path ("Online Shop / Order Service"), Technology,
-  External (Internal / External / —), Open.
+  External (Internal / External / —), Open. A deployment node at the top of its environment has the
+  environment as where it sits.
 - Search over name, description, technology, kind, type and the parent path.
 - Filters: kind, parent (searchable picker, full paths), internal or external, technology.
   They combine; "Clear filters" resets them; the line below the table says
@@ -93,7 +95,7 @@ Changed:
 | File | What |
 |---|---|
 | `useModel.ts` | `Inventory`, `inventoryOf`, `inventoryHref`; `scopeOf` and `here` honour it |
-| `scope.ts` | `elementRows` and `relationshipRows` take a filter object and a sort; `staticElements`, `allRelationships`; `RelationshipRow.direction` optional |
+| `scope.ts` | `elementRows` and `relationshipRows` take a filter object and a sort; `allRelationships`; `RelationshipRow.direction` optional |
 | `ElementTable.tsx` | `inventory`, `stateKey`; `showParent` is gone (nothing used it) |
 | `RelationshipTable.tsx` | `ends`, `stateKey`, sorting |
 | `ElementPicker.tsx` | `placeholder`, `clearLabel`, `aria-label`: usable as a filter |
@@ -112,7 +114,7 @@ Changed:
 - `RelationshipTable` — `ends` for a list about no scope; rows without `direction`.
 - `elementRows(elements, filter, sort, parentPathOf?)`,
   `relationshipRows(model, rows, pathOf, filter, sort?)`, `NO_ELEMENT_FILTER`,
-  `NO_RELATIONSHIP_FILTER`, `staticElements(model)`, `allRelationships(model)`.
+  `NO_RELATIONSHIP_FILTER`, `allRelationships(model)`.
 - `SortableHead<K>` — `column`, `label`, `sort`, `onSort`.
 - `ElementPicker` with `clearLabel` — a searchable element filter with an "any" entry.
 - `useKept(key, initial)` — for any list that should remember its controls.
@@ -122,7 +124,7 @@ Changed:
 
 Executed on this branch, all passing:
 
-- `npx vitest run` — 344 tests in 41 files (26 new)
+- `npx vitest run` — 343 tests in 41 files (25 new)
 - `npx tsc --noEmit -p tsconfig.app.json`, `npx eslint src e2e` — clean
 - `./gradlew :backend:test` (Java 25, SQLite) — 189 tests, 0 failures
 - `npx playwright test` against the packaged app — 10 tests: the 7 of WP1 and before,
@@ -155,8 +157,10 @@ test).
   element colour in this app.
 - **The toolbar wraps to two rows** at 1536 px: it has the two filters the mockup shows
   plus the two the text asks for (external, technology).
-- **Deployment elements are not in All elements.** Their relationships are in All
-  relationships, since the specification asks for all of them.
+- **Deployment elements are in All elements**, beyond the four kinds the specification
+  names, so that the list matches All relationships (decided with the product owner).
+  "Add element" still offers the static kinds only: a deployment element needs an
+  environment, which the tree gives it.
 - **A source or target filter includes what is inside the chosen element.** Exact matching
   would make a system-level filter miss every container-level edge.
 - **No provenance column and no derived filter**: the model has neither. The line above
