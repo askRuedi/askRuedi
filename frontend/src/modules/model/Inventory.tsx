@@ -10,7 +10,7 @@ import type { Model } from "@/api/types"
 import { buttonVariants } from "@/components/ui/button"
 import { ElementTable } from "./ElementTable"
 import { RelationshipTable } from "./RelationshipTable"
-import { allRelationships, staticElements } from "./scope"
+import { allRelationships } from "./scope"
 import { Add } from "./ScopeWorkspace"
 import {
   inventoryHref,
@@ -30,8 +30,7 @@ export const INVENTORIES: {
     id: "elements",
     title: "All elements",
     icon: LayoutListIcon,
-    about:
-      "Every person, software system, container and component in this workspace.",
+    about: "Every element in this workspace's model, of any kind.",
   },
   {
     id: "relationships",
@@ -101,7 +100,7 @@ export function InventoryWorkspace({
             inventory
             stateKey={stateKey}
             model={model}
-            elements={staticElements(model)}
+            elements={model.elements}
             what="elements"
             selectedId={
               selection.type === "element" ? selection.element.id : null

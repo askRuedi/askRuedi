@@ -167,11 +167,6 @@ export function allRelationships(model: Model): RelationshipRow[] {
   return model.relationships.map((relationship) => ({ relationship }))
 }
 
-/** The people, software systems, containers and components: what C4 calls the static model. */
-export function staticElements(model: Model): Element[] {
-  return model.elements.filter((e) => !kindInfo(e.kind)?.deployment)
-}
-
 /**
  * The relationships of a scope: those that start or end at the element itself, or, with its
  * descendants, at anything inside it as well. Each relationship appears once, also when both
