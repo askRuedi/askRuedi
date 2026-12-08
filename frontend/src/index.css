@@ -233,7 +233,7 @@
 }
 /* A selected line's ends are grips to drag to another side; other lines' ends are not. */
 .react-flow__edge.selected .react-flow__edgeupdater {
-    r: 5;
+    r: 5px;
     fill: var(--card);
     stroke: var(--foreground);
     stroke-width: 1.5;

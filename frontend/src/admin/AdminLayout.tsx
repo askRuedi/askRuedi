@@ -10,7 +10,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { ResourceMenuItem } from "@/components/admin/app-sidebar"
-import { Error } from "@/components/admin/error"
+import { ErrorPage } from "@/components/admin/error"
 import { Loading } from "@/components/admin/loading"
 import { Notification } from "@/components/admin/notification"
 import { RefreshButton } from "@/components/admin/refresh-button"
@@ -103,7 +103,7 @@ export function AdminLayout({ children }: CoreLayoutProps) {
         <ErrorBoundary
           onError={(_, info) => setErrorInfo(info)}
           fallbackRender={({ error, resetErrorBoundary }) => (
-            <Error
+            <ErrorPage
               error={error}
               errorInfo={errorInfo}
               resetErrorBoundary={resetErrorBoundary}

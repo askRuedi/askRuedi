@@ -10,7 +10,7 @@ import { Notification } from "@/components/admin/notification";
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { LocalesMenuButton } from "@/components/admin/locales-menu-button";
-import { Error } from "@/components/admin/error";
+import { ErrorPage } from "@/components/admin/error";
 import { Loading } from "@/components/admin/loading";
 
 /**
@@ -51,7 +51,7 @@ export const Layout = (props: CoreLayoutProps) => {
         <ErrorBoundary
           onError={handleError}
           fallbackRender={({ error, resetErrorBoundary }) => (
-            <Error
+            <ErrorPage
               error={error}
               errorInfo={errorInfo}
               resetErrorBoundary={resetErrorBoundary}

@@ -127,9 +127,8 @@ const defaultTransform = (value: unknown) =>
 const toLocaleStringSupportsLocales = (() => {
   // from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleString
   try {
-    new Date().toLocaleString("i");
+    return typeof new Date().toLocaleString("i") !== "string";
   } catch (error) {
     return error instanceof RangeError;
   }
-  return false;
 })();

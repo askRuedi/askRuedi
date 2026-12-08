@@ -492,6 +492,7 @@ export const FilterButtonMenuItem = React.forwardRef<
       }
       ref={ref}
       role="menuitemcheckbox"
+      tabIndex={-1}
       aria-checked={displayed}
     >
       <div className="flex items-center justify-center w-4 h-4 mr-2">

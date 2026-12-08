@@ -27,9 +27,10 @@ export function keyFromName(name: string): string {
   return name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    // The line above leaves no two dashes in a row, so one at each end is all there is.
+    .replace(/^-|-$/g, "")
     .slice(0, 64)
-    .replace(/-+$/, "")
+    .replace(/-$/, "")
 }
 
 const NO_PROBLEM: FormProblem<Workspace> = { fields: {} }

@@ -65,7 +65,7 @@ export const FieldToggle = (props: FieldToggleProps) => {
     ) {
       const dataIndex = dropItem.dataset.index;
       if (dataIndex) {
-        dropIndex.current = parseInt(dataIndex, 10);
+        dropIndex.current = Number.parseInt(dataIndex, 10);
       }
       if (dropItem === selectedItem.nextSibling) {
         dropItem = dropItem.nextSibling as HTMLElement;

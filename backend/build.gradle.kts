@@ -56,6 +56,8 @@ dependencies {
     implementation("org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.45.0")
 
     testImplementation("io.quarkus:quarkus-junit")
+    // Writes build/jacoco-report/jacoco.xml after the tests, for Sonar.
+    testImplementation("io.quarkus:quarkus-jacoco")
     testImplementation("io.rest-assured:rest-assured")
     testImplementation("io.quarkiverse.mcp:quarkus-mcp-server-test:3.0.0.Alpha1")
 }

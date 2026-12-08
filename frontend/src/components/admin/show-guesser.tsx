@@ -78,7 +78,7 @@ const ShowViewGuesser = (props: ShowGuesserProps) => {
             ),
           ),
         )
-        .sort();
+        .sort((a, b) => a.localeCompare(b));
 
       // eslint-disable-next-line no-console
       console.log(

@@ -4,6 +4,7 @@
 build/
 node_modules/
 dist/
+coverage/
 .quinoa/
 data/
 *.log

@@ -118,7 +118,7 @@ export const DateTimeInput = ({
     const target = event.target;
     const newValue = target.value;
     const isNewValueValid =
-      newValue === "" || !isNaN(new Date(target.value).getTime());
+      newValue === "" || !Number.isNaN(new Date(target.value).getTime());
 
     // Some browsers will return null for an invalid date
     // so we only change react-hook-form value if it's not null.
@@ -149,7 +149,7 @@ export const DateTimeInput = ({
     // and submit it to react-hook-form
     const isNewValueValid =
       newValue === "" ||
-      !isNaN(new Date(localInputRef.current.value).getTime());
+      !Number.isNaN(new Date(localInputRef.current.value).getTime());
 
     if (isNewValueValid && field.value !== newValue) {
       field.onChange(newValue ?? "");
@@ -218,7 +218,7 @@ const leftPad2 = leftPad(2);
  * @returns {String} A standardized datetime (yyyy-MM-ddThh:mm), to be passed to an <input type="datetime-local" />
  */
 const convertDateToString = (value: Date) => {
-  if (!(value instanceof Date) || isNaN(value.getDate())) return "";
+  if (!(value instanceof Date) || Number.isNaN(value.getDate())) return "";
   const yyyy = leftPad4(value.getFullYear());
   const MM = leftPad2(value.getMonth() + 1);
   const dd = leftPad2(value.getDate());

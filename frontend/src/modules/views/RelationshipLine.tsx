@@ -85,8 +85,15 @@ function RelationshipLineComponent({
         <EdgeLabelRenderer>
           <div
             title={data.label}
+            role="button"
+            tabIndex={0}
             onClick={(event) => {
               event.stopPropagation()
+              data.onPick()
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return
+              event.preventDefault()
               data.onPick()
             }}
             onContextMenu={(event) => {
