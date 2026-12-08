@@ -62,6 +62,10 @@ describe("all elements", () => {
     expect(page).toContain(`${deployed.model.elements.length} elements`)
   })
 
+  it("adds a deployment element only where there is an environment for it", () => {
+    expect(html).not.toContain("new=deployment_node")
+  })
+
   it("inspects a row in the list and opens it in its own scope", () => {
     expect(html).toContain(`href="/?all=elements&element=${basket.id}"`)
     expect(html).toContain(`href="/?scope=${basket.id}"`)

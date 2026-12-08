@@ -7,7 +7,7 @@ import type { Element, Model } from "@/api/types"
 import { PALETTE } from "./c4Colour"
 import { ElementForm } from "./ElementForm"
 import { kindInfo } from "./kinds"
-import { bookshop, group } from "./testModel"
+import { bookshop, deployedBookshop, group } from "./testModel"
 
 const nothing = () => {}
 
@@ -108,5 +108,55 @@ describe("the icon at the head of the form", () => {
     expect(start("container", { parent: store.id })).toContain(
       PALETTE.container.className
     )
+  })
+})
+
+describe("the environment of a new deployment element", () => {
+  const { model, live, staging, aws } = deployedBookshop()
+  const fresh = (
+    kind: string,
+    defaults?: { environment?: string; parent?: string }
+  ) =>
+    renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <ElementForm
+            workspace="acme"
+            model={model}
+            info={kindInfo(kind)!}
+            defaults={defaults}
+            onCreated={nothing}
+            onDeleted={nothing}
+            onCancel={nothing}
+          />
+        </MemoryRouter>
+      </QueryClientProvider>
+    )
+
+  it("is chosen in the form when the element was started without one", () => {
+    const html = fresh("deployment_node")
+    expect(labels(html)).toContain("Environment")
+    expect(html).toContain(`>${live.name}</option>`)
+    expect(html).toContain(`>${staging.name}</option>`)
+    expect(labels(html).indexOf("Environment")).toBeLessThan(
+      labels(html).indexOf("Parent")
+    )
+    // Until it is chosen there is no node to sit inside, and nothing to save.
+    expect(html).not.toContain(`>${live.name} / ${aws.name}</option>`)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Save</)
+  })
+
+  it("is not asked for when the start or the parent already says it", () => {
+    expect(
+      labels(fresh("deployment_node", { environment: live.id }))
+    ).not.toContain("Environment")
+    expect(
+      labels(fresh("infrastructure_node", { parent: aws.id }))
+    ).not.toContain("Environment")
+    expect(labels(render(model, aws))).not.toContain("Environment")
+  })
+
+  it("is no field of an element outside a deployment", () => {
+    expect(labels(fresh("container"))).not.toContain("Environment")
   })
 })
