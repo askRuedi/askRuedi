@@ -435,3 +435,53 @@ test("the lists stay honest: empty, missing, another workspace, and the editor b
   await expect(heading).toHaveText("All elements")
   await expect(main.getByRole("row", { name: /Audit Log/ })).toBeVisible()
 })
+
+test("a deployment element is added from the list, into an environment chosen in its form", async ({
+  page,
+  request,
+}) => {
+  await seed(request)
+  await post(request, "/model/deployment-environments", { name: "Production" })
+  await post(request, "/model/deployment-environments", { name: "Staging" })
+  const main = page.getByRole("main")
+  const details = page.getByRole("complementary", { name: "Details" })
+  const save = details.getByRole("button", { name: "Save" })
+  const add = async (kind: string) => {
+    await main.getByRole("button", { name: "Add element" }).click()
+    await page
+      .getByRole("menuitem", { name: `Add ${kind}`, exact: true })
+      .click()
+  }
+
+  // A node needs its environment before it can be saved; none is a valid parent.
+  await page.goto(`/w/${WORKSPACE}/model?all=elements`)
+  await add("deployment node")
+  await details.getByLabel("Name").fill("Cloud Region")
+  await expect(save).toBeDisabled()
+  await details.getByLabel("Environment").selectOption({ label: "Production" })
+  await save.click()
+  const node = main.getByRole("row", { name: /Cloud Region/ })
+  await expect(node).toContainText("Deployment node")
+  await expect(node).toContainText("Production")
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+    "All elements"
+  )
+
+  // What sits inside a node is offered the nodes of the chosen environment only.
+  await add("infrastructure node")
+  await details.getByLabel("Name").fill("Load Balancer")
+  await details.getByLabel("Environment").selectOption({ label: "Staging" })
+  await expect(details.getByLabel("Parent").locator("option")).toHaveText([
+    "Choose…",
+  ])
+  await expect(save).toBeDisabled()
+  await details.getByLabel("Environment").selectOption({ label: "Production" })
+  await details
+    .getByLabel("Parent")
+    .selectOption({ label: "Production / Cloud Region" })
+  await save.click()
+  await expect(main.getByRole("row", { name: /Load Balancer/ })).toContainText(
+    "Production / Cloud Region"
+  )
+  await expect(main.getByText("9 elements · 1 selected")).toBeVisible()
+})

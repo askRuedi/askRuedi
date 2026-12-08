@@ -9,6 +9,7 @@ import {
 import type { Model } from "@/api/types"
 import { buttonVariants } from "@/components/ui/button"
 import { ElementTable } from "./ElementTable"
+import { KINDS } from "./kinds"
 import { RelationshipTable } from "./RelationshipTable"
 import { allRelationships } from "./scope"
 import { Add } from "./ScopeWorkspace"
@@ -40,7 +41,7 @@ export const INVENTORIES: {
   },
 ]
 
-/** What "Add element" offers: each kind of the static model, a software system as the tree names it. */
+/** What "Add element" offers in any workspace: the kinds that need no environment, a software system as the tree names it. */
 const KINDS_TO_ADD: { label: string; selected: Record<string, string> }[] = [
   { label: "person", selected: { new: "person" } },
   { label: "internal system", selected: { new: "software_system" } },
@@ -75,6 +76,16 @@ export function InventoryWorkspace({
   const { title, about } = INVENTORIES.find((i) => i.id === inventory)!
   // Kept apart by workspace: a filter names elements of one.
   const stateKey = `ruedi:${workspace}:all-${inventory}`
+  // A deployment element needs an environment to be in; its form asks which.
+  const adds = [
+    ...ADDS,
+    ...(model.deploymentEnvironments.length > 0
+      ? KINDS.filter((kind) => kind.deployment).map((kind) => ({
+          label: kind.singular.toLowerCase(),
+          to: inventoryHref("elements", { new: kind.kind }),
+        }))
+      : []),
+  ]
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 px-6 pt-4">
@@ -107,11 +118,11 @@ export function InventoryWorkspace({
             }
             inspectHref={(e) => inventoryHref("elements", { element: e.id })}
             openHref={(e) => scopeHref(e.id)}
-            action={<Add adds={ADDS} label="Add element" />}
+            action={<Add adds={adds} label="Add element" />}
             empty={
               <div className="grid justify-items-start gap-3 py-6 text-sm text-muted-foreground">
                 <p>This workspace has no elements yet.</p>
-                <Add adds={ADDS} label="Add element" />
+                <Add adds={adds} label="Add element" />
               </div>
             }
           />

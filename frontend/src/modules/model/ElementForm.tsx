@@ -119,12 +119,16 @@ export function ElementForm({
   const hasParent = info.parentKinds.length > 0
   const isInstance = Boolean(info.instantiates)
   // A deployment element stays in its environment: the one it has, its parent's, or the one it was started in.
-  const environment =
+  const given =
     base?.environment ??
     model.elements.find((e) => e.id === (defaults?.parent ?? ""))
       ?.environment ??
     defaults?.environment ??
     null
+  // Started without one, a new deployment element is given its environment in the form.
+  const [chosen, setChosen] = useState("")
+  const choosesEnvironment = info.deployment && !base && !given
+  const environment = given ?? (chosen || null)
   // The lists depend on the model, not on what is typed: computed once per model.
   const labels = useMemo(() => labelsOf(model), [model])
   const parents = useMemo(
@@ -177,6 +181,7 @@ export function ElementForm({
     (info.fields.instances && instances !== (base.instances ?? "1"))
   const complete =
     (!hasParent || info.parentOptional || parent !== "") &&
+    (!info.deployment || environment !== null) &&
     (!isInstance || instanceOf !== "")
 
   const submit = () => {
@@ -383,10 +388,39 @@ export function ElementForm({
           )}
         </Field>
       ) : null}
+      {choosesEnvironment ? (
+        <Field
+          label="Environment"
+          error={problem.fields.environment}
+          hint="The deployment environment it belongs to."
+        >
+          {(props) => (
+            <Select
+              {...props}
+              value={chosen}
+              onChange={(e) => {
+                edited(setChosen)(e.target.value)
+                // A parent is a node of the environment it was chosen in.
+                setParent("")
+              }}
+            >
+              {chosen ? null : <option value="">Choose…</option>}
+              {model.deploymentEnvironments.map((env) => (
+                <option key={env.id} value={env.id}>
+                  {env.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      ) : null}
       {hasParent ? (
         <Field
           label="Parent"
-          error={problem.fields.parent ?? problem.fields.environment}
+          error={
+            problem.fields.parent ??
+            (choosesEnvironment ? undefined : problem.fields.environment)
+          }
           hint={
             !base ? (
               `The ${parentWord} it sits inside.`

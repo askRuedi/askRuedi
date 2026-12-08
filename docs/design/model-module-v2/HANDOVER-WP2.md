@@ -1,8 +1,8 @@
 # Handover — WP2 Model explorer
 
 Branch `feat/model-explorer`, off `master` at `6929c71` (WP1 and its handover). Commits:
-`3a0cb06` the specification, `87e904c` the implementation, this document, and a commit that
-puts the deployment into All elements. Committed
+`3a0cb06` the specification, `87e904c` the implementation, this document, and two commits
+that put the deployment into All elements and into its "Add element". Committed
 locally, **not pushed**.
 
 WP2 is a frontend change. The backend, the database schema, REST and MCP are untouched:
@@ -12,6 +12,33 @@ both lists read the one model WP1 already loads, and every write goes through WP
 
 **Explorer (left).** A "Model explorer" block above the tree with two shortcuts, **All
 elements** and **All relationships**. The open one is marked `aria-current="page"`. There
+is no Model health shortcut: that is WP3. The tree below is unchanged and still sets a
+scope from wherever one is.
+
+**All elements** (`?all=elements`). A page of its own: breadcrumb "Model / All elements",
+heading, no tabs.
+
+- Rows: every element of the workspace: people, software systems, containers and
+  components, and the deployment (nodes, infrastructure nodes, instances).
+- Columns: Name, C4 kind (with a container's type on a second line, so kind and subtype
+  stay apart), Parent as a full path ("Online Shop / Order Service"), Technology,
+  External (Internal / External / —), Open. A deployment node at the top of its environment has the
+  environment as where it sits.
+- Search over name, description, technology, kind, type and the parent path.
+- Filters: kind, parent (searchable picker, full paths), internal or external, technology.
+  They combine; "Clear filters" resets them; the line below the table says
+  "2 of 7 elements · 1 selected".
+- Sort by Name, C4 kind, Parent, Technology: ascending, descending, model order.
+- A click inspects the row in the details pane and the list stays
+  (`?all=elements&element=<id>`). A double click, the row's Open button, or "Open <name>"
+  in the details opens the element's own scope.
+- "Add element" offers every kind: person, internal system, external system, container,
+  component and, where the workspace has a deployment environment, the four deployment
+  kinds. It starts WP1's element form in place. A container or component cannot be saved
+  without a parent. A deployment element started here has an **Environment** field: it
+  cannot be saved without one, and Parent then offers the nodes of that environment.
+
+**All relationships**. The open one is marked `aria-current="page"`. There
 is no Model health shortcut: that is WP3. The tree below is unchanged and still sets a
 scope from wherever one is.
 
@@ -98,6 +125,7 @@ Changed:
 | `scope.ts` | `elementRows` and `relationshipRows` take a filter object and a sort; `allRelationships`; `RelationshipRow.direction` optional |
 | `ElementTable.tsx` | `inventory`, `stateKey`; `showParent` is gone (nothing used it) |
 | `RelationshipTable.tsx` | `ends`, `stateKey`, sorting |
+| `ElementForm.tsx` | an Environment field for a new deployment element without one |
 | `ElementPicker.tsx` | `placeholder`, `clearLabel`, `aria-label`: usable as a filter |
 | `ScopeWorkspace.tsx` | `Add` exported, with a `label` for its menu button |
 | `panes.tsx` | shortcuts in `ModelList`; `ModelMain` renders a list; "Open <name>" in the details while in a list; `Endpoints` became `OpenLinks` |
@@ -124,11 +152,11 @@ Changed:
 
 Executed on this branch, all passing:
 
-- `npx vitest run` — 343 tests in 41 files (25 new)
+- `npx vitest run` — 347 tests in 41 files (29 new)
 - `npx tsc --noEmit -p tsconfig.app.json`, `npx eslint src e2e` — clean
 - `./gradlew :backend:test` (Java 25, SQLite) — 189 tests, 0 failures
-- `npx playwright test` against the packaged app — 10 tests: the 7 of WP1 and before,
-  unchanged, and 3 new in `model-explorer.spec.ts`
+- `npx playwright test` against the packaged app — 11 tests: the 7 of WP1 and before,
+  unchanged, and 4 new in `model-explorer.spec.ts`
 
 Commands as in WP1's handover.
 
@@ -157,10 +185,11 @@ test).
   element colour in this app.
 - **The toolbar wraps to two rows** at 1536 px: it has the two filters the mockup shows
   plus the two the text asks for (external, technology).
-- **Deployment elements are in All elements**, beyond the four kinds the specification
-  names, so that the list matches All relationships (decided with the product owner).
-  "Add element" still offers the static kinds only: a deployment element needs an
-  environment, which the tree gives it.
+- **All elements means all elements**, the deployment included, although the text of 11.1
+  names four kinds; a first version left the deployment out, which was a bug.
+- **The element form got an Environment field** for a new deployment element whose
+  environment the address does not say. This is the one change to a WP1 form; started
+  from the tree, where the environment is known, the form is as before.
 - **A source or target filter includes what is inside the chosen element.** Exact matching
   would make a system-level filter miss every container-level edge.
 - **No provenance column and no derived filter**: the model has neither. The line above
