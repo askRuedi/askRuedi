@@ -9,6 +9,8 @@ import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.Technology
 import com.askruedi.technology.domain.TechnologyFields
 import com.askruedi.technology.domain.TechnologyFilter
+import com.askruedi.technology.domain.TechnologyMerge
+import com.askruedi.technology.domain.TechnologyOwner
 import com.askruedi.technology.domain.TechnologyService
 import jakarta.ws.rs.DELETE
 import jakarta.ws.rs.GET
@@ -65,6 +67,38 @@ data class TechnologyUpdate(
     val updatedAt: String? = null,
 )
 
+/**
+ * Which technologies to merge into the one in the address. `fields` changes the one that stays in
+ * the same step: what it leaves out stays as it is. `dryRun` answers what would change and changes nothing.
+ */
+@Serializable
+data class TechnologyMergeRequest(
+    val sources: List<String>,
+    /** The version of the technology that stays, as last read. Checked when given. */
+    val version: Int? = null,
+    val fields: TechnologyMergeFields? = null,
+    /** Add the names and aliases of the merged technologies to the aliases of the one that stays. */
+    val aliases: Boolean = false,
+    val dryRun: Boolean = false,
+)
+
+@Serializable
+data class TechnologyMergeFields(
+    val name: String? = null,
+    val description: String? = null,
+    val category: Category? = null,
+    val lifecycle: Lifecycle? = null,
+    val radar: Radar? = null,
+    val icon: String? = null,
+    val website: String? = null,
+    val notes: String? = null,
+    val radarRationale: String? = null,
+    val reviewDate: String? = null,
+)
+
+@Serializable
+data class TechnologyOwners(val owners: List<TechnologyOwner>)
+
 /** The technology catalogue of a workspace. */
 @Path("/workspaces/{workspace}/technologies")
 internal class TechnologyResource(private val service: TechnologyService) {
@@ -106,6 +140,24 @@ internal class TechnologyResource(private val service: TechnologyService) {
             ),
         )
         .build()
+
+    /** Every element and relationship with the technologies it has directly, in order. All usage figures are counted from this. */
+    @GET
+    @Path("usage")
+    fun usage(@PathParam("workspace") workspace: String): TechnologyOwners = TechnologyOwners(service.owners(workspace))
+
+    /** Merges other technologies into this one; see [TechnologyMergeRequest]. All of it or nothing. */
+    @POST
+    @Path("{id}/merge")
+    fun merge(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: TechnologyMergeRequest): TechnologyMerge {
+        val fields = body.fields?.let {
+            TechnologyFields(
+                it.name, it.description, it.category?.wire, it.lifecycle?.wire, it.radar?.wire, it.icon, it.website,
+                notes = it.notes, radarRationale = it.radarRationale, reviewDate = it.reviewDate,
+            )
+        }
+        return service.merge(workspace, id, body.sources, body.version, fields, body.aliases, body.dryRun)
+    }
 
     @GET
     @Path("{id}")

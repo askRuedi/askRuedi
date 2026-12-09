@@ -60,6 +60,11 @@ export type CatchUp = {
 export type Technology = Schemas["Technology"]
 export type TechnologyCreate = Schemas["TechnologyCreate"]
 export type TechnologyUpdate = Schemas["TechnologyUpdate"]
+/** An element or a relationship as the catalogue sees it, with the technologies it has directly. */
+export type TechnologyOwner = Schemas["TechnologyOwner"]
+export type TechnologyMergeRequest = Schemas["TechnologyMergeRequest"]
+/** What a merge changes, or with `merged` what it changed. */
+export type TechnologyMerge = Schemas["TechnologyMerge"]
 
 export type Page<T> = { items: T[]; total: number; page: number; size: number }
 

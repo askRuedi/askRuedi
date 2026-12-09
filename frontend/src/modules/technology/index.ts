@@ -6,6 +6,7 @@ import {
   CATEGORIES,
   labelIn,
   LIFECYCLES,
+  pageOf,
   TECHNOLOGIES,
   technologyHref,
 } from "./catalogue"
@@ -20,7 +21,10 @@ export const technologyModule: RuediModule = {
   Main: TechnologyMain,
   Details: TechnologyDetails,
   // Without a technology picked or started there is nothing to inspect: the catalogue takes the room.
-  hasDetails: (search) => search.has("technology") || search.has("new"),
+  // The radar keeps the whole width: what is picked there opens in a sheet over it.
+  hasDetails: (search) =>
+    (search.has("technology") || search.has("new")) &&
+    pageOf(search) === "catalogue",
   /** Technologies whose name or alias contains the query. */
   search: async (workspace, query) =>
     (await api.technologies(workspace).list({ q: query, size: 10 })).items.map(

@@ -131,6 +131,39 @@ export function technologyHref(workspace: string, id: string): string {
   return `${modulePath(workspace, TECHNOLOGIES)}?technology=${encodeURIComponent(id)}`
 }
 
+/** The pages of the module. The catalogue is the one without a name in the address. */
+export type Page = "overview" | "catalogue" | "radar" | "usage"
+export function pageOf(search: URLSearchParams): Page {
+  const page = search.get("page")
+  return page === "overview" || page === "radar" || page === "usage"
+    ? page
+    : "catalogue"
+}
+
+/** An address inside the module: `{ page: "radar" }`, `{ radar: "unclassified" }` for the catalogue filtered. */
+export function technologiesHref(
+  workspace: string,
+  params: Record<string, string> = {}
+): string {
+  const query = new URLSearchParams(params).toString()
+  return `${modulePath(workspace, TECHNOLOGIES)}${query ? `?${query}` : ""}`
+}
+
+/** The tabs of a technology's own page. */
+export const DETAIL_TABS = [
+  { value: "overview", label: "Overview" },
+  { value: "usage", label: "Usage" },
+  { value: "related", label: "Related technologies" },
+] as const
+export type DetailTab = (typeof DETAIL_TABS)[number]["value"]
+
+/** A technology's own page, reached from the catalogue. */
+export const detailHref = (
+  workspace: string,
+  id: string,
+  tab: DetailTab = "overview"
+) => technologiesHref(workspace, { technology: id, tab })
+
 /** The form in which the API compares names: "Kotlin", " kotlin " and "KOTLIN" are one. */
 export const nameKey = (name: string): string =>
   name.trim().normalize("NFKC").toLowerCase()

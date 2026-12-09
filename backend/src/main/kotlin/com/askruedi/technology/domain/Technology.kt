@@ -111,14 +111,79 @@ data class TechnologyFilter(
 /** How many elements and relationships have one technology. */
 data class Usage(val elements: Int = 0, val relationships: Int = 0)
 
+/** A software system an owner is, is inside, or (a relationship) has an end in. */
+@Serializable
+data class OwnerSystem(val id: String, val name: String)
+
 /**
- * What the modules that assign technologies tell the catalogue: who has which. Model implements
- * it. Called inside the catalogue's transaction.
+ * One element or relationship as the catalogue sees it: something that may have technologies,
+ * and the ones it has. Every owner of the workspace is reported, also one without any.
+ */
+@Serializable
+data class TechnologyOwner(
+    val id: String,
+    /** `element` or `relationship`. */
+    val type: String,
+    /** An element's kind (`container`, `person`, ...); `relationship` for a relationship. */
+    val kind: String,
+    /** An element's name; a relationship's two ends, "Shop API → Order Database". */
+    val name: String,
+    /** The names of what an element is inside, outermost first; a relationship's description. */
+    val path: String?,
+    /**
+     * The software system an element is or is inside; for a relationship those of both ends, each
+     * once. External systems count. A person is no system, and a deployment element is in none.
+     */
+    val systems: List<OwnerSystem>,
+    /** Technology ids, in the owner's order. */
+    val technologies: List<String>,
+)
+
+/**
+ * What the modules that assign technologies tell the catalogue, and do for it: who has which.
+ * Model implements it. Called inside the catalogue's transaction.
  */
 interface TechnologyUsers {
     /** By technology id; a technology nobody has may be missing. */
     fun usage(workspaceId: String): Map<String, Usage>
+
+    /** Everything of the workspace that may have technologies, in a stable order. */
+    fun owners(workspaceId: String): List<TechnologyOwner>
+
+    /**
+     * Gives every owner that has one of [sources] the [target] in its place: at the position of the
+     * first of them, or where the owner already had the target if that is earlier. Each owner then
+     * has the target once and none of the sources.
+     */
+    fun replace(workspaceId: String, sources: Set<String>, target: String)
 }
+
+/** A field in which a technology to be merged says something else than the one that stays. */
+@Serializable
+data class MergeConflict(val field: String, val target: String?, val sources: List<MergeValue>)
+
+@Serializable
+data class MergeValue(val id: String, val name: String, val value: String)
+
+/** What merging [sources] into [target] changes; with [merged] true, what it changed. */
+@Serializable
+data class TechnologyMerge(
+    /** The technology that stays: as it is in a preview, as it has become after the merge. */
+    val target: Technology,
+    /** The technologies that go, as they were. */
+    val sources: List<Technology>,
+    /** Assignments of a source: each owner counted once per source it has. */
+    val sourceAssignments: Int,
+    /** Elements and relationships that have at least one source, each once. */
+    val affectedOwners: Int,
+    /** Source assignments that do not become a new assignment of the target, because the owner then has it already. */
+    val duplicatesRemoved: Int,
+    /** Elements and relationships that have the target after the merge. */
+    val targetAssignments: Int,
+    /** Target metadata is kept unless the merge is given other values for these fields. */
+    val conflicts: List<MergeConflict>,
+    val merged: Boolean,
+)
 
 /**
  * The names in a text that lists technologies as it was written before the catalogue: split at

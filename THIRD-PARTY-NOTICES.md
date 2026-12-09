@@ -20,3 +20,17 @@ ELK needs the following libraries, which Ruedi also ships unchanged:
 | Eclipse Xbase runtime library (`org.eclipse.xtext.xbase.lib`) | 2.45.0 | Eclipse Public License 2.0 | https://github.com/eclipse-xtext/xtext |
 | Eclipse Modeling Framework (`org.eclipse.emf.common`, `org.eclipse.emf.ecore`, `org.eclipse.emf.ecore.xmi`) | 2.12.0 | Eclipse Public License 1.0 (https://www.eclipse.org/legal/epl-v10.html) | https://github.com/eclipse-emf/org.eclipse.emf |
 | Guava | as pinned by the Quarkus platform | Apache License 2.0 | https://github.com/google/guava |
+
+## Zalando Tech Radar
+
+The technology radar of the Technologies module is drawn by the Zalando Tech Radar. Ruedi ships
+its `radar.js` in `frontend/src/vendor/zalando-tech-radar/`, from commit
+`ebcbce3a7281c02ff182e58dc6781b1c9c22613f`, changed in three marked places so that it loads as a
+module (d3 imported, the function exported, one loop variable declared). Its licence text is at
+the top of that file.
+
+- Licence: MIT, Copyright (c) 2017-2024 Zalando SE.
+- Source code: https://github.com/zalando/tech-radar
+
+It needs `d3-selection`, `d3-force` and `d3-shape` (ISC licence, https://github.com/d3), which
+Ruedi ships unchanged.

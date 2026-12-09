@@ -32,9 +32,9 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
 ## Ground rules
 
 - The workspace is the topmost object. Every domain object belongs to exactly one workspace.
-- Ruedi is modular: roughly Model, Views, ADR and Technology. Model, Views and the
-  catalogue of Technology are in scope so far; its radar and usage analysis are not built
-  yet. Model holds everything C4 describes outside of diagrams: people, software
+- Ruedi is modular: roughly Model, Views, ADR and Technology. Model, Views and
+  Technology (catalogue, overview, radar, usage analysis, merging) are in scope so far.
+  Model holds everything C4 describes outside of diagrams: people, software
   systems, containers and components; relationships; named groups; and deployment
   (environments, deployment nodes, infrastructure nodes, instances of software systems and
   containers). Views holds the saved C4 diagrams: system landscape, system context,
@@ -49,6 +49,16 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   the owner: the `technology` text the API returns beside `technologies` is read from the
   catalogue, and a text written there is turned into references by `technologyNames`,
   which splits at commas and nowhere else. A technology's name has no comma.
+- Every technology figure is counted from direct assignments: `TechnologyUsers.owners`,
+  served as `GET /technologies/usage`. Usage is the number of distinct owners. Nothing is
+  rolled up to a parent, taken from a relationship's ends or read from a description.
+- Technologies are merged only when someone says which into which. The merge redirects
+  the assignments, keeps the earliest position, and removes the sources in one transaction.
+- The technology radar is drawn by the Zalando Tech Radar, vendored in
+  `frontend/src/vendor/zalando-tech-radar/` and kept comparable with its source: do not
+  format or restyle it. `Radar.tsx` is the only file that calls it.
+- A module links to a thing of another module through `hrefOf` of the shell, not by
+  knowing its addresses.
 - A technology that is assigned cannot be deleted. Its lifecycle and its radar
   recommendation are independent and are never derived from how much it is used.
 - A view stores which elements are on it, where they are and which side of a card a line

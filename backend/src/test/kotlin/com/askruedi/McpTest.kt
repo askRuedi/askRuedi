@@ -62,6 +62,7 @@ class McpTest {
                         "view_add_elements", "view_remove_elements", "view_move_elements", "view_arrange",
                         "view_catch_up", "view_set_attachment",
                         "technology_list", "technology_get", "technology_create", "technology_update", "technology_delete",
+                        "technology_usage", "technology_merge",
                     ),
                     page.tools().map { it.name() }.toSet(),
                 )
@@ -72,7 +73,8 @@ class McpTest {
                 assertTrue(page.findByName("view_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("technology_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("view_get").annotations().get().readOnlyHint())
-                assertEquals(38, page.tools().size)
+                assertTrue(page.findByName("technology_merge").annotations().get().destructiveHint())
+                assertEquals(40, page.tools().size)
                 // The brand is askRuedi, or Ruedi; never in lower case where people read it.
                 for (tool in page.tools()) assertFalse(Regex("""\bruedi\b""").containsMatchIn(tool.description()), tool.name())
                 assertTrue(page.findByName("modeling_guide").description().contains("askRuedi"))

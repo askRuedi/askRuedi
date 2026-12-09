@@ -20,6 +20,9 @@ import type {
   CatchUp,
   Technology,
   TechnologyCreate,
+  TechnologyMerge,
+  TechnologyMergeRequest,
+  TechnologyOwner,
   TechnologyUpdate,
   Side,
   View,
@@ -284,6 +287,13 @@ export const api = {
         request<Technology>("PUT", `${base}/${enc(id)}`, { body }),
       /** Refused with `technology_in_use` while anything has it. */
       remove: (id: string) => request<void>("DELETE", `${base}/${enc(id)}`),
+      /** Every element and relationship with the technologies it has directly. */
+      owners: async () =>
+        (await request<{ owners: TechnologyOwner[] }>("GET", `${base}/usage`))
+          .owners,
+      /** Merges `sources` into the technology `id`; with `dryRun` it only says what would change. */
+      merge: (id: string, body: TechnologyMergeRequest) =>
+        request<TechnologyMerge>("POST", `${base}/${enc(id)}/merge`, { body }),
     }
   },
 

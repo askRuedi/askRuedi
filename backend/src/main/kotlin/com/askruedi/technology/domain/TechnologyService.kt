@@ -17,6 +17,7 @@ import kotlinx.serialization.builtins.serializer
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
@@ -93,6 +94,11 @@ class TechnologyService(
         val workspaceId = workspaces.lockForWrite(workspace)
         val current = find(workspaceId, workspace, id) ?: throw notFound(id)
         val row = validated(Validation(), workspaceId, current, change, exceptId = id)
+        store(id, version, row, current)
+        find(workspaceId, workspace, id)!!
+    }
+
+    private fun store(id: String, version: Int, row: Row, current: Technology) {
         val changed = t.update({ (t.id eq id) and (t.version eq version) }) {
             it[name] = row.name
             it[nameKey] = nameKey(row.name)
@@ -111,7 +117,78 @@ class TechnologyService(
             it[t.version] = version + 1
         }
         if (changed == 0) throw RuediException.stale("technology", RuediJson.encodeToJsonElement(Technology.serializer(), current))
-        find(workspaceId, workspace, id)!!
+    }
+
+    /** Every element and relationship of the workspace with the technologies it has: what all usage figures are counted from. */
+    fun owners(workspace: String): List<TechnologyOwner> = db.tx {
+        val workspaceId = workspaces.idOf(workspace)
+        users.flatMap { it.owners(workspaceId) }
+    }
+
+    /**
+     * Merges [sourceIds] into [targetId]: every owner of a source gets the target in its place, once,
+     * and the sources leave the catalogue. All of it or nothing. The target keeps its own metadata;
+     * [fields] changes it in the same step, which is how a caller settles a conflict, and [aliases]
+     * adds the sources' names and aliases to the target's aliases. With [dryRun] nothing changes and
+     * the answer says what would. [version] is the target's, checked when given.
+     */
+    fun merge(
+        workspace: String, targetId: String, sourceIds: List<String>, version: Int?, fields: TechnologyFields?, aliases: Boolean,
+        dryRun: Boolean,
+    ): TechnologyMerge = db.tx {
+        val workspaceId = if (dryRun) workspaces.idOf(workspace) else workspaces.lockForWrite(workspace)
+        val all = read(workspaceId, workspace).associateBy { it.id }
+        val target = all[targetId] ?: throw notFound(targetId)
+        val v = Validation()
+        val unknown = sourceIds.filterNot { it in all }
+        v.check(sourceIds.isNotEmpty(), "sources", "must name at least one technology to merge into ${target.name}")
+        v.check(targetId !in sourceIds, "sources", "cannot contain the technology that stays")
+        v.check(sourceIds.distinct().size == sourceIds.size, "sources", "must name each technology once")
+        v.check(unknown.isEmpty(), "sources", "must be ids of technologies of this workspace; these are not: ${unknown.joinToString(", ")}")
+        v.throwIfInvalid()
+        val sources = sourceIds.map(all::getValue)
+        val set = sourceIds.toSet()
+        val affected = users.flatMap { it.owners(workspaceId) }.filter { owner -> owner.technologies.any { it in set } }
+        val sourceAssignments = affected.sumOf { owner -> owner.technologies.count { it in set } }
+        val gaining = affected.count { targetId !in it.technologies }
+        val preview = TechnologyMerge(
+            target, sources, sourceAssignments, affected.size, sourceAssignments - gaining,
+            target.elements + target.relationships + gaining, conflicts(target, sources), merged = false,
+        )
+        if (dryRun) return@tx preview
+        if (version != null && version != target.version) {
+            throw RuediException.stale("technology", RuediJson.encodeToJsonElement(Technology.serializer(), target))
+        }
+
+        users.forEach { it.replace(workspaceId, set, targetId) }
+        // The foreign keys of the assignments refuse this if anything still had a source.
+        t.deleteWhere { (t.workspaceId eq workspaceId) and (t.id inList sourceIds) }
+        if (fields != null || aliases) {
+            val change = fields ?: TechnologyFields()
+            val named = if (aliases) (change.aliases ?: target.aliases) + sources.flatMap { listOf(it.name) + it.aliases } else change.aliases
+            store(targetId, target.version, validated(Validation(), workspaceId, target, change.copy(aliases = named), exceptId = targetId), target)
+        }
+        preview.copy(target = find(workspaceId, workspace, targetId)!!, merged = true)
+    }
+
+    /** The fields in which a source says something, and something else than the target. What says nothing (unknown, unclassified, empty) is no conflict. */
+    private fun conflicts(target: Technology, sources: List<Technology>): List<MergeConflict> {
+        val fields: List<Pair<String, (Technology) -> String?>> = listOf(
+            "category" to { it.category?.wire },
+            "lifecycle" to { it.lifecycle.takeIf { l -> l != Lifecycle.UNKNOWN }?.wire },
+            "radar" to { it.radar.takeIf { r -> r != Radar.UNCLASSIFIED }?.wire },
+            "description" to { it.description },
+            "website" to { it.website },
+            "icon" to { it.icon },
+            "radarRationale" to { it.radarRationale },
+            "reviewDate" to { it.reviewDate },
+            "notes" to { it.notes },
+        )
+        return fields.mapNotNull { (field, of) ->
+            val kept = of(target)
+            val other = sources.mapNotNull { source -> of(source)?.takeIf { it != kept }?.let { MergeValue(source.id, source.name, it) } }
+            if (other.isEmpty()) null else MergeConflict(field, kept, other)
+        }
     }
 
     /** Deletes a technology nothing has. One that is assigned is refused: take it off its elements and relationships first. */

@@ -12,11 +12,14 @@ import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.Technology
 import com.askruedi.technology.domain.TechnologyFields
 import com.askruedi.technology.domain.TechnologyFilter
+import com.askruedi.technology.domain.TechnologyMerge
+import com.askruedi.technology.domain.TechnologyOwner
 import com.askruedi.technology.domain.TechnologyService
 import io.quarkiverse.mcp.server.Tool
 import io.quarkiverse.mcp.server.ToolArg
 import io.quarkiverse.mcp.server.ToolResponse
 import jakarta.inject.Singleton
+import kotlinx.serialization.builtins.ListSerializer
 
 private val CATEGORIES = Category.entries.joinToString(", ") { it.wire }
 private val LIFECYCLES = Lifecycle.entries.joinToString(", ") { it.wire }
@@ -110,6 +113,43 @@ internal class TechnologyTools(private val service: TechnologyService) {
         """{"deleted":"$id"}"""
     }
 
+    @Tool(
+        name = "technology_usage",
+        description = "Who has which technology: every element and relationship of the workspace with the ids of the technologies assigned to it directly, in its order, and the software systems it belongs to. Nothing is rolled up or inferred: a system does not have its containers' technologies. With `technology`, only the owners of that one. Count distinct owners for usage; owners that share two technologies are co-assignments.",
+        annotations = Tool.Annotations(readOnlyHint = true),
+    )
+    fun usage(
+        @ToolArg(description = "Workspace key") workspace: String,
+        @ToolArg(description = "Only owners that have this technology id", required = false) technology: String?,
+    ): ToolResponse = tool {
+        if (technology != null) service.get(workspace, technology)
+        val owners = service.owners(workspace).filter { technology == null || technology in it.technologies }
+        McpJson.encodeToString(ListSerializer(TechnologyOwner.serializer()), owners)
+    }
+
+    @Tool(
+        name = "technology_merge",
+        description = "Merges technologies that are the same thing (\"Postgres\", \"PostgreSQL\") into one: every element and relationship that has a source gets the target in its place, once, at the earliest position, and the sources leave the catalogue. All of it or nothing, within one workspace. Call it with dryRun first: the answer counts the assignments and owners affected and lists `conflicts`, the fields in which a source says something else than the target. The target keeps its own metadata unless you pass other values here. This cannot be undone.",
+        annotations = Tool.Annotations(destructiveHint = true),
+    )
+    fun merge(
+        @ToolArg(description = "Workspace key") workspace: String,
+        @ToolArg(description = "Id of the technology that stays") target: String,
+        @ToolArg(description = "Ids of the technologies to merge into it") sources: List<String>,
+        @ToolArg(description = "true: change nothing, answer what would change", required = false) dryRun: Boolean?,
+        @ToolArg(description = "The target's version as last read; checked when given", required = false) version: Int?,
+        @ToolArg(description = "true: add the sources' names and aliases to the target's aliases", required = false) aliases: Boolean?,
+        @ToolArg(description = "New $CATEGORY for the target", required = false) category: String?,
+        @ToolArg(description = "New lifecycle for the target: $LIFECYCLE", required = false) lifecycle: String?,
+        @ToolArg(description = "New recommendation for the target: unclassified, adopt, trial, assess or hold", required = false) radar: String?,
+        @ToolArg(description = "New description for the target", required = false) description: String?,
+    ): ToolResponse = tool {
+        val fields = TechnologyFields(description = description, category = category, lifecycle = lifecycle, radar = radar)
+            .takeIf { it != TechnologyFields() }
+        val merge = service.merge(workspace, target, sources, version, fields, aliases == true, dryRun == true)
+        McpJson.encodeToString(TechnologyMerge.serializer(), merge)
+    }
+
     private fun json(t: Technology) = McpJson.encodeToString(Technology.serializer(), t)
 }
 
@@ -139,6 +179,13 @@ workspace, or one given twice, is refused.
 
 Deleting: a technology that anything has cannot be deleted (technology_in_use). Deprecating or retiring it keeps its assignments.
 
-Tools: `technology_list`, `technology_get`, `technology_create`, `technology_update`, `technology_delete`.
+Usage: `technology_usage` lists every element and relationship with the technologies it has directly. A technology's usage is
+the number of distinct owners; nothing is rolled up to parents or inferred from descriptions. Unused is not wrong: it may be planned.
+
+Merging: `technology_merge` makes one technology of several that mean the same. Nothing is merged on its own, however alike
+two names are. Run it with dryRun first and read `conflicts`; the target keeps its metadata unless the call says otherwise.
+
+Tools: `technology_list`, `technology_get`, `technology_create`, `technology_update`, `technology_delete`, `technology_usage`,
+`technology_merge`.
     """.trim()
 }

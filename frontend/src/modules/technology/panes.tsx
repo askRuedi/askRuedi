@@ -1,10 +1,13 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import {
+  ChartNoAxesColumnIcon,
   CheckIcon,
+  ChevronRightIcon,
   CircleOffIcon,
+  HouseIcon,
   LayersIcon,
   PlusIcon,
-  type LucideIcon,
+  RadarIcon,
 } from "lucide-react"
 
 import type { Technology } from "@/api/types"
@@ -21,20 +24,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { onEnterOrSpace } from "@/lib/utils"
+import { cn, onEnterOrSpace } from "@/lib/utils"
 import type { PaneProps } from "@/shell/module"
 import {
   CATEGORIES,
+  DETAIL_TABS,
+  detailHref,
   labelIn,
   LIFECYCLES,
   matching,
   nameKey,
+  pageOf,
   RADARS,
+  type DetailTab,
+  type Page,
 } from "./catalogue"
+import { Overview } from "./Overview"
+import { Count } from "./parts"
 import { useTechnologies } from "./queries"
+import { Radar } from "./Radar"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyForm } from "./TechnologyForm"
+import { TechnologyDetail } from "./TechnologyDetail"
 import { TechnologyIcon } from "./TechnologyIcon"
+import { UsageAnalysis } from "./UsageAnalysis"
+
+/** What of the address outlasts picking a technology: the page, and a filter a link asked for. */
+const KEPT = ["page", "category", "lifecycle", "radar", "usage"]
 
 /**
  * The address of the catalogue: `?technology=<id>` selects one, `?new=technology` starts
@@ -45,21 +61,41 @@ function useCatalogue(workspace: string) {
   const navigate = useNavigate()
   const technologies = useTechnologies(workspace)
   const selectedId = search.get("technology")
+  const go = (change: Record<string, string>) => {
+    const next = new URLSearchParams(change)
+    for (const name of KEPT) {
+      const value = search.get(name)
+      if (value !== null && !next.has(name)) next.set(name, value)
+    }
+    navigate(`?${next}`)
+  }
+  const tab = DETAIL_TABS.find((t) => t.value === search.get("tab"))?.value
   return {
     technologies,
     creating: search.get("new") === "technology",
     selectedId,
     selected: technologies.data?.find((t) => t.id === selectedId),
-    select: (id: string) => navigate(`?technology=${encodeURIComponent(id)}`),
-    clear: () => navigate("?"),
+    /** The tab of the technology's own page, when the address is that page. */
+    tab: selectedId ? (tab as DetailTab | undefined) : undefined,
+    select: (id: string) => go({ technology: id }),
+    clear: () => go({}),
   }
 }
 
+const PAGES: { page: Page; label: string; icon: typeof LayersIcon }[] = [
+  { page: "overview", label: "Overview", icon: HouseIcon },
+  { page: "catalogue", label: "Catalogue", icon: LayersIcon },
+  { page: "radar", label: "Technology radar", icon: RadarIcon },
+  { page: "usage", label: "Usage analysis", icon: ChartNoAxesColumnIcon },
+]
+
 /**
- * The left pane: the pages of the module, and nothing else. The catalogue is the one there
- * is so far; the overview, the radar and the usage analysis get their entries with their pages.
+ * The left pane: the pages of the module, and nothing else. A technology's own page is
+ * part of the catalogue, so Catalogue stays marked there.
  */
 export function TechnologyList() {
+  const [search] = useSearchParams()
+  const current = pageOf(search)
   return (
     <nav aria-label="Technologies" className="flex h-full flex-col p-3">
       <h2 className="px-2 pt-1 text-lg font-semibold tracking-tight">
@@ -68,16 +104,46 @@ export function TechnologyList() {
       <h3 className="px-2 pt-4 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         Workspaces
       </h3>
-      <Link
-        to="?"
-        aria-current="page"
-        className="flex items-center gap-2.5 rounded-md bg-primary/10 px-2 py-2 text-sm font-semibold text-primary"
-      >
-        <LayersIcon className="size-4" />
-        Catalogue
-      </Link>
+      {PAGES.map(({ page, label, icon: Icon }) => (
+        <Link
+          key={page}
+          to={page === "catalogue" ? "?" : `?page=${page}`}
+          aria-current={page === current ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-2.5 rounded-md px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50",
+            page === current && "bg-primary/10 font-semibold text-primary"
+          )}
+        >
+          <Icon className="size-4" />
+          {label}
+        </Link>
+      ))}
     </nav>
   )
+}
+
+/** The middle pane: the page the address names. */
+export function TechnologyMain({ workspace }: PaneProps) {
+  const [search] = useSearchParams()
+  const { selected, tab } = useCatalogue(workspace)
+  switch (pageOf(search)) {
+    case "overview":
+      return <Overview workspace={workspace} />
+    case "radar":
+      return <Radar workspace={workspace} />
+    case "usage":
+      return <UsageAnalysis workspace={workspace} />
+    default:
+      return selected && tab ? (
+        <TechnologyDetail
+          workspace={workspace}
+          technology={selected}
+          tab={tab}
+        />
+      ) : (
+        <Catalogue workspace={workspace} />
+      )
+  }
 }
 
 type SortKey = "name" | "category" | "lifecycle" | "radar" | "uses"
@@ -142,46 +208,41 @@ export function catalogueRows(
   })
 }
 
-function Count({
-  label,
-  value,
-  icon: Icon,
-  tone,
-}: {
-  label: string
-  value?: number
-  icon: LucideIcon
-  tone: string
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border bg-card p-4">
-      <span
-        aria-hidden
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full ${tone}`}
-      >
-        <Icon className="size-5" />
-      </span>
-      <div>
-        <dt className="text-sm text-muted-foreground">{label}</dt>
-        <dd className="text-2xl font-semibold tabular-nums">{value ?? "—"}</dd>
-      </div>
-    </div>
-  )
+/** The filter a link asks the catalogue for: `?radar=unclassified`, `?usage=unused`. */
+function presetOf(search: URLSearchParams): Partial<Filter> | null {
+  const preset: Partial<Filter> = {}
+  for (const name of ["category", "lifecycle", "radar"] as const) {
+    const value = search.get(name)
+    if (value) preset[name] = value
+  }
+  const usage = search.get("usage")
+  if (usage === "used" || usage === "unused") preset.usage = usage
+  return Object.keys(preset).length > 0 ? preset : null
 }
 
-/** The middle pane: every technology of the workspace, used or not, to search, filter and sort. */
-export function TechnologyMain({ workspace }: PaneProps) {
+/** The catalogue: every technology of the workspace, used or not, to search, filter and sort. */
+function Catalogue({ workspace }: PaneProps) {
   const { technologies, selectedId, select } = useCatalogue(workspace)
+  const [search] = useSearchParams()
+  const navigate = useNavigate()
+  // A link from the overview names its filter in the address; the first change made here takes it over.
+  const preset = presetOf(search)
+  const selection = selectedId
+    ? `?technology=${encodeURIComponent(selectedId)}`
+    : "?"
   const [state, setState] = useKept<{
     filter: Filter
     sort: Sort<SortKey> | null
   }>(`ruedi:${workspace}:technologies`, { filter: NO_FILTER, sort: null })
   const all = technologies.data
-  const filter = state.filter
-  const set = (change: Partial<Filter>) =>
-    setState({ ...state, filter: { ...filter, ...change } })
+  const filter = preset ? { ...NO_FILTER, ...preset } : state.filter
+  const keep = (next: Filter) => {
+    setState({ ...state, filter: next })
+    if (preset) navigate(selection, { replace: true })
+  }
+  const set = (change: Partial<Filter>) => keep({ ...filter, ...change })
   const filtering = Object.values(filter).some((value) => value.trim() !== "")
-  const clear = () => setState({ ...state, filter: NO_FILTER })
+  const clear = () => keep(NO_FILTER)
   const rows = all ? catalogueRows(all, filter, state.sort) : []
   const sortable = (column: SortKey, label: string) => (
     <SortableHead
@@ -333,6 +394,7 @@ export function TechnologyMain({ workspace }: PaneProps) {
                 {sortable("radar", "Radar")}
                 {sortable("uses", "Uses")}
                 <TableHead className="sr-only">Selected</TableHead>
+                <TableHead className="sr-only">Open</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -382,6 +444,18 @@ export function TechnologyMain({ workspace }: PaneProps) {
                     <TableCell className="sr-only">
                       {current ? "Selected" : ""}
                     </TableCell>
+                    <TableCell className="w-8 p-0">
+                      <Link
+                        to={detailHref(workspace, t.id)}
+                        aria-label={`Open ${t.name}: usage and related technologies`}
+                        title="Usage and related technologies"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        className="inline-flex rounded-sm p-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                      >
+                        <ChevronRightIcon className="size-4" />
+                      </Link>
+                    </TableCell>
                   </TableRow>
                 )
               })}
@@ -404,7 +478,7 @@ export function TechnologyMain({ workspace }: PaneProps) {
 
 /** The right pane: the selected technology's form, a new one's, or what to do. */
 export function TechnologyDetails({ workspace }: PaneProps) {
-  const { technologies, creating, selected, selectedId, select, clear } =
+  const { technologies, creating, selected, selectedId, tab, select, clear } =
     useCatalogue(workspace)
   if (creating) {
     return (
@@ -424,6 +498,8 @@ export function TechnologyDetails({ workspace }: PaneProps) {
         key={selected.id}
         workspace={workspace}
         technology={selected}
+        // On its own page the usage is in the middle; it is not said twice.
+        usage={tab ? undefined : detailHref(workspace, selected.id, "usage")}
         onCreated={(created) => select(created.id)}
         onDeleted={clear}
         onCancel={clear}

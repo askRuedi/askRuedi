@@ -2331,6 +2331,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace}/technologies/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TechnologyOwners"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace}/technologies/{id}": {
         parameters: {
             query?: never;
@@ -2422,6 +2460,56 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TechnologyMergeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TechnologyMerge"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2978,11 +3066,25 @@ export interface components {
             enabled: boolean;
             path: string;
         };
+        MergeConflict: {
+            field: string;
+            target: string | null;
+            sources: components["schemas"]["MergeValue"][];
+        };
+        MergeValue: {
+            id: string;
+            name: string;
+            value: string;
+        };
         Model: {
             elements: components["schemas"]["Element"][];
             relationships: components["schemas"]["Relationship"][];
             groups: components["schemas"]["Group"][];
             deploymentEnvironments: components["schemas"]["DeploymentEnvironment"][];
+        };
+        OwnerSystem: {
+            id: string;
+            name: string;
         };
         PageDeploymentEnvironment: {
             items: components["schemas"]["DeploymentEnvironment"][];
@@ -3128,6 +3230,52 @@ export interface components {
             notes?: string | null;
             radarRationale?: string | null;
             reviewDate?: string | null;
+        };
+        TechnologyMerge: {
+            target: components["schemas"]["Technology"];
+            sources: components["schemas"]["Technology"][];
+            /** Format: int32 */
+            sourceAssignments: number;
+            /** Format: int32 */
+            affectedOwners: number;
+            /** Format: int32 */
+            duplicatesRemoved: number;
+            /** Format: int32 */
+            targetAssignments: number;
+            conflicts: components["schemas"]["MergeConflict"][];
+            merged: boolean;
+        };
+        TechnologyMergeFields: {
+            name?: string | null;
+            description?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            lifecycle?: components["schemas"]["Lifecycle"] | null;
+            radar?: components["schemas"]["Radar"] | null;
+            icon?: string | null;
+            website?: string | null;
+            notes?: string | null;
+            radarRationale?: string | null;
+            reviewDate?: string | null;
+        };
+        TechnologyMergeRequest: {
+            sources: string[];
+            /** Format: int32 */
+            version?: number | null;
+            fields?: components["schemas"]["TechnologyMergeFields"] | null;
+            aliases?: boolean;
+            dryRun?: boolean;
+        };
+        TechnologyOwner: {
+            id: string;
+            type: string;
+            kind: string;
+            name: string;
+            path: string | null;
+            systems: components["schemas"]["OwnerSystem"][];
+            technologies: string[];
+        };
+        TechnologyOwners: {
+            owners: components["schemas"]["TechnologyOwner"][];
         };
         TechnologyUpdate: {
             name: string;

@@ -7,12 +7,16 @@ import com.askruedi.model.persistence.ModelElementTechnologyTable
 import com.askruedi.model.persistence.ModelRelationshipTable
 import com.askruedi.model.persistence.ModelRelationshipTechnologyTable
 import com.askruedi.model.persistence.TechnologyLinks
+import com.askruedi.technology.domain.OwnerSystem
+import com.askruedi.technology.domain.TechnologyOwner
 import com.askruedi.technology.domain.TechnologyService
 import com.askruedi.technology.domain.TechnologyUsers
 import com.askruedi.technology.domain.Usage
 import com.askruedi.technology.domain.technologyNames
 import jakarta.enterprise.context.ApplicationScoped
+import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.inSubQuery
@@ -20,6 +24,7 @@ import org.jetbrains.exposed.v1.jdbc.batchInsert
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 
 /**
  * The technologies of elements and relationships: an ordered list of ids from the workspace's
@@ -88,5 +93,62 @@ class TechnologyAssignments(private val technologies: TechnologyService) : Techn
         val elements = count(ModelElementTechnologyTable, e.select(e.id).where { e.workspaceId eq workspaceId })
         val relationships = count(ModelRelationshipTechnologyTable, r.select(r.id).where { r.workspaceId eq workspaceId })
         return (elements.keys + relationships.keys).associateWith { Usage(elements[it] ?: 0, relationships[it] ?: 0) }
+    }
+
+    override fun owners(workspaceId: String): List<TechnologyOwner> {
+        val e = ModelElementTable
+        val r = ModelRelationshipTable
+        val elements = e.selectAll().where { e.workspaceId eq workspaceId }.orderBy(e.createdAt to SortOrder.ASC, e.id to SortOrder.ASC).toList()
+        val byId = elements.associateBy { it[e.id] }
+        // An instance has no name of its own.
+        fun name(row: ResultRow): String = row[e.instanceOfId]?.let(byId::get)?.get(e.name) ?: row[e.name]
+        fun above(id: String): List<ResultRow> = generateSequence(byId[id]) { it[e.parentId]?.let(byId::get) }.toList()
+        fun systems(id: String) = above(id).filter { it[e.kind] == Kind.SOFTWARE_SYSTEM.wire }.map { OwnerSystem(it[e.id], it[e.name]) }
+        val ofElements = of(ModelElementTechnologyTable, elements.map { it[e.id] })
+        val relationships = r.selectAll().where { r.workspaceId eq workspaceId }.orderBy(r.createdAt to SortOrder.ASC, r.id to SortOrder.ASC).toList()
+        val ofRelationships = of(ModelRelationshipTechnologyTable, relationships.map { it[r.id] })
+        return elements.map { row ->
+            val id = row[e.id]
+            TechnologyOwner(
+                id, "element", row[e.kind], name(row), above(id).drop(1).reversed().joinToString(" / ", transform = ::name).ifEmpty { null },
+                systems(id), ofElements[id].orEmpty(),
+            )
+        } + relationships.map { row ->
+            val ends = listOf(row[r.sourceId], row[r.targetId])
+            TechnologyOwner(
+                row[r.id], "relationship", "relationship", ends.joinToString(" → ") { byId[it]?.let(::name) ?: "?" }, row[r.description],
+                ends.flatMap(::systems).distinct(), ofRelationships[row[r.id]].orEmpty(),
+            )
+        }
+    }
+
+    override fun replace(workspaceId: String, sources: Set<String>, target: String) {
+        val e = ModelElementTable
+        val r = ModelRelationshipTable
+        val now = System.currentTimeMillis()
+        fun redirect(links: TechnologyLinks, owners: List<String>, touch: (String) -> Unit) {
+            val having = owners.chunked(500).flatMap { slice ->
+                links.select(links.ownerId).where { (links.ownerId inList slice) and (links.technologyId inList sources) }.map { it[links.ownerId] }
+            }.distinct()
+            for ((owner, ids) in of(links, having)) {
+                write(links, owner, ids.map { if (it in sources) target else it }.distinct())
+                // The owner has changed: whoever still holds its old version is told so when they save.
+                touch(owner)
+            }
+        }
+        val elements = e.select(e.id, e.version).where { e.workspaceId eq workspaceId }.associate { it[e.id] to it[e.version] }
+        redirect(ModelElementTechnologyTable, elements.keys.toList()) { id ->
+            e.update({ e.id eq id }) {
+                it[e.version] = elements.getValue(id) + 1
+                it[e.updatedAt] = now
+            }
+        }
+        val relationships = r.select(r.id, r.version).where { r.workspaceId eq workspaceId }.associate { it[r.id] to it[r.version] }
+        redirect(ModelRelationshipTechnologyTable, relationships.keys.toList()) { id ->
+            r.update({ r.id eq id }) {
+                it[r.version] = relationships.getValue(id) + 1
+                it[r.updatedAt] = now
+            }
+        }
     }
 }

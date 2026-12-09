@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 import { ChevronDownIcon, ChevronRightIcon, Link2Icon } from "lucide-react"
 
 import { api } from "@/api/client"
@@ -93,12 +94,15 @@ const listOf = (text: string) =>
 export function TechnologyForm({
   workspace,
   technology,
+  usage,
   onCreated,
   onDeleted,
   onCancel,
 }: {
   workspace: string
   technology?: Technology
+  /** Where the technology's usage is shown in full. Without it the form leaves usage out: it is on the page beside it. */
+  usage?: string
   onCreated: (technology: Technology) => void
   onDeleted: () => void
   onCancel: () => void
@@ -424,7 +428,7 @@ export function TechnologyForm({
         </div>
       </details>
       {/* Before the buttons, as the last thing one reads of it. */}
-      {base && technology ? (
+      {base && technology && usage ? (
         <section aria-label="Usage" className="grid gap-3">
           <h3 className="text-sm font-semibold">Usage</h3>
           <dl className="grid grid-cols-3 gap-2">
@@ -463,6 +467,12 @@ export function TechnologyForm({
               />
             </div>
           </details>
+          <Link
+            to={usage}
+            className="text-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            Usage and related technologies
+          </Link>
         </section>
       ) : null}
     </DetailsForm>

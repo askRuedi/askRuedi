@@ -405,6 +405,34 @@ class McpModelTest {
     }
 
     @Test
+    fun `usage can be read and technologies merged over MCP`() {
+        val target = call("technology_create", "workspace" to ws, "name" to "PostgreSQL", "radar" to "adopt").field("id")
+        val source = call("technology_create", "workspace" to ws, "name" to "Postgres", "radar" to "trial").field("id")
+        val sys = create("software_system", "Online Store")
+        val db = create2("container", "Orders", "parent" to sys, "technologies" to listOf(source)).field("id")
+
+        val usage = call("technology_usage", "workspace" to ws, "technology" to source)
+        assertFalse(usage.error, usage.text)
+        // Only the container: its system does not have the technology.
+        assertEquals(listOf(db), Json.parseToJsonElement(usage.text).jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content })
+        assertEquals("not_found", call("technology_usage", "workspace" to ws, "technology" to "nope").field("code"))
+
+        val preview = call("technology_merge", "workspace" to ws, "target" to target, "sources" to listOf(source), "dryRun" to true)
+        assertEquals("false", preview.field("merged"))
+        assertEquals(1, preview.json["affectedOwners"]!!.jsonPrimitive.int)
+        assertTrue(preview.text.contains("\"field\":\"radar\""), preview.text)
+        assertEquals("Postgres", call("element_get", "workspace" to ws, "id" to db).field("technology"))
+
+        val merged = call("technology_merge", "workspace" to ws, "target" to target, "sources" to listOf(source), "radar" to "trial", "aliases" to true)
+        assertFalse(merged.error, merged.text)
+        assertEquals("PostgreSQL", call("element_get", "workspace" to ws, "id" to db).field("technology"))
+        assertEquals("trial", call("technology_get", "workspace" to ws, "id" to target).field("radar"))
+        assertEquals("not_found", call("technology_get", "workspace" to ws, "id" to source).field("code"))
+        assertEquals("validation_failed", call("technology_merge", "workspace" to ws, "target" to target, "sources" to listOf(target)).field("code"))
+        assertTrue(call("modeling_guide").text.contains("technology_merge"))
+    }
+
+    @Test
     fun `the guide explains containers, components and relationships`() {
         val guide = call("modeling_guide").text
         for (expected in listOf(

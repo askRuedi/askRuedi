@@ -6,7 +6,11 @@ import {
 } from "@tanstack/react-query"
 
 import { api } from "@/api/client"
-import type { Technology, TechnologyCreate } from "@/api/types"
+import type {
+  Technology,
+  TechnologyCreate,
+  TechnologyMergeRequest,
+} from "@/api/types"
 
 const key = (workspace: string) =>
   ["workspaces", workspace, "technologies"] as const
@@ -19,6 +23,19 @@ export function useTechnologies(workspace: string) {
   return useQuery({
     queryKey: key(workspace),
     queryFn: () => api.technologies(workspace).listAll(),
+    retry: false,
+  })
+}
+
+/**
+ * Every element and relationship of the workspace with its technologies. Its key lies under
+ * the catalogue's, so it is read again whenever the catalogue is: after every change to a
+ * technology or to an owner's list.
+ */
+export function useOwners(workspace: string) {
+  return useQuery({
+    queryKey: [...key(workspace), "owners"],
+    queryFn: () => api.technologies(workspace).owners(),
     retry: false,
   })
 }
@@ -50,6 +67,14 @@ export function useTechnologyMutations(workspace: string) {
     update: useMutation({
       mutationFn: (technology: Technology) =>
         technologies.update(technology.id, technology),
+      onSuccess: refresh,
+    }),
+    merge: useMutation({
+      mutationFn: ({
+        target,
+        ...body
+      }: TechnologyMergeRequest & { target: string }) =>
+        technologies.merge(target, body),
       onSuccess: refresh,
     }),
     remove: useMutation({
