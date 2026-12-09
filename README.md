@@ -23,12 +23,16 @@ Model your software once. Draw it, query it and let your agents work on it.
 
 ## What it is
 
-askRuedi ([askruedi.com](https://askruedi.com)) is a self-hosted architecture management
-suite. It keeps one model of your architecture per workspace, and diagrams, decisions and
-audits all read from it. AI agents are first-class users: whatever you can do in the web
-app, an agent can do over MCP.
+[askRuedi](https://askruedi.com) is an open architecture management suite for collaborative
+and agentic software, systems and solution architecture, beyond boxes and arrows. It
+maintains a **structured, consistent model** of your architecture per workspace and
+provides **diagram**, **technology**, **decision** and **audit** management for humans and
+AI agents, through the bundled MCP server and agent skills.
 
-It starts with [C4](https://c4model.com) modelling. More is on the [roadmap](#roadmap).
+The project builds on established standards: [C4 diagrams](https://c4model.com/),
+[MADR decision records](https://github.com/adr/madr) and the
+[Zalando Tech Radar](https://github.com/zalando/tech-radar), which follows the
+[Thoughtworks method](https://www.thoughtworks.com/radar). See the [roadmap](#roadmap).
 
 ## Quick start
 
