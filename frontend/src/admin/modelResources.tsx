@@ -8,7 +8,12 @@ import { AutocompleteInput } from "@/components/admin/autocomplete-input"
 import { SearchInput } from "@/components/admin/search-input"
 import { SimpleForm } from "@/components/admin/simple-form"
 import { TextInput } from "@/components/admin/text-input"
+import { useInput } from "ra-core"
+
+import { Label } from "@/components/ui/label"
+import { TechnologyPicker } from "@/modules/technology/TechnologyPicker"
 import { ELEMENTS } from "./dataProvider"
+import { useSelectedWorkspace } from "./workspaceStore"
 import { listActions, rowActions, RuediEdit } from "./resources"
 
 // The admin's screens for the model beyond people and software systems. What refers to
@@ -19,6 +24,28 @@ const updated = (
     <DateField source="updatedAt" showTime />
   </DataTable.Col>
 )
+
+/** The record's technologies, picked from the workspace's catalogue with the picker the app uses. */
+function TechnologiesInput({ shown }: { shown: number }) {
+  const workspace = useSelectedWorkspace()
+  const { field, id } = useInput({ source: "technologies" })
+  if (!workspace) return null
+  return (
+    <div className="grid w-full gap-2">
+      <Label id={`${id}-label`} htmlFor={id}>
+        Technologies
+      </Label>
+      <TechnologyPicker
+        id={id}
+        aria-labelledby={`${id}-label`}
+        workspace={workspace}
+        value={field.value ?? []}
+        onChange={field.onChange}
+        shown={shown}
+      />
+    </div>
+  )
+}
 
 /** Picks one record of `reference` by typing part of its name. */
 export function Pick({
@@ -98,7 +125,7 @@ function NestedList({ parent, parentLabel }: Nested) {
         <DataTable.Col source="parent" label={parentLabel} disableSort>
           <ReferenceField source="parent" reference={parent} link={false} />
         </DataTable.Col>
-        <DataTable.Col source="technology" />
+        <DataTable.Col source="technology" label="Technologies" disableSort />
         <DataTable.Col source="description" disableSort />
         {updated}
         <DataTable.Col>{rowActions}</DataTable.Col>
@@ -112,10 +139,7 @@ function nestedInputs({ parent, parentLabel }: Nested) {
     <>
       <TextInput source="name" />
       <TextInput source="description" multiline />
-      <TextInput
-        source="technology"
-        helperText="For example: Kotlin, Quarkus"
-      />
+      <TechnologiesInput shown={3} />
       <Pick source="parent" reference={parent} label={parentLabel} />
       <Pick source="group" reference="groups" label="Group" />
     </>
@@ -166,7 +190,7 @@ export const RelationshipList = () => (
         <ReferenceField source="target" reference={ELEMENTS} link={false} />
       </DataTable.Col>
       <DataTable.Col source="description" />
-      <DataTable.Col source="technology" disableSort />
+      <DataTable.Col source="technology" label="Technologies" disableSort />
       {updated}
       <DataTable.Col>{rowActions}</DataTable.Col>
     </DataTable>
@@ -182,7 +206,7 @@ const relationshipInputs = (
       multiline
       helperText="What the source does with the target, for example: Places orders using"
     />
-    <TextInput source="technology" helperText="For example: JSON/HTTPS" />
+    <TechnologiesInput shown={2} />
   </>
 )
 

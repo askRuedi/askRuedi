@@ -14,7 +14,7 @@ export function Rail({
   return (
     <nav
       aria-label="Modules"
-      className="flex w-16 shrink-0 flex-col items-center gap-1 border-r bg-muted/30 py-2"
+      className="flex w-20 shrink-0 flex-col items-center gap-1 border-r bg-muted/30 py-2"
     >
       {modules.map((module) => (
         <NavLink
@@ -22,7 +22,7 @@ export function Rail({
           to={modulePath(workspace, module.id)}
           className={({ isActive }) =>
             cn(
-              "flex w-14 flex-col items-center gap-1 rounded-md py-2 text-[0.6875rem] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+              "flex w-[4.5rem] flex-col items-center gap-1 rounded-md py-2 text-[0.6875rem] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
               isActive && "bg-muted text-foreground"
             )
           }

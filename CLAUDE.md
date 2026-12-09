@@ -12,13 +12,15 @@ first-class users: everything a person can do in the UI should also be possible 
   frontend. Inside it, package `com.askruedi.core` is the shared kernel (configuration,
   Ruedi's own connection pool with Flyway and Exposed, workspaces, error and paging
   conventions, MCP plumbing), `com.askruedi.model` is the Model module and
-  `com.askruedi.views` is the Views module beside it. `com.askruedi.showcase` makes the
-  Acme Corp workspace that a new install starts with; it may use `core`, `model` and
-  `views`, and nothing depends on it. Later modules (ADR, Technology) become packages
-  beside them.
+  `com.askruedi.views` is the Views module beside it. `com.askruedi.technology` is the
+  Technology module: the technology catalogue of a workspace. `com.askruedi.showcase` makes
+  the Acme Corp workspace that a new install starts with; it may use `core`, `model`,
+  `views` and `technology`, and nothing depends on it. A later module (ADR) becomes a
+  package beside them.
 - `frontend/` is the React app (Vite, TypeScript, Tailwind, shadcn). It is a Gradle
   subproject with no build logic of its own. `frontend/src/modules/views/` is the part of
-  the app that belongs to Views.
+  the app that belongs to Views, `frontend/src/modules/technology/` the part that belongs
+  to Technology.
 - `docs/superpowers/specs/` holds the concept; read it before changing behaviour.
 - `StructSmith/` is a git submodule kept for reference only. It is an MIT-licensed tool
   whose UI and UX come closest to what we want. Read it for ideas; do not change it.
@@ -30,14 +32,25 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
 ## Ground rules
 
 - The workspace is the topmost object. Every domain object belongs to exactly one workspace.
-- Ruedi is modular: roughly Model, Views, ADR and Technology. Model and Views are in scope
-  so far. Model holds everything C4 describes outside of diagrams: people, software
+- Ruedi is modular: roughly Model, Views, ADR and Technology. Model, Views and the
+  catalogue of Technology are in scope so far; its radar and usage analysis are not built
+  yet. Model holds everything C4 describes outside of diagrams: people, software
   systems, containers and components; relationships; named groups; and deployment
   (environments, deployment nodes, infrastructure nodes, instances of software systems and
   containers). Views holds the saved C4 diagrams: system landscape, system context,
   container and component. Deployment views are not built yet. Where c4model.com is
   silent, Ruedi follows Structurizr.
 - Model never depends on Views, in the backend or in the frontend. Views may use Model.
+- Technology depends on neither, in the backend or in the frontend; Model and Views may use
+  it. What it needs to know from Model (who has a technology) Model tells it through
+  `TechnologyUsers`, and Model's part of a technology's details is a section Model adds.
+- A technology exists once per workspace, in the catalogue. Every element and every
+  relationship has an ordered list of technology ids, each once. A name is never stored on
+  the owner: the `technology` text the API returns beside `technologies` is read from the
+  catalogue, and a text written there is turned into references by `technologyNames`,
+  which splits at commas and nowhere else. A technology's name has no comma.
+- A technology that is assigned cannot be deleted. Its lifecycle and its radar
+  recommendation are independent and are never derived from how much it is used.
 - A view stores which elements are on it, where they are and which side of a card a line
   attaches to. It never stores which relationships exist: that is Model's to say.
 - Views changes the model only through Model's services.
@@ -55,7 +68,9 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
 - The health check (`HealthService`, `GET /model/health`, `model_health`) only reads and only
   advises: warnings and suggestions. It has no errors, because the services refuse what breaks
   an invariant. A module adds its rules by implementing `HealthChecks`, as Views does.
-- Module code never branches on the database kind. Each migration exists once per database.
+- Module code never branches on the database kind. Each SQL migration exists once per
+  database. A migration that needs code (comparing names as `nameKey` does) is a Flyway
+  Java migration: a bean of the module whose data it changes, one class for every database.
 - Logo and visual design are handled in a separate design session.
 - The brand is written "askRuedi", or just "Ruedi", always with an uppercase R. Lowercase
   `ruedi` is only for technical names: the package `com.askruedi`, `RUEDI_*` variables,

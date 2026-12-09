@@ -17,11 +17,11 @@ class HealthRulesTest {
         id: String, kind: Kind, parent: String? = null, description: String? = "Does things", technology: String? = "Kotlin",
         environment: String? = null,
     ) = Element(
-        id, "ws", kind, id, description, technology, null, null, parent, null, environment, null, null, "", "", 1,
+        id, "ws", kind, id, description, listOfNotNull(technology?.ifEmpty { null }), technology, null, null, parent, null, environment, null, null, "", "", 1,
     )
 
     private fun relationship(id: String, source: String, target: String, description: String? = "uses") =
-        Relationship(id, "ws", source, target, description, null, "", "", 1)
+        Relationship(id, "ws", source, target, description, emptyList(), null, "", "", 1)
 
     private fun findings(elements: List<Element>, relationships: List<Relationship> = emptyList()) =
         ModelRules.findings(Model(elements, relationships, emptyList(), emptyList()))

@@ -23,16 +23,16 @@ const MODEL_RESOURCES: Record<string, { fields: string[]; sort: string }> = {
     sort: "name",
   },
   containers: {
-    fields: ["name", "description", "technology", "parent", "group"],
+    fields: ["name", "description", "technologies", "parent", "group"],
     sort: "name",
   },
   components: {
-    fields: ["name", "description", "technology", "parent", "group"],
+    fields: ["name", "description", "technologies", "parent", "group"],
     sort: "name",
   },
   groups: { fields: ["name", "parent"], sort: "name" },
   relationships: {
-    fields: ["source", "target", "description", "technology"],
+    fields: ["source", "target", "description", "technologies"],
     sort: "description",
   },
 }

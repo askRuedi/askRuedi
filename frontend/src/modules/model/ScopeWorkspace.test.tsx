@@ -155,7 +155,7 @@ describe("the workspace of a scope", () => {
       ["Name", "Web App"],
       ["C4 kind", "Container"],
       ["Type", "Container"],
-      ["Technology", "React"],
+      ["Technologies", "React"],
       ["Description", "—"],
       ["Parent", "Online Store"],
     ])

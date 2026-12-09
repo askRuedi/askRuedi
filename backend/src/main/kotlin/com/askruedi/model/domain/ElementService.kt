@@ -11,6 +11,7 @@ import com.askruedi.core.web.Validation
 import com.askruedi.core.workspace.WorkspaceService
 import com.askruedi.model.persistence.ModelDeploymentEnvironmentTable
 import com.askruedi.model.persistence.ModelElementTable
+import com.askruedi.model.persistence.ModelElementTechnologyTable
 import com.askruedi.model.persistence.ModelGroupTable
 import com.askruedi.model.persistence.ModelRelationshipTable
 import jakarta.enterprise.context.ApplicationScoped
@@ -42,12 +43,14 @@ class ElementService(
     private val db: Db,
     private val workspaces: WorkspaceService,
     private val dependents: Instance<ElementDependents>,
+    private val assignments: TechnologyAssignments,
 ) {
 
     private val t = ModelElementTable
     private val relationships = ModelRelationshipTable
     private val groups = ModelGroupTable
     private val environments = ModelDeploymentEnvironmentTable
+    private val links = ModelElementTechnologyTable
 
     fun list(workspace: String, filter: ElementFilter, request: PageRequest): Page<Element> = db.tx {
         val workspaceId = workspaces.idOf(workspace)
@@ -70,7 +73,6 @@ class ElementService(
         val total = query.count()
         val column = when (request.sortField) {
             "external" -> t.external
-            "technology" -> t.technology
             "kind" -> t.kind
             "createdAt" -> t.createdAt
             "updatedAt" -> t.updatedAt
@@ -80,13 +82,13 @@ class ElementService(
         val rows = query.orderBy(column to order, t.nameKey to SortOrder.ASC, t.id to SortOrder.ASC)
             .limit(request.size).offset(request.offset)
             .toList()
-        Page(toElements(rows, workspace), total, request.page, request.size)
+        Page(toElements(rows, workspaceId, workspace), total, request.page, request.size)
     }
 
     /** Every element of the workspace, in the order of [Kind], each kind ordered by name. */
     fun all(workspace: String): List<Element> = db.tx {
         val workspaceId = workspaces.idOf(workspace)
-        toElements(t.selectAll().where { t.workspaceId eq workspaceId }.toList(), workspace)
+        toElements(t.selectAll().where { t.workspaceId eq workspaceId }.toList(), workspaceId, workspace)
             .sortedWith(compareBy({ it.kind.ordinal }, { nameKey(it.name) }, { it.id }))
     }
 
@@ -99,7 +101,6 @@ class ElementService(
         val kind = new.kind
         val name = new.name?.trim().orEmpty()
         val description = new.description?.trim()?.ifEmpty { null }
-        val technology = new.technology?.trim()?.ifEmpty { null }
         val external = if (kind.canBeExternal()) new.external ?: false else null
 
         val v = Validation()
@@ -108,9 +109,10 @@ class ElementService(
             v.check(name.isEmpty(), "name", NO_OWN_NAME)
             v.check(description == null, "description", NO_OWN_DESCRIPTION)
         } else {
-            validateText(v, name, description, technology)
+            validateText(v, name, description)
         }
-        refuseWhatDoesNotApply(v, kind, new.technology, new.external, new.instances, new.instanceOf)
+        refuseWhatDoesNotApply(v, kind, new.external, new.instances, new.instanceOf)
+        val technologies = assignments.wanted(v, workspaceId, emptyList(), new.technologies, new.technology)
         val parent = parentFor(v, workspaceId, workspace, kind, new.parent)
         val environmentId = environmentFor(v, workspaceId, kind, parent, new.environment)
         val instances = instancesFor(v, kind, new.instances)
@@ -131,7 +133,6 @@ class ElementService(
             it[nameKey] = key
             it[t.description] = description
             it[t.external] = external
-            it[t.technology] = technology
             it[t.containerType] = containerType?.wire
             it[t.parentId] = parent?.id
             it[t.groupId] = groupId
@@ -143,6 +144,7 @@ class ElementService(
             it[updatedAt] = now
             it[version] = 1
         }
+        assignments.write(links, id, technologies)
         find(workspaceId, workspace, id, null)!!
     }
 
@@ -152,7 +154,6 @@ class ElementService(
         val its = current.kind
         val name = change.name?.trim() ?: current.name
         val description = if (change.description == null) current.description else change.description.trim().ifEmpty { null }
-        val technology = if (change.technology == null) current.technology else change.technology.trim().ifEmpty { null }
         val external = if (its.canBeExternal()) change.external ?: current.external else null
 
         val v = Validation()
@@ -162,9 +163,10 @@ class ElementService(
             v.check(name == current.name, "name", NO_OWN_NAME)
             v.check(description == null, "description", NO_OWN_DESCRIPTION)
         } else {
-            validateText(v, name, description, technology)
+            validateText(v, name, description)
         }
-        refuseWhatDoesNotApply(v, its, change.technology, change.external, change.instances, instanceOf = null)
+        refuseWhatDoesNotApply(v, its, change.external, change.instances, instanceOf = null)
+        val technologies = assignments.wanted(v, workspaceId, current.technologies, change.technologies, change.technology)
         v.check(change.environment == null || change.environment == current.environment, "environment", "cannot change")
         v.check(change.instanceOf == null || change.instanceOf == current.instanceOf, "instanceOf", "cannot change")
         val instances = when {
@@ -201,7 +203,6 @@ class ElementService(
             }
             it[t.description] = description
             it[t.external] = external
-            it[t.technology] = technology
             it[t.containerType] = containerType?.wire
             it[t.parentId] = parentId
             it[t.groupId] = groupId
@@ -213,6 +214,7 @@ class ElementService(
         if (changed == 0) {
             throw RuediException.stale(its.label, RuediJson.encodeToJsonElement(Element.serializer(), current))
         }
+        if (technologies != current.technologies) assignments.write(links, id, technologies)
         find(workspaceId, workspace, id, null)!!
     }
 
@@ -249,7 +251,7 @@ class ElementService(
     }
 
     private fun find(workspaceId: String, workspace: String, id: String, kind: Kind?): Element? =
-        toElements(t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }.toList(), workspace)
+        toElements(t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }.toList(), workspaceId, workspace)
             .singleOrNull()
             ?.takeIf { kind == null || it.kind == kind }
 
@@ -395,18 +397,16 @@ class ElementService(
         )
     }
 
-    private fun validateText(v: Validation, name: String, description: String?, technology: String?) {
+    private fun validateText(v: Validation, name: String, description: String?) {
         v.check(name.isNotEmpty(), "name", "is required")
         v.check(name.length <= MAX_NAME && nameKey(name).length <= MAX_NAME, "name", "must be at most $MAX_NAME characters")
         v.check((description?.length ?: 0) <= MAX_DESCRIPTION, "description", "must be at most $MAX_DESCRIPTION characters")
-        v.check((technology?.length ?: 0) <= MAX_TECHNOLOGY, "technology", "must be at most $MAX_TECHNOLOGY characters")
     }
 
     /** A field counts as given when it has a value; an empty text is how a caller says "none". */
     private fun refuseWhatDoesNotApply(
-        v: Validation, kind: Kind, technology: String?, external: Boolean?, instances: String?, instanceOf: String?,
+        v: Validation, kind: Kind, external: Boolean?, instances: String?, instanceOf: String?,
     ) {
-        v.check(kind.hasTechnology() || technology.isNullOrBlank(), "technology", "does not apply to a ${kind.label}")
         v.check(kind.canBeExternal() || external == null, "external", "does not apply to a ${kind.label}; it follows its software system")
         v.check(kind.hasInstances() || instances.isNullOrBlank(), "instances", "applies to deployment nodes only")
         v.check(kind.isInstance() || instanceOf.isNullOrBlank(), "instanceOf", "does not apply to a ${kind.label}")
@@ -428,18 +428,22 @@ class ElementService(
     private fun notFound(kind: Kind?, id: String) = RuediException.notFound(kind?.label ?: "element", id)
 
     /** Rows as elements. An instance is given the name of what it is an instance of. */
-    private fun toElements(rows: List<ResultRow>, workspace: String): List<Element> {
+    private fun toElements(rows: List<ResultRow>, workspaceId: String, workspace: String): List<Element> {
+        val assigned = assignments.of(links, rows.map { it[t.id] })
+        val technologyNames = if (assigned.isEmpty()) emptyMap() else assignments.names(workspaceId)
         val instantiated = rows.mapNotNull { it[t.instanceOfId] }.distinct()
         val names = if (instantiated.isEmpty()) emptyMap() else
             t.select(t.id, t.name).where { t.id inList instantiated }.associate { it[t.id] to it[t.name] }
         return rows.map { row ->
+            val technologies = assigned[row[t.id]].orEmpty()
             Element(
                 id = row[t.id],
                 workspace = workspace,
                 kind = Kind.parse(row[t.kind])!!,
                 name = row[t.instanceOfId]?.let { names[it] } ?: row[t.name],
                 description = row[t.description],
-                technology = row[t.technology],
+                technologies = technologies,
+                technology = assignments.text(technologyNames, technologies),
                 containerType = row[t.containerType]?.let { ContainerType.parse(it) },
                 external = row[t.external],
                 parent = row[t.parentId],
@@ -457,8 +461,7 @@ class ElementService(
     companion object {
         const val MAX_NAME = 255
         const val MAX_DESCRIPTION = 2000
-        const val MAX_TECHNOLOGY = 255
-        val SORTABLE = setOf("name", "external", "technology", "kind", "createdAt", "updatedAt")
+        val SORTABLE = setOf("name", "external", "kind", "createdAt", "updatedAt")
         private const val NO_OWN_NAME = "cannot be set: an instance goes by the name of what it is an instance of"
         private const val NO_OWN_DESCRIPTION = "cannot be set: an instance has no description of its own"
     }

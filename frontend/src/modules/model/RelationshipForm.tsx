@@ -6,9 +6,11 @@ import { Field, problemOf, type FormProblem } from "@/app/form"
 import { ArrowLeftRightIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { leaving } from "@/app/unsaved"
+import { SHOWN_ON_LINE, shortList } from "../technology/catalogue"
+import { useTechnologies } from "../technology/queries"
+import { TechnologyPicker } from "../technology/TechnologyPicker"
 import { DetailsForm } from "./DetailsForm"
 import { keptTarget, labelsOf, targetChoices } from "./choices"
 import { ElementPicker } from "./ElementPicker"
@@ -16,7 +18,7 @@ import { labelOf } from "./kinds"
 import { useRelationshipMutations } from "./queries"
 
 const NO_PROBLEM: FormProblem<Relationship> = { fields: {} }
-const FIELDS = ["source", "target", "description", "technology"]
+const FIELDS = ["source", "target", "description", "technology", "technologies"]
 
 /**
  * The details of one relationship: where it starts, where it points, and its label.
@@ -48,7 +50,10 @@ export function RelationshipForm({
   const [description, setDescription] = useState(
     relationship?.description ?? ""
   )
-  const [technology, setTechnology] = useState(relationship?.technology ?? "")
+  const [technologies, setTechnologies] = useState(
+    relationship?.technologies ?? []
+  )
+  const catalogue = useTechnologies(workspace).data
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [saved, setSaved] = useState(false)
   const { create, update, remove, refresh } =
@@ -59,7 +64,7 @@ export function RelationshipForm({
     setSource(record.source)
     setTarget(record.target)
     setDescription(record.description ?? "")
-    setTechnology(record.technology ?? "")
+    setTechnologies(record.technologies)
     setProblem(NO_PROBLEM)
   }
 
@@ -76,7 +81,7 @@ export function RelationshipForm({
     source !== base.source ||
     target !== base.target ||
     description !== (base.description ?? "") ||
-    technology !== (base.technology ?? "")
+    technologies.join() !== base.technologies.join()
 
   const submit = () => {
     setProblem(NO_PROBLEM)
@@ -86,7 +91,7 @@ export function RelationshipForm({
       source,
       target,
       description: description || null,
-      technology: technology || null,
+      technologies,
     }
     if (base) {
       update.mutate(
@@ -131,7 +136,7 @@ export function RelationshipForm({
       what="relationship"
       problem={problem}
       existing={Boolean(base)}
-      unsaved={base ? dirty : description !== "" || technology !== ""}
+      unsaved={base ? dirty : description !== "" || technologies.length > 0}
       canSave={
         dirty &&
         source !== "" &&
@@ -218,18 +223,38 @@ export function RelationshipForm({
         )}
       </Field>
       <Field
-        label="Technology"
-        error={problem.fields.technology}
-        hint="How they talk, for example: JSON/HTTPS"
+        label="Technologies"
+        error={problem.fields.technologies ?? problem.fields.technology}
       >
         {(props) => (
-          <Input
+          <TechnologyPicker
             {...props}
-            value={technology}
-            onChange={(e) => edited(setTechnology)(e.target.value)}
+            workspace={workspace}
+            value={technologies}
+            onChange={edited(setTechnologies)}
+            shown={SHOWN_ON_LINE}
           />
         )}
       </Field>
+      {description || technologies.length > 0 ? (
+        <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+          Diagram label:{" "}
+          {[
+            description,
+            technologies.length > 0 &&
+              `[${
+                shortList(
+                  technologies.map(
+                    (id) => catalogue?.find((t) => t.id === id)?.name ?? "…"
+                  ),
+                  SHOWN_ON_LINE
+                ).text
+              }]`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        </p>
+      ) : null}
     </DetailsForm>
   )
 }

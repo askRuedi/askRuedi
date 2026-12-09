@@ -82,7 +82,7 @@ class ModelApiTest {
 
     @Test
     fun `unknown fields are refused`() {
-        post(people, """{"name":"X","technology":"Java"}""").then().statusCode(400).body("code", equalTo("validation_failed"))
+        post(people, """{"name":"X","colour":"red"}""").then().statusCode(400)
         post(people, """{"name":"X","kind":"software_system"}""").then().statusCode(400)
     }
 

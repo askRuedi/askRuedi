@@ -6,6 +6,8 @@ import {
   type Page,
 } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+
 const WORKSPACE = "full-model"
 
 /** Calls one MCP tool the way an agent's client does: initialize, then tools/call. */
@@ -154,7 +156,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await addInside(page, tree, "Online Store", "Container")
   await expect(details.getByLabel("Parent")).toHaveValue(/.+/)
   await details.getByLabel("Name").fill("Web App")
-  await details.getByLabel("Technology").fill("React")
+  await pickTechnology(details, "React")
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^Web App/ })).toContainText(
     "React"
@@ -199,7 +201,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   ).toContainText("Shopper")
   await choose(page, details, "Target", "Online Store / Web App")
   await details.getByLabel("Description").fill("Buys books")
-  await details.getByLabel("Technology").fill("HTTPS")
+  await pickTechnology(details, "HTTPS")
   await save(page, details)
 
   // It shows at the other end as incoming.
@@ -237,7 +239,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await save(page, details)
   await addInside(page, tree, "AWS", "Deployment node")
   await details.getByLabel("Name").fill("EKS")
-  await details.getByLabel("Technology").fill("Kubernetes")
+  await pickTechnology(details, "Kubernetes")
   await details.getByLabel("Instances").fill("3")
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^EKS/ })).toContainText(

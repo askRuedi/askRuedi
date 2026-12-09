@@ -1,4 +1,7 @@
 import { type ReactNode } from "react"
+
+import { technologiesOf } from "../technology/catalogue"
+import { TechnologyNames } from "../technology/TechnologyNames"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowRightIcon } from "lucide-react"
 
@@ -86,9 +89,7 @@ export function RelationshipTable({
   }
   const sources = endsOn("source")
   const targets = endsOn("target")
-  const technologies = [
-    ...new Set(all.flatMap((row) => row.relationship.technology ?? [])),
-  ].sort((a, b) => a.localeCompare(b))
+  const technologies = technologiesOf(all.map((row) => row.relationship))
   // A filter whose value no row has any more is not applied.
   const picked = (id: string) => model.elements.some((e) => e.id === id)
   const filter: RelationshipFilter = {
@@ -100,7 +101,7 @@ export function RelationshipTable({
         : "",
     source: global && picked(state.filter.source) ? state.filter.source : "",
     target: global && picked(state.filter.target) ? state.filter.target : "",
-    technology: technologies.includes(state.filter.technology)
+    technology: technologies.some((t) => t.id === state.filter.technology)
       ? state.filter.technology
       : "",
   }
@@ -207,8 +208,10 @@ export function RelationshipTable({
           >
             <option value="">All technologies</option>
             {technologies.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
           </Select>
         ) : null}
         {filtering ? (
@@ -246,7 +249,7 @@ export function RelationshipTable({
               </TableHead>
               {sortable("target", "Target")}
               {sortable("description", "Description")}
-              {sortable("technology", "Technology")}
+              {sortable("technology", "Technologies")}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -279,7 +282,9 @@ export function RelationshipTable({
                   <TableCell className="whitespace-normal">
                     {r.description ?? "—"}
                   </TableCell>
-                  <TableCell>{r.technology ?? "—"}</TableCell>
+                  <TableCell>
+                    <TechnologyNames owner={r} />
+                  </TableCell>
                 </TableRow>
               )
             })}

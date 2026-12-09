@@ -22,6 +22,8 @@ import {
 } from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
+import { SHOWN_ON_CARD } from "../technology/catalogue"
+import { TechnologyPicker } from "../technology/TechnologyPicker"
 import { paletteRowOf } from "./c4Colour"
 import { PaletteTile } from "./PaletteTile"
 
@@ -32,6 +34,7 @@ const NEW_ELEMENT: Element = {
   kind: "person",
   name: "",
   description: null,
+  technologies: [],
   technology: null,
   containerType: null,
   external: null,
@@ -50,6 +53,7 @@ const FIELDS = [
   "description",
   "external",
   "technology",
+  "technologies",
   "containerType",
   "parent",
   "group",
@@ -98,7 +102,7 @@ export function ElementForm({
   const [base, setBase] = useState(element)
   const [name, setName] = useState(element?.name ?? "")
   const [description, setDescription] = useState(element?.description ?? "")
-  const [technology, setTechnology] = useState(element?.technology ?? "")
+  const [technologies, setTechnologies] = useState(element?.technologies ?? [])
   const [containerType, setContainerType] = useState<ContainerType | "">(
     element?.containerType ?? ""
   )
@@ -150,7 +154,7 @@ export function ElementForm({
     setBase(record)
     setName(record.name)
     setDescription(record.description ?? "")
-    setTechnology(record.technology ?? "")
+    setTechnologies(record.technologies)
     setContainerType(record.containerType ?? "")
     setExternal(record.external ?? false)
     setParent(record.parent ?? "")
@@ -172,7 +176,7 @@ export function ElementForm({
     !base ||
     name !== base.name ||
     description !== (base.description ?? "") ||
-    technology !== (base.technology ?? "") ||
+    technologies.join() !== base.technologies.join() ||
     (info.fields.containerType &&
       containerType !== (base.containerType ?? "")) ||
     (info.fields.external && external !== (base.external ?? false)) ||
@@ -192,7 +196,7 @@ export function ElementForm({
       // An instance goes by the name of what it is an instance of; what was read goes back unchanged.
       name: isInstance ? (base?.name ?? null) : name,
       description: isInstance ? null : description || null,
-      technology: info.fields.technology ? technology || null : null,
+      technologies,
       containerType: info.fields.containerType ? containerType || null : null,
       external: info.fields.external ? external : null,
       parent: hasParent ? parent || null : null,
@@ -250,7 +254,9 @@ export function ElementForm({
       problem={problem}
       existing={Boolean(base)}
       unsaved={
-        base ? dirty : name !== "" || description !== "" || technology !== ""
+        base
+          ? dirty
+          : name !== "" || description !== "" || technologies.length > 0
       }
       canSave={dirty && complete && !update.isPending && !create.isPending}
       saved={saved}
@@ -354,25 +360,20 @@ export function ElementForm({
           )}
         </Field>
       ) : null}
-      {info.fields.technology ? (
-        <Field
-          label="Technology"
-          error={problem.fields.technology}
-          hint={
-            info.deployment
-              ? "For example: Kubernetes, Ubuntu 24.04"
-              : "For example: Kotlin, Quarkus"
-          }
-        >
-          {(props) => (
-            <Input
-              {...props}
-              value={technology}
-              onChange={(e) => edited(setTechnology)(e.target.value)}
-            />
-          )}
-        </Field>
-      ) : null}
+      <Field
+        label="Technologies"
+        error={problem.fields.technologies ?? problem.fields.technology}
+      >
+        {(props) => (
+          <TechnologyPicker
+            {...props}
+            workspace={workspace}
+            value={technologies}
+            onChange={edited(setTechnologies)}
+            shown={SHOWN_ON_CARD}
+          />
+        )}
+      </Field>
       {info.fields.instances ? (
         <Field
           label="Instances"

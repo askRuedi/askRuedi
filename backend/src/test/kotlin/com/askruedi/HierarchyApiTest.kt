@@ -63,8 +63,8 @@ class HierarchyApiTest {
     @Test
     fun `fields that do not apply to the kind are refused`() {
         val sys = id(systems, """{"name":"Online Store"}""")
-        post(people, """{"name":"Coder","technology":"Java"}""").then().statusCode(400)
-            .body("code", equalTo("validation_failed")).body("errors.field", hasItems("technology"))
+        // Every kind can have technologies; only what a kind has no place for is refused.
+        post(people, """{"name":"Coder","technology":"Java"}""").then().statusCode(201).body("technology", equalTo("Java"))
         post(containers, """{"name":"Web App","parent":"$sys","external":true}""").then().statusCode(400)
             .body("errors.field", hasItems("external"))
     }

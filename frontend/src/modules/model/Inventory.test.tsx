@@ -41,7 +41,7 @@ describe("all elements", () => {
 
   it("lists every element with its kind, type, parent and technology", () => {
     for (const element of model.elements) expect(html).toContain(element.name)
-    for (const head of ["C4 kind", "Parent", "Technology", "External"]) {
+    for (const head of ["C4 kind", "Parent", "Technologies", "External"]) {
       expect(html).toContain(head)
     }
     // A container's type stands below its kind, not in place of it.

@@ -1,5 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
 let API = ""
@@ -105,11 +107,12 @@ test("a system is edited through its scope, tabs and details", async ({
   await main.getByLabel("Filter by type").selectOption("")
 
   // An edit is saved and shows in the table; the view keeps every card where it was.
-  await details.getByLabel("Technology").fill("Kotlin, Quarkus")
+  // It has Kotlin already; Quarkus is new to the catalogue and goes after it.
+  await pickTechnology(details, "Quarkus")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
   await expect(main.getByRole("row", { name: /Order Service/ })).toContainText(
-    "Kotlin, Quarkus"
+    "Quarkus"
   )
   expect(await cards()).toEqual(placed)
 
@@ -177,7 +180,7 @@ test("relationships are made, found from both ends and deleted", async ({
   await expect(page.locator("[cmdk-item]")).toHaveCount(1)
   await page.getByRole("option", { name: "Online Shop / Audit Log" }).click()
   await details.getByLabel("Description").fill("Records every change")
-  await details.getByLabel("Technology").fill("JDBC")
+  await pickTechnology(details, "JDBC")
   await details.getByRole("button", { name: "Save" }).click()
   const row = main.getByRole("row", { name: /Records every change/ })
   await expect(row).toContainText("JDBC")

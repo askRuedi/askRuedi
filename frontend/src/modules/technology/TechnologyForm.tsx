@@ -1,0 +1,480 @@
+import { useState } from "react"
+import { ChevronDownIcon, ChevronRightIcon, Link2Icon } from "lucide-react"
+
+import { api } from "@/api/client"
+import type { Technology } from "@/api/types"
+import { DetailsForm } from "@/app/DetailsForm"
+import { Field, problemOf, type FormProblem } from "@/app/form"
+import { Select } from "@/app/Select"
+import { leaving } from "@/app/unsaved"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Contributed, DetailSections } from "@/shell/DetailSections"
+import {
+  CATEGORIES,
+  ICONS,
+  LIFECYCLES,
+  RADARS,
+  TECHNOLOGY_SUBJECT,
+} from "./catalogue"
+import { useTechnologyMutations } from "./queries"
+import { StateChip } from "./TechnologyChip"
+import { TechnologyIcon } from "./TechnologyIcon"
+
+const NO_PROBLEM: FormProblem<Technology> = { fields: {} }
+const FIELDS = [
+  "name",
+  "description",
+  "category",
+  "lifecycle",
+  "radar",
+  "radarRationale",
+  "reviewDate",
+  "website",
+  "icon",
+  "aliases",
+  "tags",
+  "notes",
+]
+
+/** The fields folded away under "Metadata". */
+const METADATA = [
+  "category",
+  "icon",
+  "aliases",
+  "tags",
+  "notes",
+  "radarRationale",
+  "reviewDate",
+]
+
+/** What the form holds: every field as the text or choice its control shows. */
+type Values = {
+  name: string
+  description: string
+  category: string
+  lifecycle: Technology["lifecycle"]
+  radar: Technology["radar"]
+  radarRationale: string
+  reviewDate: string
+  website: string
+  icon: string
+  aliases: string
+  tags: string
+  notes: string
+}
+
+const valuesOf = (t?: Technology): Values => ({
+  name: t?.name ?? "",
+  description: t?.description ?? "",
+  category: t?.category ?? "",
+  lifecycle: t?.lifecycle ?? "unknown",
+  radar: t?.radar ?? "unclassified",
+  radarRationale: t?.radarRationale ?? "",
+  reviewDate: t?.reviewDate ?? "",
+  website: t?.website ?? "",
+  icon: t?.icon ?? "",
+  aliases: t?.aliases.join(", ") ?? "",
+  tags: t?.tags.join(", ") ?? "",
+  notes: t?.notes ?? "",
+})
+
+/** Aliases and tags are typed with commas between them. */
+const listOf = (text: string) =>
+  text
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+
+/**
+ * The details of one technology. Without `technology` it is an empty form that creates
+ * one, starting at its name. Give it a `key` per technology.
+ */
+export function TechnologyForm({
+  workspace,
+  technology,
+  onCreated,
+  onDeleted,
+  onCancel,
+}: {
+  workspace: string
+  technology?: Technology
+  onCreated: (technology: Technology) => void
+  onDeleted: () => void
+  onCancel: () => void
+}) {
+  const [base, setBase] = useState(technology)
+  const [values, setValues] = useState(() => valuesOf(technology))
+  const [problem, setProblem] = useState(NO_PROBLEM)
+  const [saved, setSaved] = useState(false)
+  const { create, update, remove, refresh } = useTechnologyMutations(workspace)
+
+  const fill = (record: Technology) => {
+    setBase(record)
+    setValues(valuesOf(record))
+    setProblem(NO_PROBLEM)
+  }
+  const reload = async () => {
+    fill(
+      problem.stale?.current ??
+        (await api.technologies(workspace).get(base!.id))
+    )
+    void refresh()
+  }
+  const set = (change: Partial<Values>) => {
+    setValues({ ...values, ...change })
+    setSaved(false)
+  }
+  const dirty =
+    !base || JSON.stringify(values) !== JSON.stringify(valuesOf(base))
+
+  const submit = () => {
+    setProblem(NO_PROBLEM)
+    setSaved(false)
+    const onError = (error: unknown) => setProblem(problemOf(error, FIELDS))
+    const body = {
+      name: values.name,
+      description: values.description || null,
+      category: (values.category || null) as Technology["category"],
+      lifecycle: values.lifecycle,
+      radar: values.radar,
+      radarRationale: values.radarRationale || null,
+      reviewDate: values.reviewDate || null,
+      website: values.website.trim() || null,
+      icon: values.icon || null,
+      aliases: listOf(values.aliases),
+      tags: listOf(values.tags),
+      notes: values.notes || null,
+    }
+    if (base) {
+      update.mutate(
+        { ...base, ...body },
+        {
+          onSuccess: (record) => {
+            fill(record)
+            setSaved(true)
+          },
+          onError,
+        }
+      )
+    } else {
+      create.mutate(body, { onSuccess: leaving(onCreated), onError })
+    }
+  }
+
+  // The figures as the catalogue has them now: they change when assignments do, not with this form.
+  const used = technology ? technology.elements + technology.relationships : 0
+  // The rarer fields are folded away; a problem with one of them opens the fold.
+  const [more, setMore] = useState(false)
+  const folded = METADATA.some((field) => problem.fields[field])
+  const select = (
+    field: "lifecycle" | "radar",
+    list: { value: string; label: string }[]
+  ) => (
+    <Field
+      label={field === "lifecycle" ? "Lifecycle" : "Radar recommendation"}
+      error={problem.fields[field]}
+    >
+      {(props) => (
+        <div className="relative">
+          <Select
+            {...props}
+            value={values[field]}
+            onChange={(e) =>
+              set({ [field]: e.target.value } as Partial<Values>)
+            }
+            className="pl-24"
+          >
+            {list.map((entry) => (
+              <option key={entry.value} value={entry.value}>
+                {entry.label}
+              </option>
+            ))}
+          </Select>
+          {/* What is chosen, in its colour; the select beside it says the same in words. */}
+          <StateChip
+            value={values[field]}
+            className="pointer-events-none absolute top-2 left-2"
+          />
+        </div>
+      )}
+    </Field>
+  )
+
+  return (
+    <DetailsForm
+      title={base ? "Technology" : "New technology"}
+      what="technology"
+      problem={problem}
+      existing={Boolean(base)}
+      unsaved={base ? dirty : values.name !== ""}
+      canSave={
+        dirty &&
+        values.name.trim() !== "" &&
+        !update.isPending &&
+        !create.isPending
+      }
+      saved={saved}
+      onSubmit={submit}
+      onReload={reload}
+      onCancel={onCancel}
+      deleteBlocked={
+        base && used > 0
+          ? "In use — remove or replace assignments before deleting. Setting its lifecycle to Retired keeps them."
+          : undefined
+      }
+      deletion={
+        base && used === 0
+          ? {
+              title: `Delete technology "${base.name}"?`,
+              body: (
+                <>
+                  Nothing has it, so nothing else changes. It is removed from
+                  this workspace's catalogue. This cannot be undone.
+                </>
+              ),
+              pending: remove.isPending,
+              error: remove.error?.message,
+              onOpen: () => remove.reset(),
+              onConfirm: () =>
+                remove.mutate(base, { onSuccess: leaving(onDeleted) }),
+            }
+          : undefined
+      }
+    >
+      <div className="flex items-center gap-3">
+        <TechnologyIcon
+          technology={{ name: values.name || "?", icon: values.icon || null }}
+          className="size-12 rounded-lg text-lg"
+        />
+        <div className="min-w-0">
+          <p className="truncate text-lg leading-tight font-semibold">
+            {values.name || "New technology"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {CATEGORIES.find((c) => c.value === values.category)?.label ??
+              "No category"}
+          </p>
+        </div>
+      </div>
+      <Field label="Name" error={problem.fields.name}>
+        {(props) => (
+          <Input
+            {...props}
+            autoFocus={!base}
+            value={values.name}
+            onChange={(e) => set({ name: e.target.value })}
+          />
+        )}
+      </Field>
+      {select("lifecycle", LIFECYCLES)}
+      {select("radar", RADARS)}
+      <Field label="Description" error={problem.fields.description}>
+        {(props) => (
+          <Textarea
+            {...props}
+            rows={3}
+            value={values.description}
+            onChange={(e) => set({ description: e.target.value })}
+          />
+        )}
+      </Field>
+      <Field
+        label="Website"
+        error={problem.fields.website}
+        hint={
+          base?.website && values.website === base.website ? (
+            <a
+              href={base.website}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="text-primary hover:underline"
+            >
+              Open {base.website}
+            </a>
+          ) : (
+            "Its website or documentation: an address that starts with https:// or http://"
+          )
+        }
+      >
+        {(props) => (
+          <Input
+            {...props}
+            type="url"
+            inputMode="url"
+            value={values.website}
+            onChange={(e) => set({ website: e.target.value })}
+          />
+        )}
+      </Field>
+      <details
+        open={more || folded}
+        onToggle={(e) => setMore(e.currentTarget.open)}
+        className="group border-y py-3"
+      >
+        <summary className="flex cursor-pointer list-none items-start justify-between gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+          <span>
+            <span className="block text-sm font-semibold">Metadata</span>
+            <span className="block text-xs text-muted-foreground">
+              Category, icon, aliases, tags, notes, rationale, review date
+            </span>
+          </span>
+          <ChevronDownIcon
+            aria-hidden
+            className="mt-1 size-4 text-muted-foreground transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <div className="grid gap-4 pt-4">
+          <Field label="Category" error={problem.fields.category}>
+            {(props) => (
+              <Select
+                {...props}
+                value={values.category}
+                onChange={(e) => set({ category: e.target.value })}
+              >
+                <option value="">Not specified</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Icon" error={problem.fields.icon}>
+            {(props) => (
+              <Select
+                {...props}
+                value={values.icon}
+                onChange={(e) => set({ icon: e.target.value })}
+              >
+                <option value="">None: the first letter of the name</option>
+                {Object.keys(ICONS).map((name) => (
+                  <option key={name} value={name}>
+                    {name.replace("_", " ")}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field
+            label="Aliases"
+            error={problem.fields.aliases}
+            hint="Other names it is found by, with commas between them."
+          >
+            {(props) => (
+              <Input
+                {...props}
+                value={values.aliases}
+                onChange={(e) => set({ aliases: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Tags"
+            error={problem.fields.tags}
+            hint="With commas between them."
+          >
+            {(props) => (
+              <Input
+                {...props}
+                value={values.tags}
+                onChange={(e) => set({ tags: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field label="Notes" error={problem.fields.notes}>
+            {(props) => (
+              <Textarea
+                {...props}
+                rows={3}
+                value={values.notes}
+                onChange={(e) => set({ notes: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Radar rationale"
+            error={problem.fields.radarRationale}
+            hint="Why it has this recommendation."
+          >
+            {(props) => (
+              <Textarea
+                {...props}
+                rows={2}
+                value={values.radarRationale}
+                onChange={(e) => set({ radarRationale: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Review date"
+            error={problem.fields.reviewDate}
+            hint="When to look at it again."
+          >
+            {(props) => (
+              <Input
+                {...props}
+                type="date"
+                value={values.reviewDate}
+                onChange={(e) => set({ reviewDate: e.target.value })}
+              />
+            )}
+          </Field>
+        </div>
+      </details>
+      {/* Before the buttons, as the last thing one reads of it. */}
+      {base && technology ? (
+        <section aria-label="Usage" className="grid gap-3">
+          <h3 className="text-sm font-semibold">Usage</h3>
+          <dl className="grid grid-cols-3 gap-2">
+            <Figure label="Elements" value={technology.elements} />
+            <Figure label="Relationships" value={technology.relationships} />
+            <Contributed
+              workspace={workspace}
+              subject={TECHNOLOGY_SUBJECT}
+              subjectId={technology.id}
+              place="metrics"
+            />
+          </dl>
+          <details className="group rounded-md border">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50">
+              <Link2Icon aria-hidden className="size-4 text-muted-foreground" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">
+                  View assignments
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {used === 0
+                    ? "Nothing has it yet"
+                    : `${used} direct assignment${used === 1 ? "" : "s"}`}
+                </span>
+              </span>
+              <ChevronRightIcon
+                aria-hidden
+                className="size-4 text-muted-foreground transition-transform group-open:rotate-90"
+              />
+            </summary>
+            <div className="border-t p-3">
+              <DetailSections
+                workspace={workspace}
+                subject={TECHNOLOGY_SUBJECT}
+                subjectId={technology.id}
+              />
+            </div>
+          </details>
+        </section>
+      ) : null}
+    </DetailsForm>
+  )
+}
+
+/** One usage figure of a technology. Other modules add theirs in the same shape. */
+export function Figure({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-md border px-3 py-2">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+    </div>
+  )
+}

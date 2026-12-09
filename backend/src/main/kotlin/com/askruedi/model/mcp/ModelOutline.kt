@@ -6,7 +6,7 @@ import com.askruedi.model.domain.Element
 import com.askruedi.model.domain.Group
 import com.askruedi.model.domain.Kind
 import com.askruedi.model.domain.Model
-import com.askruedi.model.domain.hasTechnology
+import com.askruedi.model.domain.expectsTechnology
 import com.askruedi.model.domain.isInstance
 import com.askruedi.model.domain.parentKindsOf
 
@@ -43,7 +43,7 @@ internal fun outlineOf(workspace: Workspace, model: Model): String = buildString
         append(e.name)
         e.external?.let { append(if (it) " [external]" else " [internal]") }
         e.containerType?.let { append(" (${it.wire})") }
-        if (e.kind.hasTechnology()) append(" [${e.technology ?: "NO TECHNOLOGY"}]")
+        (e.technology ?: "NO TECHNOLOGY".takeIf { e.kind.expectsTechnology() })?.let { append(" [$it]") }
         e.instances?.takeIf { it != DEFAULT_INSTANCES }?.let { append(" x $it") }
         append(" id=${e.id} version=${e.version} | ${e.description ?: "NO DESCRIPTION"}")
         listed(inside[e.id].orEmpty(), groupsOf[e.id].orEmpty(), depth + 1, true)

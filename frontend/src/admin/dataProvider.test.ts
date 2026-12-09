@@ -320,13 +320,13 @@ describe("the model beyond people and software systems", () => {
     sort: { field: "id", order: "ASC" as const },
   }
 
-  it("creates a container with its parent and technology", async () => {
+  it("creates a container with its parent and technologies", async () => {
     fetchMock.mockResolvedValue(respond(201, { id: "c1" }))
     await provider.create("containers", {
       data: {
         name: "Web App",
         description: "",
-        technology: "React",
+        technologies: ["t1"],
         parent: "s1",
       },
     })
@@ -335,7 +335,7 @@ describe("the model beyond people and software systems", () => {
       body: {
         name: "Web App",
         description: null,
-        technology: "React",
+        technologies: ["t1"],
         parent: "s1",
         group: null,
       },
@@ -352,7 +352,7 @@ describe("the model beyond people and software systems", () => {
         kind: "component",
         name: "Basket",
         description: "Holds the order",
-        technology: "",
+        technologies: [],
         external: null,
         parent: "c1",
         group: "g1",
@@ -365,7 +365,7 @@ describe("the model beyond people and software systems", () => {
       body: {
         name: "Basket",
         description: "Holds the order",
-        technology: null,
+        technologies: [],
         parent: "c1",
         group: "g1",
         version: 3,
@@ -404,7 +404,7 @@ describe("the model beyond people and software systems", () => {
         source: "p1",
         target: "k1",
         description: "",
-        technology: "HTTPS",
+        technologies: ["t2"],
       },
       previousData: { id: "r1", version: 2 },
     })
@@ -415,7 +415,7 @@ describe("the model beyond people and software systems", () => {
           source: "p1",
           target: "c1",
           description: "Buys books",
-          technology: null,
+          technologies: null,
         },
       },
       {
@@ -424,7 +424,7 @@ describe("the model beyond people and software systems", () => {
           source: "p1",
           target: "k1",
           description: null,
-          technology: "HTTPS",
+          technologies: ["t2"],
           version: 2,
         },
       },

@@ -1,5 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
 let API = ""
@@ -169,10 +171,11 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
   await expect(heading).toHaveText("All elements")
   await expect(page).toHaveURL(new RegExp(`all=elements&element=${ids.orders}`))
   await expect(main.getByText("2 of 7 elements · 1 selected")).toBeVisible()
-  await details.getByLabel("Technology").fill("Kotlin, Quarkus")
+  // It has Kotlin already; Quarkus is new to the catalogue and goes after it.
+  await pickTechnology(details, "Quarkus")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
-  await expect(row(/^Order Service/)).toContainText("Kotlin, Quarkus")
+  await expect(row(/^Order Service/)).toContainText("Quarkus")
 
   // Unsaved changes are protected here as everywhere.
   await details.getByLabel("Name").fill("Order Engine")

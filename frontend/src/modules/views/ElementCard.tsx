@@ -5,10 +5,16 @@ import { cn } from "@/lib/utils"
 import { elementIcon, kindInfo } from "../model/kinds"
 import { c4TypeName, PALETTE } from "../model/c4Colour"
 import { type CardNodeData, HANDLE } from "./graph"
+import {
+  namesOf,
+  SHOWN_ON_CARD,
+  shortList,
+} from "../technology/catalogue"
 import { ZoomButton } from "./ZoomIn"
 
 /**
- * A card as C4 draws one: the icon, the name, the technology, the start of the description,
+ * A card as C4 draws one: the icon, the name, its first technologies in their order (three,
+ * then "+N" for the rest; all of them as the title), the start of the description,
  * and the kind in words, with "external" after it for something external. The card is
  * filled in its palette row's colours; a deployment element keeps the UI's neutral ones.
  * All cards have one size. It needs no React Flow around it; `CardNode` puts it on the canvas.
@@ -26,6 +32,7 @@ export function ElementCard({
   const { element, paletteRow, width, height } = data
   const Icon = elementIcon(element.kind, element.containerType)
   const external = paletteRow ? PALETTE[paletteRow].external : false
+  const technologies = shortList(namesOf(element), SHOWN_ON_CARD)
 
   return (
     <div
@@ -51,9 +58,12 @@ export function ElementCard({
             >
               {element.name}
             </div>
-            {element.technology ? (
-              <div className="mt-0.5 truncate font-mono text-[10.5px] opacity-80">
-                {element.technology}
+            {technologies.text ? (
+              <div
+                title={technologies.full}
+                className="mt-0.5 truncate font-mono text-[10.5px] opacity-80"
+              >
+                {technologies.text}
               </div>
             ) : null}
           </div>

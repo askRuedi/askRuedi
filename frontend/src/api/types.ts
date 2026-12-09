@@ -55,6 +55,11 @@ export type CatchUp = {
   conflicts?: "accept"
 }
 
+/** One entry of a workspace's technology catalogue, with how many elements and relationships have it. */
+export type Technology = Schemas["Technology"]
+export type TechnologyCreate = Schemas["TechnologyCreate"]
+export type TechnologyUpdate = Schemas["TechnologyUpdate"]
+
 export type Page<T> = { items: T[]; total: number; page: number; size: number }
 
 export type FieldError = { field: string; message: string }

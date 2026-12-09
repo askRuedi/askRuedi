@@ -9,7 +9,7 @@ import com.askruedi.model.domain.needsParent
 import com.askruedi.model.domain.Kind
 import com.askruedi.model.domain.RelationshipService
 import com.askruedi.model.domain.canBeExternal
-import com.askruedi.model.domain.hasTechnology
+import com.askruedi.model.domain.expectsTechnology
 import com.askruedi.model.domain.mayConnect
 import com.askruedi.model.domain.parentKindsOf
 import jakarta.inject.Singleton
@@ -49,8 +49,10 @@ Kinds: ${kinds.joinToString(", ") { it.wire }}. The list is closed.
 Where each kind sits:
 $parents
 
-Technology: ${kinds.filter { it.hasTechnology() }.joinToString(", ") { it.wire }} carry a technology ("Kotlin, Quarkus", "PostgreSQL 16",
-"Kubernetes"). C4 expects one on every container and component.
+Technology: every element and every relationship has a list of technologies, in an order that matters: a diagram shows the
+first few. They are entries of the workspace's technology catalogue, given as `technologies` (their ids) or, shorter, as
+`technology`: their names with commas between ("Kotlin, Quarkus", "PostgreSQL 16"). C4 expects one on every
+${kinds.filter { it.expectsTechnology() }.joinToString(" and ") { it.wire }}.
 
 Container type: a container may say what it is: ${ContainerType.entries.joinToString(", ") { it.wire }}. Leave it out when none fits.
 Use ai_agent for a container that decides its own steps (it plans, calls tools, loops until done) and ai_function for one that
@@ -90,8 +92,8 @@ Rules Ruedi enforces, each as an error:
 1. kind is one of the kinds above and cannot change after creation.
 2. The parent is of the kind listed above. An update with another parent moves the element.
 3. name is required, at most ${ElementService.MAX_NAME} characters, and unique among the elements of its kind with the same parent. "CRM" and "crm" are the same name.
-4. external is true or false, on people and software systems only. technology (at most ${ElementService.MAX_TECHNOLOGY} characters) is for ${kinds.filter { it.hasTechnology() }.joinToString(", ") { it.wire }} only. A field that does not apply to the kind is refused.
-5. description is at most ${ElementService.MAX_DESCRIPTION} characters on an element and ${RelationshipService.MAX_DESCRIPTION} on a relationship; a relationship's technology is at most ${RelationshipService.MAX_TECHNOLOGY}.
+4. external is true or false, on people and software systems only. A field that does not apply to the kind is refused.
+5. description is at most ${ElementService.MAX_DESCRIPTION} characters on an element and ${RelationshipService.MAX_DESCRIPTION} on a relationship.
 6. A relationship connects two different elements of the workspace, and never an element with one it sits inside: a container has no relationship with its own software system or its own components.
 7. Two relationships with the same source and target must differ in their description (code relationship_exists).
 8. A move is refused if it would put an element inside one that it, or something inside it, has a relationship with.

@@ -296,7 +296,7 @@ class McpModelTest {
 
         val outline = call("model_outline", "workspace" to ws).text
         assertTrue(outline.contains("\n\ndeployment_environment Live id=$env version=1 | Production in AWS"), outline)
-        assertTrue(outline.contains("\n- deployment_node AWS [NO TECHNOLOGY] id=${aws.field("id")} version=1 | NO DESCRIPTION"), outline)
+        assertTrue(outline.contains("\n- deployment_node AWS id=${aws.field("id")} version=1 | NO DESCRIPTION"), outline)
         assertTrue(outline.contains("\n  - deployment_node EKS [Kubernetes] x 3 id=${eks.field("id")} version=1"), outline)
         assertTrue(outline.contains("\n    - container_instance of Online Store / Web App id=${instance.field("id")} version=1"), outline)
         assertTrue(outline.contains("\n  - infrastructure_node Load balancer [ALB] id=${lb.field("id")}"), outline)
@@ -354,7 +354,47 @@ class McpModelTest {
             assertTrue(guide.contains(expected), "guide should mention $expected")
         }
         val rule4 = guide.lines().first { it.startsWith("4. ") }
-        assertTrue(rule4.contains("container, component, deployment_node, infrastructure_node only"), rule4)
+        assertTrue(rule4.contains("on people and software systems only"), rule4)
+        assertTrue(guide.contains("every element and every relationship has a list of technologies"), guide)
+    }
+
+    @Test
+    fun `the catalogue and ordered assignments can be managed over MCP`() {
+        val kotlin = call("technology_create", "workspace" to ws, "name" to "Kotlin", "category" to "language", "radar" to "adopt")
+        assertFalse(kotlin.error, kotlin.text)
+        assertEquals("unknown", kotlin.field("lifecycle"))
+        assertEquals("name_taken", call("technology_create", "workspace" to ws, "name" to "kotlin").field("code"))
+        val quarkus = call("technology_create", "workspace" to ws, "name" to "Quarkus").field("id")
+        val k = kotlin.field("id")
+
+        val sys = create("software_system", "Online Store")
+        val api = create2("container", "API", "parent" to sys, "technologies" to listOf(quarkus, k))
+        assertFalse(api.error, api.text)
+        assertEquals("Quarkus, Kotlin", api.field("technology"))
+        // The whole list in a new order, with one more by name: given as text, the unknown name joins the catalogue.
+        val reordered = call("element_update", "workspace" to ws, "id" to api.field("id"), "version" to 1, "technologies" to listOf(k, quarkus))
+        assertEquals("Kotlin, Quarkus", reordered.field("technology"))
+        val byName = call("element_update", "workspace" to ws, "id" to api.field("id"), "version" to 2, "technology" to "Kotlin, Quarkus, Micrometer")
+        assertEquals(3, byName.json["technologies"]!!.jsonArray.size)
+        assertEquals("validation_failed", call("element_update", "workspace" to ws, "id" to api.field("id"), "version" to 3, "technologies" to listOf(k, k)).field("code"))
+
+        val web = create("container", "Web", "parent" to sys)
+        val line = relate(web, api.field("id"), "technologies" to listOf(k))
+        assertFalse(line.error, line.text)
+        val outline = call("model_outline", "workspace" to ws).text
+        assertTrue(outline.contains("- container API [Kotlin, Quarkus, Micrometer] id="), outline)
+        assertTrue(outline.contains("| NO DESCRIPTION [Kotlin] id=${line.field("id")}"), outline)
+
+        val listed = call("technology_list", "workspace" to ws, "inUse" to true, "q" to "kot")
+        assertEquals(1, listed.json["total"]!!.jsonPrimitive.int)
+        assertEquals(1, call("technology_get", "workspace" to ws, "id" to k).json["relationships"]!!.jsonPrimitive.int)
+        val renamed = call("technology_update", "workspace" to ws, "id" to k, "version" to 1, "name" to "Kotlin 2", "lifecycle" to "deprecated")
+        assertEquals("deprecated", renamed.field("lifecycle"))
+        assertEquals("Kotlin 2, Quarkus, Micrometer", call("element_get", "workspace" to ws, "id" to api.field("id")).field("technology"))
+        assertEquals("technology_in_use", call("technology_delete", "workspace" to ws, "id" to k).field("code"))
+        val spare = call("technology_create", "workspace" to ws, "name" to "Spare").field("id")
+        assertFalse(call("technology_delete", "workspace" to ws, "id" to spare).error)
+        assertTrue(call("modeling_guide").text.contains("technology_in_use"))
     }
 
     @Test

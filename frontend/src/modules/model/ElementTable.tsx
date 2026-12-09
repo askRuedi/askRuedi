@@ -1,4 +1,7 @@
 import { type ReactNode } from "react"
+
+import { technologiesOf } from "../technology/catalogue"
+import { TechnologyNames } from "../technology/TechnologyNames"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowRightIcon } from "lucide-react"
 
@@ -89,9 +92,7 @@ export function ElementTable({
   const kinds = KINDS.filter((k) => elements.some((e) => e.kind === k.kind))
   const parentIds = new Set(elements.map((e) => e.parent))
   const parents = model.elements.filter((e) => parentIds.has(e.id))
-  const technologies = [
-    ...new Set(elements.flatMap((e) => e.technology ?? [])),
-  ].sort((a, b) => a.localeCompare(b))
+  const technologies = technologiesOf(elements)
   // A value no element has any more is not filtered by; one of the other mode neither.
   const kept = (value: string, among: string[], use = true) =>
     use && among.includes(value) ? value : ""
@@ -109,7 +110,11 @@ export function ElementTable({
       inventory
     ),
     external: inventory ? state.filter.external : "",
-    technology: kept(state.filter.technology, technologies, inventory),
+    technology: kept(
+      state.filter.technology,
+      technologies.map((t) => t.id),
+      inventory
+    ),
   }
   const set = (change: Partial<ElementFilter>) =>
     setState({ ...state, filter: { ...filter, ...change } })
@@ -188,7 +193,9 @@ export function ElementTable({
               >
                 <option value="">All technologies</option>
                 {technologies.map((t) => (
-                  <option key={t}>{t}</option>
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
                 ))}
               </Select>
             ) : null}
@@ -239,7 +246,7 @@ export function ElementTable({
               ) : (
                 <TableHead>Type</TableHead>
               )}
-              {sortable("technology", "Technology")}
+              {sortable("technology", "Technologies")}
               {inventory ? (
                 <TableHead>External</TableHead>
               ) : (
@@ -303,7 +310,7 @@ export function ElementTable({
                   <TableCell
                     className={inventory ? "whitespace-normal" : undefined}
                   >
-                    {element.technology ?? "—"}
+                    <TechnologyNames owner={element} />
                   </TableCell>
                   {inventory ? (
                     <TableCell>

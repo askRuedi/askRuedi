@@ -2251,6 +2251,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace}/technologies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: {
+            parameters: {
+                query?: {
+                    category?: string | null;
+                    ids?: string | null;
+                    inUse?: string | null;
+                    lifecycle?: string | null;
+                    page?: number | null;
+                    q?: string | null;
+                    radar?: string | null;
+                    size?: number | null;
+                    sort?: string | null;
+                };
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageTechnology"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TechnologyCreate"];
+                };
+            };
+            responses: {
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+            };
+        };
+        /** Update */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TechnologyUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Delete */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace}/views": {
         parameters: {
             query?: never;
@@ -2647,6 +2823,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
+        Category: "language" | "framework_library" | "platform_runtime" | "data_storage" | "protocol_integration" | "tool" | "other";
+        /** @enum {string} */
         ContainerType: "web_app" | "mobile_app" | "desktop_app" | "command_line_app" | "api" | "service" | "worker" | "serverless_function" | "ai_agent" | "ai_function" | "database" | "message_broker" | "object_store" | "cache";
         /** @enum {string} */
         Decision: "accept" | "dismiss";
@@ -2666,6 +2844,7 @@ export interface components {
             kind: components["schemas"]["Kind"];
             name: string;
             description: string | null;
+            technologies: string[];
             technology: string | null;
             containerType: components["schemas"]["ContainerType"] | null;
             external: boolean | null;
@@ -2683,6 +2862,7 @@ export interface components {
             name?: string | null;
             description?: string | null;
             external?: boolean | null;
+            technologies?: string[] | null;
             technology?: string | null;
             containerType?: components["schemas"]["ContainerType"] | null;
             parent?: string | null;
@@ -2695,6 +2875,7 @@ export interface components {
             name?: string | null;
             description?: string | null;
             external?: boolean | null;
+            technologies?: string[] | null;
             technology?: string | null;
             containerType?: components["schemas"]["ContainerType"] | null;
             parent?: string | null;
@@ -2786,6 +2967,8 @@ export interface components {
         };
         /** @enum {string} */
         Kind: "person" | "software_system" | "container" | "component" | "deployment_node" | "infrastructure_node" | "software_system_instance" | "container_instance";
+        /** @enum {string} */
+        Lifecycle: "unknown" | "planned" | "active" | "deprecated" | "retired";
         McpInfo: {
             enabled: boolean;
             path: string;
@@ -2832,6 +3015,15 @@ export interface components {
             /** Format: int32 */
             size: number;
         };
+        PageTechnology: {
+            items: components["schemas"]["Technology"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
         PageView: {
             items: components["schemas"]["View"][];
             /** Format: int64 */
@@ -2855,12 +3047,15 @@ export interface components {
             remove?: string[];
             conflicts?: string[];
         };
+        /** @enum {string} */
+        Radar: "unclassified" | "adopt" | "trial" | "assess" | "hold";
         Relationship: {
             id: string;
             workspace: string;
             source: string;
             target: string;
             description: string | null;
+            technologies: string[];
             technology: string | null;
             createdAt: string;
             updatedAt: string;
@@ -2871,12 +3066,14 @@ export interface components {
             source: string;
             target: string;
             description?: string | null;
+            technologies?: string[] | null;
             technology?: string | null;
         };
         RelationshipUpdate: {
             source: string;
             target: string;
             description?: string | null;
+            technologies?: string[] | null;
             technology?: string | null;
             /** Format: int32 */
             version: number;
@@ -2889,6 +3086,68 @@ export interface components {
         Severity: "warning" | "suggestion";
         /** @enum {string} */
         Side: "top" | "right" | "bottom" | "left";
+        Technology: {
+            id: string;
+            workspace: string;
+            name: string;
+            description: string | null;
+            category: components["schemas"]["Category"] | null;
+            lifecycle: components["schemas"]["Lifecycle"];
+            radar: components["schemas"]["Radar"];
+            icon: string | null;
+            website: string | null;
+            aliases: string[];
+            tags: string[];
+            notes: string | null;
+            radarRationale: string | null;
+            reviewDate: string | null;
+            /** Format: int32 */
+            elements: number;
+            /** Format: int32 */
+            relationships: number;
+            createdAt: string;
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        TechnologyCreate: {
+            name: string;
+            description?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            lifecycle?: components["schemas"]["Lifecycle"] | null;
+            radar?: components["schemas"]["Radar"] | null;
+            icon?: string | null;
+            website?: string | null;
+            aliases?: string[] | null;
+            tags?: string[] | null;
+            notes?: string | null;
+            radarRationale?: string | null;
+            reviewDate?: string | null;
+        };
+        TechnologyUpdate: {
+            name: string;
+            description?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            lifecycle?: components["schemas"]["Lifecycle"] | null;
+            radar?: components["schemas"]["Radar"] | null;
+            icon?: string | null;
+            website?: string | null;
+            aliases?: string[] | null;
+            tags?: string[] | null;
+            notes?: string | null;
+            radarRationale?: string | null;
+            reviewDate?: string | null;
+            /** Format: int32 */
+            version: number;
+            id?: string | null;
+            workspace?: string | null;
+            /** Format: int32 */
+            elements?: number | null;
+            /** Format: int32 */
+            relationships?: number | null;
+            createdAt?: string | null;
+            updatedAt?: string | null;
+        };
         View: {
             id: string;
             workspace: string;

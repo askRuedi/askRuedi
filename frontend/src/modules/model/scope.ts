@@ -1,3 +1,4 @@
+import type { Sort } from "@/app/SortableHead"
 import type { Element, Kind, Model, Relationship } from "@/api/types"
 import { ancestorsOf, descendantsOf } from "./choices"
 import { containerTypeInfo, kindInfo, KINDS, type KindInfo } from "./kinds"
@@ -56,8 +57,7 @@ export function sharedNames(model: Model): Set<string> {
   return shared
 }
 
-/** A column to order by, and which way. */
-export type Sort<K extends string = string> = { key: K; descending: boolean }
+export type { Sort } from "@/app/SortableHead"
 
 /** The rows in the asked order, by a text of each; without an order, as they came. */
 function sorted<T>(
@@ -83,6 +83,7 @@ export type ElementFilter = {
   /** The id of the element the rows sit directly inside. */
   parent: string
   external: "" | "internal" | "external"
+  /** The id of a technology: the elements that have it. */
   technology: string
 }
 export const NO_ELEMENT_FILTER: ElementFilter = {
@@ -114,7 +115,8 @@ export function elementRows(
       (filter.parent === "" || e.parent === filter.parent) &&
       (filter.external === "" ||
         e.external === (filter.external === "external")) &&
-      (filter.technology === "" || e.technology === filter.technology) &&
+      (filter.technology === "" ||
+        e.technologies.includes(filter.technology)) &&
       [
         e.name,
         e.description,
@@ -152,6 +154,7 @@ export type RelationshipFilter = {
   source: string
   /** The id of an element: the relationships that end at it or at anything inside it. */
   target: string
+  /** The id of a technology: the relationships that have it. */
   technology: string
 }
 export const NO_RELATIONSHIP_FILTER: RelationshipFilter = {
@@ -210,7 +213,8 @@ export function relationshipRows(
       (filter.direction === "" || d === filter.direction) &&
       (!sources || sources.has(r.source)) &&
       (!targets || targets.has(r.target)) &&
-      (filter.technology === "" || r.technology === filter.technology) &&
+      (filter.technology === "" ||
+        r.technologies.includes(filter.technology)) &&
       [pathOf(r.source), pathOf(r.target), r.description, r.technology].some(
         (text) => text?.toLowerCase().includes(needle)
       )

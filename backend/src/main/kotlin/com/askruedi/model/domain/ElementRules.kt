@@ -16,9 +16,8 @@ fun parentKindsOf(kind: Kind): Set<Kind> = when (kind) {
 /** Whether an element of this kind must have a parent. A deployment node may also stand at the top of its environment. */
 fun Kind.needsParent(): Boolean = parentKindsOf(this).isNotEmpty() && this != Kind.DEPLOYMENT_NODE
 
-/** C4 asks for a technology on containers and components; nodes of a deployment carry one too. */
-fun Kind.hasTechnology(): Boolean =
-    this == Kind.CONTAINER || this == Kind.COMPONENT || this == Kind.DEPLOYMENT_NODE || this == Kind.INFRASTRUCTURE_NODE
+/** C4 expects a technology on containers and components. Every kind may have some; only these are asked for one. */
+fun Kind.expectsTechnology(): Boolean = this == Kind.CONTAINER || this == Kind.COMPONENT
 
 /** Only a container says what sort of container it is: a database, an AI agent, a web app. */
 fun Kind.hasContainerType(): Boolean = this == Kind.CONTAINER

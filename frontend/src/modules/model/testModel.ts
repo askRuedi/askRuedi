@@ -7,6 +7,13 @@ import type {
   Relationship,
 } from "@/api/types"
 
+/**
+ * The ids a builder gives the technologies named in a text, as the API would send them
+ * beside it: `tech:` and the name in lower case.
+ */
+export const technologyIds = (text?: string | null): string[] =>
+  text ? text.split(", ").map((name) => `tech:${name.toLowerCase()}`) : []
+
 /** Builders for the models the tests work on. Not part of the app. */
 let counter = 0
 
@@ -35,6 +42,7 @@ export function element(
     updatedAt: "2026-12-06T10:00:00Z",
     version: 1,
     ...more,
+    technologies: more.technologies ?? technologyIds(more.technology),
   }
 }
 
@@ -100,6 +108,7 @@ export function relationship(
     updatedAt: "2026-12-06T10:00:00Z",
     version: 1,
     ...more,
+    technologies: more.technologies ?? technologyIds(more.technology),
   }
 }
 

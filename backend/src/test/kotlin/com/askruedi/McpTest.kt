@@ -61,6 +61,7 @@ class McpTest {
                         "view_list", "view_get", "view_create", "view_update", "view_delete",
                         "view_add_elements", "view_remove_elements", "view_move_elements", "view_arrange",
                         "view_catch_up", "view_set_attachment",
+                        "technology_list", "technology_get", "technology_create", "technology_update", "technology_delete",
                     ),
                     page.tools().map { it.name() }.toSet(),
                 )
@@ -69,8 +70,9 @@ class McpTest {
                 assertTrue(page.findByName("group_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("environment_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("view_delete").annotations().get().destructiveHint())
+                assertTrue(page.findByName("technology_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("view_get").annotations().get().readOnlyHint())
-                assertEquals(33, page.tools().size)
+                assertEquals(38, page.tools().size)
                 // The brand is askRuedi, or Ruedi; never in lower case where people read it.
                 for (tool in page.tools()) assertFalse(Regex("""\bruedi\b""").containsMatchIn(tool.description()), tool.name())
                 assertTrue(page.findByName("modeling_guide").description().contains("askRuedi"))
@@ -157,7 +159,7 @@ class McpTest {
     @Test
     fun `rule violations carry the same codes as REST`() {
         assertEquals("validation_failed", call("element_create", "workspace" to ws, "kind" to "container", "name" to "X").field("code"))
-        assertEquals("validation_failed", call("element_create", "workspace" to ws, "kind" to "person", "name" to "X", "technology" to "Java").field("code"))
+        assertEquals("validation_failed", call("element_create", "workspace" to ws, "kind" to "person", "name" to "X", "technologies" to listOf("no-such-id")).field("code"))
         call("element_create", "workspace" to ws, "kind" to "person", "name" to "Twin")
         assertEquals("name_taken", call("element_create", "workspace" to ws, "kind" to "person", "name" to "twin").field("code"))
         assertEquals("not_found", call("element_get", "workspace" to ws, "id" to "missing").field("code"))
