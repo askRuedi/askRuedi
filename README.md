@@ -17,7 +17,7 @@ Model your software once. Draw it, query it and let your agents work on it.
 [Features](#features) ·
 [Configuration](docs/configuration.md) ·
 [Roadmap](#roadmap) ·
-[Contributing](#contributing)
+[Contributing](CONTRIBUTING.md)
 
 </div>
 
