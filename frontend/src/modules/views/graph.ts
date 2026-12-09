@@ -13,7 +13,7 @@ import type {
   ViewDetail,
   ViewLine,
 } from "@/api/types"
-import { type PaletteRow, paletteRowOf } from "../model/c4Colour"
+import { type PaletteRow, paletteRowOf, tintOf } from "../model/c4Colour"
 import type { FrameNodeData } from "./FrameNode"
 import type { Box } from "./frames"
 
@@ -22,6 +22,8 @@ export type CardNodeData = {
   element: Element
   /** The colours the card is filled with; none for a deployment element. */
   paletteRow: PaletteRow | null
+  /** The class names of the group colour the card is drawn in; none for the default. */
+  tint?: string
   width: number
   height: number
 }
@@ -247,6 +249,7 @@ export function buildGraph(
       data: {
         element,
         paletteRow: paletteRowOf(model, element),
+        tint: tintOf(model, element),
         width: view.cardWidth,
         height: view.cardHeight,
       },

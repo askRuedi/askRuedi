@@ -25,8 +25,8 @@ half the mark's height around the logo. Do not recolour, stretch or re-set it.
 | Everything else | the UI's existing neutral greys | the same |
 
 There is one brand green, for the logo, primary buttons and the focus ring. It is the
-same in light and dark mode. White on it has a contrast of 5.0:1. It is the brand's colour
-and nothing else: it never marks an element of the model.
+same in light and dark mode. White on it has a contrast of 5.0:1. It is also the base colour of a
+workspace's model elements unless another is chosen (see Workspace and group colours).
 
 ## Model colours
 
@@ -49,13 +49,15 @@ A boundary, the frame around what sits inside a system or a container, has a das
 `#444444` border, no background and its label in `#444444`. A relationship line and its
 label are `#666666`.
 
-The values are used as they are. Ruedi does not adjust, tint or lighten them, and adds no
-colours of its own.
+The values are used as they are. Ruedi does not adjust, tint or lighten them. The only
+other colours are the ones a workspace or a group can be given (see Workspace and group
+colours).
 
 The rule:
 
 1. An element's colour follows from its type and from whether it is external. That gives
-   one of the eight rows above.
+   one of the eight rows above. The workspace's colour, or a group's for what is in the
+   group, replaces the blue of the internal rows (see Workspace and group colours).
 2. A person or a software system is external by its own `external` field. A container or a
    component is external when its software system is.
 3. Wherever an element is shown in colour, it is shown the same way: a shape filled with
@@ -71,7 +73,8 @@ The rule:
    grey on a white page; on Ruedi's dark canvas they take the UI's light neutral, so that
    they can be seen. In light mode they are exactly `#444444` and `#666666`.
 7. Selection is a neutral outline in the foreground colour.
-8. Green is the brand's colour only. It is not the colour of people.
+8. Green is not the colour of people as such. An element is green through its workspace's
+   or its group's colour.
 
 The legend above the canvas is the key to the open view, as C4 asks. It has one entry for
 each kind of element that is on the view, each a swatch filled in that kind's colours, in
@@ -156,6 +159,49 @@ green ladder. The external greys and the text colours stay. With `#BD1111`, for 
 Person, Software System, Container and Component become `#7B0808`, `#BD1111`, `#D54343` and
 `#F08585`.
 
+### Workspace and group colours
+
+A workspace has one of ten base colours, and a group can have one of its own. A colour
+is another base for the same functions, so the elements get that colour's four shades in
+place of the blues. A workspace is green, the brand's, unless another colour is chosen in
+its dialog; C4-PlantUML's blue is the third.
+
+| Name | Base |
+| --- | --- |
+| Green | the brand green, `#15803D` |
+| Teal | `#0F766E` |
+| Blue | `#1168BD`, C4-PlantUML's |
+| Violet | `#6D28D9` |
+| Magenta | `#BE185D` |
+| Red | `#B91C1C` |
+| Amber | `#B45309` |
+| Yellow | `#8A6E00`, a dark yellow |
+| White | `#FFFFFF` |
+| Black | `#000000` |
+
+The first eight are in the order of the colour wheel, starting at the brand green. White
+and black are special: there are no shades to compute, so every type has the same fill and
+the border shows the shape. White has black text and a `#444444` border; black has white
+text and a `#8A8A8A` border, so that both are seen on the light and on the dark canvas.
+
+The rule:
+
+1. An element takes the colour of its own group, or else of the nearest group around what
+   it sits inside. A container of a system in a green group is green, unless the container
+   is in a group with a colour of its own.
+2. A group without a colour changes nothing: the colour from further out, or the
+   workspace's, stays.
+3. External elements stay grey, whatever their group's colour. So do deployment elements.
+4. The legend above the canvas keeps one entry per kind of element, in the workspace's
+   colour. It does not list group colours.
+5. In the tree a coloured group's folder sits on a small tile in the group's colour.
+
+The bases are the `.c4-tint-*` classes in `frontend/src/index.css`; `.c4-tint` computes
+the shades again from the base it finds; `frontend/src/app/colours.tsx` names them and
+has the picker. The shell puts the workspace's classes on the document. `tintOf` in
+`c4Colour.ts` decides which classes an element gets from its groups. White text on the Container shade is between 2.6:1 (Yellow) and 4.3:1
+(Red), as with the blue's 3.5:1 below what WCAG AA asks.
+
 ## Typography
 
 | Role | Typeface | Use |
@@ -180,4 +226,4 @@ Components take their colour from the tokens. Use `bg-primary`, `text-primary` a
 `ring-ring` for green; do not write a green into a component.
 
 For an element's colour, ask `paletteRowOf` and draw with what `PALETTE` gives for that
-row; do not decide a colour in a component.
+row, and add the class names `tintOf` gives; do not decide a colour in a component.

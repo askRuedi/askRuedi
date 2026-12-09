@@ -17,9 +17,9 @@ every rule WP1 asks for was already enforced in the services, and the UI now sho
 - Rows above what the address points at unfold, and the row is scrolled into view. Folding
   and the filter survive a data refresh.
 - Keyboard: Up/Down move between rows, Right/Left unfold/fold, Home/End jump.
-- Groups are no level of the tree. For now every group is listed once in the Groups
-  section; a group of a system's or container's children says whose it is. This is an
-  interim state, not a decision: see section 9.
+- The workspace's groups are listed in the Groups section. A system's or container's
+  groups are folder rows inside it that hold their members and fold. This is an interim
+  state, not a decision: see section 9.
 - A menu per row (the `⋯` button, or a right click): Open, Add …, Move…, Open in Views,
   Copy a reference, Delete. The `+`, copy and delete buttons on hover stay.
 - A `+` beside the filter adds where one stands: inside the scope, or at the top of the
@@ -221,8 +221,10 @@ screen reader.
 
 ## 9. Open topic: groups and how they are managed
 
-Not solved. Both states tried in WP1 were rejected by the product owner, so the next
-session must not treat the current one as agreed.
+Not solved. Both states tried in WP1 were rejected by the product owner. For now the tree
+is back at the first one for element-level groups (folder rows inside their parent), with
+the workspace's groups alone in the Groups section; the next session must not treat that
+as agreed.
 
 **What the model holds.** A group belongs either to the workspace (`parent = null`; its
 members are people and software systems) or to one element (`parent = <system|container>`;
@@ -237,7 +239,7 @@ of the member. So groups exist on three levels: workspace, per system, per conta
    members stand in (a group of two people, three internal systems and one external system
    would appear three times).
 2. *Every group listed once, flat, in the Groups section, with its owner as a label* (the
-   current state). Rejected as equally bad: groups of different levels are mixed in one
+   state WP1 ended in). Rejected as equally bad: groups of different levels are mixed in one
    list, the list grows with every system and container, and a group is shown far from the
    elements it is about.
 

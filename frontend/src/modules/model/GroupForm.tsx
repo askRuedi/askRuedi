@@ -2,20 +2,21 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 
 import { api } from "@/api/client"
-import type { Group, Model } from "@/api/types"
+import type { BaseColour, Group, Model } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Input } from "@/components/ui/input"
 import { leaving } from "@/app/unsaved"
+import { ColourPicker } from "@/app/colours"
 import { DetailsForm } from "./DetailsForm"
 import { kindInfo, labelOf } from "./kinds"
 import { useSelectionHref } from "./links"
 import { useGroupMutations } from "./queries"
 
 const NO_PROBLEM: FormProblem<Group> = { fields: {} }
-const FIELDS = ["name", "parent"]
+const FIELDS = ["name", "parent", "colour"]
 
 /**
- * The details of one group: its name and who is in it. Without `group` it creates one,
+ * The details of one group: its name, its colour and who is in it. Without `group` it creates one,
  * for the children of `parent` or, without a parent, for people and software systems.
  */
 export function GroupForm({
@@ -37,6 +38,7 @@ export function GroupForm({
 }) {
   const [base, setBase] = useState(group)
   const [name, setName] = useState(group?.name ?? "")
+  const [colour, setColour] = useState<BaseColour | null>(group?.colour ?? null)
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [saved, setSaved] = useState(false)
   const { create, update, remove, refresh } = useGroupMutations(workspace)
@@ -54,6 +56,7 @@ export function GroupForm({
   const fill = (record: Group) => {
     setBase(record)
     setName(record.name)
+    setColour(record.colour ?? null)
     setProblem(NO_PROBLEM)
   }
 
@@ -68,7 +71,7 @@ export function GroupForm({
     const onError = (error: unknown) => setProblem(problemOf(error, FIELDS))
     if (base) {
       update.mutate(
-        { ...base, name },
+        { ...base, name, colour },
         {
           onSuccess: (record) => {
             fill(record)
@@ -79,11 +82,14 @@ export function GroupForm({
       )
     } else {
       create.mutate(
-        { name, parent: parentId },
+        { name, parent: parentId, colour },
         { onSuccess: leaving(onCreated), onError }
       )
     }
   }
+
+  const changed =
+    name !== (base?.name ?? "") || colour !== (base?.colour ?? null)
 
   return (
     <DetailsForm
@@ -91,10 +97,8 @@ export function GroupForm({
       what="group"
       problem={problem}
       existing={Boolean(base)}
-      unsaved={name !== (base?.name ?? "")}
-      canSave={
-        (!base || name !== base.name) && !update.isPending && !create.isPending
-      }
+      unsaved={changed}
+      canSave={(!base || changed) && !update.isPending && !create.isPending}
       saved={saved}
       onSubmit={submit}
       onReload={reload}
@@ -160,6 +164,23 @@ export function GroupForm({
             value={name}
             onChange={(e) => {
               setName(e.target.value)
+              setSaved(false)
+            }}
+          />
+        )}
+      </Field>
+      <Field
+        label="Colour"
+        error={problem.fields.colour}
+        hint="The elements in this group, and what is inside them, are drawn in shades of it instead of the workspace's colour. External elements stay grey."
+      >
+        {(props) => (
+          <ColourPicker
+            {...props}
+            none="The workspace's colour"
+            value={colour}
+            onChange={(picked) => {
+              setColour(picked)
               setSaved(false)
             }}
           />

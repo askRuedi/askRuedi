@@ -18,13 +18,14 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse
 
 @Serializable
-data class WorkspaceCreate(val name: String, val key: String? = null, val description: String? = null)
+data class WorkspaceCreate(val name: String, val key: String? = null, val description: String? = null, val colour: BaseColour? = null)
 
 /** The shape `GET` returns, so a caller can read, change and send back. */
 @Serializable
 data class WorkspaceUpdate(
     val name: String,
     val description: String? = null,
+    val colour: BaseColour? = null,
     val version: Int,
     val id: String? = null,
     val key: String? = null,
@@ -51,7 +52,7 @@ internal class WorkspaceResource(private val service: WorkspaceService) {
     @POST
     @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = Workspace::class))])
     fun create(body: WorkspaceCreate): Response =
-        Response.status(201).entity(service.create(NewWorkspace(body.name, body.key, body.description))).build()
+        Response.status(201).entity(service.create(NewWorkspace(body.name, body.key, body.description, body.colour?.wire))).build()
 
     @GET
     @Path("{workspace}")
@@ -63,7 +64,7 @@ internal class WorkspaceResource(private val service: WorkspaceService) {
         val current = service.get(key)
         if (body.key != null && body.key != key) throw RuediException.invalid("key", "cannot change")
         if (body.id != null && body.id != current.id) throw RuediException.invalid("id", "cannot change")
-        return service.update(key, WorkspaceChange(body.version, body.name, body.description ?: ""))
+        return service.update(key, WorkspaceChange(body.version, body.name, body.description ?: "", body.colour?.wire))
     }
 
     @DELETE

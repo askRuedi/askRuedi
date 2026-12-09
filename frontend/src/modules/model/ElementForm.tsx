@@ -22,7 +22,7 @@ import {
 } from "./kinds"
 import { useElementMutations } from "./queries"
 import { Select } from "./Select"
-import { paletteRowOf } from "./c4Colour"
+import { paletteRowOf, tintOf } from "./c4Colour"
 import { PaletteTile } from "./PaletteTile"
 
 /** What a form for a new element starts from, before its own values are put over it. */
@@ -228,12 +228,14 @@ export function ElementForm({
 
   // The icon's tile is in the colours the element has, or will have once saved as it stands.
   const Icon = elementIcon(info.kind, containerType || null)
-  const paletteRow = paletteRowOf(model, {
+  const drawn = {
     ...(base ?? NEW_ELEMENT),
     kind: info.kind,
     external: info.fields.external ? external : null,
     parent: parent || null,
-  })
+    group: group || null,
+  }
+  const paletteRow = paletteRowOf(model, drawn)
 
   const edited =
     <T,>(set: (value: T) => void) =>
@@ -244,7 +246,15 @@ export function ElementForm({
 
   return (
     <DetailsForm
-      icon={Icon ? <PaletteTile row={paletteRow} icon={Icon} /> : undefined}
+      icon={
+        Icon ? (
+          <PaletteTile
+            row={paletteRow}
+            icon={Icon}
+            className={tintOf(model, drawn)}
+          />
+        ) : undefined
+      }
       title={base ? info.singular : newTitleOf(info, external)}
       what={what}
       problem={problem}
@@ -491,7 +501,7 @@ export function ElementForm({
             groups.length > 0
               ? undefined
               : parent
-                ? "None yet. Add one with the + on the parent in the tree; it is then listed in Groups."
+                ? "None yet. Add one with the + on the parent in the tree."
                 : "None yet. Add one in Groups at the top of the tree."
           }
         >

@@ -25,6 +25,7 @@ describe("the graph of a view", () => {
       "element",
       "height",
       "paletteRow",
+      "tint",
       "width",
     ])
   })

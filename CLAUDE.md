@@ -46,7 +46,8 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
 - The Eclipse Layout Kernel arranges the cards on the server. `Arranger.kt` is the only
   file that touches it.
 - An element's colour follows from its C4 type and whether it is external, in
-  C4-PlantUML's palette. One function decides it; see `design/DESIGN.md`.
+  C4-PlantUML's palette. The blue is replaced by the workspace's base colour (one of ten,
+  green unless chosen) or a group's for what is in it; external stays grey. `c4Colour.ts` decides both; see `design/DESIGN.md`.
 - Nothing we build may contradict the C4 model (c4model.com).
 - The database is configurable: SQLite (default, one file), MySQL or PostgreSQL.
   Schema changes always go through Flyway migrations.

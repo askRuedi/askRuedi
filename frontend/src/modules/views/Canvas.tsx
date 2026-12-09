@@ -451,6 +451,7 @@ export function Canvas({
               style={MINIMAP}
               nodeColor={minimapColor}
               nodeStrokeColor={minimapBorder}
+              nodeClassName={minimapTint}
             />
           </ReactFlow>
         </ZoomContext>
@@ -530,6 +531,11 @@ function minimapColor(node: CanvasNode): string {
   if (node.type === "frame") return "transparent"
   if (!node.data.paletteRow) return "var(--muted-foreground)"
   return PALETTE[node.data.paletteRow].fill
+}
+
+/** A card in a group's colour has it in the minimap too. */
+function minimapTint(node: CanvasNode): string {
+  return (node.type === "card" && node.data.tint) || ""
 }
 
 /** In the minimap a card has its palette border and a frame the boundary colour. */

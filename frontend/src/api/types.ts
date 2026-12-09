@@ -19,6 +19,7 @@ export type RelationshipCreate = Schemas["RelationshipCreate"]
 export type RelationshipUpdate = Schemas["RelationshipUpdate"]
 
 export type Group = Schemas["Group"]
+export type BaseColour = Schemas["BaseColour"]
 export type GroupCreate = Schemas["GroupCreate"]
 export type GroupUpdate = Schemas["GroupUpdate"]
 

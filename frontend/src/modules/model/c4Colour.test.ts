@@ -3,8 +3,14 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import type { Model } from "@/api/types"
-import { c4TypeName, PALETTE, PALETTE_ROWS, paletteRowOf } from "./c4Colour"
-import { element } from "./testModel"
+import {
+  c4TypeName,
+  PALETTE,
+  PALETTE_ROWS,
+  paletteRowOf,
+  tintOf,
+} from "./c4Colour"
+import { element, group } from "./testModel"
 
 /** One element of each of the eight kinds, and two deployment elements. */
 function shop() {
@@ -116,8 +122,15 @@ describe("the palette", () => {
       expect(border).toBe(`var(--c4-${tokens[r]}-border)`)
       expect(className).toContain(`bg-(--c4-${tokens[r]})`)
       expect(className).toContain(`border-(--c4-${tokens[r]}-border)`)
-      const black = r === "component" || r === "externalComponent"
-      expect(className).toContain(black ? "text-black" : "text-white")
+      // An internal row takes its text colour from a token, so that white and black can
+      // turn it; an external row's is fixed.
+      expect(className).toContain(
+        {
+          component: "text-(color:--c4-component-text)",
+          externalComponent: "text-black",
+        }[r as string] ??
+          (PALETTE[r].external ? "text-white" : "text-(color:--c4-text)")
+      )
     }
   })
 
@@ -200,7 +213,21 @@ describe("the palette's tokens in index.css", () => {
     ])
   })
 
-  it("gives every --c4- token the base, a function of it, or a grey", () => {
+  /** The bases a group's colour sets, as the `.c4-tint-*` classes write them. */
+  const GROUP_BASES = [
+    "var(--primary)",
+    "#0F766E",
+    "#1168BD",
+    "#6D28D9",
+    "#BE185D",
+    "#B91C1C",
+    "#B45309",
+    "#8A6E00",
+    "#FFFFFF",
+    "#000000",
+  ]
+
+  it("gives every --c4- token a base, a function of it, or a grey", () => {
     const tokens = c4Tokens(css)
     expect(tokens.length).toBeGreaterThan(20)
     const grey = (value: string) => {
@@ -214,7 +241,7 @@ describe("the palette's tokens in index.css", () => {
     }
     for (const { name, value } of tokens) {
       const ok =
-        (name === "c4-base" && value === "#1168BD") ||
+        (name === "c4-base" && GROUP_BASES.includes(value)) ||
         value === "var(--c4-base)" ||
         value.startsWith("hsl(from var(--c4-base) h calc(s ") ||
         grey(value)
@@ -225,11 +252,71 @@ describe("the palette's tokens in index.css", () => {
     ).toHaveLength(7)
   })
 
-  it("writes no other blue: the base is the only colour the blues are built from", () => {
-    const blues = css.match(/#[0-9a-f]{6}\b/gi)!.filter((hex) => {
+  it("writes no colour but the bases: the default blue and one per group colour", () => {
+    const coloured = css.match(/#[0-9a-f]{6}\b/gi)!.filter((hex) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-      return b > r || g > r
+      return r !== g || g !== b
     })
-    expect(blues).toEqual(["#1168BD"])
+    // The default base at the root first, then the group colours in the picker's order.
+    expect(coloured).toEqual(["#1168BD", ...GROUP_BASES.slice(1, 8)])
+    expect(
+      [...css.matchAll(/\.c4-tint-[a-z]+\s*\{\s*--c4-base:\s*([^;]+);/g)].map(
+        (m) => m[1]
+      )
+    ).toEqual(GROUP_BASES)
+  })
+})
+
+describe("a group's colour", () => {
+  const { model, support, shopper, store, web, checkout, gateway, node } =
+    shop()
+  const sales = { ...group("Sales"), colour: "green" as const }
+  const backend = { ...group("Backend", store), colour: "violet" as const }
+  const plain = group("Plain", web)
+  const coloured: Model = {
+    ...model,
+    groups: [sales, backend, plain],
+    elements: model.elements.map((e) =>
+      e === support || e === shopper || e === store
+        ? { ...e, group: sales.id }
+        : e === gateway
+          ? { ...e, group: backend.id }
+          : e === checkout
+            ? { ...e, group: plain.id }
+            : e
+    ),
+  }
+  const of = (e: { id: string }) =>
+    tintOf(
+      coloured,
+      coloured.elements.find((x) => x.id === e.id)!
+    )
+
+  it("colours the members of a group, and what is inside them", () => {
+    expect(of(support)).toBe("c4-tint c4-tint-green")
+    expect(of(store)).toBe("c4-tint c4-tint-green")
+    expect(of(web)).toBe("c4-tint c4-tint-green")
+    // A group without a colour leaves the colour of the group further out.
+    expect(of(checkout)).toBe("c4-tint c4-tint-green")
+  })
+
+  it("lets the nearest coloured group win", () => {
+    const inner: Model = {
+      ...coloured,
+      elements: coloured.elements.map((e) =>
+        e.id === web.id ? { ...e, group: backend.id } : e
+      ),
+    }
+    const find = (id: string) => inner.elements.find((e) => e.id === id)!
+    expect(tintOf(inner, find(web.id))).toBe("c4-tint c4-tint-violet")
+    expect(tintOf(inner, find(checkout.id))).toBe("c4-tint c4-tint-violet")
+    expect(tintOf(inner, find(store.id))).toBe("c4-tint c4-tint-green")
+  })
+
+  it("leaves external and deployment elements, and the ungrouped, as they are", () => {
+    expect(of(shopper)).toBeUndefined()
+    expect(of(gateway)).toBeUndefined()
+    expect(of(node)).toBeUndefined()
+    expect(tintOf(model, store)).toBeUndefined()
   })
 })

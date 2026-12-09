@@ -46,6 +46,7 @@ export function group(name: string, parent?: Element): Group {
     workspace: "acme",
     parent: parent?.id ?? null,
     name,
+    colour: null,
     createdAt: "2026-12-06T10:00:00Z",
     updatedAt: "2026-12-06T10:00:00Z",
     version: 1,

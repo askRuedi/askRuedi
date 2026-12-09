@@ -10,13 +10,16 @@ data class Workspace(
     val key: String,
     val name: String,
     val description: String?,
+    /** The base colour of its model elements, unless a group has its own. */
+    val colour: BaseColour,
     /** ISO-8601, UTC. */
     val createdAt: String,
     val updatedAt: String,
     val version: Int,
 )
 
-data class NewWorkspace(val name: String, val key: String? = null, val description: String? = null)
+/** [colour] is the wire value of a [BaseColour]; without one the workspace is green. */
+data class NewWorkspace(val name: String, val key: String? = null, val description: String? = null, val colour: String? = null)
 
 /** A change to a workspace. A null field is left as it is; an empty description clears it. */
-data class WorkspaceChange(val version: Int, val name: String? = null, val description: String? = null)
+data class WorkspaceChange(val version: Int, val name: String? = null, val description: String? = null, val colour: String? = null)

@@ -188,7 +188,17 @@ export function ModelTree({
             aria-current={scoped ? "page" : selected ? "true" : undefined}
             className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            <PaletteTile row={node.paletteRow} icon={Icon} />
+            <PaletteTile
+              row={node.paletteRow}
+              icon={Icon}
+              // A coloured group's folder sits on a tile in the group's colour.
+              className={cn(
+                node.tint,
+                node.type === "group" &&
+                  node.tint &&
+                  "border-(--c4-system-border) bg-(--c4-system) text-(color:--c4-text)"
+              )}
+            />
             <span className="min-w-0 truncate">{node.label}</span>
             {node.hint ? (
               <span className="min-w-0 shrink-[2] truncate text-xs font-normal text-muted-foreground">

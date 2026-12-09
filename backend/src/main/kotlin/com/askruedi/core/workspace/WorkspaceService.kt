@@ -73,6 +73,7 @@ class WorkspaceService(private val db: Db, private val cleanups: Instance<Worksp
         val description = new.description?.trim()?.ifEmpty { null }
         val v = Validation()
         validate(v, name, description)
+        val colour = BaseColour.named(v, new.colour) ?: BaseColour.GREEN
         val key = new.key?.trim() ?: deriveKey(name)
         v.check(KEY_PATTERN.matches(key), "key", KEY_RULE + if (new.key == null) " It could not be derived from the name, so please supply one." else "")
         v.throwIfInvalid()
@@ -94,6 +95,7 @@ class WorkspaceService(private val db: Db, private val cleanups: Instance<Worksp
                 it[WorkspaceTable.name] = name
                 it[nameKey] = nameKey(name)
                 it[WorkspaceTable.description] = description
+                it[WorkspaceTable.colour] = colour.wire
                 it[createdAt] = now
                 it[updatedAt] = now
                 it[version] = 1
@@ -106,13 +108,17 @@ class WorkspaceService(private val db: Db, private val cleanups: Instance<Worksp
         val current = find(key) ?: throw RuediException.notFound("workspace", key)
         val name = change.name?.trim() ?: current.name
         val description = if (change.description == null) current.description else change.description.trim().ifEmpty { null }
-        Validation().also { validate(it, name, description) }.throwIfInvalid()
+        val v = Validation()
+        validate(v, name, description)
+        val colour = BaseColour.named(v, change.colour) ?: current.colour
+        v.throwIfInvalid()
 
         val t = WorkspaceTable
         val changed = t.update({ (t.id eq current.id) and (t.version eq change.version) }) {
             it[t.name] = name
             it[nameKey] = nameKey(name)
             it[t.description] = description
+            it[t.colour] = colour.wire
             it[updatedAt] = System.currentTimeMillis()
             it[version] = change.version + 1
         }
@@ -146,6 +152,7 @@ class WorkspaceService(private val db: Db, private val cleanups: Instance<Worksp
         key = row[WorkspaceTable.key],
         name = row[WorkspaceTable.name],
         description = row[WorkspaceTable.description],
+        colour = BaseColour.parse(row[WorkspaceTable.colour]) ?: BaseColour.GREEN,
         createdAt = Instant.ofEpochMilli(row[WorkspaceTable.createdAt]).toString(),
         updatedAt = Instant.ofEpochMilli(row[WorkspaceTable.updatedAt]).toString(),
         version = row[WorkspaceTable.version],

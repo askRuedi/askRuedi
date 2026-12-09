@@ -36,6 +36,19 @@ class WorkspaceApiTest {
     }
 
     @Test
+    fun `a workspace is green unless another colour is chosen`() {
+        val key = create(unique("Colour"))
+        given().get("/api/workspaces/$key").then().body("colour", equalTo("green"))
+        given().contentType(ContentType.JSON).body("""{"name":"Violet one","colour":"violet","version":1}""")
+            .put("/api/workspaces/$key").then().statusCode(200).body("colour", equalTo("violet"))
+        // A PUT without a colour keeps the one the workspace has.
+        given().contentType(ContentType.JSON).body("""{"name":"Violet one","version":2}""")
+            .put("/api/workspaces/$key").then().statusCode(200).body("colour", equalTo("violet"))
+        given().contentType(ContentType.JSON).body("""{"name":"${unique("Teal")}","colour":"teal"}""")
+            .post("/api/workspaces").then().statusCode(201).body("colour", equalTo("teal"))
+    }
+
+    @Test
     fun `a taken key is refused and a free one is suggested`() {
         val key = create(unique("Dup"))
         given().contentType(ContentType.JSON).body("""{"name":"Other","key":"$key"}""")

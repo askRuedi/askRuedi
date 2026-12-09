@@ -30,7 +30,7 @@ const MODEL_RESOURCES: Record<string, { fields: string[]; sort: string }> = {
     fields: ["name", "description", "technology", "parent", "group"],
     sort: "name",
   },
-  groups: { fields: ["name", "parent"], sort: "name" },
+  groups: { fields: ["name", "parent", "colour"], sort: "name" },
   relationships: {
     fields: ["source", "target", "description", "technology"],
     sort: "description",
@@ -188,6 +188,8 @@ export function ruediDataProvider(
             // An empty key lets the server derive one from the name.
             key: data.key || null,
             description: data.description || null,
+            // Without a colour the server makes the workspace green.
+            colour: data.colour || null,
           })
           return { data: toRecord(created) }
         }
@@ -204,6 +206,8 @@ export function ruediDataProvider(
           const updated = await api.workspaces.update(String(id), {
             name: data.name ?? "",
             description: data.description || null,
+            // Without a colour the workspace keeps the one it has.
+            colour: data.colour || null,
             version,
           })
           return { data: toRecord(updated) }

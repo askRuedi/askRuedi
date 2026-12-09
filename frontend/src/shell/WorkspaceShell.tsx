@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 import {
   Link,
   Navigate,
@@ -11,6 +11,7 @@ import { CheckIcon, ChevronDownIcon } from "lucide-react"
 import { isApiError } from "@/api/client"
 import type { Workspace } from "@/api/types"
 import { Page, TopBar } from "@/app/AppShell"
+import { tintClass } from "@/app/colours"
 import { useWorkspace, useWorkspaces } from "@/app/queries"
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -48,6 +49,15 @@ export function WorkspaceShell() {
   const modules = useModules()
   const workspace = useWorkspace(key)
   const active = modules.find((module) => module.id === moduleId)
+  // The workspace's colour is the base of every element drawn while it is open. It is set
+  // on the document, so that drawers and dialogs, which render outside the shell, have it too.
+  const tint = tintClass(workspace.data?.colour)
+  useEffect(() => {
+    if (!tint) return
+    const names = tint.split(" ")
+    document.documentElement.classList.add(...names)
+    return () => document.documentElement.classList.remove(...names)
+  }, [tint])
   const narrow = useIsMobile()
   // Each change of address closes the drawers of a narrow screen: what was picked is shown.
   const { key: visit } = useLocation()

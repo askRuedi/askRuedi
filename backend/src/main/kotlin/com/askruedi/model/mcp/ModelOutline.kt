@@ -58,6 +58,7 @@ internal fun outlineOf(workspace: Workspace, model: Model): String = buildString
             val members = elements.filter { it.group == group.id }
             if (members.isEmpty() && (!emptyGroups || group.id in inUse)) continue
             indent(depth).append("group ${group.name} id=${group.id} version=${group.version}")
+            group.colour?.let { append(" colour=${it.wire}") }
             members.forEach { line(it, depth + 1) }
         }
         elements.filter { it.group == null }.forEach { line(it, depth) }

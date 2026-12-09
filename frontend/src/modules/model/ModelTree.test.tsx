@@ -95,7 +95,7 @@ describe("the model tree", () => {
     expect(html).not.toContain('aria-label="Add to Internal systems"')
   })
 
-  it("shows a system's group among the groups, as a link to it, and not inside the system", () => {
+  it("shows a system's group as a folder inside the system, with its members inside it", () => {
     const storefront = group("Storefront", store)
     const html = render({
       sections: buildTree(grouped(model, storefront, web), ""),
@@ -103,8 +103,12 @@ describe("the model tree", () => {
     })
     expect(html).toContain(`href="/?group=${storefront.id}"`)
     expect(html.match(/>Storefront</g)).toHaveLength(1)
-    expect(html.indexOf(">Storefront<")).toBeLessThan(html.indexOf(">People<"))
-    expect(html).not.toMatch(/aria-label="Add [^"]* to Storefront"/)
+    expect(html.indexOf(">Online Store<")).toBeLessThan(
+      html.indexOf(">Storefront<")
+    )
+    expect(html.indexOf(">Storefront<")).toBeLessThan(html.indexOf(">Web App<"))
+    expect(html).toContain('aria-label="Fold Storefront"')
+    expect(html).toContain('aria-label="Add container to Storefront"')
     expect(html.match(/aria-current="true"/g)).toHaveLength(1)
   })
 

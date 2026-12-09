@@ -208,7 +208,7 @@ describe("single records", () => {
 
     expect(calls()[0]).toEqual({
       request: "POST /api/workspaces",
-      body: { name: "Acme", key: null, description: null },
+      body: { name: "Acme", key: null, description: null, colour: null },
     })
     expect(result.data.id).toBe("acme")
   })
@@ -251,7 +251,7 @@ describe("single records", () => {
     // Neither `uuid` (unknown to the API) nor `id` (which now holds the key) may go back.
     expect(calls()[0]).toEqual({
       request: "PUT /api/workspaces/acme",
-      body: { name: "Acme Corp", description: null, version: 1 },
+      body: { name: "Acme Corp", description: null, colour: null, version: 1 },
     })
     expect(result.data).toMatchObject({
       id: "acme",
@@ -441,7 +441,7 @@ describe("the model beyond people and software systems", () => {
     await provider.create("groups", { data: { name: "Big Bank" } })
     await provider.update("groups", {
       id: "g2",
-      data: { name: "Shop front", parent: "s1" },
+      data: { name: "Shop front", parent: "s1", colour: "teal" },
       previousData: { id: "g2", version: 1 },
     })
     expect(calls()).toEqual([
@@ -457,11 +457,11 @@ describe("the model beyond people and software systems", () => {
       },
       {
         request: "POST /api/workspaces/acme/model/groups",
-        body: { name: "Big Bank", parent: null },
+        body: { name: "Big Bank", parent: null, colour: null },
       },
       {
         request: "PUT /api/workspaces/acme/model/groups/g2",
-        body: { name: "Shop front", parent: "s1", version: 1 },
+        body: { name: "Shop front", parent: "s1", colour: "teal", version: 1 },
       },
     ])
   })
