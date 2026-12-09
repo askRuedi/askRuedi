@@ -52,10 +52,6 @@ once deleted, it does not come back.
 With no configuration Ruedi keeps its data in a SQLite file on the `ruedi-data` volume.
 MySQL and PostgreSQL are a [setting](#configuration) away.
 
-> [!WARNING]
-> Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
-> it to a network you do not trust.
-
 ## Features
 
 ### Model
@@ -226,6 +222,9 @@ follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Security
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+Ruedi has no login yet, which is why the quick start publishes it on `127.0.0.1` only. Keep
+it on a network you trust until login and permissions arrive.
 
 ## Licence
 
