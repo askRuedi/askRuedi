@@ -97,6 +97,12 @@ const IN_A_NODE = {
 /** What other modules call an element when they add sections or notes to its details and deletion. */
 export const ELEMENT_SUBJECT = "element"
 
+/**
+ * The view a finding of the health check concerns, for the module that owns views: its
+ * section in the "details" place is a link to the view, the one in "actions" opens it.
+ */
+export const FINDING_VIEW_SUBJECT = "finding-view"
+
 export const KINDS: KindInfo[] = [
   info("person", "Person", "People", UserIcon, {
     fields: { external: true, group: true },

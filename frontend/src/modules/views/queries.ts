@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "react"
 
 import { api } from "@/api/client"
 import type { CatchUp, Side, View, ViewCreate, ViewDetail } from "@/api/types"
-import { useModelData } from "../model/queries"
+import { recheck, useModelData } from "../model/queries"
 
 /** Everything the module has cached for a workspace. */
 export const viewsKey = (workspace: string) =>
@@ -110,9 +110,10 @@ export function answered(
   elementsChanged: boolean
 ) {
   keep(client, workspace, view)
-  return elementsChanged
-    ? client.invalidateQueries({ queryKey: listKey(workspace) })
-    : Promise.resolve()
+  if (!elementsChanged) return Promise.resolve()
+  // What a view shows is part of what Model's health check looks at.
+  void recheck(client, workspace)
+  return client.invalidateQueries({ queryKey: listKey(workspace) })
 }
 
 /**
@@ -170,6 +171,7 @@ export function useViewMutations(workspace: string) {
       onSuccess: (_, { view, leave }) => {
         leave?.()
         client.removeQueries({ queryKey: detailKey(workspace, view.id) })
+        void recheck(client, workspace)
         return refreshList()
       },
     }),

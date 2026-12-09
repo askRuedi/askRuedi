@@ -54,7 +54,7 @@ class McpTest {
                 assertEquals(
                     setOf(
                         "modeling_guide", "workspace_list", "workspace_create", "workspace_update", "workspace_delete",
-                        "model_outline", "element_list", "element_get", "element_create", "element_update", "element_delete",
+                        "model_outline", "model_health", "element_list", "element_get", "element_create", "element_update", "element_delete",
                         "relationship_list", "relationship_create", "relationship_update", "relationship_delete",
                         "group_create", "group_update", "group_delete",
                         "environment_create", "environment_update", "environment_delete",
@@ -70,7 +70,7 @@ class McpTest {
                 assertTrue(page.findByName("environment_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("view_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("view_get").annotations().get().readOnlyHint())
-                assertEquals(32, page.tools().size)
+                assertEquals(33, page.tools().size)
                 // The brand is askRuedi, or Ruedi; never in lower case where people read it.
                 for (tool in page.tools()) assertFalse(Regex("""\bruedi\b""").containsMatchIn(tool.description()), tool.name())
                 assertTrue(page.findByName("modeling_guide").description().contains("askRuedi"))

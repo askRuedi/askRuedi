@@ -50,16 +50,18 @@ export type Scope =
   /** The address names an element the model no longer has. */
   | { type: "missing" }
 
-/** The lists across the whole workspace: every element, or every relationship. */
-export type Inventory = "elements" | "relationships"
+/** The pages across the whole workspace: every element, every relationship, or what the health check finds. */
+export type Inventory = "elements" | "relationships" | "health"
 
 /**
- * `?all=elements` and `?all=relationships` name a list across the workspace. It is a place
+ * `?all=elements`, `?all=relationships` and `?all=health` name a page across the workspace;
+ * `?all=health&finding=<id>` selects one finding of the health check. Such a page is a place
  * at the root of the model, so an address that also names a scope is about that scope.
  */
 export function inventoryOf(search: URLSearchParams): Inventory | null {
   const all = search.get("all")
-  return !search.get("scope") && (all === "elements" || all === "relationships")
+  return !search.get("scope") &&
+    (all === "elements" || all === "relationships" || all === "health")
     ? all
     : null
 }
@@ -256,6 +258,8 @@ export function useModel(workspace: string) {
     inventory,
     /** The tab the address asks for; the middle pane decides whether the scope has it. */
     tab: search.get("tab"),
+    /** The id of the finding the address selects on the health page. */
+    finding: search.get("finding"),
     inspected: inspectedOf(selection, scope),
     selectedKey: selectedKeyOf(selection),
     /** The address of a selection within the current scope and tab. */

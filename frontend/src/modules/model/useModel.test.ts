@@ -182,8 +182,18 @@ describe("a list across the workspace in the address", () => {
   it("is named by `all`, and by nothing else", () => {
     expect(inventoryOf(params("all=elements"))).toBe("elements")
     expect(inventoryOf(params("all=relationships"))).toBe("relationships")
-    expect(inventoryOf(params("all=health"))).toBeNull()
+    expect(inventoryOf(params("all=health"))).toBe("health")
+    expect(inventoryOf(params("all=everything"))).toBeNull()
     expect(inventoryOf(params(""))).toBeNull()
+  })
+
+  it("keeps the health page the place while a finding is selected", () => {
+    expect(scopeAt("all=health&finding=missing_technology:x")).toEqual({
+      type: "root",
+    })
+    expect(inventoryHref("health", { finding: "a:b" })).toBe(
+      "?all=health&finding=a%3Ab"
+    )
   })
 
   it("gives way to a scope the address names as well", () => {

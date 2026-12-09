@@ -28,6 +28,7 @@ import {
 import { ElementForm } from "./ElementForm"
 import { EnvironmentForm } from "./EnvironmentForm"
 import { GroupForm } from "./GroupForm"
+import { FindingDetails, HealthCount } from "./Health"
 import { INVENTORIES, InventoryWorkspace } from "./Inventory"
 import { ELEMENT_SUBJECT, kindInfo } from "./kinds"
 import { Landing } from "./Landing"
@@ -182,6 +183,7 @@ export function ModelList({ workspace }: PaneProps) {
               >
                 <Icon className="size-4 text-muted-foreground" />
                 {title}
+                {id === "health" ? <HealthCount workspace={workspace} /> : null}
               </Link>
             </li>
           ))}
@@ -259,7 +261,7 @@ export function ModelList({ workspace }: PaneProps) {
 
 /** The middle pane: a list across the workspace, the scope with its tabs, or the whole model to pick a scope from. */
 export function ModelMain({ workspace }: PaneProps) {
-  const { model, loading, error, selection, scope, inventory, tab } =
+  const { model, loading, error, selection, scope, inventory, tab, finding } =
     useModel(workspace)
   if (inventory) {
     return model ? (
@@ -270,6 +272,7 @@ export function ModelMain({ workspace }: PaneProps) {
         model={model}
         inventory={inventory}
         selection={selection}
+        finding={finding}
       />
     ) : (
       <p className="p-6 text-sm text-muted-foreground">
@@ -352,7 +355,12 @@ export function ModelDetails({ workspace }: PaneProps) {
 
   return (
     <div ref={pane} className="h-full">
-      <SelectionLinks.Provider value={href}>{form()}</SelectionLinks.Provider>
+      {inventory === "health" ? (
+        // A finding is read, not edited: its details link to where the change is made.
+        <FindingDetails workspace={workspace} />
+      ) : (
+        <SelectionLinks.Provider value={href}>{form()}</SelectionLinks.Provider>
+      )}
     </div>
   )
 

@@ -1358,6 +1358,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace}/model/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HealthReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace}/model/infrastructure-nodes": {
         parameters: {
             query?: never;
@@ -2686,6 +2724,17 @@ export interface components {
             createdAt?: string | null;
             updatedAt?: string | null;
         };
+        Finding: {
+            id: string;
+            rule: string;
+            severity: components["schemas"]["Severity"];
+            element?: string | null;
+            relationship?: string | null;
+            view?: string | null;
+            subject: string;
+            viewName?: string | null;
+            detail: string;
+        };
         Group: {
             id: string;
             workspace: string;
@@ -2709,6 +2758,25 @@ export interface components {
             workspace?: string | null;
             createdAt?: string | null;
             updatedAt?: string | null;
+        };
+        HealthReport: {
+            checkedAt: string;
+            /** Format: int32 */
+            elementsChecked: number;
+            /** Format: int32 */
+            warnings: number;
+            /** Format: int32 */
+            suggestions: number;
+            rules: components["schemas"]["HealthRule"][];
+            findings: components["schemas"]["Finding"][];
+        };
+        HealthRule: {
+            id: string;
+            severity: components["schemas"]["Severity"];
+            category: string;
+            title: string;
+            about: string;
+            resolution: string;
         };
         Info: {
             name: string;
@@ -2817,6 +2885,8 @@ export interface components {
             createdAt?: string | null;
             updatedAt?: string | null;
         };
+        /** @enum {string} */
+        Severity: "warning" | "suggestion";
         /** @enum {string} */
         Side: "top" | "right" | "bottom" | "left";
         View: {
