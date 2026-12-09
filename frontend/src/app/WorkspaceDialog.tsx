@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { ColourPicker } from "./colours"
+import { ColourField } from "./colours"
 import {
   Field,
   GeneralError,
@@ -48,7 +48,6 @@ export function CreateWorkspaceDialog({
   const [typedKey, setTypedKey] = useState<string | null>(null)
   const [description, setDescription] = useState("")
   const [colour, setColour] = useState<BaseColour>("green")
-  const pick = (picked: BaseColour | null) => setColour(picked ?? "green")
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const create = useCreateWorkspace()
@@ -140,11 +139,12 @@ export function CreateWorkspaceDialog({
                 />
               )}
             </Field>
-            <Field label="Colour" error={problem.fields.colour} hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey. For the original C4 blue, pick the third colour.">
-              {(props) => (
-                <ColourPicker {...props} value={colour} onChange={pick} />
-              )}
-            </Field>
+            <ColourField
+              error={problem.fields.colour}
+              hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey. For the original C4 blue, pick the third colour."
+              value={colour}
+              onChange={(picked) => setColour(picked ?? "green")}
+            />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
@@ -172,7 +172,6 @@ export function EditWorkspaceDialog({
   const [name, setName] = useState(workspace.name)
   const [description, setDescription] = useState(workspace.description ?? "")
   const [colour, setColour] = useState(workspace.colour)
-  const pick = (picked: BaseColour | null) => picked && setColour(picked)
   const [problem, setProblem] = useState(NO_PROBLEM)
   const update = useUpdateWorkspace(workspace.key)
 
@@ -236,11 +235,12 @@ export function EditWorkspaceDialog({
                 />
               )}
             </Field>
-            <Field label="Colour" error={problem.fields.colour} hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey.">
-              {(props) => (
-                <ColourPicker {...props} value={colour} onChange={pick} />
-              )}
-            </Field>
+            <ColourField
+              error={problem.fields.colour}
+              hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey."
+              value={colour}
+              onChange={(picked) => setColour(picked ?? base.colour)}
+            />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

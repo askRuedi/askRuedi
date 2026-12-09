@@ -2,6 +2,7 @@ import { BanIcon } from "lucide-react"
 
 import type { BaseColour } from "@/api/types"
 import { cn } from "@/lib/utils"
+import { Field } from "./form"
 
 /** The base colours a workspace or a group can have, in the order the picker shows them. */
 export const BASE_COLOURS: { value: BaseColour; label: string }[] = [
@@ -60,6 +61,7 @@ export function ColourPicker({
   none?: string
   "aria-labelledby"?: string
   "aria-describedby"?: string
+  "aria-invalid"?: boolean
 }) {
   const choices: { value: BaseColour | null; label: string }[] = [
     ...(none ? [{ value: null, label: none }] : []),
@@ -93,4 +95,46 @@ export function ColourPicker({
       ))}
     </div>
   )
+}
+
+/** The picker as a form field: its label, the API's complaint about it and a hint. */
+export function ColourField({
+  value,
+  onChange,
+  none,
+  error,
+  hint,
+}: {
+  value: BaseColour | null
+  onChange: (colour: BaseColour | null) => void
+  none?: string
+  error?: string
+  hint: string
+}) {
+  return (
+    <Field label="Colour" error={error} hint={hint}>
+      {(props) => (
+        <ColourPicker
+          {...props}
+          none={none}
+          value={value}
+          onChange={onChange}
+        />
+      )}
+    </Field>
+  )
+}
+
+/**
+ * Makes a colour the base of every element drawn in the document, drawers and dialogs
+ * included, which render outside the shell. Returns what takes it away again.
+ */
+export function tintDocument(
+  colour: BaseColour | null | undefined,
+  root: Pick<Element, "classList"> = document.documentElement
+): (() => void) | undefined {
+  const names = tintClass(colour)?.split(" ")
+  if (!names) return undefined
+  root.classList.add(...names)
+  return () => root.classList.remove(...names)
 }

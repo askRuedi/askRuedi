@@ -6,7 +6,7 @@ import type { BaseColour, Group, Model } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Input } from "@/components/ui/input"
 import { leaving } from "@/app/unsaved"
-import { ColourPicker } from "@/app/colours"
+import { ColourField } from "@/app/colours"
 import { DetailsForm } from "./DetailsForm"
 import { kindInfo, labelOf } from "./kinds"
 import { useSelectionHref } from "./links"
@@ -169,23 +169,16 @@ export function GroupForm({
           />
         )}
       </Field>
-      <Field
-        label="Colour"
+      <ColourField
+        none="The workspace's colour"
         error={problem.fields.colour}
         hint="The elements in this group, and what is inside them, are drawn in shades of it instead of the workspace's colour. External elements stay grey."
-      >
-        {(props) => (
-          <ColourPicker
-            {...props}
-            none="The workspace's colour"
-            value={colour}
-            onChange={(picked) => {
-              setColour(picked)
-              setSaved(false)
-            }}
-          />
-        )}
-      </Field>
+        value={colour}
+        onChange={(picked) => {
+          setColour(picked)
+          setSaved(false)
+        }}
+      />
     </DetailsForm>
   )
 }
