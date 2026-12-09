@@ -1,0 +1,236 @@
+{
+  "note": "Illustrative design fixture only; do not seed or hardcode in production. Lifecycle and radar labels are local editorial examples, not factual vendor claims.",
+  "mergeVariant": {
+    "additionalTechnologies": {
+      "Postgres": [
+        "Audit Log",
+        "Shop API"
+      ],
+      "PostgreSQL 16": [
+        "Audit Log"
+      ]
+    },
+    "target": "PostgreSQL",
+    "targetBefore": 1,
+    "sourceAssignments": 3,
+    "distinctSourceOwners": 2,
+    "duplicateAssignmentsRemoved": 1,
+    "targetAfter": 3
+  },
+  "technologies": {
+    "Kotlin": {
+      "cat": "Language",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Statically typed language for JVM and mobile applications.",
+      "color": "#7954dd",
+      "url": "https://kotlinlang.org"
+    },
+    "Quarkus": {
+      "cat": "Framework/library",
+      "life": "Active",
+      "rad": "Trial",
+      "desc": "Cloud-native JVM framework.",
+      "color": "#397dc2",
+      "url": ""
+    },
+    "Java": {
+      "cat": "Language",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "General-purpose JVM programming language.",
+      "color": "#c66b2b",
+      "url": ""
+    },
+    "React": {
+      "cat": "Framework/library",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Library for web user interfaces.",
+      "color": "#0ea5c6",
+      "url": ""
+    },
+    "TypeScript": {
+      "cat": "Language",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Typed superset of JavaScript.",
+      "color": "#3178c6",
+      "url": ""
+    },
+    "PostgreSQL": {
+      "cat": "Data/storage",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Relational database.",
+      "color": "#336791",
+      "url": ""
+    },
+    "gRPC": {
+      "cat": "Protocol/integration",
+      "life": "Active",
+      "rad": "Trial",
+      "desc": "Remote procedure call framework.",
+      "color": "#008b8b",
+      "url": ""
+    },
+    "Kafka": {
+      "cat": "Protocol/integration",
+      "life": "Active",
+      "rad": "Hold",
+      "desc": "Event streaming platform.",
+      "color": "#333333",
+      "url": ""
+    },
+    "Spring Boot": {
+      "cat": "Framework/library",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Application framework for the JVM.",
+      "color": "#65a30d",
+      "url": ""
+    },
+    "Python": {
+      "cat": "Language",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "General-purpose programming language.",
+      "color": "#3572a5",
+      "url": ""
+    },
+    "LLM API": {
+      "cat": "Protocol/integration",
+      "life": "Unknown",
+      "rad": "Unclassified",
+      "desc": "Language model integration.",
+      "color": "#64748b",
+      "url": ""
+    },
+    "HTTP/2": {
+      "cat": "Protocol/integration",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "HTTP protocol version 2.",
+      "color": "#7460b7",
+      "url": ""
+    },
+    "Protobuf": {
+      "cat": "Protocol/integration",
+      "life": "Active",
+      "rad": "Trial",
+      "desc": "Structured message serialization.",
+      "color": "#7361c6",
+      "url": ""
+    },
+    "JDBC": {
+      "cat": "Protocol/integration",
+      "life": "Deprecated",
+      "rad": "Hold",
+      "desc": "Database connectivity API.",
+      "color": "#aa7333",
+      "url": ""
+    },
+    "SMTP": {
+      "cat": "Protocol/integration",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Mail transport protocol.",
+      "color": "#64748b",
+      "url": ""
+    },
+    "HTTPS": {
+      "cat": "Protocol/integration",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "HTTP over TLS.",
+      "color": "#427c7a",
+      "url": ""
+    },
+    "Redis": {
+      "cat": "Data/storage",
+      "life": "Planned",
+      "rad": "Assess",
+      "desc": "In-memory data store under evaluation.",
+      "color": "#c43c36",
+      "url": ""
+    },
+    "Docker": {
+      "cat": "Platform/runtime",
+      "life": "Active",
+      "rad": "Adopt",
+      "desc": "Container runtime tooling.",
+      "color": "#2496ed",
+      "url": ""
+    }
+  },
+  "elements": {
+    "Mobile App": [
+      "Kotlin"
+    ],
+    "Web Shop": [
+      "React",
+      "TypeScript"
+    ],
+    "Shop API": [
+      "Kotlin",
+      "Quarkus"
+    ],
+    "Order Service": [
+      "Kotlin",
+      "Quarkus",
+      "Java",
+      "Spring Boot"
+    ],
+    "Recommendation Agent": [
+      "Python",
+      "LLM API"
+    ],
+    "Event Bus": [
+      "Kafka"
+    ],
+    "Order Database": [
+      "PostgreSQL"
+    ],
+    "Audit Log": []
+  },
+  "relationships": {
+    "Customer \u2192 Mobile App": [
+      "HTTPS"
+    ],
+    "Customer \u2192 Web Shop": [
+      "HTTPS"
+    ],
+    "Mobile App \u2192 Shop API": [
+      "HTTP/2"
+    ],
+    "Web Shop \u2192 Shop API": [
+      "HTTP/2"
+    ],
+    "Shop API \u2192 Order Service": [
+      "gRPC",
+      "HTTP/2",
+      "Protobuf"
+    ],
+    "Shop API \u2192 Recommendation Agent": [
+      "gRPC"
+    ],
+    "Order Service \u2192 Event Bus": [
+      "Kafka"
+    ],
+    "Order Service \u2192 Order Database": [
+      "JDBC"
+    ],
+    "Order Service \u2192 Audit Log": [
+      "JDBC"
+    ],
+    "Order Service \u2192 Email Service": [
+      "SMTP"
+    ],
+    "Order Service \u2192 Payment Provider": [
+      "HTTPS"
+    ],
+    "Warehouse System \u2192 Event Bus": [
+      "Kafka"
+    ]
+  }
+}
