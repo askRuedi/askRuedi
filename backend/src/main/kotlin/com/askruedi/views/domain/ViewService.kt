@@ -87,6 +87,13 @@ class ViewService(
             .map { toView(it, workspace) }
     }
 
+    /** Every view of the workspace with what is pending on it, as each view's notice reports it. */
+    // shortcut: reads the cards of each view on its own, one query per view; join them when workspaces hold hundreds of views.
+    fun pendingAll(workspace: String): List<Pair<View, Pending>> = db.tx {
+        val model = snapshot(workspace)
+        all(workspace).map { view -> view to pending(view.kind, view.scope, entries(view.id), model) }
+    }
+
     fun get(workspace: String, id: String): ViewDetail = db.tx {
         val row = findRow(workspaces.idOf(workspace), id) ?: throw notFound(id)
         detail(workspace, row, snapshot(workspace))

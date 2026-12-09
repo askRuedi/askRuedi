@@ -29,6 +29,14 @@ export type EnvironmentUpdate = Schemas["EnvironmentUpdate"]
 /** Everything in the model of one workspace, as `GET /model` returns it. */
 export type Model = Schemas["Model"]
 
+export type Severity = Schemas["Severity"]
+/** One thing the health check looks for, with why and what to do about it. */
+export type HealthRule = Schemas["HealthRule"]
+/** One place where a rule applies. Its id is the same on every check. */
+export type Finding = Schemas["Finding"]
+/** The outcome of one check of a workspace, as `GET /model/health` returns it. */
+export type HealthReport = Schemas["HealthReport"]
+
 export type ViewKind = Schemas["ViewKind"]
 export type Side = Schemas["Side"]
 /** A view without its contents, as the list gives it. */

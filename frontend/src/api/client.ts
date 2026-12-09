@@ -10,6 +10,7 @@ import type {
   GroupCreate,
   GroupUpdate,
   Info,
+  HealthReport,
   Model,
   Page,
   Problem,
@@ -239,6 +240,8 @@ export const api = {
     const base = `/workspaces/${enc(workspace)}/model`
     return {
       read: () => request<Model>("GET", base),
+      /** Checks the workspace: broken invariants and advice about its model and views. */
+      health: () => request<HealthReport>("GET", `${base}/health`),
       elements: {
         list: (params: ListParams = {}) =>
           request<Page<Element>>("GET", `${base}/elements`, {

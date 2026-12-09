@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query"
 
 import { api } from "@/api/client"
 import {
@@ -39,9 +44,39 @@ export function useModelData(workspace: string) {
   })
 }
 
-function useRefresh(workspace: string) {
+/** Beside the model's key, not under it: see `useRefresh`. */
+const healthKey = (workspace: string) =>
+  ["workspaces", workspace, "health"] as const
+
+/**
+ * The health check of a workspace. It is read again after every change to the model made
+ * here, when Views says a view changed, and like every query when the window gets the
+ * focus back, which is how a change made by an agent arrives.
+ */
+export function useHealth(workspace: string) {
+  return useQuery({
+    queryKey: healthKey(workspace),
+    queryFn: () => api.model(workspace).health(),
+    retry: false,
+  })
+}
+
+/** For the other modules: what they changed may have changed what the check finds. */
+export function recheck(client: QueryClient, workspace: string) {
+  return client.invalidateQueries({ queryKey: healthKey(workspace) })
+}
+
+/**
+ * Reads the model again and has it checked again. Only the model is waited for: what a
+ * form does after its save (select what it created, leave what it deleted) must not wait
+ * for the check, or the form is gone before it happens.
+ */
+export function useRefresh(workspace: string) {
   const client = useQueryClient()
-  return () => client.invalidateQueries({ queryKey: modelKey(workspace) })
+  return () => {
+    void recheck(client, workspace)
+    return client.invalidateQueries({ queryKey: modelKey(workspace) })
+  }
 }
 
 /** Create, update and delete for elements of any kind; each reloads the model. */

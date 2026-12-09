@@ -52,6 +52,9 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   Schema changes always go through Flyway migrations.
 - Configuration comes from `RUEDI_*` environment variables or a `.yml` file.
 - REST and MCP are two front doors onto the same services. Rules live in the services.
+- The health check (`HealthService`, `GET /model/health`, `model_health`) only reads and only
+  advises: warnings and suggestions. It has no errors, because the services refuse what breaks
+  an invariant. A module adds its rules by implementing `HealthChecks`, as Views does.
 - Module code never branches on the database kind. Each migration exists once per database.
 - Logo and visual design are handled in a separate design session.
 - The brand is written "askRuedi", or just "Ruedi", always with an uppercase R. Lowercase

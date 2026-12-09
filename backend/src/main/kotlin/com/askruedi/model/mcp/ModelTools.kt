@@ -11,6 +11,8 @@ import com.askruedi.model.domain.Element
 import com.askruedi.model.domain.ElementChange
 import com.askruedi.model.domain.ElementFilter
 import com.askruedi.model.domain.ElementService
+import com.askruedi.model.domain.HealthReport
+import com.askruedi.model.domain.HealthService
 import com.askruedi.model.domain.Kind
 import com.askruedi.model.domain.ModelService
 import com.askruedi.model.domain.NewElement
@@ -33,6 +35,7 @@ internal class ModelTools(
     private val service: ElementService,
     private val models: ModelService,
     private val workspaces: WorkspaceService,
+    private val health: HealthService,
 ) {
 
     @Tool(
@@ -42,6 +45,15 @@ internal class ModelTools(
     )
     fun outline(@ToolArg(description = "Workspace key") workspace: String): ToolResponse = tool {
         outlineOf(workspaces.get(workspace), models.read(workspace))
+    }
+
+    @Tool(
+        name = "model_health",
+        description = "Checks a workspace and lists what it finds, as warnings and suggestions (advice: missing descriptions and technologies, elements a view could show and does not, elements without relationships). Each finding names its rule and the id of the element, relationship or view it is about; `rules` explains every rule and how to resolve it. It changes nothing. Call it again after changes to see what is left.",
+        annotations = Tool.Annotations(readOnlyHint = true),
+    )
+    fun health(@ToolArg(description = "Workspace key") workspace: String): ToolResponse = tool {
+        McpJson.encodeToString(HealthReport.serializer(), health.check(workspace))
     }
 
     @Tool(

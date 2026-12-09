@@ -112,7 +112,7 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
     shortcuts.getByRole("link", { name: "All elements" })
   ).toHaveAttribute("aria-current", "page")
   await expect(main.getByRole("tab")).toHaveCount(0)
-  await expect(shortcuts.getByRole("link")).toHaveCount(2)
+  await expect(shortcuts.getByRole("link")).toHaveCount(3)
   await expect(main.getByText("7 elements", { exact: true })).toBeVisible()
   await expect(row(/Order Processor/)).toContainText(
     "Online Shop / Order Service"

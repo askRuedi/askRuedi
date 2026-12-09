@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import {
   ArrowLeftRightIcon,
+  HeartPulseIcon,
   LayoutListIcon,
   PlusIcon,
   type LucideIcon,
@@ -9,6 +10,7 @@ import {
 import type { Model } from "@/api/types"
 import { buttonVariants } from "@/components/ui/button"
 import { ElementTable } from "./ElementTable"
+import { HealthPanel } from "./Health"
 import { KINDS } from "./kinds"
 import { RelationshipTable } from "./RelationshipTable"
 import { allRelationships } from "./scope"
@@ -39,6 +41,12 @@ export const INVENTORIES: {
     icon: ArrowLeftRightIcon,
     about: "Every relationship in this workspace's model, each once.",
   },
+  {
+    id: "health",
+    title: "Model health",
+    icon: HeartPulseIcon,
+    about: "Validation and architecture quality across this workspace.",
+  },
 ]
 
 /** What "Add element" offers in any workspace: the kinds that need no environment, a software system as the tree names it. */
@@ -58,7 +66,8 @@ const ADDS = KINDS_TO_ADD.map(({ label, selected }) => ({
 }))
 
 /**
- * The middle pane for a list across the workspace: every element, or every relationship.
+ * The middle pane for a page across the workspace: every element, every relationship, or
+ * what the health check finds.
  * It is no scope, so it has no tabs. What is picked is edited in the details pane and the
  * list stays; opening a row leads to that element's own scope.
  */
@@ -67,11 +76,14 @@ export function InventoryWorkspace({
   model,
   inventory,
   selection,
+  finding = null,
 }: {
   workspace: string
   model: Model
   inventory: Inventory
   selection: Selection
+  /** The id of the finding selected on the health page. */
+  finding?: string | null
 }) {
   const { title, about } = INVENTORIES.find((i) => i.id === inventory)!
   // Kept apart by workspace: a filter names elements of one.
@@ -106,7 +118,13 @@ export function InventoryWorkspace({
         <p className="mt-1 text-sm text-muted-foreground">{about}</p>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-        {inventory === "elements" ? (
+        {inventory === "health" ? (
+          <HealthPanel
+            workspace={workspace}
+            model={model}
+            selectedId={finding}
+          />
+        ) : inventory === "elements" ? (
           <ElementTable
             inventory
             stateKey={stateKey}

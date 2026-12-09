@@ -5,6 +5,8 @@ import com.askruedi.core.web.PageRequest
 import com.askruedi.model.domain.Element
 import com.askruedi.model.domain.ElementFilter
 import com.askruedi.model.domain.ElementService
+import com.askruedi.model.domain.HealthReport
+import com.askruedi.model.domain.HealthService
 import com.askruedi.model.domain.Model
 import com.askruedi.model.domain.ModelService
 import jakarta.ws.rs.GET
@@ -51,4 +53,12 @@ internal class ModelResource(private val service: ModelService) {
 
     @GET
     fun read(@PathParam("workspace") workspace: String): Model = service.read(workspace)
+}
+
+/** The health check of a workspace: broken invariants and advice about the quality of its model and views. */
+@Path("/workspaces/{workspace}/model/health")
+internal class HealthResource(private val service: HealthService) {
+
+    @GET
+    fun check(@PathParam("workspace") workspace: String): HealthReport = service.check(workspace)
 }
