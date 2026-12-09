@@ -23,16 +23,14 @@ Model your software once. Draw it, query it and let your agents work on it.
 
 ## What it is
 
-[askRuedi](https://askruedi.com) is an open architecture management suite for collaborative
-and agentic software, systems and solution architecture, beyond boxes and arrows. It
-maintains a **structured, consistent model** of your architecture per workspace and
-provides **diagram**, **technology**, **decision** and **audit** management for humans and
-AI agents, through the bundled MCP server and agent skills.
+[askRuedi](https://askruedi.com) is an open architecture management suite for collaborative and
+agentic software, systems and solution architecture beyond boxes and arrows. It maintains a **structured, consistent
+model** of your architecture per workspace and provides **diagram**, **technology**, **decision** and **audit**
+management for humans and AI agents through the bundled MCP server and agent skills.
 
-The project builds on established standards: [C4 diagrams](https://c4model.com/),
-[MADR decision records](https://github.com/adr/madr) and the
-[Zalando Tech Radar](https://github.com/zalando/tech-radar), which follows the
-[Thoughtworks method](https://www.thoughtworks.com/radar). See the [roadmap](#roadmap).
+The project builds on established standards like [C4 Diagrams](https://c4model.com/),
+[MADR Decision Records](https://github.com/adr/madr) and the [Zalando Tech Radar](https://github.com/zalando/tech-radar)
+based on the [Thoughtworks Method](https://www.thoughtworks.com/radar). See the [roadmap](#roadmap).
 
 ## Quick start
 
