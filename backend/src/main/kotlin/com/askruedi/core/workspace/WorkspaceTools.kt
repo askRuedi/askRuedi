@@ -10,6 +10,9 @@ import io.quarkiverse.mcp.server.ToolResponse
 import jakarta.inject.Singleton
 import kotlinx.serialization.builtins.ListSerializer
 
+private const val COLOUR =
+    "The base colour of the workspace's model elements: one of ${BaseColour.NAMES}. Green unless given. A group can have its own; external elements stay grey."
+
 internal class WorkspaceTools(private val service: WorkspaceService) {
 
     @Tool(name = "workspace_list", description = "Lists all workspaces with their key, name and version.", annotations = Tool.Annotations(readOnlyHint = true))
@@ -23,15 +26,17 @@ internal class WorkspaceTools(private val service: WorkspaceService) {
         @ToolArg(description = "Display name") name: String,
         @ToolArg(description = "Permanent short handle: 2-64 lowercase letters, digits or hyphens", required = false) key: String?,
         @ToolArg(description = "What this workspace describes", required = false) description: String?,
-    ): ToolResponse = tool { json(service.create(NewWorkspace(name, key, description))) }
+        @ToolArg(description = COLOUR, required = false) colour: String?,
+    ): ToolResponse = tool { json(service.create(NewWorkspace(name, key, description, colour))) }
 
-    @Tool(name = "workspace_update", description = "Changes a workspace's name or description. Only the fields given change; an empty description clears it. The key cannot change.")
+    @Tool(name = "workspace_update", description = "Changes a workspace's name, description or colour. Only the fields given change; an empty description clears it. The key cannot change.")
     fun update(
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "The version you last read") version: Int,
         @ToolArg(required = false) name: String?,
         @ToolArg(required = false) description: String?,
-    ): ToolResponse = tool { json(service.update(workspace, WorkspaceChange(version, name, description))) }
+        @ToolArg(description = COLOUR, required = false) colour: String?,
+    ): ToolResponse = tool { json(service.update(workspace, WorkspaceChange(version, name, description, colour))) }
 
     @Tool(
         name = "workspace_delete",

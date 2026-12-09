@@ -17,6 +17,7 @@ import { SearchInput } from "@/components/admin/search-input"
 import { SelectInput } from "@/components/admin/select-input"
 import { SimpleForm } from "@/components/admin/simple-form"
 import { TextInput } from "@/components/admin/text-input"
+import { BASE_COLOURS } from "@/app/colours"
 import { ConfirmDeleteButton } from "./ConfirmDeleteButton"
 
 const EXTERNAL_CHOICES = [
@@ -102,6 +103,15 @@ export const WorkspaceList = () => (
   </List>
 )
 
+const workspaceColour = (
+  <SelectInput
+    source="colour"
+    choices={BASE_COLOURS.map((c) => ({ id: c.value, name: c.label }))}
+    emptyText="Green"
+    helperText="The base colour of the workspace's elements. A group can have a colour of its own; external elements stay grey."
+  />
+)
+
 export const WorkspaceCreate = () => (
   <Create redirect="list">
     <SimpleForm>
@@ -111,6 +121,7 @@ export const WorkspaceCreate = () => (
         helperText="Used in addresses and by agents; it cannot be changed later. Leave empty to derive it from the name."
       />
       <TextInput source="description" multiline />
+      {workspaceColour}
     </SimpleForm>
   </Create>
 )
@@ -125,6 +136,7 @@ export const WorkspaceEdit = () => (
         helperText="The key cannot be changed."
       />
       <TextInput source="description" multiline />
+      {workspaceColour}
     </SimpleForm>
   </RuediEdit>
 )

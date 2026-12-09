@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 import { Contributed } from "@/shell/DetailSections"
 import { sectionsFor } from "@/shell/module"
 import { useModules } from "@/shell/ModulesContext"
-import { paletteRowOf } from "./c4Colour"
+import { paletteRowOf, tintOf } from "./c4Colour"
 import { ElementTable } from "./ElementTable"
 import { ELEMENT_SUBJECT, elementIcon, kindInfo } from "./kinds"
 import { OverviewTab } from "./OverviewTab"
@@ -164,7 +164,10 @@ export function ScopeWorkspace({
           <PaletteTile
             row={paletteRowOf(model, scope)}
             icon={elementIcon(scope.kind, scope.containerType)}
-            className="size-10 rounded-md [&>svg]:size-5"
+            className={cn(
+              "size-10 rounded-md [&>svg]:size-5",
+              tintOf(model, scope)
+            )}
           />
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold tracking-tight break-words">

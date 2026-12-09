@@ -8,6 +8,9 @@ object WorkspaceTable : Table("workspace") {
     val name = varchar("name", 255)
     val nameKey = varchar("name_key", 255)
     val description = text("description").nullable()
+
+    /** The wire value of a BaseColour. */
+    val colour = varchar("colour", 16)
     val createdAt = long("created_at")
     val updatedAt = long("updated_at")
     val version = integer("version")

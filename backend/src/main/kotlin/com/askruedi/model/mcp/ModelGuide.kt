@@ -3,6 +3,7 @@ package com.askruedi.model.mcp
 import com.askruedi.core.mcp.GuideSection
 import com.askruedi.model.domain.ContainerType
 import com.askruedi.model.domain.ElementService
+import com.askruedi.core.workspace.BaseColour
 import com.askruedi.model.domain.GroupService
 import com.askruedi.model.domain.INSTANCES_PATTERN
 import com.askruedi.model.domain.needsParent
@@ -78,7 +79,9 @@ Groups: a named set of elements that share a parent, such as the people and syst
 containers of one layer. A group is not an element: it has no relationships and is not a level of the model. A group without
 a parent holds people and software systems; a group whose parent is a ${GroupService.PARENT_KINDS.joinToString(" or ") { it.wire }} holds that element's children.
 Create it with `group_create`, then set `group` on its members. Do not model bounded contexts or teams as software systems;
-a group is the place for them.
+a group is the place for them. A group can have a `colour` (${BaseColour.NAMES}): the elements in it, and what
+is inside them, are then drawn in shades of it instead of the workspace's colour, unless a group further in has a colour of its own.
+External elements stay grey.
 
 Relationships: one element uses, calls or sends to another. A relationship is unidirectional: it has a source and a target.
 For traffic in both directions create two. The description is the label on the line and reads in the direction of the arrow.

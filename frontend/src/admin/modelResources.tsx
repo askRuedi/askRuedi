@@ -6,8 +6,10 @@ import { ReferenceField } from "@/components/admin/reference-field"
 import { ReferenceInput } from "@/components/admin/reference-input"
 import { AutocompleteInput } from "@/components/admin/autocomplete-input"
 import { SearchInput } from "@/components/admin/search-input"
+import { SelectInput } from "@/components/admin/select-input"
 import { SimpleForm } from "@/components/admin/simple-form"
 import { TextInput } from "@/components/admin/text-input"
+import { BASE_COLOURS } from "@/app/colours"
 import { ELEMENTS } from "./dataProvider"
 import { listActions, rowActions, RuediEdit } from "./resources"
 
@@ -200,6 +202,15 @@ export const RelationshipEdit = () => (
 
 // Groups: a name, for the workspace's people and systems or for the children of one element.
 
+const groupColour = (
+  <SelectInput
+    source="colour"
+    choices={BASE_COLOURS.map((c) => ({ id: c.value, name: c.label }))}
+    emptyText="The workspace's colour"
+    helperText="The elements in the group are drawn in shades of it. External elements stay grey."
+  />
+)
+
 export const GroupList = () => (
   <List
     sort={{ field: "name", order: "ASC" }}
@@ -232,6 +243,7 @@ export const GroupCreate = () => (
         reference={ELEMENTS}
         label="Software system or container whose children it groups (empty: people and software systems)"
       />
+      {groupColour}
     </SimpleForm>
   </Create>
 )
@@ -243,6 +255,7 @@ export const GroupEdit = () => (
         source="name"
         helperText="What a group holds cannot be changed."
       />
+      {groupColour}
     </SimpleForm>
   </RuediEdit>
 )

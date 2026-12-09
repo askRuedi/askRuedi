@@ -94,15 +94,6 @@
        Change the base for a diagram in another colour. */
     --c4-base: #1168BD;
 
-    --c4-person:           hsl(from var(--c4-base) h calc(s + 4.29) calc(l - 14.71));
-    --c4-person-border:    hsl(from var(--c4-base) h calc(s + 4.64) calc(l - 17.25));
-    --c4-system:           var(--c4-base);
-    --c4-system-border:    hsl(from var(--c4-base) h calc(s - 31.11) calc(l + 9.02));
-    --c4-container:        hsl(from var(--c4-base) h calc(s - 20.02) calc(l + 14.51));
-    --c4-container-border: hsl(from var(--c4-base) h calc(s - 31.11) calc(l + 9.02));
-    --c4-component:        hsl(from var(--c4-base) h calc(s - 5.39) calc(l + 32.75));
-    --c4-component-border: hsl(from var(--c4-base) h calc(s - 28.32) calc(l + 25.49));
-
     /* External: the same ladder without colour. These do not depend on the base. */
     --c4-external-person:           #686868;
     --c4-external-person-border:    #8A8A8A;
@@ -120,6 +111,63 @@
     --canvas: oklch(0.975 0 0);
     --canvas-dot: oklch(0.86 0 0);
     --edge: var(--c4-line);
+}
+
+/* The blues, computed from the base. They are computed again wherever a group's colour sets
+   another base, so that what is drawn there takes that colour's shades. */
+:root, .c4-tint {
+    /* The text on a fill: white, and black on the lightest, the component's. */
+    --c4-text: #FFFFFF;
+    --c4-component-text: #000000;
+
+    --c4-person:           hsl(from var(--c4-base) h calc(s + 4.29) calc(l - 14.71));
+    --c4-person-border:    hsl(from var(--c4-base) h calc(s + 4.64) calc(l - 17.25));
+    --c4-system:           var(--c4-base);
+    --c4-system-border:    hsl(from var(--c4-base) h calc(s - 31.11) calc(l + 9.02));
+    --c4-container:        hsl(from var(--c4-base) h calc(s - 20.02) calc(l + 14.51));
+    --c4-container-border: hsl(from var(--c4-base) h calc(s - 31.11) calc(l + 9.02));
+    --c4-component:        hsl(from var(--c4-base) h calc(s - 5.39) calc(l + 32.75));
+    --c4-component-border: hsl(from var(--c4-base) h calc(s - 28.32) calc(l + 25.49));
+}
+
+/* The colours a workspace or a group can have: each is another base. Green is the brand's. */
+.c4-tint-green   { --c4-base: var(--primary); }
+.c4-tint-teal    { --c4-base: #0F766E; }
+.c4-tint-blue    { --c4-base: #1168BD; }
+.c4-tint-violet  { --c4-base: #6D28D9; }
+.c4-tint-magenta { --c4-base: #BE185D; }
+.c4-tint-red     { --c4-base: #B91C1C; }
+.c4-tint-amber   { --c4-base: #B45309; }
+.c4-tint-yellow  { --c4-base: #8A6E00; }
+
+/* White and black have no shades to compute: every type has the same fill, and the border
+   is what shows the shape. A dark border on white and a grey one on black, so that both
+   are seen on the light and on the dark canvas. */
+.c4-tint-white {
+    --c4-base: #FFFFFF;
+    --c4-text: #000000;
+    --c4-component-text: #000000;
+    --c4-person: #FFFFFF;
+    --c4-system: #FFFFFF;
+    --c4-container: #FFFFFF;
+    --c4-component: #FFFFFF;
+    --c4-person-border: #444444;
+    --c4-system-border: #444444;
+    --c4-container-border: #444444;
+    --c4-component-border: #444444;
+}
+.c4-tint-black {
+    --c4-base: #000000;
+    --c4-text: #FFFFFF;
+    --c4-component-text: #FFFFFF;
+    --c4-person: #000000;
+    --c4-system: #000000;
+    --c4-container: #000000;
+    --c4-component: #000000;
+    --c4-person-border: #8A8A8A;
+    --c4-system-border: #8A8A8A;
+    --c4-container-border: #8A8A8A;
+    --c4-component-border: #8A8A8A;
 }
 
 .dark {

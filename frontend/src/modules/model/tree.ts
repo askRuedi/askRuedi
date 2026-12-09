@@ -5,8 +5,9 @@ import type {
   Kind,
   Model,
 } from "@/api/types"
-import { GROUP_PARENT_KINDS, KINDS, labelOf } from "./kinds"
-import { type PaletteRow, paletteRowOf } from "./c4Colour"
+import { GROUP_PARENT_KINDS, KINDS } from "./kinds"
+import { tintClass } from "@/app/colours"
+import { type PaletteRow, paletteRowOf, tintOf } from "./c4Colour"
 import { scopeHref } from "./useModel"
 
 /** Something that can be created from a row or a section; `to` is the address that starts it. */
@@ -30,6 +31,8 @@ export type TreeNode = {
    * environments have none.
    */
   paletteRow?: PaletteRow | null
+  /** The class names of the group colour the row is drawn in; none for the default. */
+  tint?: string
   adds: AddOption[]
   children: TreeNode[]
 }
@@ -68,8 +71,9 @@ export function addsOf(element: Element): AddOption[] {
 }
 
 /**
- * The model as the explorer shows it: the groups by name, sections of top-level elements,
- * each with what is inside it, and the deployment by environment.
+ * The model as the explorer shows it: the workspace's groups by name, sections of top-level
+ * elements, each with what is inside it, a system's or container's groups as folders that
+ * hold their members, and the deployment by environment.
  * With a filter, a row stays if its name or hint contains the filter or
  * something inside it stays.
  */
@@ -93,10 +97,40 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
       containerType: element.containerType,
       hint: hintOf(element),
       paletteRow: paletteRowOf(model, element),
+      tint: tintOf(model, element),
       adds: addsOf(element),
-      // A group is a label on these, not a level between them and their parent.
-      children: (inside.get(element.id) ?? []).map((e) => node(e, section)),
+      children: listed(element, section),
     }
+  }
+
+  /**
+   * What is inside an element as rows: each of its groups as a folder with its members,
+   * then the ungrouped ones.
+   */
+  const listed = (parent: Element, section: string): TreeNode[] => {
+    const elements = inside.get(parent.id) ?? []
+    const groups = model.groups.filter((group) => group.parent === parent.id)
+    const known = new Set(groups.map((group) => group.id))
+    return [
+      ...groups.map((group) => ({
+        key: `group:${group.id}`,
+        type: "group" as const,
+        id: group.id,
+        to: `?group=${group.id}`,
+        label: group.name,
+        tint: tintClass(group.colour),
+        adds: childKinds(parent).map((k) => ({
+          label: k.singular,
+          to: `?new=${k.kind}&parent=${parent.id}&group=${group.id}`,
+        })),
+        children: elements
+          .filter((e) => e.group === group.id)
+          .map((e) => node(e, section)),
+      })),
+      ...elements
+        .filter((e) => !e.group || !known.has(e.group))
+        .map((e) => node(e, section)),
+    ]
   }
 
   const environmentNode = (environment: DeploymentEnvironment): TreeNode => ({
@@ -140,25 +174,23 @@ export function buildTree(model: Model, filter: string): TreeSection[] {
     )
 
   /**
-   * Every group, each once and by name: a group is a named boundary around elements, not
-   * something they sit inside, so it is no level of the tree. The workspace's groups come
-   * first; a group of a system's or container's children says whose it is. Who is in a
-   * group is set on the member.
+   * The groups of the workspace, each once and by name only: their members stand in
+   * several sections, so they are not listed inside. Who is in one is set on the person
+   * or system.
    */
   const groups = prune(
-    [
-      ...model.groups.filter((group) => group.parent === null),
-      ...model.groups.filter((group) => group.parent !== null),
-    ].map((group) => ({
-      key: `group:${group.id}`,
-      type: "group" as const,
-      id: group.id,
-      to: `?group=${group.id}`,
-      label: group.name,
-      hint: group.parent ? labelOf(model, group.parent) : undefined,
-      adds: [],
-      children: [],
-    }))
+    model.groups
+      .filter((group) => group.parent === null)
+      .map((group) => ({
+        key: `group:${group.id}`,
+        type: "group" as const,
+        id: group.id,
+        to: `?group=${group.id}`,
+        label: group.name,
+        tint: tintClass(group.colour),
+        adds: [],
+        children: [],
+      }))
   )
 
   return [

@@ -3,6 +3,7 @@ package com.askruedi.model.rest
 import com.askruedi.core.web.Page
 import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
+import com.askruedi.core.workspace.BaseColour
 import com.askruedi.model.domain.Group
 import com.askruedi.model.domain.GroupChange
 import com.askruedi.model.domain.GroupService
@@ -22,13 +23,14 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse
 
 @Serializable
-data class GroupCreate(val name: String, val parent: String? = null)
+data class GroupCreate(val name: String, val parent: String? = null, val colour: BaseColour? = null)
 
-/** The shape `GET` returns, so a caller can read, change and send back. Only the name can change. */
+/** The shape `GET` returns, so a caller can read, change and send back. The name and the colour can change; no colour clears it. */
 @Serializable
 data class GroupUpdate(
     val name: String,
     val parent: String? = null,
+    val colour: BaseColour? = null,
     val version: Int,
     val id: String? = null,
     val workspace: String? = null,
@@ -57,7 +59,7 @@ internal class GroupResource(private val service: GroupService) {
     @POST
     @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = Group::class))])
     fun create(@PathParam("workspace") workspace: String, body: GroupCreate): Response =
-        Response.status(201).entity(service.create(workspace, NewGroup(body.name, body.parent))).build()
+        Response.status(201).entity(service.create(workspace, NewGroup(body.name, body.parent, body.colour?.wire))).build()
 
     @GET
     @Path("{id}")
@@ -68,7 +70,7 @@ internal class GroupResource(private val service: GroupService) {
     fun update(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: GroupUpdate): Group {
         if (body.id != null && body.id != id) throw RuediException.invalid("id", "cannot change")
         if (body.workspace != null && body.workspace != workspace) throw RuediException.invalid("workspace", "cannot change")
-        return service.update(workspace, id, GroupChange(body.version, body.name, body.parent))
+        return service.update(workspace, id, GroupChange(body.version, body.name, body.parent, body.colour?.wire ?: ""))
     }
 
     @DELETE

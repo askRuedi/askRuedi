@@ -2647,6 +2647,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
+        BaseColour: "green" | "teal" | "blue" | "violet" | "magenta" | "red" | "amber" | "yellow" | "white" | "black";
+        /** @enum {string} */
         ContainerType: "web_app" | "mobile_app" | "desktop_app" | "command_line_app" | "api" | "service" | "worker" | "serverless_function" | "ai_agent" | "ai_function" | "database" | "message_broker" | "object_store" | "cache";
         /** @enum {string} */
         Decision: "accept" | "dismiss";
@@ -2740,6 +2742,7 @@ export interface components {
             workspace: string;
             parent: string | null;
             name: string;
+            colour: components["schemas"]["BaseColour"] | null;
             createdAt: string;
             updatedAt: string;
             /** Format: int32 */
@@ -2748,10 +2751,12 @@ export interface components {
         GroupCreate: {
             name: string;
             parent?: string | null;
+            colour?: components["schemas"]["BaseColour"] | null;
         };
         GroupUpdate: {
             name: string;
             parent?: string | null;
+            colour?: components["schemas"]["BaseColour"] | null;
             /** Format: int32 */
             version: number;
             id?: string | null;
@@ -2989,6 +2994,7 @@ export interface components {
             key: string;
             name: string;
             description: string | null;
+            colour: components["schemas"]["BaseColour"];
             createdAt: string;
             updatedAt: string;
             /** Format: int32 */
@@ -2998,10 +3004,12 @@ export interface components {
             name: string;
             key?: string | null;
             description?: string | null;
+            colour?: components["schemas"]["BaseColour"] | null;
         };
         WorkspaceUpdate: {
             name: string;
             description?: string | null;
+            colour?: components["schemas"]["BaseColour"] | null;
             /** Format: int32 */
             version: number;
             id?: string | null;

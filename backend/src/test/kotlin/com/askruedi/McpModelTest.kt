@@ -222,6 +222,13 @@ class McpModelTest {
 
         val renamed = call("group_update", "workspace" to ws, "id" to storefront, "version" to 1, "name" to "Shop front")
         assertEquals("Shop front", renamed.field("name"))
+        // The colour alone: the name stays. An unknown colour is refused; empty clears it.
+        val teal = call("group_update", "workspace" to ws, "id" to storefront, "version" to 2, "colour" to "teal")
+        assertEquals("teal", teal.field("colour"))
+        assertEquals("Shop front", teal.field("name"))
+        assertTrue(call("model_outline", "workspace" to ws).text.contains("group Shop front id=$storefront version=3 colour=teal"))
+        assertEquals("validation_failed", call("group_update", "workspace" to ws, "id" to storefront, "version" to 3, "colour" to "pink").field("code"))
+        assertFalse(call("group_update", "workspace" to ws, "id" to storefront, "version" to 3, "colour" to "").json.containsKey("colour"))
         assertEquals("name_taken", call("group_create", "workspace" to ws, "name" to "shop FRONT", "parent" to sys).field("code"))
         assertEquals("validation_failed", create2("container", "Odd", "parent" to sys, "group" to bank.field("id")).field("code"))
 

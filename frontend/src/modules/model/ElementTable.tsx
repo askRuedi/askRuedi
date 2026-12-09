@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { paletteRowOf } from "./c4Colour"
+import { paletteRowOf, tintOf } from "./c4Colour"
 import { labelsOf } from "./choices"
 import { ElementPicker } from "./ElementPicker"
 import { containerTypeInfo, elementIcon, kindInfo, KINDS } from "./kinds"
@@ -277,6 +277,7 @@ export function ElementTable({
                     >
                       <PaletteTile
                         row={paletteRowOf(model, element)}
+                        className={tintOf(model, element)}
                         icon={elementIcon(element.kind, element.containerType)}
                       />
                       {element.name}

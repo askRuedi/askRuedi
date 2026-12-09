@@ -13,6 +13,9 @@ internal object ModelGroupTable : Table("model_group") {
     val scopeId = varchar("scope_id", 36)
     val name = varchar("name", 255)
     val nameKey = varchar("name_key", 255)
+
+    /** The wire value of a BaseColour, or null. */
+    val colour = varchar("colour", 16).nullable()
     val createdAt = long("created_at")
     val updatedAt = long("updated_at")
     val version = integer("version")

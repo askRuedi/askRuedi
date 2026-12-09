@@ -1,5 +1,6 @@
 package com.askruedi.model.domain
 
+import com.askruedi.core.workspace.BaseColour
 import kotlinx.serialization.Serializable
 
 /**
@@ -15,12 +16,18 @@ data class Group(
     /** Id of the software system or container whose children it holds; null for people and software systems. */
     val parent: String?,
     val name: String,
+    /** The base colour of the elements in it; null for the workspace's. */
+    val colour: BaseColour?,
     val createdAt: String,
     val updatedAt: String,
     val version: Int,
 )
 
-data class NewGroup(val name: String, val parent: String? = null)
+/** [colour] is the wire value of a [BaseColour]. */
+data class NewGroup(val name: String, val parent: String? = null, val colour: String? = null)
 
-/** A change to a group. A null name is left as it is. A parent, when given, must be the one it has. */
-data class GroupChange(val version: Int, val name: String? = null, val parent: String? = null)
+/**
+ * A change to a group. A null name or colour is left as it is; an empty colour clears it.
+ * A parent, when given, must be the one it has.
+ */
+data class GroupChange(val version: Int, val name: String? = null, val parent: String? = null, val colour: String? = null)

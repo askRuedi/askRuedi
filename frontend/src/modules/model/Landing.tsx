@@ -4,7 +4,7 @@ import type { Element, Kind, Model } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { internalFirst, kindInfo } from "./kinds"
-import { paletteRowOf } from "./c4Colour"
+import { paletteRowOf, tintOf } from "./c4Colour"
 import { PaletteTile } from "./PaletteTile"
 import { scopeHref } from "./useModel"
 
@@ -73,6 +73,7 @@ export function Landing({
                       <div className="flex items-start gap-2">
                         <PaletteTile
                           row={paletteRowOf(model!, element)}
+                          className={tintOf(model!, element)}
                           icon={info.icon}
                         />
                         <span className="min-w-0 font-medium break-words">

@@ -8,6 +8,7 @@ import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
 import com.askruedi.core.web.RuediJson
 import com.askruedi.core.web.Validation
+import com.askruedi.core.workspace.BaseColour
 import com.askruedi.core.workspace.WorkspaceService
 import com.askruedi.model.persistence.ModelElementTable
 import com.askruedi.model.persistence.ModelGroupTable
@@ -91,6 +92,7 @@ class GroupService(private val db: Db, private val workspaces: WorkspaceService)
                 )
             }
         }
+        val colour = BaseColour.named(v, new.colour)
         v.throwIfInvalid()
         val scopeId = parentId ?: workspaceId
         requireFreeName(workspaceId, scopeId, name, exceptId = null)
@@ -104,6 +106,7 @@ class GroupService(private val db: Db, private val workspaces: WorkspaceService)
             it[t.scopeId] = scopeId
             it[t.name] = name
             it[nameKey] = nameKey(name)
+            it[t.colour] = colour?.wire
             it[createdAt] = now
             it[updatedAt] = now
             it[version] = 1
@@ -118,12 +121,14 @@ class GroupService(private val db: Db, private val workspaces: WorkspaceService)
         val v = Validation()
         validateName(v, name)
         v.check(change.parent == null || change.parent == current.parent, "parent", "cannot change")
+        val colour = if (change.colour == null) current.colour else BaseColour.named(v, change.colour)
         v.throwIfInvalid()
         requireFreeName(workspaceId, current.parent ?: workspaceId, name, exceptId = id)
 
         val changed = t.update({ (t.id eq id) and (t.version eq change.version) }) {
             it[t.name] = name
             it[nameKey] = nameKey(name)
+            it[t.colour] = colour?.wire
             it[updatedAt] = System.currentTimeMillis()
             it[version] = change.version + 1
         }
@@ -173,6 +178,7 @@ class GroupService(private val db: Db, private val workspaces: WorkspaceService)
         workspace = workspace,
         parent = row[t.parentId],
         name = row[t.name],
+        colour = row[t.colour]?.let { BaseColour.parse(it) },
         createdAt = Instant.ofEpochMilli(row[t.createdAt]).toString(),
         updatedAt = Instant.ofEpochMilli(row[t.updatedAt]).toString(),
         version = row[t.version],

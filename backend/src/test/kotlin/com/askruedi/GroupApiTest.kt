@@ -129,6 +129,20 @@ class GroupApiTest {
     }
 
     @Test
+    fun `a group has an optional colour from a closed list`() {
+        val g = post(groups, """{"name":"Sales","colour":"teal"}""").then().statusCode(201)
+            .body("colour", equalTo("teal")).extract().path<String>("id")
+        post(groups, """{"name":"Plain"}""").then().statusCode(201).body("colour", equalTo(null as String?))
+        post(groups, """{"name":"Pink","colour":"pink"}""").then().statusCode(400)
+
+        put("$groups/$g", """{"name":"Sales","colour":"green","version":1}""").then().statusCode(200)
+            .body("colour", equalTo("green")).body("version", equalTo(2))
+        // PUT sends the whole group: without a colour it has none.
+        put("$groups/$g", """{"name":"Sales","version":2}""").then().statusCode(200)
+            .body("colour", equalTo(null as String?))
+    }
+
+    @Test
     fun `deleting a system deletes its groups`() {
         val g = id(groups, """{"name":"Storefront","parent":"$sys"}""")
         val web = id(containers, """{"name":"Web App","parent":"$sys"}""")

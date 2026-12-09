@@ -23,7 +23,7 @@ export function ElementCard({
   /** The handles, when the card is on the canvas. */
   children?: ReactNode
 }) {
-  const { element, paletteRow, width, height } = data
+  const { element, paletteRow, tint, width, height } = data
   const Icon = elementIcon(element.kind, element.containerType)
   const external = paletteRow ? PALETTE[paletteRow].external : false
 
@@ -35,6 +35,7 @@ export function ElementCard({
         paletteRow
           ? PALETTE[paletteRow].className
           : "border-border bg-card text-card-foreground",
+        tint,
         selected && "outline-2 outline-offset-2 outline-foreground"
       )}
     >

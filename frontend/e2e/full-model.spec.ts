@@ -173,14 +173,25 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await details.getByLabel("Group").selectOption({ label: "Storefront" })
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
-  // The group is listed once, among the groups, and is no level of the tree: the
-  // container still sits directly in its system.
+  // The group is a folder inside its system, with the container inside it.
   await expect(tree.getByRole("link", { name: /^Storefront/ })).toHaveCount(1)
-  await expect(
-    tree.getByRole("button", { name: /^(Fold|Unfold) Storefront/ })
-  ).toHaveCount(0)
+  await tree.getByRole("button", { name: "Fold Storefront" }).click()
+  await expect(tree.getByRole("link", { name: /^Web App/ })).toBeHidden()
+  await tree.getByRole("button", { name: "Unfold Storefront" }).click()
+  await expect(tree.getByRole("link", { name: /^Web App/ })).toBeVisible()
   await tree.getByRole("link", { name: /^Storefront/ }).click()
   await expect(details.getByRole("link", { name: "Web App" })).toBeVisible()
+  // The group is given a colour: its container, and the component inside, are drawn in it.
+  await details.getByRole("radio", { name: "Teal" }).check({ force: true })
+  await save(page, details)
+  for (const name of [/^Web App/, /^Basket/]) {
+    await expect(
+      tree.getByRole("link", { name }).locator(".c4-tint-teal")
+    ).toHaveCount(1)
+  }
+  await expect(
+    tree.getByRole("link", { name: /^Online Store/ }).locator(".c4-tint")
+  ).toHaveCount(0)
 
   // Folding the system hides what is inside it; the filter shows it again.
   await tree.getByRole("button", { name: "Fold Online Store" }).click()
@@ -307,7 +318,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
     workspace: WORKSPACE,
   })
   expect(outline).toMatch(
-    /- group Storefront id=\S+ version=1\n\s+- container Web App \[React\]/
+    /- group Storefront id=\S+ version=2 colour=teal\n\s+- container Web App \[React\]/
   )
   expect(outline).toContain(
     "- Shopper -> Online Store / Web App | Buys books [HTTPS]"
