@@ -78,11 +78,11 @@ Everything above is available over MCP at `/mcp` and REST at `/api`.
 
 - [x] Model
 - [x] Views
-- [ ] Deployment views
+- [ ] Technology management, incl. intelligence and radar
+- [ ] Login and permissions, incl. SSO / OAuth
 - [ ] Architecture decision records
-- [ ] Technology management, intelligence and radar
-- [ ] Architecture audits
-- [ ] Login and permissions
+- [ ] Deployment Architecture
+- [ ] Architecture and Technology audits
 
 ## Development
 
