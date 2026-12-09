@@ -22,8 +22,6 @@ Model your software once. Draw it, query it and let your agents work on it.
 
 </div>
 
-![A system landscape view of the Acme Corp showcase workspace](docs/screenshot-views.png)
-
 ## What it is
 
 askRuedi ([askruedi.com](https://askruedi.com)) is a self-hosted architecture management
@@ -91,6 +89,8 @@ container or component.
 - **C4 colours, everywhere.** An element's colour follows from its C4 type and whether it
   is external, in C4-PlantUML's palette, with a legend on each view.
 - **Zoom in.** A software system's or a container's card opens the view one level deeper.
+
+![A system landscape view of the Acme Corp showcase workspace](docs/screenshot-views.png)
 
 ### For agents
 
