@@ -40,7 +40,12 @@ export function propertiesOf(
       "Scope",
       info?.fields.external && (element.external ? "External" : "Internal"),
     ],
-    ["Technology", info?.fields.technology && (element.technology ?? "—")],
+    [
+      "Technologies",
+      element.technology ??
+        // C4 expects one on these two; elsewhere an empty list is not worth a line.
+        ((element.kind === "container" || element.kind === "component") && "—"),
+    ],
     ["Instances", info?.fields.instances && element.instances],
     ["Instance of", element.instanceOf && labelOf(model, element.instanceOf)],
     ["Description", info?.instantiates ? null : (element.description ?? "—")],

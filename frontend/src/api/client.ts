@@ -18,6 +18,9 @@ import type {
   RelationshipCreate,
   RelationshipUpdate,
   CatchUp,
+  Technology,
+  TechnologyCreate,
+  TechnologyUpdate,
   Side,
   View,
   ViewCreate,
@@ -265,6 +268,24 @@ export const api = {
       workspace,
       "relationships"
     ),
+
+  /** The technology catalogue of a workspace. */
+  technologies: (workspace: string) => {
+    const base = `/workspaces/${enc(workspace)}/technologies`
+    const list = (params: ListParams = {}) =>
+      request<Page<Technology>>("GET", base, { query: listQuery(params) })
+    return {
+      list,
+      listAll: () => listAll(list),
+      get: (id: string) => request<Technology>("GET", `${base}/${enc(id)}`),
+      create: (body: TechnologyCreate) =>
+        request<Technology>("POST", base, { body }),
+      update: (id: string, body: TechnologyUpdate) =>
+        request<Technology>("PUT", `${base}/${enc(id)}`, { body }),
+      /** Refused with `technology_in_use` while anything has it. */
+      remove: (id: string) => request<void>("DELETE", `${base}/${enc(id)}`),
+    }
+  },
 
   /** The views of a workspace. Every call that changes a view answers with it in full. */
   views: (workspace: string) => {

@@ -123,7 +123,7 @@ describe("the rows of a list across the model", () => {
       shopper.name,
       payments.name,
     ])
-    expect(names({ technology: "PostgreSQL" })).toEqual(["Orders DB"])
+    expect(names({ technology: "tech:postgresql" })).toEqual(["Orders DB"])
     expect(
       names({ kind: "container", parent: store.id, query: "web" })
     ).toEqual(["Web App"])
@@ -189,7 +189,7 @@ describe("the relationships of a scope", () => {
     expect(found(all, { query: "payment" })).toEqual([pays.id])
     expect(found(all, { query: "READS" })).toEqual([stores.id])
     expect(found(all, { direction: "incoming" })).toEqual([buys.id])
-    expect(found(all, { technology: "HTTPS" })).toEqual([buys.id])
+    expect(found(all, { technology: "tech:https" })).toEqual([buys.id])
     expect(found(all, { query: "shopper", direction: "outgoing" })).toEqual([])
   })
 })
@@ -234,9 +234,9 @@ describe("the relationships of the whole workspace", () => {
   })
 
   it("combine the ends with technology and search", () => {
-    expect(found({ target: store.id, technology: "HTTPS" })).toEqual([buys.id])
+    expect(found({ target: store.id, technology: "tech:https" })).toEqual([buys.id])
     expect(found({ source: store.id, query: "reads" })).toEqual([stores.id])
-    expect(found({ source: shopper.id, technology: "JDBC" })).toEqual([])
+    expect(found({ source: shopper.id, technology: "tech:jdbc" })).toEqual([])
   })
 
   it("are sorted by an end, either way", () => {

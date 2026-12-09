@@ -22,7 +22,8 @@ export type LineData = LineEdgeData & {
 
 /**
  * A line for one or more relationships: a smooth-step path with a closed arrowhead and its
- * label in a small box at the middle. A derived line is thinner. The label lies above cards
+ * label in a small box at the middle, with the relationship's first technologies in brackets
+ * after it. A derived line is thinner. The label lies above cards
  * and frames, on a solid background, at most as wide as the room the server keeps for it
  * (`Arranger.LABEL_WIDTH`, 170 pixels) and two lines high; longer text ends in an ellipsis
  * and shows in full as its title.
@@ -81,10 +82,10 @@ function RelationshipLineComponent({
         markerEnd={`url(#${marker})`}
         style={{ stroke: color, strokeWidth: width }}
       />
-      {data?.label ? (
+      {data?.label || data?.technology ? (
         <EdgeLabelRenderer>
           <div
-            title={data.label}
+            title={data.title}
             role="button"
             tabIndex={0}
             onClick={(event) => {
@@ -98,7 +99,6 @@ function RelationshipLineComponent({
             }}
             className={cn(
               "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium shadow-sm",
-              "line-clamp-2 [overflow-wrap:anywhere]",
               strong
                 ? "border-foreground/60 text-card-foreground"
                 : "border-border text-edge",
@@ -108,7 +108,11 @@ function RelationshipLineComponent({
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
             }}
           >
-            {data.label}
+            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+              {[data.label, data.technology && `[${data.technology}]`]
+                .filter(Boolean)
+                .join(" ")}
+            </span>
           </div>
         </EdgeLabelRenderer>
       ) : null}

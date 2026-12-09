@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api } from "@/api/client"
+import { refreshTechnologies } from "../technology/queries"
 import {
   COLLECTION_OF,
   type DeploymentEnvironment,
@@ -25,8 +26,10 @@ import {
  * instance of; the ones the form read may be out of date, so they stay out.
  */
 export function updateBodyOf(element: Element): ElementUpdate {
-  if (!element.instanceOf) return element
   const body: ElementUpdate = { ...element }
+  // The names follow the ids; only the ids are sent.
+  delete body.technology
+  if (!element.instanceOf) return body
   delete body.name
   delete body.description
   return body
@@ -67,7 +70,8 @@ export function recheck(client: QueryClient, workspace: string) {
 }
 
 /**
- * Reads the model again and has it checked again. Only the model is waited for: what a
+ * Reads the model again and has it checked again; the catalogue too, whose usage figures
+ * follow the model. Only the model is waited for: what a
  * form does after its save (select what it created, leave what it deleted) must not wait
  * for the check, or the form is gone before it happens.
  */
@@ -75,6 +79,7 @@ export function useRefresh(workspace: string) {
   const client = useQueryClient()
   return () => {
     void recheck(client, workspace)
+    void refreshTechnologies(client, workspace)
     return client.invalidateQueries({ queryKey: modelKey(workspace) })
   }
 }
@@ -113,8 +118,12 @@ export function useRelationshipMutations(workspace: string) {
       onSuccess: refresh,
     }),
     update: useMutation({
+      // The names follow the ids; only the ids are sent.
       mutationFn: (relationship: Relationship) =>
-        relationships.update(relationship.id, relationship),
+        relationships.update(relationship.id, {
+          ...relationship,
+          technology: undefined,
+        }),
       onSuccess: refresh,
     }),
     remove: useMutation({

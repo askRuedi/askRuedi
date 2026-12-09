@@ -14,7 +14,6 @@ internal object ModelRelationshipTable : Table("model_relationship") {
 
     /** SHA-256 of [descriptionKey]: two relationships between the same pair must differ in it. */
     val descriptionHash = varchar("description_hash", 64)
-    val technology = varchar("technology", 255).nullable()
     val createdAt = long("created_at")
     val updatedAt = long("updated_at")
     val version = integer("version")

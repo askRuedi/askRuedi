@@ -30,6 +30,23 @@ describe("a card on the canvas", () => {
     expect(html).toContain(">Where shoppers browse and buy.<")
   })
 
+  it("shows the first three technologies and counts the rest, all of them in the title", () => {
+    const many = card({
+      element: element("container", "Order Service", {
+        technology: "Kotlin, Quarkus, Java, Docker",
+      }),
+    })
+    const html = renderToString(<ElementCard data={many} selected={false} />)
+    expect(html).toContain(">Kotlin, Quarkus, Java +1<")
+    expect(html).toContain('title="Kotlin, Quarkus, Java, Docker"')
+  })
+
+  it("has no technology line without technologies", () => {
+    const bare = card({ element: element("container", "Bare") })
+    const html = renderToString(<ElementCard data={bare} selected={false} />)
+    expect(html).not.toContain("font-mono")
+  })
+
   it("is filled with its palette row's colours, and nothing else colours it", () => {
     const html = renderToString(<ElementCard data={card()} selected={false} />)
     const root = html.match(/^<div[^>]*>/)![0]

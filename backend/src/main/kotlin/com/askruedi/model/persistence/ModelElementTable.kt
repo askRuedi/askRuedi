@@ -13,7 +13,6 @@ internal object ModelElementTable : Table("model_element") {
     val nameKey = varchar("name_key", 255)
     val description = text("description").nullable()
     val external = bool("external").nullable()
-    val technology = varchar("technology", 255).nullable()
 
     /** Containers: what kind of container it is, if it is one of the usual ones. */
     val containerType = varchar("container_type", 32).nullable()

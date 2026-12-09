@@ -23,7 +23,15 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse
 
 @Serializable
-data class RelationshipCreate(val source: String, val target: String, val description: String? = null, val technology: String? = null)
+data class RelationshipCreate(
+    val source: String,
+    val target: String,
+    val description: String? = null,
+    /** Ids of technologies of the workspace, in order. */
+    val technologies: List<String>? = null,
+    /** Their names with commas between: the older way to say it. A name the catalogue does not have is added to it. */
+    val technology: String? = null,
+)
 
 /** The shape `GET` returns, so a caller can read, change and send back. */
 @Serializable
@@ -31,6 +39,9 @@ data class RelationshipUpdate(
     val source: String,
     val target: String,
     val description: String? = null,
+    /** Ids of technologies of the workspace, in order. */
+    val technologies: List<String>? = null,
+    /** Their names with commas between: the older way to say it. A name the catalogue does not have is added to it. */
     val technology: String? = null,
     val version: Int,
     val id: String? = null,
@@ -63,7 +74,7 @@ internal class RelationshipResource(private val service: RelationshipService) {
     @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = Relationship::class))])
     fun create(@PathParam("workspace") workspace: String, body: RelationshipCreate): Response =
         Response.status(201)
-            .entity(service.create(workspace, NewRelationship(body.source, body.target, body.description, body.technology)))
+            .entity(service.create(workspace, NewRelationship(body.source, body.target, body.description, body.technology, body.technologies)))
             .build()
 
     @GET
@@ -75,7 +86,12 @@ internal class RelationshipResource(private val service: RelationshipService) {
     fun update(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: RelationshipUpdate): Relationship {
         if (body.id != null && body.id != id) throw RuediException.invalid("id", "cannot change")
         if (body.workspace != null && body.workspace != workspace) throw RuediException.invalid("workspace", "cannot change")
-        val change = RelationshipChange(body.version, body.source, body.target, body.description ?: "", body.technology ?: "")
+        val change = RelationshipChange(
+            body.version, body.source, body.target, body.description ?: "",
+            // Without the list, the text is the whole answer and its absence clears; beside the list it may be what was read.
+            if (body.technologies == null) body.technology ?: "" else body.technology,
+            body.technologies,
+        )
         return service.update(workspace, id, change)
     }
 

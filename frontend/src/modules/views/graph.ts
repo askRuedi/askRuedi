@@ -1,4 +1,9 @@
 import {
+  namesOf,
+  SHOWN_ON_LINE,
+  shortList,
+} from "../technology/catalogue"
+import {
   type Edge,
   getSmoothStepPath,
   type Node,
@@ -36,6 +41,10 @@ export type CanvasNode =
 export type LineEdgeData = {
   line: ViewLine
   label: string
+  /** The first technologies of a line for one relationship, "gRPC, HTTP/2 +1"; empty without any. */
+  technology: string
+  /** Label and every technology, for the title. */
+  title: string
   /** The relationship, when the line stands for exactly one. */
   single: Relationship | null
 }
@@ -280,6 +289,10 @@ export function buildGraph(
         line.relationships.length === 1
           ? (single?.description ?? "")
           : `${line.relationships.length} relationships`
+      const technologies = shortList(
+        single ? namesOf(single) : [],
+        SHOWN_ON_LINE
+      )
       // A stored side wins for its own end; the other end takes the chosen one, round the
       // other cards where it can.
       const sides = chooseSides(
@@ -304,7 +317,15 @@ export function buildGraph(
         // Only a line for one relationship has sides of its own to change, or one to delete.
         reconnectable: line.relationships.length === 1,
         deletable: line.relationships.length === 1,
-        data: { line, label, single },
+        data: {
+          line,
+          label,
+          technology: technologies.text,
+          title: [label, technologies.full && `[${technologies.full}]`]
+            .filter(Boolean)
+            .join(" "),
+          single,
+        },
       }
     })
 

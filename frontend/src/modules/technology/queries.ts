@@ -1,0 +1,61 @@
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query"
+
+import { api } from "@/api/client"
+import type { Technology, TechnologyCreate } from "@/api/types"
+
+const key = (workspace: string) =>
+  ["workspaces", workspace, "technologies"] as const
+
+/**
+ * The whole catalogue of a workspace, by name. Like every query here it is read again when
+ * the window gets the focus back, which is how a change made by an agent arrives.
+ */
+export function useTechnologies(workspace: string) {
+  return useQuery({
+    queryKey: key(workspace),
+    queryFn: () => api.technologies(workspace).listAll(),
+    retry: false,
+  })
+}
+
+/** For the modules that assign technologies: the usage figures follow what they change. */
+export function refreshTechnologies(client: QueryClient, workspace: string) {
+  return client.invalidateQueries({ queryKey: key(workspace) })
+}
+
+/**
+ * Create, update and delete. Each reads the catalogue again and has everything else about
+ * the workspace read again too: a new name shows on every element and line that has the
+ * technology. Only the catalogue is waited for.
+ */
+export function useTechnologyMutations(workspace: string) {
+  const client = useQueryClient()
+  const technologies = api.technologies(workspace)
+  const refresh = async () => {
+    await refreshTechnologies(client, workspace)
+    void client.invalidateQueries({ queryKey: ["workspaces", workspace] })
+    void client.invalidateQueries({ queryKey: ["search", workspace] })
+  }
+  return {
+    refresh,
+    create: useMutation({
+      mutationFn: (body: TechnologyCreate) => technologies.create(body),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: (technology: Technology) =>
+        technologies.update(technology.id, technology),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (technology: Technology) =>
+        technologies.remove(technology.id),
+      onSuccess: refresh,
+    }),
+  }
+}

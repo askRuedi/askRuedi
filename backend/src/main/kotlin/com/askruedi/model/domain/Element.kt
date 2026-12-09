@@ -37,7 +37,9 @@ data class Element(
     /** An instance has no name of its own: this is the name of what it is an instance of. */
     val name: String,
     val description: String?,
-    /** Containers, components, deployment nodes and infrastructure nodes. */
+    /** Ids of its technologies in the workspace's catalogue, in the order given; the first ones show on a diagram. */
+    val technologies: List<String>,
+    /** The names of [technologies] with commas between them. Read-only: it follows the catalogue. */
     val technology: String?,
     /** Containers: what it is, when it is one of the usual things (a database, an AI agent ...). */
     val containerType: ContainerType?,
@@ -72,11 +74,13 @@ data class NewElement(
     val instanceOf: String? = null,
     /** The wire value of a [ContainerType]; the service refuses any other. */
     val containerType: String? = null,
+    /** Ids of technologies of the workspace, each once. [technology] is the older way: their names with commas between. */
+    val technologies: List<String>? = null,
 )
 
 /**
  * A change to an element. A null field is left as it is; an empty description, technology or
- * group clears it. A parent other than the current one moves the element, and the group stays
+ * group clears it. [technology] names technologies with commas between; [technologies] lists their ids. A parent other than the current one moves the element, and the group stays
  * behind unless one of the new parent is given. An empty parent moves a deployment node to the
  * top of its environment; empty instances set it back to one. [environment] and [instanceOf]
  * cannot change: when given they must be the stored ones.
@@ -94,6 +98,8 @@ data class ElementChange(
     val instanceOf: String? = null,
     /** The wire value of a [ContainerType]; empty clears it. */
     val containerType: String? = null,
+    /** The whole list in its new order; empty clears it. */
+    val technologies: List<String>? = null,
 )
 
 /** Which elements a list should contain. A null field does not narrow it. */

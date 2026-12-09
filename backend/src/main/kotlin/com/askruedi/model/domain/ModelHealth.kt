@@ -17,8 +17,8 @@ internal object ModelRules {
     )
     val TECHNOLOGY = HealthRule(
         "missing_technology", Severity.WARNING, DOCUMENTATION, "Missing technology",
-        "C4 expects a technology on every container and component, such as \"Kotlin, Quarkus\" or \"PostgreSQL 16\".",
-        "Open the element and name its technology.",
+        "C4 expects a technology on every container and component, such as Kotlin and Quarkus, or PostgreSQL 16.",
+        "Open the element and give it its technologies from the catalogue.",
     )
     val UNCONNECTED = HealthRule(
         "unconnected_element", Severity.SUGGESTION, "Connectivity", "Unconnected element",
@@ -56,7 +56,7 @@ internal object ModelRules {
             if (e.description.isNullOrBlank()) {
                 found += ELEMENT_DESCRIPTION.finding(path, "The ${e.kind.label} ${e.name} has no description.", element = e.id)
             }
-            if (e.kind.hasTechnology() && e.technology.isNullOrBlank()) {
+            if (e.kind.expectsTechnology() && e.technologies.isEmpty()) {
                 found += TECHNOLOGY.finding(path, "The ${e.kind.label} ${e.name} has no technology.", element = e.id)
             }
             if (e.id !in connected) {

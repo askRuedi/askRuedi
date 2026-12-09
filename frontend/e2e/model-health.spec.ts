@@ -1,5 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
 let API = ""
@@ -161,7 +163,7 @@ test("findings are counted, narrowed, inspected and go when they are fixed", asy
   await finding.getByRole("link", { name: "Open element" }).click()
   await expect(page).toHaveURL(new RegExp(`scope=${ids.audit}`))
   await expect(shortcut).toBeVisible()
-  await details.getByLabel("Technology").fill("PostgreSQL")
+  await pickTechnology(details, "PostgreSQL")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
   await expect(shortcut).toContainText("3 warnings")
