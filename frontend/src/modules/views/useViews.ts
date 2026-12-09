@@ -115,7 +115,7 @@ export function useViews(workspace: string): {
   // Stable while the same view is open, so the canvas's memos do not rebuild on every render.
   const select = useCallback(
     (on: OnView) => {
-      if (openId !== null) navigate(`?${paramsOf(openId, on)}`)
+      if (openId !== null) void navigate(`?${paramsOf(openId, on)}`)
     },
     [navigate, openId]
   )

@@ -140,7 +140,7 @@ function WorkspaceSelector({
     const open = ELEMENT_RESOURCES.find((r) =>
       location.pathname.startsWith(`/admin/${r}/`)
     )
-    if (open) navigate(`/admin/${open}`)
+    if (open) void navigate(`/admin/${open}`)
   }
 
   return (

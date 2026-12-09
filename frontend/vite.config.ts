@@ -20,6 +20,6 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     // `npm test -- --coverage` writes coverage/lcov.info, for Sonar.
-    coverage: { include: ["src/**"], reporter: ["text-summary", "lcov"] },
+    coverage: { include: ["src/**"], reporter: ["text-summary", "lcovonly"] },
   },
 })

@@ -7,7 +7,7 @@ import {
 } from "@xyflow/react"
 import { memo, type MouseEvent, useId } from "react"
 
-import { cn } from "@/lib/utils"
+import { cn, onEnterOrSpace } from "@/lib/utils"
 import { LINE_OFFSET, type LineEdgeData } from "./graph"
 
 /** A line as the canvas draws it: the graph's data and what the canvas adds about focus. */
@@ -91,11 +91,7 @@ function RelationshipLineComponent({
               event.stopPropagation()
               data.onPick()
             }}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" && event.key !== " ") return
-              event.preventDefault()
-              data.onPick()
-            }}
+            onKeyDown={onEnterOrSpace(data.onPick)}
             onContextMenu={(event) => {
               event.stopPropagation()
               data.onMenu(event)
