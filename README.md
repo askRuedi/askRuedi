@@ -36,7 +36,7 @@ based on the [Thoughtworks Method](https://www.thoughtworks.com/radar). See the 
 
 ```shell
 docker run -d --name ruedi \
-  -p 127.0.0.1:8080:8080 \
+  -p 127.0.0.1:8844:8844 \
   -v ruedi-data:/data \
   ghcr.io/askruedi/askruedi:latest
 ```
@@ -46,7 +46,7 @@ Open <http://localhost:8844>. You start with a showcase workspace, Acme Corp, to
 Connect an agent, for example Claude Code:
 
 ```shell
-claude mcp add --transport http ruedi http://localhost:8080/mcp
+claude mcp add --transport http ruedi http://localhost:8844/mcp
 ```
 
 Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [configuration](docs/configuration.md).
