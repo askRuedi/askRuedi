@@ -1,105 +1,118 @@
-<p align="center">
-  <img src="design/mark.svg" alt="" width="96">
-</p>
+<div align="center">
 
-<h1 align="center">askRuedi</h1>
+<img src="design/mark.svg" alt="askRuedi" width="96">
 
-<p align="center">
-  <a href="https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml"><img src="https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
-  <a href="https://sonarcloud.io/summary/overall?id=askRuedi_askRuedi&branch=master"><img src="https://sonarcloud.io/api/project_badges/measure?project=askRuedi_askRuedi&metric=alert_status" alt="Sonar quality gate"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/askRuedi/askRuedi"><img src="https://api.scorecard.dev/projects/github.com/askRuedi/askRuedi/badge" alt="OpenSSF Scorecard"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803D" alt="MIT licence"></a>
-</p>
+# askRuedi
 
-askRuedi ([askruedi.com](https://askruedi.com)) is an open-source, AI-native software and
-enterprise architecture tool. It manages C4 models, per workspace, through a web app, a
-REST API and an MCP server for AI agents: people, software systems, containers and
-components, the relationships between them, named groups, and the deployment of the
-software per environment. Views turn the model into saved C4 diagrams.
+**Open-source, AI-native architecture management.**<br>
+Model your software once. Draw it, query it and let your agents work on it.
 
-![The Model module: the model tree, an overview and the details of a software system](docs/screenshot.png)
+[![CI](https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/askRuedi/askRuedi?color=15803D)](https://github.com/askRuedi/askRuedi/releases/latest)
+[![Sonar quality gate](https://sonarcloud.io/api/project_badges/measure?project=askRuedi_askRuedi&metric=alert_status)](https://sonarcloud.io/summary/overall?id=askRuedi_askRuedi&branch=master)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/askRuedi/askRuedi/badge)](https://scorecard.dev/viewer/?uri=github.com/askRuedi/askRuedi)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-15803D)](LICENSE)
 
-## Run it
+[Quick start](#quick-start) ·
+[Features](#features) ·
+[Agents](#for-agents) ·
+[Configuration](#configuration) ·
+[Roadmap](#roadmap) ·
+[Contributing](#contributing)
 
-```shell
-docker run -d --name ruedi -p 127.0.0.1:8844:8844 -v ruedi-data:/data ghcr.io/askruedi/askruedi:edge
-```
+</div>
 
-Then open <http://localhost:8844>. With no configuration Ruedi keeps its data in a SQLite
-file on the `ruedi-data` volume.
+![A system landscape view of the Acme Corp showcase workspace](docs/screenshot-views.png)
 
-A new install, on a new database, starts with one workspace, Acme Corp: a showcase of what
-Model and Views can do; an existing install is not touched. Change it or delete it as you
-like; once deleted, it does not come back.
+## What it is
 
-Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
-it to a network you do not trust.
+askRuedi ([askruedi.com](https://askruedi.com)) is a self-hosted architecture management
+suite for software and enterprise architects. It keeps one model of your architecture per
+workspace, and everything else reads from it: the diagrams today, and decisions, technology
+and audits as the suite grows.
 
-The image is built for `linux/amd64` and `linux/arm64` and published to the GitHub
-Container Registry by [CI](.github/workflows/ci.yml):
+AI agents are first-class users. Whatever a person can do in the web app, an agent can do
+over [MCP](https://modelcontextprotocol.io): the same services and the same rules, behind a
+second front door.
 
-| Tag | What |
-| --- | --- |
-| `edge` | the current `master` branch |
-| `latest` | the latest release |
-| `1.2.3`, `1.2` | a release, from the git tag `v1.2.3` |
+The first module is [C4](https://c4model.com) modelling: the model and its diagrams. See
+the [roadmap](#roadmap) for what comes next.
 
-Each release also has a signed archive of the application on the
-[releases page](https://github.com/askRuedi/askRuedi/releases); [SECURITY.md](SECURITY.md#verifying-a-release)
-shows how to verify it.
-
-Without Docker, on Java 25:
+## Quick start
 
 ```shell
-./gradlew :backend:build -Dquarkus.package.jar.type=uber-jar
-java -jar backend/build/*-runner.jar
+docker run -d --name ruedi \
+  -p 127.0.0.1:8080:8080 \
+  -v ruedi-data:/data \
+  ghcr.io/askruedi/askruedi:latest
 ```
 
-## What it serves
+Open <http://localhost:8080>. A new install starts with one workspace, **Acme Corp**: a
+fictional online retailer that shows what Ruedi can do. Change it or delete it as you like;
+once deleted, it does not come back.
+
+With no configuration Ruedi keeps its data in a SQLite file on the `ruedi-data` volume.
+MySQL and PostgreSQL are a [setting](#configuration) away.
+
+> [!WARNING]
+> Ruedi has no login yet. The command above publishes it on `127.0.0.1` only; do not expose
+> it to a network you do not trust.
+
+## Features
+
+### Model
+
+Everything C4 describes outside of diagrams, in one place per workspace.
+
+- **The elements of C4.** People, software systems, containers and components, with the
+  relationships between them and named groups.
+- **Deployment.** Environments, deployment nodes, infrastructure nodes and the instances of
+  software systems and containers that run on them.
+- **One model, many readers.** The model tree, the lists of all elements and all
+  relationships, every diagram and every agent read the same data.
+
+![The Model module: the model tree, the overview of a software system and its details](docs/screenshot-model.png)
+
+### Views
+
+A view is a saved C4 diagram of a workspace's model: system landscape, system context,
+container or component.
+
+- **Smart add.** A new view starts with what C4 says belongs on it, for example every
+  container of a software system and the people and systems around them. The cards are
+  arranged for you with the Eclipse Layout Kernel; move them, add or remove elements, or
+  arrange them anew.
+- **Views never drift silently.** A view does not change by itself. When the model moves
+  on, the view says what now fits and is not on it, and what no longer fits, and waits for
+  you to add, remove or dismiss.
+- **Draw to model.** Drag from one card to another and the relationship is created in the
+  model, under the model's own rules. A view stores where the cards are, never which
+  relationships exist: that follows from the model.
+- **C4 colours, everywhere.** An element's colour follows from its C4 type and whether it
+  is external, in C4-PlantUML's palette, with a legend on each view.
+- **Zoom in.** A software system's or a container's card opens the view one level deeper.
+
+### For agents
+
+The MCP server at `/mcp` (Streamable HTTP) offers what the web app offers: tools for
+workspaces, elements, relationships, groups, environments and views, and a `modeling_guide`
+that tells an agent how C4 is meant to be used. Connect Claude Code, for example:
+
+```shell
+claude mcp add --transport http ruedi http://localhost:8080/mcp
+```
+
+Then ask it to model the system you are working on, or to draw the container diagram.
+
+### What it serves
 
 | Path | What |
 | --- | --- |
 | `/` | the web app |
 | `/admin` | an admin view of every entity |
 | `/api` | the REST API; its OpenAPI document is at `/api/openapi` |
-| `/mcp` | the MCP server (Streamable HTTP) |
+| `/mcp` | the MCP server; can be [switched off](#configuration) |
 | `/q/health` | health checks |
-
-Connect an agent, for example Claude Code:
-
-```shell
-claude mcp add --transport http ruedi http://localhost:8844/mcp
-```
-
-## Views
-
-A view is a saved C4 diagram of a workspace's model. There are four kinds: system landscape,
-system context, container diagram and component diagram. Deployment views are not built yet.
-
-- **Smart add.** A new view starts with what C4 says belongs on it, for example every
-  container of a software system and the people and systems around them. The cards are
-  arranged for you, on the server, with the Eclipse Layout Kernel. You can move them, add
-  elements, remove them, or arrange them anew.
-- **The notice.** A view never changes by itself. When the model moves on, the view says
-  what now fits and is not on it, and what no longer fits, and waits for you to add,
-  remove or dismiss. A card left beside its own ancestor can only be removed.
-- **Drawing on the canvas.** Drag from a connection point of one card to one of another and
-  the relationship is created in the model, through Model's own rules. Which relationships
-  a view shows is never stored: it follows from the model. The view keeps where the cards
-  are and which side of a card a line attaches to.
-- **In the app.** Views is the second entry in the rail, next to Model. Model's inspector
-  has a Views section for each element, and a software system's or a container's card can
-  zoom in to the view one level deeper. Elements take C4-PlantUML's colours, everywhere:
-  the colour follows from the C4 type and from whether the element is external, and a
-  legend on each view lists the kinds on it.
-- **For agents.** The same is possible over MCP with `view_list`, `view_get`, `view_create`,
-  `view_update`, `view_delete`, `view_add_elements`, `view_remove_elements`,
-  `view_move_elements`, `view_arrange`, `view_catch_up` and `view_set_attachment`.
-  `modeling_guide` says what each kind shows. Relationships are created with Model's tools.
-  The REST API is under `/api/workspaces/{workspace}/views`.
-
-Ruedi ships the Eclipse Layout Kernel and the libraries it needs under their own licences:
-see `THIRD-PARTY-NOTICES.md`.
 
 ## Configuration
 
@@ -139,7 +152,39 @@ A key Ruedi does not know stops startup and is named in the message. Supported d
 SQLite, MySQL 8.4 or later, PostgreSQL 16 or later. The schema is created and upgraded at
 startup.
 
-## Develop
+## Releases
+
+Ruedi follows [semantic versioning](https://semver.org). A git tag `v1.2.3` is a release:
+[CI](.github/workflows/ci.yml) builds it, publishes the image for `linux/amd64` and
+`linux/arm64` to the GitHub Container Registry and attaches a signed archive of the
+application to the [releases page](https://github.com/askRuedi/askRuedi/releases).
+[SECURITY.md](SECURITY.md#verifying-a-release) shows how to verify it.
+
+| Image tag | What |
+| --- | --- |
+| `latest` | the latest release |
+| `1.2.3`, `1.2` | a release, and the latest patch of a minor version |
+| `edge` | the current `master` branch |
+
+## Roadmap
+
+Ruedi is modular. Each module builds on the model, and each is as usable over MCP as in the
+web app.
+
+| Module | What | Status |
+| --- | --- | --- |
+| **Model** | the C4 model: elements, relationships, groups, deployment | available |
+| **Views** | system landscape, system context, container and component diagrams | available |
+| Deployment views | diagrams of what runs where, per environment | planned |
+| ADR | architecture decision records, linked to the elements they are about | planned |
+| Technology | technology management, intelligence and a technology radar | planned |
+| Audits | architecture audits against the model | planned |
+| Login and permissions | users, roles and access per workspace | planned |
+
+Ideas and use cases are welcome in the
+[issues](https://github.com/askRuedi/askRuedi/issues).
+
+## Development
 
 Java 25 is required; Node is downloaded by the build.
 
@@ -152,29 +197,25 @@ backend/scripts/test-databases.sh up       # start MySQL and PostgreSQL for the 
 backend/scripts/test-databases.sh down
 ```
 
-To build the Docker image yourself:
+To run without Docker, or to build the image yourself:
 
 ```shell
 ./gradlew :backend:build
+java -jar backend/build/quarkus-app/quarkus-run.jar
 docker build -f backend/src/main/docker/Dockerfile.jvm -t ruedi backend
 ```
 
 | Directory | Holds |
 | --- | --- |
-| `backend/` | the server: one Gradle project (Kotlin, Quarkus). It builds the frontend through Quinoa and serves it at `/`. |
-| `frontend/` | the React app. A Gradle subproject with no build logic of its own. |
+| `backend/` | the server: Kotlin on Quarkus. It builds the frontend through Quinoa and serves it at `/`. |
+| `frontend/` | the React app: Vite, TypeScript, Tailwind, shadcn |
 | `docs/` | the concept and design references |
+| `design/` | the logo and the visual design |
 
-Inside the backend, the package `com.askruedi.core` holds configuration, the database layer,
-workspaces and the error, paging and MCP conventions. `com.askruedi.model` is the Model
-module: the elements of a C4 model (people, software systems, containers, components and
-the deployment kinds), relationships, groups and deployment environments, with their REST
-resources and MCP tools. `com.askruedi.views` is the Views module beside it: saved diagrams,
-smart add, arranging, with REST resources and MCP tools too. Model never depends on Views.
-Later modules become packages beside them.
-
-Migrations live in `backend/src/main/resources/db/migration/{sqlite,mysql,postgres}`. A
-migration is written once per database, with the same file name in all three folders.
+The backend is one Gradle project with a package per module: `com.askruedi.core` is the
+shared kernel, `com.askruedi.model` and `com.askruedi.views` are the modules, each with its
+REST resources and MCP tools. Model never depends on Views.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules of the project.
 
 ## Contributing
 
@@ -188,4 +229,5 @@ Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Ruedi ships the Eclipse Layout Kernel and the libraries it needs under
+their own licences: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
