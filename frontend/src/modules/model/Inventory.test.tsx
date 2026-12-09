@@ -119,6 +119,14 @@ describe("all relationships", () => {
     expect(html).not.toContain("Filter by direction")
   })
 
+  it("offers the technologies in alphabetical order", () => {
+    // The bookshop has one relationship over HTTPS and one over JDBC.
+    expect(html.indexOf(">HTTPS</option>")).toBeGreaterThan(-1)
+    expect(html.indexOf(">JDBC</option>")).toBeGreaterThan(
+      html.indexOf(">HTTPS</option>")
+    )
+  })
+
   it("inspects a row in the list and starts a new one without a source", () => {
     expect(html).toContain(`href="/?all=relationships&relationship=${buys.id}"`)
     expect(html).toContain('href="/?all=relationships&new=relationship"')

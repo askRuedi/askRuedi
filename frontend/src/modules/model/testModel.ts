@@ -127,6 +127,7 @@ export function bookshop() {
   })
   const stores = relationship(web, database, {
     description: "Reads and writes",
+    technology: "JDBC",
   })
   const pays = relationship(basket, payments, { description: "Charges cards" })
   const model: Model = {
