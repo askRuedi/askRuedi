@@ -396,7 +396,7 @@ Every `ruedi.*` setting is a runtime setting.
 | `ruedi.db.url` | `RUEDI_DB_URL` | none | a full JDBC URL; overrides host, port and name |
 | `ruedi.db.pool-size` | `RUEDI_DB_POOL_SIZE` | a small per-kind default | connections |
 | `ruedi.mcp.enabled` | `RUEDI_MCP_ENABLED` | `true` | MCP on or off |
-| `ruedi.http.host`, `ruedi.http.port` | `RUEDI_HTTP_HOST`, `RUEDI_HTTP_PORT` | `0.0.0.0`, `8080` | listen address |
+| `ruedi.http.host`, `ruedi.http.port` | `RUEDI_HTTP_HOST`, `RUEDI_HTTP_PORT` | `0.0.0.0`, `8844` | listen address |
 
 - **The yml file.** Exactly one file is read, the first of: the path named by
   `RUEDI_CONFIG`, `ruedi.yml` in the working directory, `config/ruedi.yml`. If `RUEDI_CONFIG`
@@ -502,7 +502,7 @@ Notes for the design session, which commit to nothing now:
 
 - The default build produces the Quarkus application directory used by the Docker image.
   A build flag produces a single fat jar instead.
-- The image runs on a Java 25 runtime, listens on 8080, declares `/data` as a volume and
+- The image runs on a Java 25 runtime, listens on 8844, declares `/data` as a volume and
   defaults `RUEDI_DB_PATH` to `/data/ruedi.db`. Its health check calls the readiness
   endpoint.
 - Because there is no authentication yet, the README's `docker run` example publishes the

@@ -46,7 +46,7 @@ interface RuediConfig {
     }
 
     interface Http {
-        @WithDefault("8080")
+        @WithDefault("8844")
         fun port(): Int
 
         @WithDefault("0.0.0.0")

@@ -22,10 +22,10 @@ software per environment. Views turn the model into saved C4 diagrams.
 ## Run it
 
 ```shell
-docker run -d --name ruedi -p 127.0.0.1:8080:8080 -v ruedi-data:/data ghcr.io/askruedi/askruedi:edge
+docker run -d --name ruedi -p 127.0.0.1:8844:8844 -v ruedi-data:/data ghcr.io/askruedi/askruedi:edge
 ```
 
-Then open <http://localhost:8080>. With no configuration Ruedi keeps its data in a SQLite
+Then open <http://localhost:8844>. With no configuration Ruedi keeps its data in a SQLite
 file on the `ruedi-data` volume.
 
 A new install, on a new database, starts with one workspace, Acme Corp: a showcase of what
@@ -68,7 +68,7 @@ java -jar backend/build/*-runner.jar
 Connect an agent, for example Claude Code:
 
 ```shell
-claude mcp add --transport http ruedi http://localhost:8080/mcp
+claude mcp add --transport http ruedi http://localhost:8844/mcp
 ```
 
 ## Views
@@ -119,7 +119,7 @@ beats the yml file, which beats the defaults.
 | `ruedi.db.pool-size` | `RUEDI_DB_POOL_SIZE` | 4 for SQLite, else 10 | connections |
 | `ruedi.mcp.enabled` | `RUEDI_MCP_ENABLED` | `true` | switches the MCP server off; `/mcp` then answers 404 |
 | `ruedi.http.host` | `RUEDI_HTTP_HOST` | `0.0.0.0` | listen address |
-| `ruedi.http.port` | `RUEDI_HTTP_PORT` | `8080` | listen port |
+| `ruedi.http.port` | `RUEDI_HTTP_PORT` | `8844` | listen port |
 | `ruedi.showcase.enabled` | `RUEDI_SHOWCASE_ENABLED` | `true` | whether a new install starts with the Acme Corp workspace |
 
 The yml file is the first of: the path in `RUEDI_CONFIG`, `./ruedi.yml`, `./config/ruedi.yml`.
