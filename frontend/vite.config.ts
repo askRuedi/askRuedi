@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config"
 
 // `npm run dev` on its own proxies the API to a running ruedi; RUEDI_URL says where it is.
 // (Under `quarkus dev` it is the other way round: Quarkus serves and proxies the UI to Vite.)
-const backend = process.env.RUEDI_URL ?? "http://localhost:8080"
+const backend = process.env.RUEDI_URL ?? "http://localhost:8844"
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

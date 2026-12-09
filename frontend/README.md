@@ -59,10 +59,10 @@ runs `npm run build` here and packs the result into the application.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Vite's dev server. It proxies `/api`, `/mcp` and `/q` to a running Ruedi at `RUEDI_URL` (default `http://localhost:8080`). |
+| `npm run dev` | Vite's dev server. It proxies `/api`, `/mcp` and `/q` to a running Ruedi at `RUEDI_URL` (default `http://localhost:8844`). |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | The browser tests (Playwright with the installed Chrome). It starts the packaged application, which must have been built, on port `RUEDI_E2E_PORT` (default 18085) with an empty SQLite file. Needs `java` on the `PATH` or `JAVA_HOME`. |
-| `npm run generate:api` | Regenerates `src/api/schema.d.ts` from the OpenAPI document of a running Ruedi at `RUEDI_URL` (default `http://localhost:8080`) |
+| `npm run generate:api` | Regenerates `src/api/schema.d.ts` from the OpenAPI document of a running Ruedi at `RUEDI_URL` (default `http://localhost:8844`) |
 | `npm run lint`, `npm run typecheck` | ESLint, TypeScript |
 
 Add a shadcn component with `npx shadcn@latest add <name>`.
