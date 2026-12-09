@@ -49,8 +49,7 @@ Connect an agent, for example Claude Code:
 claude mcp add --transport http ruedi http://localhost:8080/mcp
 ```
 
-Data lives in SQLite by default; MySQL and PostgreSQL are supported. See
-[configuration](docs/configuration.md).
+Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [configuration](docs/configuration.md).
 
 ## Features
 
@@ -94,9 +93,8 @@ Java 25 is required.
 ./gradlew :backend:test         # run the tests
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the rest. Contributions are welcome; please follow
-the [Code of Conduct](CODE_OF_CONDUCT.md) and report vulnerabilities as described in
-[SECURITY.md](SECURITY.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rest. Contributions are welcome; please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md) and report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
 
