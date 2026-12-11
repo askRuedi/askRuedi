@@ -29,9 +29,10 @@ export function updateBodyOf(element: Element): ElementUpdate {
   const body: ElementUpdate = { ...element }
   // The names follow the ids; only the ids are sent.
   delete body.technology
-  if (!element.instanceOf) return body
-  delete body.name
-  delete body.description
+  if (element.instanceOf) {
+    delete body.name
+    delete body.description
+  }
   return body
 }
 

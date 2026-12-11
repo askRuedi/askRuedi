@@ -164,6 +164,10 @@ export const detailHref = (
   tab: DetailTab = "overview"
 ) => technologiesHref(workspace, { technology: id, tab })
 
+/** A list of ticked ids after a tick on `id`: without it when it was in, with it at the end when not. */
+export const toggled = (ids: string[], id: string): string[] =>
+  ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]
+
 /** The form in which the API compares names: "Kotlin", " kotlin " and "KOTLIN" are one. */
 export const nameKey = (name: string): string =>
   name.trim().normalize("NFKC").toLowerCase()

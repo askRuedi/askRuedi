@@ -12,7 +12,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import type { PaneProps } from "@/shell/module"
-import { radar_visualization } from "@/vendor/zalando-tech-radar/radar"
+import {
+  radar_visualization,
+  type RadarConfig,
+} from "@/vendor/zalando-tech-radar/radar"
 import {
   CATEGORIES,
   detailHref,
@@ -56,6 +59,42 @@ const WIDTH = 1450
 type Entry = ReturnType<typeof radarEntries>[number]
 
 /**
+ * What the Zalando radar is given, in its own options and nothing else: our sectors as its
+ * quadrants, our rings in its colours, our theme's colours by name (so light and dark mode
+ * follow without a new drawing), and one entry per technology whose link names it.
+ */
+export function radarConfig(
+  svg: string,
+  scale: number,
+  entries: Entry[]
+): RadarConfig {
+  return {
+    svg,
+    scale,
+    quadrants: [3, 2, 0, 1].map((sector) => ({ name: SECTORS[sector].label })),
+    rings: RINGS.map((ring, at) => ({
+      name: labelIn(RADARS, ring)!.toUpperCase(),
+      color: RING_COLOUR[at],
+    })),
+    links_in_new_tabs: false,
+    colors: {
+      background: "var(--background)",
+      grid: "var(--border)",
+      inactive: "var(--muted)",
+    },
+    entries: entries.map((e) => ({
+      label: e.technology.name,
+      quadrant: QUADRANT[e.sector],
+      ring: e.ring,
+      moved: 0,
+      active: true,
+      // Read back when a blip or a legend line is picked.
+      link: `#${e.technology.id}`,
+    })),
+  }
+}
+
+/**
  * The Zalando Tech Radar, as it is: it is given the entries and its own options, and
  * nothing of what it draws is changed afterwards. On a page narrower than the radar is
  * made for, its `scale` option makes it fit. Each entry's link names its technology, and
@@ -97,33 +136,7 @@ function ZalandoRadar({
     const svg = ref.current
     if (!svg || scale === 0) return
     svg.replaceChildren()
-    radar_visualization({
-      svg: id,
-      scale,
-      quadrants: [3, 2, 0, 1].map((sector) => ({
-        name: SECTORS[sector].label,
-      })),
-      rings: RINGS.map((ring, at) => ({
-        name: labelIn(RADARS, ring)!.toUpperCase(),
-        color: RING_COLOUR[at],
-      })),
-      links_in_new_tabs: false,
-      // Our theme's colours, by name: they follow light and dark mode without a new drawing.
-      colors: {
-        background: "var(--background)",
-        grid: "var(--border)",
-        inactive: "var(--muted)",
-      },
-      entries: entries.map((e) => ({
-        label: e.technology.name,
-        quadrant: QUADRANT[e.sector],
-        ring: e.ring,
-        moved: 0,
-        active: true,
-        // Read back when a blip or a legend line is picked.
-        link: `#${e.technology.id}`,
-      })),
-    })
+    radar_visualization(radarConfig(id, scale, entries))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `drawn` stands for the entries and the scale
   }, [id, drawn])
 

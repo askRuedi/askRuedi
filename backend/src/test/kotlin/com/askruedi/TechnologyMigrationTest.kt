@@ -1,6 +1,7 @@
 package com.askruedi
 
 import com.askruedi.model.persistence.V202612091300__model_technologies_from_text
+import io.quarkus.test.junit.QuarkusTest
 import org.flywaydb.core.Flyway
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -12,8 +13,10 @@ import java.util.UUID
 /**
  * A database from before the technology catalogue comes through the migration with every
  * technology text split at its commas, per workspace, in order. Runs on the database the suite
- * runs on, in a database of its own that it drops afterwards.
+ * runs on, in a database of its own that it drops afterwards. A Quarkus test only so that the
+ * migration is loaded the way the app loads it, which is what the coverage report sees.
  */
+@QuarkusTest
 class TechnologyMigrationTest {
 
     @Test

@@ -150,6 +150,38 @@ class TechnologyIntelligenceTest {
     }
 
     @Test
+    fun `a merge can settle every field of the target, and lists each field a source says otherwise`() {
+        val target = tech("PostgreSQL")
+        val source = tech(
+            "Postgres",
+            ""","description":"A database","category":"data_storage","lifecycle":"active","radar":"adopt","icon":"database",
+                "website":"https://www.postgresql.org","notes":"n","radarRationale":"r","reviewDate":"2027-06-30"""",
+        )
+        post("$techs/$target/merge", """{"sources":[${ids(source)}],"dryRun":true}""").then().statusCode(200)
+            .body(
+                "conflicts.field",
+                contains("category", "lifecycle", "radar", "description", "website", "icon", "radarRationale", "reviewDate", "notes"),
+            )
+            .body("conflicts[0].target", equalTo(null as String?)).body("conflicts[0].sources[0].name", equalTo("Postgres"))
+        val fields = """{"name":"Postgres DB","description":"A database","category":"data_storage","lifecycle":"active","radar":"adopt",
+            "icon":"database","website":"https://www.postgresql.org","notes":"n","radarRationale":"r","reviewDate":"2027-06-30"}"""
+        post("$techs/$target/merge", """{"sources":[${ids(source)}],"fields":$fields}""").then().statusCode(200)
+            .body("target.name", equalTo("Postgres DB")).body("target.description", equalTo("A database"))
+            .body("target.category", equalTo("data_storage")).body("target.lifecycle", equalTo("active"))
+            .body("target.radar", equalTo("adopt")).body("target.icon", equalTo("database"))
+            .body("target.website", equalTo("https://www.postgresql.org")).body("target.notes", equalTo("n"))
+            .body("target.radarRationale", equalTo("r")).body("target.reviewDate", equalTo("2027-06-30"))
+            // The names are not kept as aliases unless asked.
+            .body("target.aliases", empty<String>())
+        // The name the target took was the source's to give once the source was gone; another one's is refused.
+        val other = tech("MySQL")
+        val third = tech("Maria")
+        post("$techs/$other/merge", """{"sources":[${ids(third)}],"fields":{"name":"Postgres DB"}}""").then().statusCode(409)
+            .body("code", equalTo("name_taken"))
+        get("$techs/$third").then().statusCode(200)
+    }
+
+    @Test
     fun `a merge that fails changes nothing`() {
         val target = tech("PostgreSQL")
         val source = tech("Postgres")

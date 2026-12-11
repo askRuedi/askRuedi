@@ -61,14 +61,8 @@ function useCatalogue(workspace: string) {
   const navigate = useNavigate()
   const technologies = useTechnologies(workspace)
   const selectedId = search.get("technology")
-  const go = (change: Record<string, string>) => {
-    const next = new URLSearchParams(change)
-    for (const name of KEPT) {
-      const value = search.get(name)
-      if (value !== null && !next.has(name)) next.set(name, value)
-    }
-    navigate(`?${next}`)
-  }
+  const go = (change: Record<string, string>) =>
+    navigate(addressWith(search, change))
   const tab = DETAIL_TABS.find((t) => t.value === search.get("tab"))?.value
   return {
     technologies,
@@ -80,6 +74,22 @@ function useCatalogue(workspace: string) {
     select: (id: string) => go({ technology: id }),
     clear: () => go({}),
   }
+}
+
+/**
+ * The address after a pick or its end: `change` and nothing else of the selection, on the
+ * page and under the filter the address already names.
+ */
+export function addressWith(
+  search: URLSearchParams,
+  change: Record<string, string>
+): string {
+  const next = new URLSearchParams(change)
+  for (const name of KEPT) {
+    const value = search.get(name)
+    if (value !== null && !next.has(name)) next.set(name, value)
+  }
+  return `?${next}`
 }
 
 const PAGES: { page: Page; label: string; icon: typeof LayersIcon }[] = [

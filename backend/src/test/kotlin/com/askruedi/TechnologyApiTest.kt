@@ -247,6 +247,79 @@ class TechnologyApiTest {
     }
 
     @Test
+    fun `the list sorts by every column it names, and narrows to given ids`() {
+        val kotlin = tech("Kotlin", ""","category":"language","lifecycle":"active","radar":"adopt"""")
+        val grpc = tech("gRPC", ""","category":"protocol_integration","lifecycle":"deprecated","radar":"hold"""")
+        val spare = tech("Spare")
+        val api = id(containers, """{"name":"API","parent":"$sys","technologies":["$kotlin"]}""")
+        val web = id(containers, """{"name":"Web","parent":"$sys","technologies":["$kotlin"]}""")
+        id(rels, """{"source":"$web","target":"$api","technologies":["$grpc"]}""")
+
+        fun first(sort: String): String = get("$techs?sort=$sort").then().statusCode(200).extract().path("items[0].id")
+        // Without a category a technology comes last; unknown and unclassified come first in their order.
+        assertEquals(kotlin, first("category,asc"))
+        assertEquals(spare, first("category,desc"))
+        assertEquals(spare, first("lifecycle,asc"))
+        assertEquals(grpc, first("lifecycle,desc"))
+        assertEquals(spare, first("radar,asc"))
+        assertEquals(grpc, first("radar,desc"))
+        assertEquals(kotlin, first("elements,desc"))
+        assertEquals(grpc, first("relationships,desc"))
+        assertEquals(kotlin, first("createdAt,asc"))
+        assertEquals(spare, first("createdAt,desc"))
+        get("$techs?sort=updatedAt,desc").then().statusCode(200).body("total", equalTo(3))
+        get("$techs?sort=nonsense").then().statusCode(400)
+
+        get("$techs?ids=$spare, $grpc,").then().body("items.id", containsInAnyOrder(spare, grpc))
+        // An empty parameter narrows nothing.
+        get("$techs?ids=").then().body("total", equalTo(3))
+        get("$techs?q= &category= &lifecycle= &radar= &inUse= ").then().statusCode(200).body("total", equalTo(3))
+        get("$techs?inUse=maybe").then().statusCode(400).body("errors.field", hasItems("inUse"))
+    }
+
+    @Test
+    fun `a change keeps what it does not name, clears what it sends empty, and is held to the limits`() {
+        val kafka = tech(
+            "Kafka",
+            ""","description":"Events","category":"protocol_integration","lifecycle":"active","radar":"hold","icon":"radio",
+                "website":"https://kafka.apache.org","aliases":["Apache Kafka"],"tags":["messaging"],"notes":"n",
+                "radarRationale":"r","reviewDate":"2027-06-30"""",
+        )
+        // The body GET returns goes back as it is; the id and the workspace in it cannot be other ones.
+        val record = get("$techs/$kafka").then().extract().asString()
+        put("$techs/$kafka", record).then().statusCode(200).body("version", equalTo(2)).body("aliases", contains("Apache Kafka"))
+        put("$techs/$kafka", record.replace("\"id\":\"$kafka\"", "\"id\":\"other\"")).then().statusCode(400)
+            .body("errors.field", hasItems("id"))
+        put("$techs/$kafka", record.replace("\"workspace\":\"$ws\"", "\"workspace\":\"other\"")).then().statusCode(400)
+            .body("errors.field", hasItems("workspace"))
+        put("$techs/unknown", """{"name":"X","version":1}""").then().statusCode(404)
+        given().delete("$techs/unknown").then().statusCode(404)
+
+        // What a PUT leaves out is cleared, or set back to its default.
+        put("$techs/$kafka", """{"name":"Kafka","version":2}""").then().statusCode(200)
+            .body("description", equalTo(null as String?)).body("category", equalTo(null as String?))
+            .body("lifecycle", equalTo("unknown")).body("radar", equalTo("unclassified")).body("icon", equalTo(null as String?))
+            .body("website", equalTo(null as String?)).body("aliases", empty<String>()).body("tags", empty<String>())
+            .body("notes", equalTo(null as String?)).body("radarRationale", equalTo(null as String?))
+            .body("reviewDate", equalTo(null as String?))
+
+        val long = "x".repeat(2001)
+        val manyLabels = (1..51).joinToString(",") { "\"l$it\"" }
+        fun refused(body: String, field: String) = post(techs, body).then().statusCode(400).body("errors.field", hasItems(field))
+        refused("""{"name":"${"n".repeat(256)}"}""", "name")
+        refused("""{"name":"A","description":"$long"}""", "description")
+        refused("""{"name":"A","notes":"$long"}""", "notes")
+        refused("""{"name":"A","radarRationale":"$long"}""", "radarRationale")
+        refused("""{"name":"A","aliases":[$manyLabels]}""", "aliases")
+        refused("""{"name":"A","tags":["${"t".repeat(256)}"]}""", "tags")
+        refused("""{"name":"A","tags":["a,b"]}""", "tags")
+        refused("""{"name":"A","website":"https://"}""", "website")
+        refused("""{"name":"A","website":"https://example.org/$long"}""", "website")
+        refused("""{"name":"A","website":"not an address"}""", "website")
+        get(techs).then().body("total", equalTo(1))
+    }
+
+    @Test
     fun `a missing technology is asked of containers and components only`() {
         id("$model/people", """{"name":"Dev","description":"d"}""")
         val api = id(containers, """{"name":"API","parent":"$sys","description":"d"}""")

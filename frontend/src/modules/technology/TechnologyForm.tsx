@@ -65,7 +65,7 @@ type Values = {
   notes: string
 }
 
-const valuesOf = (t?: Technology): Values => ({
+export const valuesOf = (t?: Technology): Values => ({
   name: t?.name ?? "",
   description: t?.description ?? "",
   category: t?.category ?? "",
@@ -86,6 +86,27 @@ const listOf = (text: string) =>
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean)
+
+/**
+ * What the form sends: its texts as the API takes them. An empty text is no value, and
+ * aliases and tags are the parts between the commas.
+ */
+export function bodyOf(values: Values) {
+  return {
+    name: values.name,
+    description: values.description || null,
+    category: (values.category || null) as Technology["category"],
+    lifecycle: values.lifecycle,
+    radar: values.radar,
+    radarRationale: values.radarRationale || null,
+    reviewDate: values.reviewDate || null,
+    website: values.website.trim() || null,
+    icon: values.icon || null,
+    aliases: listOf(values.aliases),
+    tags: listOf(values.tags),
+    notes: values.notes || null,
+  }
+}
 
 /**
  * The details of one technology. Without `technology` it is an empty form that creates
@@ -136,20 +157,7 @@ export function TechnologyForm({
     setProblem(NO_PROBLEM)
     setSaved(false)
     const onError = (error: unknown) => setProblem(problemOf(error, FIELDS))
-    const body = {
-      name: values.name,
-      description: values.description || null,
-      category: (values.category || null) as Technology["category"],
-      lifecycle: values.lifecycle,
-      radar: values.radar,
-      radarRationale: values.radarRationale || null,
-      reviewDate: values.reviewDate || null,
-      website: values.website.trim() || null,
-      icon: values.icon || null,
-      aliases: listOf(values.aliases),
-      tags: listOf(values.tags),
-      notes: values.notes || null,
-    }
+    const body = bodyOf(values)
     if (base) {
       update.mutate(
         { ...base, ...body },

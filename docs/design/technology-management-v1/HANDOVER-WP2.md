@@ -3,13 +3,12 @@
 Refs #17 (https://github.com/askRuedi/askRuedi/issues/17). The issue stays open: this is the
 second of three work packages. WP3 (technology findings in Model Health) is not started.
 
-Built on the WP1 commits (`a726112`), on the local branch `feat/technology-management`.
-**Nothing of WP2 is committed or pushed**: neither was authorized. The remote branch was
-renamed from `worktree-bridge-cse_01CcFVDNSRYbAZkJimUjKN3b` to `feat/technology-management`
-as asked. GitHub closed draft PR #20 on that rename, so draft PR #21 was opened from the
-renamed branch with the same commits and description (section 9). The work is in the
-working tree of the worktree `bridge-cse_01CcFVDNXvgzgTLLNERPJr9o`. Screenshots of the
-result are in `screenshots-wp2/` beside this file.
+Built on the WP1 commits (`a726112`), on the branch `feat/technology-management`, which is
+pushed; pull request #21 carries WP1 and WP2. The remote branch was renamed from
+`worktree-bridge-cse_01CcFVDNSRYbAZkJimUjKN3b` as asked; GitHub closed draft PR #20 on that
+rename, so #21 replaces it (section 9). `master` was merged into the branch once, after it
+took the colours of workspaces and groups (section 9). Screenshots of the result are in
+`screenshots-wp2/` beside this file.
 
 ## 1. What is implemented
 
@@ -200,8 +199,18 @@ Also `frontend/package.json` and its lock file (three d3 packages), `.prettierig
 `THIRD-PARTY-NOTICES.md`, `CLAUDE.md` (scope, the counting rule, the merge rule, the radar, `hrefOf`) and this folder's
 `screenshots-wp2/`.
 
-No migration. No configuration. Deploying is starting the new version; rolling back is
-starting the previous one. A merge that was made is not undone by a rollback of the code.
+No migration of WP2's own. No configuration. Deploying is starting the new version; rolling
+back is starting the previous one. A merge that was made is not undone by a rollback of the
+code.
+
+**WP1's two migrations were renumbered** when `master` was merged in: `master` had taken
+the versions `202612091000` and `202612091100` for its colours, so the technology
+migrations are now `V202612091200__technology_create.sql` and
+`V202612091300__model_technologies_from_text`. They run after the colours. A database that
+an earlier build of this branch already migrated (a developer's own, nothing released)
+has the old versions in `ruedi_schema_history` and will not start with this one: start it
+on a fresh database, or delete the two technology rows from that table and drop the three
+technology tables first.
 
 ## 5. Model Health: reachability
 
@@ -223,12 +232,30 @@ against what WP2 adds:
 
 Executed, all passing at the end:
 
-- `./gradlew :backend:build` (SQLite): 226 tests (8 new: 7 in `TechnologyIntelligenceTest`,
-  1 in `McpModelTest`)
-- `./gradlew :backend:test -Pdb=postgres` and `-Pdb=mysql`: 226 tests each
-- `npx vitest run`: 401 tests in 47 files (12 new, `usage.test.ts`)
+- `./gradlew :backend:build` (SQLite): 231 tests after the merge with `master` (in this work
+  package: 8 in `TechnologyIntelligenceTest`, 1 in `McpModelTest`, 2 more in
+  `TechnologyApiTest`)
+- `./gradlew :backend:test -Pdb=postgres` and `-Pdb=mysql`: 231 tests each
+- `npx vitest run`: 471 tests in 53 files (in this work package: `usage.test.ts`,
+  `pages.test.tsx`, `intelligence.test.tsx`, `actions.test.ts`, and
+  `model/TechnologyUsageSections.test.tsx`)
 - `npx tsc -b`, `npx eslint src e2e`: clean
 - `npx playwright test` against the packaged app: 22 tests, the 18 from before and 4 new
+
+**The quality gate** (Sonar: at least 80% coverage on new code) failed on the first pushes
+with 64.5%, for two reasons. The pull request conflicted with `master`, so CI had not run on
+the WP2 commit at all; and the new pages had browser tests only, which Sonar does not see.
+Since then: the pages are rendered in unit tests the way the repository's other tests do
+(to HTML, with the data in the query cache, and with what a browser tab remembers preset);
+what the forms and pages do on a click is in small functions of its own that are tested
+directly (`bodyOf`, `addressWith`, `toggled`, `mergeOf`, `taken`, `madeMeanwhile`,
+`whyNotCreated`, `radarConfig`; the merge dialog's preview is the component `MergeImpact`);
+`TechnologyMigrationTest` is a Quarkus test, so that the coverage report sees the migration
+it runs; and `frontend/src/vendor/**` is excluded from the analysis. Measured locally the
+way Sonar counts (uncovered lines and branches of the lines added over `master`): 80.9%.
+What is left uncovered is event handlers of the picker, the forms and the merge dialog. They
+are exercised by the browser tests; unit tests of them need a DOM in the test run, which the
+repository has not (no jsdom). Adding one is a decision for the owner.
 
 | Acceptance criterion | Result | Evidence |
 |---|---|---|
@@ -298,6 +325,11 @@ the browser.
 ## 9. Blockers and incidents
 
 - No blockers.
+- I reported the work as done after pushing without looking at the pull request's checks.
+  The pull request conflicted with `master`, CI had not run, and the quality gate was red
+  (section 6). Both were found only when the owner said so.
+- Installing `jsdom` and Testing Library for interaction tests was refused by the session's
+  permissions; nothing was installed.
 - Renaming the head branch of PR #20 through the GitHub API closed that PR (GitHub treats
   the old head as deleted). I had not expected that. PR #21 replaces it; #20 can be
   reopened only if the branch gets its old name back.

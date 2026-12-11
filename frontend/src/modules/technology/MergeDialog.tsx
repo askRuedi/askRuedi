@@ -2,7 +2,11 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 
 import { api } from "@/api/client"
-import type { Technology, TechnologyMergeRequest } from "@/api/types"
+import type {
+  Technology,
+  TechnologyMerge,
+  TechnologyMergeRequest,
+} from "@/api/types"
 import { Select } from "@/app/Select"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,7 +18,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { CATEGORIES, labelIn, LIFECYCLES, matching, RADARS } from "./catalogue"
+import {
+  CATEGORIES,
+  labelIn,
+  LIFECYCLES,
+  matching,
+  RADARS,
+  toggled,
+} from "./catalogue"
 import { useTechnologies, useTechnologyMutations } from "./queries"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -48,6 +59,37 @@ function shown(field: string, value: string | null | undefined): string {
 
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`
+
+/** The choices after one more: `value` for `field`, or the target's own again when it is empty. */
+export function taken(
+  take: Record<string, string>,
+  field: string,
+  value: string
+): Record<string, string> {
+  const next = { ...take }
+  if (value === "") delete next[field]
+  else next[field] = value
+  return next
+}
+
+/**
+ * What is sent to merge: the sources, the target's version as it was read, whether names
+ * become aliases, and the chosen values, if any, as fields of the target.
+ */
+export function mergeOf(
+  target: Technology,
+  sources: string[],
+  take: Record<string, string>,
+  aliases: boolean
+) {
+  return {
+    target: target.id,
+    sources,
+    version: target.version,
+    aliases,
+    fields: Object.keys(take).length > 0 ? take : undefined,
+  } as TechnologyMergeRequest & { target: string }
+}
 
 /**
  * Merging technologies that mean the same into `target`, which stays. The sources are
@@ -86,25 +128,14 @@ export function MergeDialog({
   const others = all.filter((t) => t.id !== target.id)
   const offered = query.trim() ? matching(others, query) : others
   const toggle = (id: string) => {
-    setSources(
-      sources.includes(id) ? sources.filter((s) => s !== id) : [...sources, id]
-    )
+    setSources(toggled(sources, id))
     setTake({})
     merge.reset()
   }
-  const conflicts = (preview.data?.conflicts ?? []).filter(
-    (c) => c.field in FIELD_LABEL
-  )
   const confirm = () =>
-    merge.mutate(
-      {
-        target: target.id,
-        ...request,
-        aliases,
-        fields: Object.keys(take).length > 0 ? take : undefined,
-      } as TechnologyMergeRequest & { target: string },
-      { onSuccess: onClose }
-    )
+    merge.mutate(mergeOf(target, sources, take, aliases), {
+      onSuccess: onClose,
+    })
   const p = preview.data
 
   return (
@@ -190,79 +221,14 @@ export function MergeDialog({
         ) : !p ? (
           <p className="text-sm text-muted-foreground">Counting…</p>
         ) : (
-          <>
-            <section
-              aria-label="Impact preview"
-              className="rounded-lg border bg-sky-50 p-3 text-sm dark:bg-sky-950/40"
-            >
-              <h3 className="font-semibold">Impact preview</h3>
-              <p>
-                {plural(p.sourceAssignments, "source assignment")} ·{" "}
-                {plural(p.affectedOwners, "distinct owner")} ·{" "}
-                {plural(p.duplicatesRemoved, "duplicate assignment")} removed
-              </p>
-              <p>
-                {plural(p.targetAssignments, "assignment")} of {target.name}{" "}
-                after the merge ·{" "}
-                {plural(p.sources.length, "source entry", "source entries")}{" "}
-                removed
-              </p>
-            </section>
-
-            <section aria-label="Metadata conflicts">
-              <h3 className="mb-2 text-sm font-semibold">
-                {conflicts.length === 0
-                  ? "No metadata conflict"
-                  : plural(conflicts.length, "Metadata conflict")}
-              </h3>
-              <div className="grid gap-2">
-                {conflicts.map((c) => (
-                  <Select
-                    key={c.field}
-                    aria-label={`${FIELD_LABEL[c.field]} of ${target.name} after the merge`}
-                    value={take[c.field] ?? ""}
-                    onChange={(e) => {
-                      const next = { ...take }
-                      if (e.target.value === "") delete next[c.field]
-                      else next[c.field] = e.target.value
-                      setTake(next)
-                    }}
-                  >
-                    <option value="">
-                      {FIELD_LABEL[c.field]}: keep target{" "}
-                      {shown(c.field, c.target)}
-                    </option>
-                    {c.sources.map((s) => (
-                      <option key={s.id} value={s.value}>
-                        {FIELD_LABEL[c.field]}: use {shown(c.field, s.value)}{" "}
-                        (from {s.name})
-                      </option>
-                    ))}
-                  </Select>
-                ))}
-              </div>
-              <label className="mt-3 flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={aliases}
-                  onChange={(e) => setAliases(e.target.checked)}
-                  className="mt-0.5 size-4 accent-primary"
-                />
-                <span>
-                  Keep the source names as aliases of {target.name}
-                  <span className="block text-xs text-muted-foreground">
-                    A search for an old name then finds {target.name}, and a
-                    text that still says the old name is assigned to it.
-                  </span>
-                </span>
-              </label>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Each owner keeps {target.name} at the earliest position it or a
-                source had; duplicate assignments are removed. Source names are
-                not kept as aliases unless ticked above.
-              </p>
-            </section>
-          </>
+          <MergeImpact
+            target={target}
+            preview={p}
+            take={take}
+            onTake={setTake}
+            aliases={aliases}
+            onAliases={setAliases}
+          />
         )}
 
         {merge.isError ? (
@@ -280,5 +246,97 @@ export function MergeDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/**
+ * What the server says a merge would change, and the choices it leaves: for each field in
+ * which a source says something else than the target, whose value the target is to have,
+ * and whether the sources' names become aliases. `take` holds the chosen value per field;
+ * a field that is not in it keeps the target's.
+ */
+export function MergeImpact({
+  target,
+  preview: p,
+  take,
+  onTake,
+  aliases,
+  onAliases,
+}: {
+  target: Technology
+  preview: TechnologyMerge
+  take: Record<string, string>
+  onTake: (take: Record<string, string>) => void
+  aliases: boolean
+  onAliases: (aliases: boolean) => void
+}) {
+  const conflicts = p.conflicts.filter((c) => c.field in FIELD_LABEL)
+  return (
+    <>
+      <section
+        aria-label="Impact preview"
+        className="rounded-lg border bg-sky-50 p-3 text-sm dark:bg-sky-950/40"
+      >
+        <h3 className="font-semibold">Impact preview</h3>
+        <p>
+          {plural(p.sourceAssignments, "source assignment")} ·{" "}
+          {plural(p.affectedOwners, "distinct owner")} ·{" "}
+          {plural(p.duplicatesRemoved, "duplicate assignment")} removed
+        </p>
+        <p>
+          {plural(p.targetAssignments, "assignment")} of {target.name} after the
+          merge · {plural(p.sources.length, "source entry", "source entries")}{" "}
+          removed
+        </p>
+      </section>
+
+      <section aria-label="Metadata conflicts">
+        <h3 className="mb-2 text-sm font-semibold">
+          {conflicts.length === 0
+            ? "No metadata conflict"
+            : plural(conflicts.length, "Metadata conflict")}
+        </h3>
+        <div className="grid gap-2">
+          {conflicts.map((c) => (
+            <Select
+              key={c.field}
+              aria-label={`${FIELD_LABEL[c.field]} of ${target.name} after the merge`}
+              value={take[c.field] ?? ""}
+              onChange={(e) => onTake(taken(take, c.field, e.target.value))}
+            >
+              <option value="">
+                {FIELD_LABEL[c.field]}: keep target {shown(c.field, c.target)}
+              </option>
+              {c.sources.map((s) => (
+                <option key={s.id} value={s.value}>
+                  {FIELD_LABEL[c.field]}: use {shown(c.field, s.value)} (from{" "}
+                  {s.name})
+                </option>
+              ))}
+            </Select>
+          ))}
+        </div>
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={aliases}
+            onChange={(e) => onAliases(e.target.checked)}
+            className="mt-0.5 size-4 accent-primary"
+          />
+          <span>
+            Keep the source names as aliases of {target.name}
+            <span className="block text-xs text-muted-foreground">
+              A search for an old name then finds {target.name}, and a text that
+              still says the old name is assigned to it.
+            </span>
+          </span>
+        </label>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Each owner keeps {target.name} at the earliest position it or a source
+          had; duplicate assignments are removed. Source names are not kept as
+          aliases unless ticked above.
+        </p>
+      </section>
+    </>
   )
 }

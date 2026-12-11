@@ -27,6 +27,7 @@ import {
   LIFECYCLES,
   matching,
   RADARS,
+  toggled,
 } from "./catalogue"
 import { byId, Card, Count, PageHeader, Tabs, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -88,12 +89,7 @@ export function UsageAnalysis({ workspace }: PaneProps) {
     JSON.stringify({ ...filter, type: "" }) !==
     JSON.stringify({ ...NO_MATRIX_FILTER, type: "" })
   const shownIds = m.columns.map((t) => t.id)
-  const toggleColumn = (id: string) =>
-    set({
-      columns: shownIds.includes(id)
-        ? shownIds.filter((c) => c !== id)
-        : [...shownIds, id],
-    })
+  const toggleColumn = (id: string) => set({ columns: toggled(shownIds, id) })
   /** A link to the owner in the model. `label` is for a link without words of its own: a tick. */
   const ownerLink = (owner: Owner, children: ReactNode, label?: string) => {
     const href = hrefOf(owner.type, owner.id)

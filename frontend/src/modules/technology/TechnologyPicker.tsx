@@ -28,6 +28,25 @@ import { useTechnologies, useTechnologyMutations } from "./queries"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
 
+/**
+ * After a creation was refused because the name is taken: the technology of that name,
+ * which someone made in the meantime and is the one to take. Nothing for any other refusal.
+ */
+export async function madeMeanwhile(
+  error: unknown,
+  name: string,
+  catalogue: () => Promise<Technology[]>
+): Promise<Technology | undefined> {
+  if (!(isApiError(error) && error.code === "name_taken")) return undefined
+  return (await catalogue()).find((t) => nameKey(t.name) === nameKey(name))
+}
+
+/** Why a technology could not be created, in words to show beside the picker. */
+export const whyNotCreated = (error: unknown): string =>
+  isApiError(error)
+    ? (Object.values(error.fieldErrors)[0] ?? error.message)
+    : "The technology could not be created."
+
 /** The list with one entry moved from one place to another. */
 export function moved<T>(list: T[], from: number, to: number): T[] {
   if (to < 0 || to >= list.length || from === to) return list
@@ -99,21 +118,15 @@ export function TechnologyPicker({
       {
         onSuccess: add,
         onError: async (error) => {
-          // Someone created it in the meantime: theirs is the one to take.
-          if (isApiError(error) && error.code === "name_taken") {
-            const now = await api.technologies(workspace).listAll()
-            const theirs = now.find((t) => nameKey(t.name) === nameKey(text))
-            if (theirs) {
-              // The catalogue this picker holds does not know it yet.
-              void refresh()
-              return add(theirs)
-            }
-          }
-          setProblem(
-            isApiError(error)
-              ? (Object.values(error.fieldErrors)[0] ?? error.message)
-              : "The technology could not be created."
+          const theirs = await madeMeanwhile(error, text, () =>
+            api.technologies(workspace).listAll()
           )
+          if (theirs) {
+            // The catalogue this picker holds does not know it yet.
+            void refresh()
+            return add(theirs)
+          }
+          setProblem(whyNotCreated(error))
         },
       }
     )
