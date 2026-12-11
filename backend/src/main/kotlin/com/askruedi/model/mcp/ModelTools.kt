@@ -53,7 +53,7 @@ internal class ModelTools(
 
     @Tool(
         name = "model_health",
-        description = "Checks a workspace and lists what it finds, as warnings and suggestions (advice: missing descriptions and technologies, elements a view could show and does not, elements without relationships). Each finding names its rule and the id of the element, relationship or view it is about; `rules` explains every rule and how to resolve it. It changes nothing. Call it again after changes to see what is left.",
+        description = "Checks a workspace and lists what it finds, as warnings and suggestions (advice: missing descriptions and technologies, elements a view could show and does not, elements without relationships, deprecated or retired technologies still assigned, a technology whose name another lists as an alias). Each finding names its rule and the id of the element, relationship, technology or view it is about, and for a technology in `owners` the elements and relationships that have it; `rules` explains every rule and how to resolve it. It changes nothing. Call it again after changes to see what is left.",
         annotations = Tool.Annotations(readOnlyHint = true),
     )
     fun health(@ToolArg(description = "Workspace key") workspace: String): ToolResponse = tool {

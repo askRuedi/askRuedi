@@ -3002,6 +3002,8 @@ export interface components {
             element?: string | null;
             relationship?: string | null;
             view?: string | null;
+            technology?: string | null;
+            owners?: string[];
             subject: string;
             viewName?: string | null;
             detail: string;

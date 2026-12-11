@@ -29,10 +29,19 @@ import {
   severityLabel,
   targetOf,
 } from "./health"
+import {
+  detailHref,
+  labelIn,
+  LIFECYCLES,
+  RADARS,
+  technologyHref,
+} from "../technology/catalogue"
+import { useTechnologies } from "../technology/queries"
+import { TechnologyIcon } from "../technology/TechnologyIcon"
 import { FINDING_VIEW_SUBJECT } from "./kinds"
 import { useHealth, useRefresh } from "./queries"
 import { Select } from "./Select"
-import { inventoryHref, useModel } from "./useModel"
+import { inventoryHref, scopeHref, useModel } from "./useModel"
 
 /** A severity is said in words and by an icon; the colour only repeats it. */
 const LOOK: Record<Severity, { icon: LucideIcon; colour: string }> = {
@@ -88,13 +97,15 @@ function Count({
   label,
   value,
   colour,
+  title,
 }: {
   label: string
   value: number | undefined
   colour?: string
+  title?: string
 }) {
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="rounded-lg border bg-card p-4" title={title}>
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className={cn("mt-1 text-2xl font-semibold tabular-nums", colour)}>
         {value ?? "—"}
@@ -118,6 +129,7 @@ export function HealthPanel({
   selectedId: string | null
 }) {
   const health = useHealth(workspace)
+  const technologies = useTechnologies(workspace)
   const refresh = useRefresh(workspace)
   const navigate = useNavigate()
   const [filter, setFilter] = useKept(
@@ -128,18 +140,25 @@ export function HealthPanel({
   const set = (change: Partial<typeof filter>) =>
     setFilter({ ...filter, ...change })
   const clear = () => setFilter(NO_FINDING_FILTER)
-  const filtering = Object.values(filter).some((value) => value !== "")
+  const filtering = Object.values(filter).some((value) => !!value)
   const rows = report ? filterFindings(report, filter) : []
   const rules = new Map(report?.rules.map((rule) => [rule.id, rule]))
   // Only the rules that found something can narrow the table.
   const found = report?.rules.filter((rule) =>
     report.findings.some((finding) => finding.rule === rule.id)
   )
+  const categories = [...new Set(found?.map((rule) => rule.category))]
   const selected = rows.some((finding) => finding.id === selectedId)
 
   return (
     <div className="grid gap-3 pt-4">
-      <dl aria-label="Result of the check" className="grid grid-cols-3 gap-3">
+      <dl aria-label="Result of the check" className="grid grid-cols-4 gap-3">
+        {/* The services refuse what would be an error, so a check never finds one. */}
+        <Count
+          label="Errors"
+          value={report ? 0 : undefined}
+          title="Structural errors are refused when they are written, so a check never finds one."
+        />
         <Count
           label="Warnings"
           value={report?.warnings}
@@ -172,6 +191,19 @@ export function HealthPanel({
           {SEVERITIES.map((s) => (
             <option key={s.id} value={s.id}>
               {s.plural}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label="Filter by category"
+          value={filter.category ?? ""}
+          onChange={(e) => set({ category: e.target.value })}
+          className="w-40"
+        >
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
             </option>
           ))}
         </Select>
@@ -273,7 +305,7 @@ export function HealthPanel({
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     {finding.subject}
-                    {isStale(finding, model) ? (
+                    {isStale(finding, model, technologies.data) ? (
                       <span className="block text-xs text-muted-foreground">
                         No longer in the model
                       </span>
@@ -312,6 +344,7 @@ const heading =
 export function FindingDetails({ workspace }: { workspace: string }) {
   const { model, finding: id } = useModel(workspace)
   const health = useHealth(workspace)
+  const technologies = useTechnologies(workspace)
   const refresh = useRefresh(workspace)
 
   const note = (text: string, more?: React.ReactNode) => (
@@ -356,7 +389,7 @@ export function FindingDetails({ workspace }: { workspace: string }) {
     )
   }
   const rule = health.data.rules.find((r) => r.id === finding.rule)
-  const stale = model ? isStale(finding, model) : false
+  const stale = model ? isStale(finding, model, technologies.data) : false
   const target = targetOf(finding)
 
   return (
@@ -404,6 +437,15 @@ export function FindingDetails({ workspace }: { workspace: string }) {
               </Link>
             </Affected>
           ) : null}
+          {finding.technology && model ? (
+            <TechnologyAffected
+              workspace={workspace}
+              technology={finding.technology}
+              owners={finding.owners ?? []}
+              subject={finding.subject}
+              model={model}
+            />
+          ) : null}
           {finding.view ? (
             <Affected title="Affected view">
               <Contributed
@@ -429,6 +471,23 @@ export function FindingDetails({ workspace }: { workspace: string }) {
                 <Link to={target.to} className={buttonVariants()}>
                   Open {target.what}
                 </Link>
+              ) : finding.technology ? (
+                <>
+                  <Link
+                    to={technologyHref(workspace, finding.technology)}
+                    className={buttonVariants()}
+                  >
+                    Open technology
+                  </Link>
+                  {finding.owners?.length ? (
+                    <Link
+                      to={detailHref(workspace, finding.technology, "usage")}
+                      className={buttonVariants({ variant: "outline" })}
+                    >
+                      Show usage
+                    </Link>
+                  ) : null}
+                </>
               ) : null}
             </div>
           </section>
@@ -439,6 +498,90 @@ export function FindingDetails({ workspace }: { workspace: string }) {
         model is sound without it. Nothing is changed from here.
       </p>
     </article>
+  )
+}
+
+const linkLook =
+  "rounded-sm text-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+
+/**
+ * What a technology finding is about: the technology, as the catalogue has it now, and the
+ * elements and relationships the check found it on, each a link to where it is edited.
+ */
+function TechnologyAffected({
+  workspace,
+  technology: id,
+  owners,
+  subject,
+  model,
+}: {
+  workspace: string
+  technology: string
+  owners: string[]
+  subject: string
+  model: Model
+}) {
+  const technology = useTechnologies(workspace).data?.find((t) => t.id === id)
+  const elements = new Map(model.elements.map((e) => [e.id, e]))
+  const relationships = new Map(model.relationships.map((r) => [r.id, r]))
+  const nameOf = (element: string) => elements.get(element)?.name ?? "?"
+  // Owners deleted since the check are left out; the next check counts again.
+  const onElements = owners.flatMap((o) => elements.get(o) ?? [])
+  const onRelationships = owners.flatMap((o) => relationships.get(o) ?? [])
+  return (
+    <>
+      <Affected title="Affected technology">
+        <Link
+          to={technologyHref(workspace, id)}
+          className={cn(linkLook, "flex items-center gap-2")}
+        >
+          <TechnologyIcon technology={technology ?? { name: subject }} />
+          <span className="grid">
+            <span>{technology?.name ?? subject}</span>
+            {technology ? (
+              <span className="text-xs text-muted-foreground">
+                {labelIn(LIFECYCLES, technology.lifecycle)} ·{" "}
+                {labelIn(RADARS, technology.radar)}
+              </span>
+            ) : null}
+          </span>
+        </Link>
+      </Affected>
+      {onElements.length ? (
+        <Affected title={`Affected elements (${onElements.length})`}>
+          <ul className="grid gap-1">
+            {onElements.map((e) => (
+              <li key={e.id}>
+                <Link to={scopeHref(e.id)} className={linkLook}>
+                  {e.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Affected>
+      ) : null}
+      {onRelationships.length ? (
+        <Affected title={`Affected relationships (${onRelationships.length})`}>
+          <ul className="grid gap-1">
+            {onRelationships.map((r) => (
+              <li key={r.id} className="grid">
+                <Link
+                  to={inventoryHref("relationships", { relationship: r.id })}
+                  className={linkLook}
+                >
+                  {nameOf(r.source)} → {nameOf(r.target)}
+                </Link>
+                {r.description ? (
+                  <span className="text-xs text-muted-foreground">
+                    {r.description}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Affected>
+      ) : null}
+    </>
   )
 }
 

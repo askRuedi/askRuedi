@@ -110,7 +110,8 @@ Rules Ruedi enforces, each as an error:
 Guidance, not enforced: C4 asks for a short description on every element and every relationship, and a technology on every
 container and component. Always write them. Model at the level you know: a relationship from a person to a container says more
 than one to its software system.
-`model_health` lists where a workspace falls short of this, and where a view does not show what fits it. Its warnings and
+`model_health` lists where a workspace falls short of this, where a view does not show what fits it, where a deprecated or
+retired technology is still assigned, and where a technology's name is another one's alias. Its warnings and
 suggestions are advice: an element left off a view on purpose is fine.
 
 Workflow: `model_outline` to see the model (or `element_list` and `relationship_list` for a part of a large one), then

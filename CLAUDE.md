@@ -78,7 +78,9 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
 - REST and MCP are two front doors onto the same services. Rules live in the services.
 - The health check (`HealthService`, `GET /model/health`, `model_health`) only reads and only
   advises: warnings and suggestions. It has no errors, because the services refuse what breaks
-  an invariant. A module adds its rules by implementing `HealthChecks`, as Views does.
+  an invariant. A module adds its rules by implementing `HealthChecks`, as Views does. The
+  technology rules are Model's (`TechnologyHealth`), since Technology may not depend on Model.
+  A rule is added only for a state the services allow to be stored.
 - Module code never branches on the database kind. Each SQL migration exists once per
   database. A migration that needs code (comparing names as `nameKey` does) is a Flyway
   Java migration: a bean of the module whose data it changes, one class for every database.

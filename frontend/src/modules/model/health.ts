@@ -12,10 +12,16 @@ export function severityLabel(severity: Severity): string {
 }
 
 /** What narrows the table of findings. The counts above it never follow this. */
-export type FindingFilter = { query: string; severity: string; rule: string }
+export type FindingFilter = {
+  query: string
+  severity: string
+  category: string
+  rule: string
+}
 export const NO_FINDING_FILTER: FindingFilter = {
   query: "",
   severity: "",
+  category: "",
   rule: "",
 }
 
@@ -25,14 +31,16 @@ export function filterFindings(
   filter: FindingFilter
 ): Finding[] {
   const needle = filter.query.trim().toLowerCase()
-  const titles = new Map(report.rules.map((rule) => [rule.id, rule.title]))
+  const rules = new Map(report.rules.map((rule) => [rule.id, rule]))
   return report.findings.filter(
     (finding) =>
       (!filter.severity || finding.severity === filter.severity) &&
+      (!filter.category ||
+        rules.get(finding.rule)?.category === filter.category) &&
       (!filter.rule || finding.rule === filter.rule) &&
       (!needle ||
         [
-          titles.get(finding.rule),
+          rules.get(finding.rule)?.title,
           finding.subject,
           finding.viewName,
           finding.detail,
@@ -41,11 +49,19 @@ export function filterFindings(
 }
 
 /**
- * Whether what a finding is about has left the model since the check: the two are read
- * apart, so a finding can outlive its element or relationship until the next check.
+ * Whether what a finding is about has left the model or the catalogue since the check: they
+ * are read apart, so a finding can outlive its element, relationship or technology until the
+ * next check. Without the catalogue at hand a technology is taken to be there.
  */
-export function isStale(finding: Finding, model: Model): boolean {
+export function isStale(
+  finding: Finding,
+  model: Model,
+  technologies?: { id: string }[]
+): boolean {
   return (
+    (!!finding.technology &&
+      !!technologies &&
+      !technologies.some((t) => t.id === finding.technology)) ||
     (!!finding.element &&
       !model.elements.some((e) => e.id === finding.element)) ||
     (!!finding.relationship &&
