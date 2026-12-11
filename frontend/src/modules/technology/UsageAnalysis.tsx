@@ -30,7 +30,9 @@ import {
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -312,22 +314,18 @@ export function UsageAnalysis({ workspace }: PaneProps) {
               : `None of these ${plural(m.rows.length, what)} has a technology${filter.columns ? " among the chosen columns" : ""}. Choose columns with “Technologies”.`}
           </p>
         ) : state.shape === "matrix" ? (
-          <div className="mt-4 overflow-x-auto rounded-lg border">
-            <table className="w-full border-collapse text-sm">
-              <caption className="sr-only">
+          <div className="mt-4 overflow-hidden rounded-lg border">
+            <Table>
+              <TableCaption className="sr-only">
                 Which {what} has which technology directly
-              </caption>
-              <thead>
-                <tr className="bg-muted/50">
-                  <th scope="col" className="px-3 py-2 text-left font-semibold">
+              </TableCaption>
+              <TableHeader>
+                <TableRow className="bg-muted/50">
+                  <TableHead scope="col">
                     {filter.type === "element" ? "Element" : "Source → target"}
-                  </th>
+                  </TableHead>
                   {m.columns.map((t) => (
-                    <th
-                      key={t.id}
-                      scope="col"
-                      className="px-2 py-2 font-semibold"
-                    >
+                    <TableHead key={t.id} scope="col" className="h-auto py-2">
                       <Link
                         to={detailHref(workspace, t.id, "usage")}
                         className="flex flex-col items-center gap-1 rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -335,32 +333,32 @@ export function UsageAnalysis({ workspace }: PaneProps) {
                         <TechnologyIcon technology={t} />
                         <span className="max-w-24 truncate">{t.name}</span>
                       </Link>
-                    </th>
+                    </TableHead>
                   ))}
-                  <th scope="col" className="bg-muted px-3 py-2 font-semibold">
+                  <TableHead scope="col" className="bg-muted text-center">
                     Total
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {m.groups.map((group) => (
                   <Fragment key={group.system?.id ?? "none"}>
                     {filter.system === "" ? (
-                      <tr className="border-t bg-muted/30">
-                        <th
+                      <TableRow className="bg-muted/30">
+                        <TableHead
                           scope="rowgroup"
                           colSpan={m.columns.length + 2}
-                          className="px-3 py-1.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                          className="h-8 text-xs tracking-wide text-muted-foreground uppercase"
                         >
                           {groupName(group)} · {plural(group.rows.length, what)}
-                        </th>
-                      </tr>
+                        </TableHead>
+                      </TableRow>
                     ) : null}
                     {group.rows.map((owner) => (
-                      <tr key={owner.id} className="border-t">
-                        <th
+                      <TableRow key={owner.id}>
+                        <TableHead
                           scope="row"
-                          className="px-3 py-2 text-left font-normal"
+                          className="h-auto py-2 font-normal"
                         >
                           {ownerLink(owner, owner.name)}
                           {filter.type === "relationship" && owner.path ? (
@@ -368,57 +366,52 @@ export function UsageAnalysis({ workspace }: PaneProps) {
                               {owner.path}
                             </span>
                           ) : null}
-                        </th>
+                        </TableHead>
                         {m.columns.map((t) => {
                           const at = owner.technologies.indexOf(t.id)
                           return at < 0 ? (
-                            <td
+                            <TableCell
                               key={t.id}
-                              className="px-2 py-2 text-center text-muted-foreground/50"
+                              className="text-center text-muted-foreground/50"
                             >
                               <span aria-hidden>—</span>
                               <span className="sr-only">no</span>
-                            </td>
+                            </TableCell>
                           ) : (
-                            <td
+                            <TableCell
                               key={t.id}
-                              className="bg-emerald-50 px-2 py-2 text-center dark:bg-emerald-950/50"
+                              className="bg-emerald-50 text-center dark:bg-emerald-950/50"
                             >
                               {ownerLink(
                                 owner,
                                 <CheckIcon className="inline size-4 text-emerald-700 dark:text-emerald-400" />,
                                 `${owner.name} has ${t.name}, position ${at + 1} of ${owner.technologies.length}. Open in the model`
                               )}
-                            </td>
+                            </TableCell>
                           )
                         })}
-                        <td className="bg-muted/50 px-3 py-2 text-center font-semibold tabular-nums">
+                        <TableCell className="bg-muted/50 text-center font-semibold tabular-nums">
                           {m.rowTotal(owner)}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
                   </Fragment>
                 ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t bg-muted/50 font-semibold">
-                  <th scope="row" className="px-3 py-2 text-left">
-                    Visible assignments
-                  </th>
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableHead scope="row">Visible assignments</TableHead>
                   {m.columns.map((t) => (
-                    <td
-                      key={t.id}
-                      className="px-2 py-2 text-center tabular-nums"
-                    >
+                    <TableCell key={t.id} className="text-center tabular-nums">
                       {m.columnTotal(t.id)}
-                    </td>
+                    </TableCell>
                   ))}
-                  <td className="bg-muted px-3 py-2 text-center tabular-nums">
+                  <TableCell className="bg-muted text-center tabular-nums">
                     {m.total}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
           </div>
         ) : lines.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">
