@@ -35,6 +35,5 @@ describe("the new workspace dialog", () => {
     )
     expect(html).toContain("New workspace")
     expect(chosen(html)).toBe("Blue")
-    expect(html).toContain("Blue, the first, is the original C4 blue.")
   })
 })

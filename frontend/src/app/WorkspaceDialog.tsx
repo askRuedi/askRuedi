@@ -141,7 +141,7 @@ export function CreateWorkspaceDialog({
             </Field>
             <ColourField
               error={problem.fields.colour}
-              hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey. Blue, the first, is the original C4 blue."
+              hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey."
               value={colour}
               onChange={(picked) => setColour(picked ?? "blue")}
             />
