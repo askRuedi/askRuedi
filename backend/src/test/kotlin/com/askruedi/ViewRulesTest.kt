@@ -1,6 +1,7 @@
 package com.askruedi
 
 import com.askruedi.model.domain.Kind
+import com.askruedi.views.domain.LineLayout
 import com.askruedi.views.domain.Side
 import com.askruedi.views.domain.ViewKind
 import com.askruedi.views.domain.ViewLine
@@ -114,18 +115,18 @@ class ViewRulesTest {
 
     @Test
     fun `stored sides land on the line of exactly that relationship`() {
-        val onR7 = ViewRules.lines(landscape, shop, mapOf("r7" to (Side.BOTTOM to Side.TOP)))
+        val onR7 = ViewRules.lines(landscape, shop, mapOf("r7" to LineLayout(Side.BOTTOM, 50, Side.TOP, 50)))
         val r7Line = onR7.single { it.id == "r7" }
         assertEquals(Side.BOTTOM, r7Line.sourceSide)
         assertEquals(Side.TOP, r7Line.targetSide)
         assertTrue(onR7.filter { it.id != "r7" }.all { it.sourceSide == null && it.targetSide == null })
 
         // r4 is hidden behind r7, so its sides belong to no line.
-        val onR4 = ViewRules.lines(landscape, shop, mapOf("r4" to (Side.LEFT to Side.RIGHT)))
+        val onR4 = ViewRules.lines(landscape, shop, mapOf("r4" to LineLayout(Side.LEFT, 50, Side.RIGHT, 50)))
         assertTrue(onR4.all { it.sourceSide == null && it.targetSide == null })
 
         // A derived line that stands for exactly one relationship takes that relationship's sides.
-        val onR3 = ViewRules.lines(containers, shop, mapOf("r3" to (Side.RIGHT to null)))
+        val onR3 = ViewRules.lines(containers, shop, mapOf("r3" to LineLayout(sourceSide = Side.RIGHT, sourceAt = 50)))
         assertEquals(Side.RIGHT, onR3.single { it.id == "derived:orders:db" }.sourceSide)
         assertNull(onR3.single { it.id == "derived:orders:db" }.targetSide)
     }

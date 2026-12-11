@@ -60,7 +60,7 @@ class McpTest {
                         "environment_create", "environment_update", "environment_delete",
                         "view_list", "view_get", "view_create", "view_update", "view_delete",
                         "view_add_elements", "view_remove_elements", "view_move_elements", "view_arrange",
-                        "view_catch_up", "view_set_attachment",
+                        "view_catch_up", "view_set_attachment", "view_set_layout",
                         "technology_list", "technology_get", "technology_create", "technology_update", "technology_delete",
                         "technology_usage", "technology_merge",
                         "technology_starter_list", "technology_starter_add", "technology_icon_list",
@@ -75,7 +75,7 @@ class McpTest {
                 assertTrue(page.findByName("technology_delete").annotations().get().destructiveHint())
                 assertTrue(page.findByName("view_get").annotations().get().readOnlyHint())
                 assertTrue(page.findByName("technology_merge").annotations().get().destructiveHint())
-                assertEquals(43, page.tools().size)
+                assertEquals(44, page.tools().size)
                 // The brand is askRuedi, or Ruedi; never in lower case where people read it.
                 for (tool in page.tools()) assertFalse(Regex("""\bruedi\b""").containsMatchIn(tool.description()), tool.name())
                 assertTrue(page.findByName("modeling_guide").description().contains("askRuedi"))

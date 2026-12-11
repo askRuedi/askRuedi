@@ -63,10 +63,10 @@ internal object ViewRules {
 
     /**
      * The lines of a view that shows [cards]: each end of a relationship is represented by the nearest of
-     * itself and its ancestors that is a card. [sides] are the stored attachment sides by relationship id;
+     * itself and its ancestors that is a card. [sides] are the stored points and routing by relationship id;
      * they are applied to the line that stands for exactly that one relationship. Sorted by line id.
      */
-    fun lines(cards: Set<String>, model: ModelSnapshot, sides: Map<String, Pair<Side?, Side?>> = emptyMap()): List<ViewLine> {
+    fun lines(cards: Set<String>, model: ModelSnapshot, sides: Map<String, LineLayout> = emptyMap()): List<ViewLine> {
         fun representative(id: String) = if (id in cards) id else model.ancestors(id).firstOrNull { it in cards }
 
         val direct = mutableListOf<Link>()
@@ -82,7 +82,7 @@ internal object ViewRules {
 
         fun line(id: String, source: String, target: String, relationships: List<String>, isDerived: Boolean): ViewLine {
             val stored = relationships.singleOrNull()?.let { sides[it] }
-            return ViewLine(id, source, target, relationships, isDerived, stored?.first, stored?.second)
+            return ViewLine(id, source, target, relationships, isDerived, stored?.sourceSide, stored?.targetSide, stored?.sourceAt, stored?.targetAt, stored?.routing)
         }
 
         val lines = direct.map { line(it.id, it.source, it.target, listOf(it.id), false) } +
