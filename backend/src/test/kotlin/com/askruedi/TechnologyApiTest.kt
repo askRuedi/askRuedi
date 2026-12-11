@@ -52,19 +52,19 @@ class TechnologyApiTest {
     @Test
     fun `a technology starts with a name and takes the defaults`() {
         post(techs, """{"name":"  Kotlin  "}""").then().statusCode(201)
-            .body("name", equalTo("Kotlin")).body("lifecycle", equalTo("unknown")).body("radar", equalTo("unclassified"))
+            .body("name", equalTo("Kotlin")).body("radar", equalTo("unclassified"))
             .body("category", equalTo(null as String?)).body("aliases", empty<String>())
             .body("elements", equalTo(0)).body("relationships", equalTo(0)).body("version", equalTo(1))
     }
 
     @Test
     fun `its metadata is validated and can be read back`() {
-        val body = """{"name":"Kafka","description":"Event streaming","category":"protocol_integration","lifecycle":"deprecated",
+        val body = """{"name":"Kafka","description":"Event streaming","category":"protocol_integration",
             "radar":"hold","icon":"radio","website":"https://kafka.apache.org","aliases":["Apache Kafka"," apache kafka ","Kafka"],
             "tags":["messaging"],"notes":"n","radarRationale":"Moving to NATS","reviewDate":"2027-06-30"}"""
         val kafka = id(techs, body)
         get("$techs/$kafka").then().statusCode(200)
-            .body("category", equalTo("protocol_integration")).body("lifecycle", equalTo("deprecated")).body("radar", equalTo("hold"))
+            .body("category", equalTo("protocol_integration")).body("radar", equalTo("hold"))
             .body("icon", equalTo("radio")).body("website", equalTo("https://kafka.apache.org"))
             // An alias is kept once, and the name itself is no alias.
             .body("aliases", contains("Apache Kafka")).body("tags", contains("messaging"))
@@ -76,7 +76,7 @@ class TechnologyApiTest {
         post(techs, """{"name":"A","website":"ftp://example.org"}""").then().statusCode(400).body("errors.field", hasItems("website"))
         post(techs, """{"name":"A","icon":"<svg onload=x>"}""").then().statusCode(400).body("errors.field", hasItems("icon"))
         post(techs, """{"name":"A","reviewDate":"soon"}""").then().statusCode(400).body("errors.field", hasItems("reviewDate"))
-        post(techs, """{"name":"A","lifecycle":"dead"}""").then().statusCode(400)
+        post(techs, """{"name":"A","radar":"dead"}""").then().statusCode(400)
     }
 
     @Test
@@ -103,10 +103,10 @@ class TechnologyApiTest {
 
     @Test
     fun `the list searches names and aliases, filters and counts`() {
-        val kotlin = tech("Kotlin", ""","category":"language","lifecycle":"active","radar":"adopt","aliases":["JVM language"]""")
-        val java = tech("Java", ""","category":"language","lifecycle":"deprecated","aliases":["JVM language"]""")
+        val kotlin = tech("Kotlin", ""","category":"language","radar":"adopt","aliases":["JVM language"]""")
+        val java = tech("Java", ""","category":"language","radar":"hold","aliases":["JVM language"]""")
         val grpc = tech("gRPC", ""","category":"protocol_integration"""")
-        tech("Rust", ""","lifecycle":"planned"""")
+        tech("Rust")
         val api = id(containers, """{"name":"API","parent":"$sys","technologies":["$kotlin","$java"]}""")
         val worker = id(containers, """{"name":"Worker","parent":"$sys","technologies":["$kotlin"]}""")
         id(rels, """{"source":"$api","target":"$worker","technologies":["$grpc"]}""")
@@ -115,7 +115,7 @@ class TechnologyApiTest {
         get("$techs?q=kot").then().body("items.id", contains(kotlin))
         // An alias two technologies share finds both: which one is meant is the caller's to say.
         given().queryParam("q", "jvm language").get(techs).then().body("items.id", containsInAnyOrder(kotlin, java))
-        get("$techs?category=language&lifecycle=deprecated").then().body("items.id", contains(java))
+        get("$techs?category=language&radar=hold").then().body("items.id", contains(java))
         get("$techs?radar=adopt").then().body("items.id", contains(kotlin))
         get("$techs?inUse=false").then().body("items.name", contains("Rust"))
         get("$techs?inUse=true").then().body("total", equalTo(3))
@@ -214,7 +214,7 @@ class TechnologyApiTest {
     }
 
     @Test
-    fun `a technology that is assigned cannot be deleted, a retired one keeps its assignments`() {
+    fun `a technology that is assigned cannot be deleted, one on hold keeps its assignments`() {
         val a = tech("A")
         val api = id(containers, """{"name":"API","parent":"$sys","technologies":["$a"]}""")
         given().delete("$techs/$a").then().statusCode(409).body("code", equalTo("technology_in_use"))
@@ -222,7 +222,7 @@ class TechnologyApiTest {
         get("$containers/$api").then().body("technologies", contains(a))
 
         val record = get("$techs/$a").then().extract().asString()
-        put("$techs/$a", record.replace("\"unknown\"", "\"retired\"")).then().statusCode(200).body("lifecycle", equalTo("retired"))
+        put("$techs/$a", record.replace("\"unclassified\"", "\"hold\"")).then().statusCode(200).body("radar", equalTo("hold"))
         get("$containers/$api").then().body("technologies", contains(a))
 
         // Deleting the owner frees it.
@@ -248,19 +248,17 @@ class TechnologyApiTest {
 
     @Test
     fun `the list sorts by every column it names, and narrows to given ids`() {
-        val kotlin = tech("Kotlin", ""","category":"language","lifecycle":"active","radar":"adopt"""")
-        val grpc = tech("gRPC", ""","category":"protocol_integration","lifecycle":"deprecated","radar":"hold"""")
+        val kotlin = tech("Kotlin", ""","category":"language","radar":"adopt"""")
+        val grpc = tech("gRPC", ""","category":"protocol_integration","radar":"hold"""")
         val spare = tech("Spare")
         val api = id(containers, """{"name":"API","parent":"$sys","technologies":["$kotlin"]}""")
         val web = id(containers, """{"name":"Web","parent":"$sys","technologies":["$kotlin"]}""")
         id(rels, """{"source":"$web","target":"$api","technologies":["$grpc"]}""")
 
         fun first(sort: String): String = get("$techs?sort=$sort").then().statusCode(200).extract().path("items[0].id")
-        // Without a category a technology comes last; unknown and unclassified come first in their order.
+        // Without a category a technology comes last; unclassified comes first in its order.
         assertEquals(kotlin, first("category,asc"))
         assertEquals(spare, first("category,desc"))
-        assertEquals(spare, first("lifecycle,asc"))
-        assertEquals(grpc, first("lifecycle,desc"))
         assertEquals(spare, first("radar,asc"))
         assertEquals(grpc, first("radar,desc"))
         assertEquals(kotlin, first("elements,desc"))
@@ -273,7 +271,7 @@ class TechnologyApiTest {
         get("$techs?ids=$spare, $grpc,").then().body("items.id", containsInAnyOrder(spare, grpc))
         // An empty parameter narrows nothing.
         get("$techs?ids=").then().body("total", equalTo(3))
-        get("$techs?q= &category= &lifecycle= &radar= &inUse= ").then().statusCode(200).body("total", equalTo(3))
+        get("$techs?q= &category= &radar= &inUse= ").then().statusCode(200).body("total", equalTo(3))
         get("$techs?inUse=maybe").then().statusCode(400).body("errors.field", hasItems("inUse"))
     }
 
@@ -281,7 +279,7 @@ class TechnologyApiTest {
     fun `a change keeps what it does not name, clears what it sends empty, and is held to the limits`() {
         val kafka = tech(
             "Kafka",
-            ""","description":"Events","category":"protocol_integration","lifecycle":"active","radar":"hold","icon":"radio",
+            ""","description":"Events","category":"protocol_integration","radar":"hold","icon":"radio",
                 "website":"https://kafka.apache.org","aliases":["Apache Kafka"],"tags":["messaging"],"notes":"n",
                 "radarRationale":"r","reviewDate":"2027-06-30"""",
         )
@@ -298,7 +296,7 @@ class TechnologyApiTest {
         // What a PUT leaves out is cleared, or set back to its default.
         put("$techs/$kafka", """{"name":"Kafka","version":2}""").then().statusCode(200)
             .body("description", equalTo(null as String?)).body("category", equalTo(null as String?))
-            .body("lifecycle", equalTo("unknown")).body("radar", equalTo("unclassified")).body("icon", equalTo(null as String?))
+            .body("radar", equalTo("unclassified")).body("icon", equalTo(null as String?))
             .body("website", equalTo(null as String?)).body("aliases", empty<String>()).body("tags", empty<String>())
             .body("notes", equalTo(null as String?)).body("radarRationale", equalTo(null as String?))
             .body("reviewDate", equalTo(null as String?))

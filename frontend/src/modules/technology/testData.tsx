@@ -19,7 +19,6 @@ export function technology(
     name,
     description: null,
     category: null,
-    lifecycle: "unknown",
     radar: "unclassified",
     icon: null,
     website: null,
@@ -86,10 +85,9 @@ export function shop() {
   const technologies = [
     technology("gRPC", { category: "protocol_integration", radar: "trial" }),
     technology("Java", { category: "language", radar: "adopt" }),
-    technology("JDBC", { lifecycle: "deprecated", radar: "hold" }),
+    technology("JDBC", { radar: "hold" }),
     technology("Kotlin", {
       category: "language",
-      lifecycle: "active",
       radar: "adopt",
       description: "A language for the JVM.",
       website: "https://kotlinlang.org",
@@ -97,7 +95,7 @@ export function shop() {
       aliases: ["kt"],
     }),
     technology("Quarkus", { category: "framework_library", radar: "trial" }),
-    technology("Redis", { category: "data_storage", lifecycle: "planned" }),
+    technology("Redis", { category: "data_storage" }),
   ].map((t) => ({
     ...t,
     elements: count(t.id, "element"),

@@ -188,7 +188,7 @@ export function TechnologySearch({
                         .join(" · ") || "No category"}
                     </span>
                   </span>
-                  <StateChip value={technology.lifecycle} />
+                  <StateChip value={technology.radar} />
                 </CommandItem>
               )
             })}

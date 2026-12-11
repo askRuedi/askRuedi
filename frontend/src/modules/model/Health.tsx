@@ -46,7 +46,6 @@ import {
 import {
   detailHref,
   labelIn,
-  LIFECYCLES,
   RADARS,
   technologyHref,
 } from "../technology/catalogue"
@@ -590,7 +589,6 @@ function TechnologyAffected({
             <span>{technology?.name ?? subject}</span>
             {technology ? (
               <span className="text-xs text-muted-foreground">
-                {labelIn(LIFECYCLES, technology.lifecycle)} ·{" "}
                 {labelIn(RADARS, technology.radar)}
               </span>
             ) : null}

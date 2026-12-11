@@ -62,7 +62,7 @@ class ShowcaseSeeder(
             val catalogue = technologies.all(ws).associateBy { it.name }
             for (o in AcmeCorp.opinions) {
                 val technology = catalogue.getValue(o.technology)
-                val opinion = TechnologyFields(lifecycle = o.lifecycle.wire, radar = o.radar.wire, radarRationale = o.rationale)
+                val opinion = TechnologyFields(radar = o.radar.wire, radarRationale = o.rationale)
                 technologies.update(ws, technology.id, technology.version, opinion)
             }
             AcmeCorp.groups.forEach { group(owner = null, it) }

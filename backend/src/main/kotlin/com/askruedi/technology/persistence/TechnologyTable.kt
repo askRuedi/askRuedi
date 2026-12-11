@@ -9,7 +9,6 @@ internal object TechnologyTable : Table("technology_technology") {
     val nameKey = varchar("name_key", 255)
     val description = text("description").nullable()
     val category = varchar("category", 32).nullable()
-    val lifecycle = varchar("lifecycle", 16)
     val radar = varchar("radar", 16)
     val icon = varchar("icon", 64).nullable()
 

@@ -2343,7 +2343,6 @@ export interface paths {
                     category?: string | null;
                     ids?: string | null;
                     inUse?: string | null;
-                    lifecycle?: string | null;
                     page?: number | null;
                     q?: string | null;
                     radar?: string | null;
@@ -3313,7 +3312,6 @@ export interface components {
             terms: string[];
         };
         /** @enum {string} */
-        Lifecycle: "unknown" | "planned" | "active" | "deprecated" | "retired";
         McpInfo: {
             enabled: boolean;
             path: string;
@@ -3473,7 +3471,6 @@ export interface components {
             name: string;
             description: string | null;
             category: components["schemas"]["Category"] | null;
-            lifecycle: components["schemas"]["Lifecycle"];
             radar: components["schemas"]["Radar"];
             icon: string | null;
             starter?: string | null;
@@ -3496,7 +3493,6 @@ export interface components {
             name: string;
             description?: string | null;
             category?: components["schemas"]["Category"] | null;
-            lifecycle?: components["schemas"]["Lifecycle"] | null;
             radar?: components["schemas"]["Radar"] | null;
             icon?: string | null;
             website?: string | null;
@@ -3524,7 +3520,6 @@ export interface components {
             name?: string | null;
             description?: string | null;
             category?: components["schemas"]["Category"] | null;
-            lifecycle?: components["schemas"]["Lifecycle"] | null;
             radar?: components["schemas"]["Radar"] | null;
             icon?: string | null;
             website?: string | null;
@@ -3556,7 +3551,6 @@ export interface components {
             name: string;
             description?: string | null;
             category?: components["schemas"]["Category"] | null;
-            lifecycle?: components["schemas"]["Lifecycle"] | null;
             radar?: components["schemas"]["Radar"] | null;
             icon?: string | null;
             website?: string | null;

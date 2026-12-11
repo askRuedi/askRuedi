@@ -16,7 +16,7 @@ import java.util.UUID
 /**
  * The technology findings of the health check, each reached through the supported writes only and
  * gone again after the correction. What the services refuse (an unknown, duplicate or foreign
- * technology on an owner, an invalid lifecycle) is tested at the write in `TechnologyApiTest`.
+ * technology on an owner, an invalid radar) is tested at the write in `TechnologyApiTest`.
  */
 @QuarkusTest
 class TechnologyHealthTest {
@@ -68,10 +68,10 @@ class TechnologyHealthTest {
     }
 
     @Test
-    fun `a deprecated technology still assigned is one warning naming every owner, and goes when it is no longer assigned`() {
-        val jdbc = tech("JDBC", ""","lifecycle":"deprecated","radar":"hold"""")
+    fun `a technology on hold still assigned is one warning naming every owner, and goes when it is no longer assigned`() {
+        val jdbc = tech("JDBC", ""","radar":"hold"""")
         val shop = shop(relationships = listOf(jdbc))
-        val finding = "deprecated_technology_in_use:$jdbc"
+        val finding = "technology_on_hold_in_use:$jdbc"
 
         val report = health()
         assertEquals(listOf(finding), technologyFindings(report))
@@ -80,8 +80,8 @@ class TechnologyHealthTest {
         assertEquals(jdbc, report.getString("$path.technology"))
         assertEquals("JDBC", report.getString("$path.subject"))
         assertEquals(listOf(shop.reads, shop.writes), report.getList<String>("$path.owners"))
-        assertEquals("JDBC is Deprecated and still assigned to 2 relationships.", report.getString("$path.detail"))
-        assertEquals("Technology", report.getString("rules.find { it.id == 'deprecated_technology_in_use' }.category"))
+        assertEquals("JDBC is on hold and still assigned to 2 relationships.", report.getString("$path.detail"))
+        assertEquals("Technology", report.getString("rules.find { it.id == 'technology_on_hold_in_use' }.category"))
 
         // Taken off one owner: the same finding, one owner left.
         val reads = given().get("$model/relationships/${shop.reads}").then().extract().jsonPath()
@@ -90,42 +90,39 @@ class TechnologyHealthTest {
             .put("$model/relationships/${shop.reads}").then().statusCode(200)
         assertEquals(listOf(shop.writes), health().getList<String>("$path.owners"))
 
-        // Taken off the last one: gone, and an unused deprecated technology is no finding.
+        // Taken off the last one: gone, and an unused technology on hold is no finding.
         given().delete("$model/relationships/${shop.writes}").then().statusCode(204)
         assertEquals(emptyList<String>(), technologyFindings())
     }
 
     @Test
-    fun `retired is its own warning, and the finding follows the lifecycle, not the radar`() {
-        val jdbc = tech("JDBC", ""","lifecycle":"active","radar":"hold"""")
+    fun `the finding follows the radar, and counts elements and relationships apart`() {
+        val jdbc = tech("JDBC", ""","radar":"assess"""")
         val shop = shop(api = listOf(jdbc), relationships = listOf(jdbc))
-        // Hold in use is no finding: the radar says what to choose next, not what is wrong now.
+        // Only hold is a finding: no other recommendation says to move away.
         assertEquals(emptyList<String>(), technologyFindings())
 
-        change(jdbc, "lifecycle" to "retired", "radar" to "adopt")
+        change(jdbc, "radar" to "hold")
         val report = health()
-        assertEquals(listOf("retired_technology_in_use:$jdbc"), technologyFindings(report))
+        assertEquals(listOf("technology_on_hold_in_use:$jdbc"), technologyFindings(report))
         assertEquals(listOf(shop.api, shop.reads, shop.writes), report.getList<String>("findings.find { it.technology == '$jdbc' }.owners"))
         assertEquals(
-            "JDBC is Retired and still assigned to 1 element and 2 relationships.",
+            "JDBC is on hold and still assigned to 1 element and 2 relationships.",
             report.getString("findings.find { it.technology == '$jdbc' }.detail"),
         )
 
-        change(jdbc, "lifecycle" to "deprecated")
-        assertEquals(listOf("deprecated_technology_in_use:$jdbc"), technologyFindings())
-        // Unknown and planned are no findings either.
-        change(jdbc, "lifecycle" to "unknown")
+        change(jdbc, "radar" to "unclassified")
         assertEquals(emptyList<String>(), technologyFindings())
     }
 
     @Test
-    fun `a rename keeps the finding, and a merge into an active technology resolves it`() {
-        val jdbc = tech("JDBC", ""","lifecycle":"deprecated"""")
-        val r2dbc = tech("R2DBC", ""","lifecycle":"active"""")
+    fun `a rename keeps the finding, and a merge into a technology not on hold resolves it`() {
+        val jdbc = tech("JDBC", ""","radar":"hold"""")
+        val r2dbc = tech("R2DBC", ""","radar":"adopt"""")
         val shop = shop(api = listOf(r2dbc, jdbc))
         change(jdbc, "name" to "JDBC 4")
         val report = health()
-        assertEquals(listOf("deprecated_technology_in_use:$jdbc"), technologyFindings(report))
+        assertEquals(listOf("technology_on_hold_in_use:$jdbc"), technologyFindings(report))
         assertEquals("JDBC 4", report.getString("findings.find { it.technology == '$jdbc' }.subject"))
 
         post("$techs/$r2dbc/merge", """{"sources":["$jdbc"]}""").then().statusCode(200).body("merged", equalTo(true))
@@ -166,7 +163,7 @@ class TechnologyHealthTest {
 
     @Test
     fun `findings stay in their workspace`() {
-        val jdbc = tech("JDBC", ""","lifecycle":"deprecated"""")
+        val jdbc = tech("JDBC", ""","radar":"hold"""")
         shop(relationships = listOf(jdbc))
         val other = newWorkspace()
         assertEquals(1, technologyFindings().size)
@@ -175,15 +172,15 @@ class TechnologyHealthTest {
 
     @Test
     fun `an assigned technology still cannot be deleted, so its finding cannot point at nothing`() {
-        val jdbc = tech("JDBC", ""","lifecycle":"retired"""")
+        val jdbc = tech("JDBC", ""","radar":"hold"""")
         shop(api = listOf(jdbc))
         given().delete("$techs/$jdbc").then().statusCode(409).body("code", equalTo("technology_in_use"))
-        assertEquals(listOf("retired_technology_in_use:$jdbc"), technologyFindings())
+        assertEquals(listOf("technology_on_hold_in_use:$jdbc"), technologyFindings())
     }
 
     @Test
     fun `an agent gets the same findings with their owners`() {
-        val jdbc = tech("JDBC", ""","lifecycle":"deprecated"""")
+        val jdbc = tech("JDBC", ""","radar":"hold"""")
         val shop = shop(relationships = listOf(jdbc))
         val client = McpAssured.newConnectedStreamableClient()
         try {
@@ -199,6 +196,6 @@ class TechnologyHealthTest {
     }
 
     private companion object {
-        val TECHNOLOGY_RULES = setOf("deprecated_technology_in_use", "retired_technology_in_use", "technology_name_is_alias")
+        val TECHNOLOGY_RULES = setOf("technology_on_hold_in_use", "technology_name_is_alias")
     }
 }

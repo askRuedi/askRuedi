@@ -53,22 +53,26 @@ test("technology findings name their owners, lead to the catalogue and go when t
   await expect(result).toContainText(
     `Errors0Warnings${report.warnings}Suggestions${report.suggestions}`
   )
-  // Nothing is reported about Hold in use (Kafka) or an unclassified radar (LLM API).
+  // What is on hold and in use is reported (JDBC, Kafka); an unclassified radar (LLM API) is not.
   await chooseOption(main.getByLabel("Filter by category"), "Technology")
-  await expect(rows).toHaveCount(3)
-  await expect(rows.nth(1)).toContainText("Deprecated technology in use")
-  await expect(rows.nth(1)).toContainText("JDBC")
-  await expect(rows.nth(2)).toContainText("Possible duplicate technology")
-  await expect(rows.nth(2)).toContainText("Postgres")
-  await expect(main.getByText(/^2 of \d+ findings shown/)).toBeVisible()
+  await expect(rows).toHaveCount(4)
+  const onHold = rows.filter({ hasText: "Technology on hold in use" })
+  await expect(onHold).toHaveCount(2)
+  await expect(onHold.filter({ hasText: "JDBC" })).toHaveCount(1)
+  await expect(onHold.filter({ hasText: "Kafka" })).toHaveCount(1)
+  const duplicate = rows.filter({ hasText: "Possible duplicate technology" })
+  await expect(duplicate).toContainText("Postgres")
+  await expect(main.getByText(/^3 of \d+ findings shown/)).toBeVisible()
 
   // The inspector names the technology and each relationship that has it.
-  await main.getByRole("link", { name: "Deprecated technology in use" }).click()
+  await onHold
+    .filter({ hasText: "JDBC" })
+    .getByRole("link", { name: "Technology on hold in use" })
+    .click()
   const finding = details.getByRole("article", { name: "Validation finding" })
   await expect(finding).toContainText(
-    "JDBC is Deprecated and still assigned to 2 relationships."
+    "JDBC is on hold and still assigned to 2 relationships."
   )
-  await expect(finding).toContainText("Deprecated · Hold")
   await expect(finding).toContainText("Affected relationships (2)")
   await expect(finding).toContainText("Order Service → Order Database")
   await expect(finding).toContainText("Order Service → Audit Log")
@@ -89,27 +93,18 @@ test("technology findings name their owners, lead to the catalogue and go when t
   await expect(main).toContainText("Order Service → Order Database")
   await page.goBack()
 
-  // The finding goes when the catalogue says JDBC is active again: a change made elsewhere.
+  // The finding goes when the radar no longer says Hold for JDBC: a change made elsewhere.
   await finding.getByRole("link", { name: "Open technology" }).click()
   await expect(page).toHaveURL(/technologies\?technology=/)
   await expect(details.getByLabel("Name")).toHaveValue("JDBC")
-  await chooseOption(details.getByLabel("Lifecycle"), "Retired")
+  await chooseOption(details.getByLabel("Radar recommendation"), "Assess")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
   await page.goBack()
-  // Retired is a finding of its own.
   await expect(details).toContainText("no longer reported")
-  await main.getByRole("link", { name: "Retired technology in use" }).click()
-  await expect(finding).toContainText("JDBC is Retired")
-  await page.goto(
-    `/w/${WORKSPACE}/technologies?technology=${technologies.JDBC}`
-  )
-  await chooseOption(details.getByLabel("Lifecycle"), "Active")
-  await details.getByRole("button", { name: "Save" }).click()
-  await expect(details.getByText("Saved", { exact: true })).toBeVisible()
   await page.goto(`/w/${WORKSPACE}/model?all=health`)
   await chooseOption(main.getByLabel("Filter by category"), "Technology")
-  await expect(rows).toHaveCount(2)
+  await expect(rows).toHaveCount(3)
 
   // The duplicate goes with a merge, here by an agent's call: a recheck shows it.
   await main
@@ -126,5 +121,6 @@ test("technology findings name their owners, lead to the catalogue and go when t
   expect(merged.status()).toBe(200)
   await main.getByRole("button", { name: "Recheck model" }).click()
   await expect(details).toContainText("no longer reported")
-  await expect(main.getByText("No finding matches")).toBeVisible()
+  // Kafka is still on hold and in use.
+  await expect(rows).toHaveCount(2)
 })

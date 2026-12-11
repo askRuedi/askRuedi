@@ -48,21 +48,18 @@ class TechnologyService(
     fun list(workspace: String, filter: TechnologyFilter, request: PageRequest): Page<Technology> {
         val v = Validation()
         val category = filter.category?.let { parse(v, "category", it, Category.entries) { c -> c.wire } }
-        val lifecycle = filter.lifecycle?.let { parse(v, "lifecycle", it, Lifecycle.entries) { l -> l.wire } }
         val radar = filter.radar?.let { parse(v, "radar", it, Radar.entries) { r -> r.wire } }
         v.throwIfInvalid()
         val needle = filter.q?.takeIf { it.isNotBlank() }?.let(::nameKey)
         val found = all(workspace).filter { technology ->
             (filter.ids == null || technology.id in filter.ids) &&
                 (category == null || technology.category == category) &&
-                (lifecycle == null || technology.lifecycle == lifecycle) &&
                 (radar == null || technology.radar == radar) &&
                 (filter.inUse == null || (technology.elements + technology.relationships > 0) == filter.inUse) &&
                 (needle == null || (technology.aliases + technology.name).any { nameKey(it).contains(needle) })
         }
         val by: Comparator<Technology> = when (request.sortField) {
             "category" -> compareBy { it.category?.ordinal ?: Int.MAX_VALUE }
-            "lifecycle" -> compareBy { it.lifecycle.ordinal }
             "radar" -> compareBy { it.radar.ordinal }
             "elements" -> compareBy { it.elements }
             "relationships" -> compareBy { it.relationships }
@@ -118,7 +115,7 @@ class TechnologyService(
 
     /**
      * Adds the starter [key] to the workspace as an ordinary technology with its name, category,
-     * icon, description, website and aliases; lifecycle unknown and radar unclassified, as for any
+     * icon, description, website and aliases; radar unclassified, as for any
      * new one. When the catalogue has it already, that technology is the answer, untouched.
      * The second value says whether one was made. Two calls at once give one technology.
      */
@@ -150,7 +147,6 @@ class TechnologyService(
             it[nameKey] = nameKey(row.name)
             it[description] = row.description
             it[category] = row.category?.wire
-            it[lifecycle] = row.lifecycle.wire
             it[radar] = row.radar.wire
             it[icon] = row.icon
             it[website] = row.website
@@ -232,7 +228,6 @@ class TechnologyService(
     private fun conflicts(target: Technology, sources: List<Technology>): List<MergeConflict> {
         val fields: List<Pair<String, (Technology) -> String?>> = listOf(
             "category" to { it.category?.wire },
-            "lifecycle" to { it.lifecycle.takeIf { l -> l != Lifecycle.UNKNOWN }?.wire },
             "radar" to { it.radar.takeIf { r -> r != Radar.UNCLASSIFIED }?.wire },
             "description" to { it.description },
             "website" to { it.website },
@@ -325,7 +320,6 @@ class TechnologyService(
         val name: String,
         val description: String? = null,
         val category: Category? = null,
-        val lifecycle: Lifecycle = Lifecycle.UNKNOWN,
         val radar: Radar = Radar.UNCLASSIFIED,
         val icon: String? = null,
         val website: String? = null,
@@ -353,8 +347,6 @@ class TechnologyService(
             null -> null
             else -> parse(v, "category", wire, Category.entries) { it.wire }
         }
-        val lifecycle = f.lifecycle?.trim()?.ifEmpty { Lifecycle.UNKNOWN.wire }
-            ?.let { parse(v, "lifecycle", it, Lifecycle.entries) { l -> l.wire } } ?: current?.lifecycle ?: Lifecycle.UNKNOWN
         val radar = f.radar?.trim()?.ifEmpty { Radar.UNCLASSIFIED.wire }
             ?.let { parse(v, "radar", it, Radar.entries) { r -> r.wire } } ?: current?.radar ?: Radar.UNCLASSIFIED
         val icon = text(f.icon, current?.icon)
@@ -385,7 +377,7 @@ class TechnologyService(
                 listOf(FieldError("name", "is already used by another technology")),
             )
         }
-        return Row(name, description, category, lifecycle, radar, icon, website, aliases, tags, notes, rationale, reviewDate, current?.starter)
+        return Row(name, description, category, radar, icon, website, aliases, tags, notes, rationale, reviewDate, current?.starter)
     }
 
     private fun validateName(v: Validation, name: String) {
@@ -423,7 +415,6 @@ class TechnologyService(
             it[nameKey] = nameKey(row.name)
             it[description] = row.description
             it[category] = row.category?.wire
-            it[lifecycle] = row.lifecycle.wire
             it[radar] = row.radar.wire
             it[icon] = row.icon
             it[website] = row.website
@@ -461,7 +452,6 @@ class TechnologyService(
         name = row[t.name],
         description = row[t.description],
         category = row[t.category]?.let { wire -> Category.entries.first { it.wire == wire } },
-        lifecycle = Lifecycle.entries.first { it.wire == row[t.lifecycle] },
         radar = Radar.entries.first { it.wire == row[t.radar] },
         icon = row[t.icon],
         starter = row[t.starter],
@@ -482,6 +472,6 @@ class TechnologyService(
         const val MAX_NAME = 255
         const val MAX_TEXT = 2000
         const val MAX_LABELS = 50
-        val SORTABLE = setOf("name", "category", "lifecycle", "radar", "elements", "relationships", "createdAt", "updatedAt")
+        val SORTABLE = setOf("name", "category", "radar", "elements", "relationships", "createdAt", "updatedAt")
     }
 }

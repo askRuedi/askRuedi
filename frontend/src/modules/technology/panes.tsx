@@ -57,7 +57,6 @@ import {
   DETAIL_TABS,
   detailHref,
   labelIn,
-  LIFECYCLES,
   matching,
   nameKey,
   pageOf,
@@ -77,7 +76,7 @@ import { TechnologyIcon } from "./TechnologyIcon"
 import { UsageAnalysis } from "./UsageAnalysis"
 
 /** What of the address outlasts picking a technology: the page, and a filter a link asked for. */
-const KEPT = ["page", "category", "lifecycle", "radar", "usage"]
+const KEPT = ["page", "category", "radar", "usage"]
 
 /**
  * The address of the catalogue: `?technology=<id>` selects one, `?new=technology` starts
@@ -188,16 +187,14 @@ export function TechnologyMain({ workspace }: PaneProps) {
   }
 }
 
-type SortKey = "name" | "category" | "lifecycle" | "radar" | "uses"
+type SortKey = "name" | "category" | "radar" | "uses"
 export type Filter = {
   query: string
   category: string
-  lifecycle: string
   radar: string
   usage: "" | "used" | "unused"
 }
 const CATEGORY_ITEMS = [{ value: "", label: "Category: All" }, ...CATEGORIES]
-const LIFECYCLE_ITEMS = [{ value: "", label: "Lifecycle: All" }, ...LIFECYCLES]
 const RADAR_ITEMS = [{ value: "", label: "Radar: All" }, ...RADARS]
 const USAGE_ITEMS: { value: Filter["usage"]; label: string }[] = [
   { value: "", label: "Usage: All" },
@@ -208,7 +205,6 @@ const USAGE_ITEMS: { value: Filter["usage"]; label: string }[] = [
 const NO_FILTER: Filter = {
   query: "",
   category: "",
-  lifecycle: "",
   radar: "",
   usage: "",
 }
@@ -232,7 +228,6 @@ export function catalogueRows(
   ).filter(
     (t) =>
       (filter.category === "" || t.category === filter.category) &&
-      (filter.lifecycle === "" || t.lifecycle === filter.lifecycle) &&
       (filter.radar === "" || t.radar === filter.radar) &&
       (filter.usage === "" || used(t) === (filter.usage === "used"))
   )
@@ -242,11 +237,9 @@ export function catalogueRows(
       ? nameKey(t.name)
       : sort.key === "category"
         ? rank(CATEGORIES, t.category)
-        : sort.key === "lifecycle"
-          ? rank(LIFECYCLES, t.lifecycle)
-          : sort.key === "radar"
-            ? rank(RADARS, t.radar)
-            : usesOf(t)
+        : sort.key === "radar"
+          ? rank(RADARS, t.radar)
+          : usesOf(t)
   // Equal values stay in the order of their names, whichever way the column goes.
   const way = sort.descending ? -1 : 1
   return [...rows].sort((a, b) => {
@@ -262,7 +255,7 @@ export function catalogueRows(
 /** The filter a link asks the catalogue for: `?radar=unclassified`, `?usage=unused`. */
 function presetOf(search: URLSearchParams): Partial<Filter> | null {
   const preset: Partial<Filter> = {}
-  for (const name of ["category", "lifecycle", "radar"] as const) {
+  for (const name of ["category", "radar"] as const) {
     const value = search.get(name)
     if (value) preset[name] = value
   }
@@ -366,22 +359,6 @@ function Catalogue({ workspace }: PaneProps) {
             </SelectContent>
           </Select>
           <Select
-            items={LIFECYCLE_ITEMS}
-            value={filter.lifecycle}
-            onValueChange={(lifecycle) => set({ lifecycle: lifecycle ?? "" })}
-          >
-            <SelectTrigger aria-label="Filter by lifecycle" className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LIFECYCLE_ITEMS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
             items={RADAR_ITEMS}
             value={filter.radar}
             onValueChange={(radar) => set({ radar: radar ?? "" })}
@@ -452,7 +429,6 @@ function Catalogue({ workspace }: PaneProps) {
               <TableRow>
                 {sortable("name", "Technology")}
                 {sortable("category", "Category")}
-                {sortable("lifecycle", "Lifecycle")}
                 {sortable("radar", "Radar")}
                 {sortable("uses", "Uses")}
                 <TableHead className="sr-only">Selected</TableHead>
@@ -487,9 +463,6 @@ function Catalogue({ workspace }: PaneProps) {
                     </TableCell>
                     <TableCell>
                       {labelIn(CATEGORIES, t.category) ?? "—"}
-                    </TableCell>
-                    <TableCell>
-                      <StateChip value={t.lifecycle} />
                     </TableCell>
                     <TableCell>
                       <StateChip value={t.radar} />

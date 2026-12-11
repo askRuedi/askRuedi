@@ -259,17 +259,18 @@ class ShowcaseTest {
         for (t in catalogue) {
             assertTrue(t["category"] != null, "${t["name"]} has a category")
             // Acme has said what it thinks of each, so the radar and the health check have something to show.
-            assertTrue(t["lifecycle"] != "unknown" && t["radar"] != "unclassified", "${t["name"]}")
+            assertTrue(t["radar"] != "unclassified", "${t["name"]}")
             assertTrue((t["elements"] as Int) + (t["relationships"] as Int) > 0, "${t["name"]} is used")
         }
         assertEquals("devicon:postgresql", catalogue.single { it["name"] == "PostgreSQL" }["icon"])
         assertEquals("devicon:json", catalogue.single { it["name"] == "JSON" }["icon"])
         assertEquals(setOf("adopt", "trial", "assess", "hold"), catalogue.map { it["radar"] }.toSet())
-        // One deprecated technology is still in use, which is the one technology finding of the health check.
-        assertEquals(listOf("JDBC"), catalogue.filter { it["lifecycle"] == "deprecated" }.map { it["name"] })
+        // What is on hold is still in use: those are the technology findings of the health check.
+        val onHold = catalogue.filter { it["radar"] == "hold" }.map { it["name"] }.toSet()
+        assertEquals(setOf("JDBC", "SMTP"), onHold)
         val findings = read("$model/health").getList<Map<String, Any?>>("findings")
-        assertEquals(listOf("JDBC"), findings.filter { it["rule"] == "deprecated_technology_in_use" }.map { it["subject"] })
-        assertEquals(0, findings.count { it["rule"] == "retired_technology_in_use" || it["rule"] == "technology_name_is_alias" })
+        assertEquals(onHold, findings.filter { it["rule"] == "technology_on_hold_in_use" }.map { it["subject"] }.toSet())
+        assertEquals(0, findings.count { it["rule"] == "technology_name_is_alias" })
 
         // One PostgreSQL for the three databases and the managed service, not a version each.
         assertEquals(4, catalogue.single { it["name"] == "PostgreSQL" }["elements"])

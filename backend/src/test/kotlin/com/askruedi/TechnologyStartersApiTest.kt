@@ -57,7 +57,7 @@ class TechnologyStartersApiTest {
         val id: String = post("$starters/angular").then().statusCode(201)
             .body("name", equalTo("Angular")).body("category", equalTo("framework_library"))
             .body("icon", equalTo("devicon:angular")).body("starter", equalTo("angular"))
-            .body("lifecycle", equalTo("unknown")).body("radar", equalTo("unclassified"))
+            .body("radar", equalTo("unclassified"))
             .body("website", equalTo("https://angular.dev")).body("version", equalTo(1))
             .extract().path("id")
         post("$starters/angular").then().statusCode(200).body("id", equalTo(id)).body("version", equalTo(1))
@@ -71,7 +71,7 @@ class TechnologyStartersApiTest {
         // It is the workspace's own now: every field can change, and it can be assigned and deleted like any other.
         val sys: String = post("/api/workspaces/$ws/model/software-systems", """{"name":"Shop","technologies":["$id"]}""")
             .then().statusCode(201).body("technology", equalTo("Angular")).extract().path("id")
-        given().contentType(ContentType.JSON).body("""{"name":"Angular 19","lifecycle":"active","version":1}""").put("$techs/$id")
+        given().contentType(ContentType.JSON).body("""{"name":"Angular 19","radar":"adopt","version":1}""").put("$techs/$id")
             .then().statusCode(200).body("name", equalTo("Angular 19")).body("icon", equalTo(null as String?)).body("starter", equalTo("angular"))
         get("/api/workspaces/$ws/model/software-systems/$sys").then().body("technology", equalTo("Angular 19"))
         // Renamed, it is still the Angular that was added: not offered again, and adding answers it.
@@ -83,11 +83,11 @@ class TechnologyStartersApiTest {
 
     @Test
     fun `a technology the workspace already has wins, and nothing of it is overwritten`() {
-        val own = tech("""{"name":"angular","description":"Ours","category":"tool","lifecycle":"deprecated","radar":"hold","icon":"globe"}""")
+        val own = tech("""{"name":"angular","description":"Ours","category":"tool","radar":"hold","icon":"globe"}""")
         get("$starters?q=angular").then().body("items.name", not(hasItem("Angular"))).body("items.name", hasItems("AngularJS"))
         post("$starters/angular").then().statusCode(200).body("id", equalTo(own))
             .body("name", equalTo("angular")).body("description", equalTo("Ours")).body("category", equalTo("tool"))
-            .body("lifecycle", equalTo("deprecated")).body("radar", equalTo("hold")).body("icon", equalTo("globe"))
+            .body("radar", equalTo("hold")).body("icon", equalTo("globe"))
             .body("starter", equalTo(null as String?)).body("version", equalTo(1))
         assertEquals(listOf("angular"), names())
     }

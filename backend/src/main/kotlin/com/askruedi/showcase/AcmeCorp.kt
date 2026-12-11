@@ -2,9 +2,6 @@ package com.askruedi.showcase
 
 import com.askruedi.model.domain.ContainerType
 import com.askruedi.technology.domain.Category
-import com.askruedi.technology.domain.Lifecycle
-import com.askruedi.technology.domain.Lifecycle.ACTIVE
-import com.askruedi.technology.domain.Lifecycle.DEPRECATED
 import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.Radar.ADOPT
 import com.askruedi.technology.domain.Radar.ASSESS
@@ -83,34 +80,33 @@ internal object AcmeCorp {
     )
 
     /**
-     * What Acme thinks of each of them: where it stands in its life there, and what its architects
-     * recommend. A showcase has to have opinions for the radar and the health check to show anything;
+     * What Acme's architects recommend for each of them. A showcase has to have opinions for the radar and the health check to show anything;
      * they are Acme's, a fictional company's, and say nothing about the technologies themselves.
      */
     val opinions = listOf(
-        //      Technology                   Lifecycle   Radar   Why, where it is not simply in use and liked
-        Opinion("Kotlin",                    ACTIVE,     ADOPT),
-        Opinion("Quarkus",                   ACTIVE,     ADOPT),
-        Opinion("TypeScript",                ACTIVE,     ADOPT),
-        Opinion("React",                     ACTIVE,     ADOPT),
-        Opinion("PostgreSQL",                ACTIVE,     ADOPT),
-        Opinion("Kafka",                     ACTIVE,     ADOPT),
-        Opinion("Kubernetes",                ACTIVE,     ADOPT),
-        Opinion("AWS",                       ACTIVE,     ADOPT),
-        Opinion("Amazon EKS",                ACTIVE,     ADOPT),
-        Opinion("Amazon RDS",                ACTIVE,     ADOPT),
-        Opinion("Application Load Balancer", ACTIVE,     ADOPT),
-        Opinion("HTTPS",                     ACTIVE,     ADOPT),
-        Opinion("JSON",                      ACTIVE,     ADOPT),
-        Opinion("REST",                      ACTIVE,     ADOPT),
-        Opinion("gRPC",                      ACTIVE,     TRIAL,  "Used between the Shop API and the Order Service; to be judged after a year in production"),
-        Opinion("Kotlin Multiplatform",      ACTIVE,     TRIAL,  "One code base for both phones; the Mobile App is the trial"),
-        Opinion("Python",                    ACTIVE,     TRIAL,  "Only where the machine learning libraries are needed"),
-        Opinion("Exposed",                   ACTIVE,     ASSESS, "Tried in the Order Service in place of plain JDBC"),
-        Opinion("LLM API",                   ACTIVE,     ASSESS, "The Recommendation Agent shows what a language model is worth here"),
-        Opinion("Webhook",                   ACTIVE,     ASSESS, "Simple, but the carrier's calls are hard to replay when one is lost"),
-        Opinion("SMTP",                      ACTIVE,     HOLD,   "New mail goes through the Email Service's API"),
-        Opinion("JDBC",                      DEPRECATED, HOLD,   "No new plain JDBC: read and write through Exposed"),
+        //      Technology                   Radar   Why, where it is not simply in use and liked
+        Opinion("Kotlin",                    ADOPT),
+        Opinion("Quarkus",                   ADOPT),
+        Opinion("TypeScript",                ADOPT),
+        Opinion("React",                     ADOPT),
+        Opinion("PostgreSQL",                ADOPT),
+        Opinion("Kafka",                     ADOPT),
+        Opinion("Kubernetes",                ADOPT),
+        Opinion("AWS",                       ADOPT),
+        Opinion("Amazon EKS",                ADOPT),
+        Opinion("Amazon RDS",                ADOPT),
+        Opinion("Application Load Balancer", ADOPT),
+        Opinion("HTTPS",                     ADOPT),
+        Opinion("JSON",                      ADOPT),
+        Opinion("REST",                      ADOPT),
+        Opinion("gRPC",                      TRIAL,  "Used between the Shop API and the Order Service; to be judged after a year in production"),
+        Opinion("Kotlin Multiplatform",      TRIAL,  "One code base for both phones; the Mobile App is the trial"),
+        Opinion("Python",                    TRIAL,  "Only where the machine learning libraries are needed"),
+        Opinion("Exposed",                   ASSESS, "Tried in the Order Service in place of plain JDBC"),
+        Opinion("LLM API",                   ASSESS, "The Recommendation Agent shows what a language model is worth here"),
+        Opinion("Webhook",                   ASSESS, "Simple, but the carrier's calls are hard to replay when one is lost"),
+        Opinion("SMTP",                      HOLD,   "New mail goes through the Email Service's API"),
+        Opinion("JDBC",                      HOLD,   "No new plain JDBC: read and write through Exposed"),
     )
 
     val onlineShop = Containers(
@@ -224,7 +220,7 @@ internal object AcmeCorp {
 
     data class Technology(val name: String, val category: Category, val icon: String?, val description: String)
 
-    data class Opinion(val technology: String, val lifecycle: Lifecycle, val radar: Radar, val rationale: String? = null)
+    data class Opinion(val technology: String, val radar: Radar, val rationale: String? = null)
 
     data class Person(val name: String, val external: Boolean, val group: String?, val description: String)
 

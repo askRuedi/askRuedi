@@ -4,7 +4,6 @@ import com.askruedi.core.web.Page
 import com.askruedi.core.web.PageRequest
 import com.askruedi.core.web.RuediException
 import com.askruedi.technology.domain.Category
-import com.askruedi.technology.domain.Lifecycle
 import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.IconLibrary
 import com.askruedi.technology.domain.LibraryIcon
@@ -41,7 +40,6 @@ data class TechnologyCreate(
     val name: String,
     val description: String? = null,
     val category: Category? = null,
-    val lifecycle: Lifecycle? = null,
     val radar: Radar? = null,
     val icon: String? = null,
     val website: String? = null,
@@ -58,7 +56,6 @@ data class TechnologyUpdate(
     val name: String,
     val description: String? = null,
     val category: Category? = null,
-    val lifecycle: Lifecycle? = null,
     val radar: Radar? = null,
     val icon: String? = null,
     val website: String? = null,
@@ -97,7 +94,6 @@ data class TechnologyMergeFields(
     val name: String? = null,
     val description: String? = null,
     val category: Category? = null,
-    val lifecycle: Lifecycle? = null,
     val radar: Radar? = null,
     val icon: String? = null,
     val website: String? = null,
@@ -125,14 +121,13 @@ internal class TechnologyResource(private val service: TechnologyService, privat
         @Parameter(required = false) @QueryParam("q") q: String?,
         @Parameter(required = false) @QueryParam("ids") ids: String?,
         @Parameter(required = false) @QueryParam("category") category: String?,
-        @Parameter(required = false) @QueryParam("lifecycle") lifecycle: String?,
         @Parameter(required = false) @QueryParam("radar") radar: String?,
         @Parameter(required = false) @QueryParam("inUse") inUse: String?,
     ): Page<Technology> = service.list(
         workspace,
         TechnologyFilter(
             q, ids?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() },
-            category?.takeIf { it.isNotBlank() }, lifecycle?.takeIf { it.isNotBlank() }, radar?.takeIf { it.isNotBlank() },
+            category?.takeIf { it.isNotBlank() }, radar?.takeIf { it.isNotBlank() },
             inUse?.takeIf { it.isNotBlank() }?.let {
                 it.toBooleanStrictOrNull() ?: throw RuediException.invalid("inUse", "must be true or false")
             },
@@ -147,7 +142,7 @@ internal class TechnologyResource(private val service: TechnologyService, privat
             service.create(
                 workspace,
                 TechnologyFields(
-                    body.name, body.description, body.category?.wire, body.lifecycle?.wire, body.radar?.wire, body.icon,
+                    body.name, body.description, body.category?.wire, body.radar?.wire, body.icon,
                     body.website, body.aliases, body.tags, body.notes, body.radarRationale, body.reviewDate,
                 ),
             ),
@@ -165,7 +160,7 @@ internal class TechnologyResource(private val service: TechnologyService, privat
     fun merge(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: TechnologyMergeRequest): TechnologyMerge {
         val fields = body.fields?.let {
             TechnologyFields(
-                it.name, it.description, it.category?.wire, it.lifecycle?.wire, it.radar?.wire, it.icon, it.website,
+                it.name, it.description, it.category?.wire, it.radar?.wire, it.icon, it.website,
                 notes = it.notes, radarRationale = it.radarRationale, reviewDate = it.reviewDate,
             )
         }
@@ -227,7 +222,7 @@ internal class TechnologyResource(private val service: TechnologyService, privat
         if (body.id != null && body.id != id) throw RuediException.invalid("id", "cannot change")
         if (body.workspace != null && body.workspace != workspace) throw RuediException.invalid("workspace", "cannot change")
         val fields = TechnologyFields(
-            body.name, body.description ?: "", body.category?.wire ?: "", body.lifecycle?.wire ?: "", body.radar?.wire ?: "",
+            body.name, body.description ?: "", body.category?.wire ?: "", body.radar?.wire ?: "",
             body.icon ?: "", body.website ?: "", body.aliases ?: emptyList(), body.tags ?: emptyList(), body.notes ?: "",
             body.radarRationale ?: "", body.reviewDate ?: "",
         )

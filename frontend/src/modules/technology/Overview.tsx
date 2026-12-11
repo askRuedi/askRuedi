@@ -20,7 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { detailHref, labelIn, LIFECYCLES, technologiesHref } from "./catalogue"
+import { detailHref, technologiesHref } from "./catalogue"
 import { Count, PageHeader, RowLink, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
 import { portfolio, usesOf } from "./usage"
@@ -52,7 +52,6 @@ export function Overview({ workspace }: PaneProps) {
   const href = (params: Record<string, string>) =>
     technologiesHref(workspace, params)
   const most = Math.max(1, ...p.mostUsed.map(usesOf))
-  const deprecated = p.ending.filter((t) => t.lifecycle === "deprecated")
 
   // The ring: each category an arc as long as its share.
   const round = 2 * Math.PI * 40
@@ -95,11 +94,11 @@ export function Overview({ workspace }: PaneProps) {
             to={href({ radar: "unclassified" })}
           />
           <Count
-            label="Deprecated in use"
-            value={deprecated.length}
+            label="On hold in use"
+            value={p.onHold.length}
             icon={TriangleAlertIcon}
             tone="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-            to={href({ lifecycle: "deprecated", usage: "used" })}
+            to={href({ radar: "hold", usage: "used" })}
           />
         </dl>
 
@@ -276,12 +275,12 @@ export function Overview({ workspace }: PaneProps) {
               </CardHeader>
               <CardContent>
                 <ul className="divide-y">
-                  {p.ending.map((t) => (
+                  {p.onHold.map((t) => (
                     <li key={t.id}>
                       <RowLink
                         to={detailHref(workspace, t.id, "usage")}
                         icon={TriangleAlertIcon}
-                        title={`${t.name} — ${labelIn(LIFECYCLES, t.lifecycle)?.toLowerCase()} and in use`}
+                        title={`${t.name} — on hold and in use`}
                         hint={`${plural(t.elements, "element assignment")}, ${plural(t.relationships, "relationship assignment")} · Review usage`}
                       />
                     </li>
@@ -314,7 +313,7 @@ export function Overview({ workspace }: PaneProps) {
                       />
                     </li>
                   ) : null}
-                  {p.ending.length + p.unclassified.length + p.unused.length ===
+                  {p.onHold.length + p.unclassified.length + p.unused.length ===
                   0 ? (
                     <li className="py-2 text-sm text-muted-foreground">
                       Nothing stands out.

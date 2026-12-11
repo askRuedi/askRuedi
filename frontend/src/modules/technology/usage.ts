@@ -114,10 +114,8 @@ export function portfolio(technologies: Technology[]) {
     inUse: used.length,
     unused: technologies.filter((t) => usesOf(t) === 0),
     unclassified: technologies.filter((t) => t.radar === "unclassified"),
-    /** Deprecated or retired, and still assigned. */
-    ending: used.filter(
-      (t) => t.lifecycle === "deprecated" || t.lifecycle === "retired"
-    ),
+    /** On hold, and still assigned. */
+    onHold: used.filter((t) => t.radar === "hold"),
     elementAssignments: technologies.reduce((sum, t) => sum + t.elements, 0),
     relationshipAssignments: technologies.reduce(
       (sum, t) => sum + t.relationships,
@@ -192,7 +190,6 @@ export type MatrixFilter = {
   system: string
   kind: string
   category: string
-  lifecycle: string
   radar: string
   query: string
   /** The technologies chosen as columns; null leaves the choice to `matrix`. */
@@ -204,7 +201,6 @@ export const NO_MATRIX_FILTER: MatrixFilter = {
   system: "",
   kind: "",
   category: "",
-  lifecycle: "",
   radar: "",
   query: "",
   columns: null,
@@ -226,11 +222,10 @@ export function matrix(
   filter: MatrixFilter
 ) {
   const known = new Map(technologies.map((t) => [t.id, t]))
-  // What the category, lifecycle and radar filters leave of the catalogue.
+  // What the category and radar filters leave of the catalogue.
   const offered = technologies.filter(
     (t) =>
       (filter.category === "" || t.category === filter.category) &&
-      (filter.lifecycle === "" || t.lifecycle === filter.lifecycle) &&
       (filter.radar === "" || t.radar === filter.radar)
   )
   const needle = nameKey(filter.query)

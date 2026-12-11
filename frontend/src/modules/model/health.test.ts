@@ -27,7 +27,7 @@ describe("narrowing the findings", () => {
 
   it("narrows by the rule's category", () => {
     const both = report(shop, [
-      finding("deprecated_technology_in_use", { technology: "jdbc" }),
+      finding("technology_on_hold_in_use", { technology: "jdbc" }),
       finding("missing_technology", { element: web.id }),
     ])
     expect(
@@ -35,7 +35,7 @@ describe("narrowing the findings", () => {
         ...NO_FINDING_FILTER,
         category: "Technology",
       }).map((f) => f.rule)
-    ).toEqual(["deprecated_technology_in_use"])
+    ).toEqual(["technology_on_hold_in_use"])
   })
 
   it("searches the rule's title, the subject, the view and the detail", () => {
@@ -79,7 +79,7 @@ describe("what a finding is about", () => {
   })
 
   it("is stale once the catalogue no longer has its technology, and not while the catalogue is unknown", () => {
-    const about = finding("deprecated_technology_in_use", {
+    const about = finding("technology_on_hold_in_use", {
       technology: "jdbc",
     })
     expect(isStale(about, model, [{ id: "jdbc" }])).toBe(false)

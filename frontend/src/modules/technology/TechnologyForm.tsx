@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Contributed, DetailSections } from "@/shell/DetailSections"
-import { CATEGORIES, LIFECYCLES, RADARS, TECHNOLOGY_SUBJECT } from "./catalogue"
+import { CATEGORIES, RADARS, TECHNOLOGY_SUBJECT } from "./catalogue"
 import { IconPicker } from "./IconPicker"
 import { iconKind, iconName } from "./icons"
 import { useTechnologyMutations } from "./queries"
@@ -37,7 +37,6 @@ const FIELDS = [
   "name",
   "description",
   "category",
-  "lifecycle",
   "radar",
   "radarRationale",
   "reviewDate",
@@ -65,7 +64,6 @@ type Values = {
   name: string
   description: string
   category: string
-  lifecycle: Technology["lifecycle"]
   radar: Technology["radar"]
   radarRationale: string
   reviewDate: string
@@ -80,7 +78,6 @@ export const valuesOf = (t?: Technology, name = ""): Values => ({
   name: t?.name ?? name,
   description: t?.description ?? "",
   category: t?.category ?? "",
-  lifecycle: t?.lifecycle ?? "unknown",
   radar: t?.radar ?? "unclassified",
   radarRationale: t?.radarRationale ?? "",
   reviewDate: t?.reviewDate ?? "",
@@ -107,7 +104,6 @@ export function bodyOf(values: Values) {
     name: values.name,
     description: values.description || null,
     category: (values.category || null) as Technology["category"],
-    lifecycle: values.lifecycle,
     radar: values.radar,
     radarRationale: values.radarRationale || null,
     reviewDate: values.reviewDate || null,
@@ -194,31 +190,21 @@ export function TechnologyForm({
   // The rarer fields are folded away; a problem with one of them opens the fold.
   const [more, setMore] = useState(false)
   const folded = METADATA.some((field) => problem.fields[field])
-  const select = (
-    field: "lifecycle" | "radar",
-    list: { value: Technology["lifecycle"] | Technology["radar"] }[]
-  ) => (
-    <Field
-      label={field === "lifecycle" ? "Lifecycle" : "Radar recommendation"}
-      error={problem.fields[field]}
-    >
+  const radar = (
+    <Field label="Radar recommendation" error={problem.fields.radar}>
       {(props) => (
         <Select
-          value={values[field]}
-          onValueChange={(value) =>
-            set({ [field]: value ?? values[field] } as Partial<Values>)
-          }
+          value={values.radar}
+          onValueChange={(value) => set({ radar: value ?? values.radar })}
         >
           <SelectTrigger {...props} className="w-full">
             {/* What is chosen, as its chip: the word in its colour. */}
             <SelectValue>
-              {(value: (typeof list)[number]["value"]) => (
-                <StateChip value={value} />
-              )}
+              {(value: Technology["radar"]) => <StateChip value={value} />}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {list.map((entry) => (
+            {RADARS.map((entry) => (
               <SelectItem key={entry.value} value={entry.value}>
                 <StateChip value={entry.value} />
               </SelectItem>
@@ -248,7 +234,7 @@ export function TechnologyForm({
       onCancel={onCancel}
       deleteBlocked={
         base && used > 0
-          ? "In use — remove or replace assignments before deleting. Setting its lifecycle to Retired keeps them."
+          ? "In use — remove or replace assignments before deleting. Setting its radar to Hold keeps them."
           : undefined
       }
       deletion={
@@ -358,8 +344,7 @@ export function TechnologyForm({
         onOpenChange={setChoosingIcon}
         onUse={(icon) => set({ icon })}
       />
-      {select("lifecycle", LIFECYCLES)}
-      {select("radar", RADARS)}
+      {radar}
       <Field label="Description" error={problem.fields.description}>
         {(props) => (
           <Textarea

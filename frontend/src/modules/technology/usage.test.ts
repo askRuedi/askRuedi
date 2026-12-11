@@ -22,7 +22,6 @@ function technology(name: string, more: Partial<Technology> = {}): Technology {
     name,
     description: null,
     category: null,
-    lifecycle: "unknown",
     radar: "unclassified",
     icon: null,
     website: null,
@@ -129,17 +128,16 @@ describe("the figures of the overview", () => {
       }),
       technology("JDBC", {
         relationships: 2,
-        lifecycle: "deprecated",
         radar: "hold",
       }),
-      technology("COBOL", { elements: 1, lifecycle: "retired" }),
-      technology("Redis", { lifecycle: "planned", category: "data_storage" }),
+      technology("COBOL", { elements: 1 }),
+      technology("Redis", { category: "data_storage" }),
     ])
     expect(p.total).toBe(4)
     expect(p.inUse).toBe(3)
     expect(p.unused.map((t) => t.name)).toEqual(["Redis"])
     expect(p.unclassified.map((t) => t.name)).toEqual(["COBOL", "Redis"])
-    expect(p.ending.map((t) => t.name)).toEqual(["JDBC", "COBOL"])
+    expect(p.onHold.map((t) => t.name)).toEqual(["JDBC"])
     expect([p.elementAssignments, p.relationshipAssignments]).toEqual([3, 3])
     expect(p.categories.map((c) => [c.label, c.count])).toEqual([
       ["Language", 1],

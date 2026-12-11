@@ -43,7 +43,6 @@ type Entry = {
   name: string
   icon: string | null
   category: string | null
-  lifecycle: string
   radar: string
   starter: string | null
 }
@@ -141,7 +140,6 @@ test("an empty workspace is offered suggestions; picking Angular adds it once an
     name: "Angular",
     icon: "devicon:angular",
     category: "framework_library",
-    lifecycle: "unknown",
     radar: "unclassified",
     starter: "angular",
   })
@@ -292,7 +290,7 @@ test("the catalogue adds with the same search; an icon is chosen from the librar
   request,
 }) => {
   await seed(request)
-  await page.goto(`/w/${WORKSPACE}/technologies`)
+  await page.goto(`/w/${WORKSPACE}/technologies?page=catalogue`)
   const main = page.getByRole("main")
   const details = page.getByRole("complementary", { name: "Details" })
   const search = page.getByRole("combobox", { name: "Technologies" })

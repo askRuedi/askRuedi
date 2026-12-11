@@ -377,7 +377,6 @@ export function TechnologyDetail({
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {labelIn(CATEGORIES, technology.category) ?? "No category"}
-            <StateChip value={technology.lifecycle} />
             <StateChip value={technology.radar} />
           </p>
         </div>

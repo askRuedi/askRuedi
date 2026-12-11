@@ -84,7 +84,7 @@ describe("the catalogue", () => {
     expect(unused).toContain("1 of 6 technologies shown")
     expect(unused).toContain(">Redis<")
     expect(unused).not.toContain(">Kotlin<")
-    expect(main("?lifecycle=deprecated&usage=used")).toContain(">JDBC<")
+    expect(main("?radar=hold&usage=used")).toContain(">JDBC<")
     expect(main("?radar=trial")).toContain("2 of 6 technologies shown")
     expect(main("?category=language")).toContain("2 of 6 technologies shown")
     expect(main("?category=tool")).toContain("No technology matches.")
@@ -145,7 +145,6 @@ describe("the inspector", () => {
   it("shows every field of a technology that has them all", async () => {
     const full = technology("Kafka", {
       category: "protocol_integration",
-      lifecycle: "deprecated",
       radar: "hold",
       icon: "radio",
       aliases: ["Apache Kafka", "kafka-streams"],
@@ -196,16 +195,6 @@ describe("the picker of technologies", () => {
     expect(picker(["kotlin"], null)).toContain('data-slot="skeleton"')
   })
 
-  it("marks a retired one too", () => {
-    const { owners, technologies } = shop()
-    const retired = technologies.map((t) =>
-      t.id === "java" ? { ...t, lifecycle: "retired" as const } : t
-    )
-    expect(picker(["java"], { owners, technologies: retired })).toContain(
-      "Retired"
-    )
-  })
-
   it("lists what is chosen in order, each a link to the catalogue", () => {
     const html = picker(["quarkus", "kotlin"])
     expect(html.indexOf(">Quarkus<")).toBeLessThan(html.indexOf(">Kotlin<"))
@@ -213,9 +202,9 @@ describe("the picker of technologies", () => {
     expect(html).toContain("Technologies, in order")
   })
 
-  it("marks one that is deprecated, and says when more are chosen than a diagram shows", () => {
+  it("marks one that is on hold, and says when more are chosen than a diagram shows", () => {
     const html = picker(["jdbc", "kotlin", "quarkus", "java"])
-    expect(html).toContain("Deprecated")
+    expect(html).toContain("Hold")
     expect(html).toMatch(/first 3|\+1/)
   })
 
@@ -301,11 +290,6 @@ describe("merging", () => {
           sources: [{ id: "pg", name: "Postgres", value: "data_storage" }],
         },
         {
-          field: "lifecycle",
-          target: "active",
-          sources: [{ id: "pg", name: "Postgres", value: "deprecated" }],
-        },
-        {
           field: "description",
           target: "A database",
           sources: [{ id: "pg", name: "Postgres", value: "x".repeat(60) }],
@@ -325,7 +309,7 @@ describe("merging", () => {
         inPage(impactOf(conflicts)),
         `${field} of PostgreSQL after the merge`
       )
-    expect(words).toContain("4 Metadata conflicts")
+    expect(words).toContain("3 Metadata conflicts")
     expect(words).toContain("Radar: keep target Adopt")
     expect(await offered("Radar")).toContain(
       "Radar: use Trial (from PostgreSQL 16)"
@@ -333,9 +317,6 @@ describe("merging", () => {
     expect(words).toContain("Category: keep target none")
     expect(await offered("Category")).toContain(
       "Category: use Data / storage (from Postgres)"
-    )
-    expect(await offered("Lifecycle")).toContain(
-      "Lifecycle: use Deprecated (from Postgres)"
     )
     expect(await offered("Description")).toContain(
       `Description: use ${"x".repeat(40)}… (from Postgres)`

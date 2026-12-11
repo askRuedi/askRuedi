@@ -104,7 +104,7 @@ export function TechnologyPicker({
               (technologies.isPending
                 ? "this technology"
                 : "No longer in the catalogue")
-            const lifecycle = technology?.lifecycle
+            const radar = technology?.radar
             return (
               <li
                 key={id}
@@ -148,8 +148,8 @@ export function TechnologyPicker({
                     {name}
                   </span>
                 )}
-                {lifecycle === "deprecated" || lifecycle === "retired" ? (
-                  <StateChip value={lifecycle} className="shrink-0" />
+                {radar === "hold" ? (
+                  <StateChip value={radar} className="shrink-0" />
                 ) : null}
                 <span className="ml-auto flex shrink-0 items-center">
                   <Button

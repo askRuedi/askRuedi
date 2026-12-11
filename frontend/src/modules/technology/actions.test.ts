@@ -15,7 +15,6 @@ describe("what the technology form sends", () => {
     const kafka = technology("Kafka", {
       description: "Events",
       category: "protocol_integration",
-      lifecycle: "deprecated",
       radar: "hold",
       icon: "radio",
       website: "https://kafka.apache.org",
@@ -29,7 +28,6 @@ describe("what the technology form sends", () => {
       name: "Kafka",
       description: "Events",
       category: "protocol_integration",
-      lifecycle: "deprecated",
       radar: "hold",
       radarRationale: "r",
       reviewDate: "2027-06-30",
@@ -46,7 +44,6 @@ describe("what the technology form sends", () => {
       name: "",
       description: null,
       category: null,
-      lifecycle: "unknown",
       radar: "unclassified",
       radarRationale: null,
       reviewDate: null,
@@ -88,8 +85,8 @@ describe("the address after a pick", () => {
     expect(at("usage=unused&radar=hold", { technology: "redis" })).toBe(
       "?technology=redis&radar=hold&usage=unused"
     )
-    expect(at("category=language&lifecycle=active", {})).toBe(
-      "?category=language&lifecycle=active"
+    expect(at("category=language&radar=adopt", {})).toBe(
+      "?category=language&radar=adopt"
     )
   })
 })

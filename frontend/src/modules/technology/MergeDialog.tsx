@@ -27,14 +27,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  CATEGORIES,
-  labelIn,
-  LIFECYCLES,
-  matching,
-  RADARS,
-  toggled,
-} from "./catalogue"
+import { CATEGORIES, labelIn, matching, RADARS, toggled } from "./catalogue"
 import { iconName } from "./icons"
 import { useTechnologies, useTechnologyMutations } from "./queries"
 import { StateChip } from "./TechnologyChip"
@@ -43,7 +36,6 @@ import { usesOf } from "./usage"
 
 const FIELD_LABEL: Record<string, string> = {
   category: "Category",
-  lifecycle: "Lifecycle",
   radar: "Radar",
   description: "Description",
   website: "Website",
@@ -60,11 +52,9 @@ function shown(field: string, value: string | null | undefined): string {
   const label =
     field === "category"
       ? labelIn(CATEGORIES, value as never)
-      : field === "lifecycle"
-        ? labelIn(LIFECYCLES, value as never)
-        : field === "radar"
-          ? labelIn(RADARS, value as never)
-          : undefined
+      : field === "radar"
+        ? labelIn(RADARS, value as never)
+        : undefined
   return label ?? (value.length > 40 ? `${value.slice(0, 40)}…` : value)
 }
 
@@ -171,7 +161,6 @@ export function MergeDialog({
                 {plural(usesOf(target), "existing assignment")}
               </p>
             </div>
-            <StateChip value={target.lifecycle} />
             <StateChip value={target.radar} />
           </div>
         </section>

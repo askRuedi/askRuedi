@@ -59,8 +59,9 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   format or restyle it. `Radar.tsx` is the only file that calls it.
 - A module links to a thing of another module through `hrefOf` of the shell, not by
   knowing its addresses.
-- A technology that is assigned cannot be deleted. Its lifecycle and its radar
-  recommendation are independent and are never derived from how much it is used.
+- A technology that is assigned cannot be deleted. Its radar recommendation is never
+  derived from how much it is used. A technology has no lifecycle: Hold is what one on its
+  way out has, and the health check reports one on hold that is still assigned.
 - A technology's `icon` is a reference, never markup or an address: `devicon:<key>` for a
   logo of the library, `upload:<id>` for a picture uploaded to its workspace, or the name
   of a generic icon. `TechnologyIcon` is the one component that draws it; `iconSrc` the one
@@ -71,7 +72,7 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   dropped without a mapping: technologies refer to icons by key.
 - Starters (`Starters.kt`) are the technologies Ruedi suggests. They are code: no table, no
   CRUD, no admin screen, no seeding. Adding one makes an ordinary technology; a starter
-  carries no lifecycle, no radar and no version.
+  carries no radar and no version.
 - `TechnologySearch` is the one way to find or add a technology, in an owner's list and in
   the catalogue: the workspace's entries, the suggestions, and "create from scratch", never
   mixed.

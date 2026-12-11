@@ -43,13 +43,6 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: "tool", label: "Tool" },
   { value: "other", label: "Other" },
 ]
-export const LIFECYCLES: { value: Technology["lifecycle"]; label: string }[] = [
-  { value: "unknown", label: "Unknown" },
-  { value: "planned", label: "Planned" },
-  { value: "active", label: "Active" },
-  { value: "deprecated", label: "Deprecated" },
-  { value: "retired", label: "Retired" },
-]
 export const RADARS: { value: Technology["radar"]; label: string }[] = [
   { value: "unclassified", label: "Unclassified" },
   { value: "adopt", label: "Adopt" },
@@ -59,8 +52,8 @@ export const RADARS: { value: Technology["radar"]; label: string }[] = [
 ]
 
 /**
- * The colours of a lifecycle or radar chip. The word is always in it: the colour only
- * helps the eye. What says nothing (unknown, unclassified) and what is over (retired) stay neutral.
+ * The colours of a radar chip. The word is always in it: the colour only helps the eye.
+ * What says nothing (unclassified) stays neutral.
  */
 const GOOD =
   "border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
@@ -70,11 +63,6 @@ const CARE =
   "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
 const NEUTRAL = "text-muted-foreground"
 export const CHIP: Record<string, string> = {
-  active: GOOD,
-  planned: NEW,
-  deprecated: CARE,
-  retired: NEUTRAL,
-  unknown: NEUTRAL,
   adopt: GOOD,
   trial: NEW,
   assess: NEW,

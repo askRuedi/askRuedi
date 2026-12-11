@@ -71,7 +71,6 @@ export async function seedExample(
       name,
       description: t.desc || null,
       category: CATEGORY[t.cat],
-      lifecycle: t.life.toLowerCase(),
       radar: t.rad.toLowerCase(),
       website: t.url || null,
     })

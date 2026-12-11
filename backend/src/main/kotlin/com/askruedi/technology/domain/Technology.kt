@@ -18,17 +18,6 @@ enum class Category(val wire: String) {
     @SerialName("other") OTHER("other"),
 }
 
-/** Where a technology stands in its life here. It says nothing about the radar, and the radar nothing about it. */
-@Serializable
-@Schema(enumeration = ["unknown", "planned", "active", "deprecated", "retired"])
-enum class Lifecycle(val wire: String) {
-    @SerialName("unknown") UNKNOWN("unknown"),
-    @SerialName("planned") PLANNED("planned"),
-    @SerialName("active") ACTIVE("active"),
-    @SerialName("deprecated") DEPRECATED("deprecated"),
-    @SerialName("retired") RETIRED("retired"),
-}
-
 /** What the organisation recommends about a technology. */
 @Serializable
 @Schema(enumeration = ["unclassified", "adopt", "trial", "assess", "hold"])
@@ -62,7 +51,6 @@ data class Technology(
     val name: String,
     val description: String?,
     val category: Category?,
-    val lifecycle: Lifecycle,
     val radar: Radar,
     /** A reference to its picture: `devicon:<key>` from the library, `upload:<id>` for an uploaded one, or a generic icon's name. */
     val icon: String?,
@@ -91,7 +79,6 @@ data class TechnologyFields(
     val name: String? = null,
     val description: String? = null,
     val category: String? = null,
-    val lifecycle: String? = null,
     val radar: String? = null,
     val icon: String? = null,
     val website: String? = null,
@@ -107,7 +94,6 @@ data class TechnologyFilter(
     val q: String? = null,
     val ids: List<String>? = null,
     val category: String? = null,
-    val lifecycle: String? = null,
     val radar: String? = null,
     val inUse: Boolean? = null,
 )

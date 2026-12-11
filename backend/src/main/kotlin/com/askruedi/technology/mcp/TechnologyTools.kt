@@ -10,7 +10,6 @@ import com.askruedi.technology.domain.ICONS
 import com.askruedi.technology.domain.IconLibrary
 import com.askruedi.technology.domain.LibraryIcon
 import com.askruedi.technology.domain.Starter
-import com.askruedi.technology.domain.Lifecycle
 import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.Technology
 import com.askruedi.technology.domain.TechnologyFields
@@ -25,10 +24,8 @@ import jakarta.inject.Singleton
 import kotlinx.serialization.builtins.ListSerializer
 
 private val CATEGORIES = Category.entries.joinToString(", ") { it.wire }
-private val LIFECYCLES = Lifecycle.entries.joinToString(", ") { it.wire }
 private val RADARS = Radar.entries.joinToString(", ") { it.wire }
 private const val CATEGORY = "What sort of thing it is: language, framework_library, platform_runtime, data_storage, protocol_integration, tool or other"
-private const val LIFECYCLE = "unknown, planned, active, deprecated or retired"
 private const val ICON = "A logo of the icon library as technology_icon_list gives it (devicon:postgresql), or a picture already uploaded to this workspace through the app (upload:<id>)"
 private const val RADAR = "The recommendation: unclassified, adopt, trial, assess or hold"
 
@@ -43,14 +40,13 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "Only names or aliases containing this text", required = false) q: String?,
         @ToolArg(description = "Only this category: $CATEGORY", required = false) category: String?,
-        @ToolArg(description = "Only this lifecycle state: $LIFECYCLE", required = false) lifecycle: String?,
         @ToolArg(description = "Only this recommendation: unclassified, adopt, trial, assess or hold", required = false) radar: String?,
         @ToolArg(description = "true: only technologies something has; false: only unused ones", required = false) inUse: Boolean?,
         @ToolArg(description = "Starts at 1", required = false) page: Int?,
         @ToolArg(description = "Up to ${PageRequest.MAX_SIZE}; default ${PageRequest.DEFAULT_SIZE}", required = false) size: Int?,
     ): ToolResponse = tool {
         val found = service.list(
-            workspace, TechnologyFilter(q, null, category, lifecycle, radar, inUse),
+            workspace, TechnologyFilter(q, null, category, radar, inUse),
             PageRequest.of(page, size, null, TechnologyService.SORTABLE, "name,asc"),
         )
         McpJson.encodeToString(Page.serializer(Technology.serializer()), found)
@@ -68,7 +64,6 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(description = "Unique in the catalogue, compared without regard to case; no comma. A version belongs to the name: 'PostgreSQL 16'.") name: String,
         @ToolArg(required = false) description: String?,
         @ToolArg(description = CATEGORY, required = false) category: String?,
-        @ToolArg(description = "$LIFECYCLE. Defaults to unknown.", required = false) lifecycle: String?,
         @ToolArg(description = "$RADAR. Defaults to unclassified.", required = false) radar: String?,
         @ToolArg(description = "Why it has this recommendation", required = false) radarRationale: String?,
         @ToolArg(description = "When to look at it again, as a date: 2027-06-30", required = false) reviewDate: String?,
@@ -78,11 +73,11 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(required = false) tags: List<String>?,
         @ToolArg(required = false) notes: String?,
     ): ToolResponse = tool {
-        val fields = TechnologyFields(name, description, category, lifecycle, radar, icon, website, aliases, tags, notes, radarRationale, reviewDate)
+        val fields = TechnologyFields(name, description, category, radar, icon, website, aliases, tags, notes, radarRationale, reviewDate)
         json(service.create(workspace, fields))
     }
 
-    @Tool(name = "technology_update", description = "Changes a technology. Only the fields given change; an empty text or list clears a field, an empty lifecycle or radar sets it back to unknown or unclassified. Its id stays, so a new name shows everywhere the technology is assigned. Setting it to deprecated or retired leaves its assignments as they are.")
+    @Tool(name = "technology_update", description = "Changes a technology. Only the fields given change; an empty text or list clears a field, an empty radar sets it back to unclassified. Its id stays, so a new name shows everywhere the technology is assigned. Setting its radar to hold leaves its assignments as they are.")
     fun update(
         @ToolArg(description = "Workspace key") workspace: String,
         @ToolArg(description = "Technology id") id: String,
@@ -90,7 +85,6 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(required = false) name: String?,
         @ToolArg(required = false) description: String?,
         @ToolArg(description = CATEGORY, required = false) category: String?,
-        @ToolArg(description = LIFECYCLE, required = false) lifecycle: String?,
         @ToolArg(description = RADAR, required = false) radar: String?,
         @ToolArg(required = false) radarRationale: String?,
         @ToolArg(description = "A date: 2027-06-30", required = false) reviewDate: String?,
@@ -100,13 +94,13 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(description = "The whole list", required = false) tags: List<String>?,
         @ToolArg(required = false) notes: String?,
     ): ToolResponse = tool {
-        val fields = TechnologyFields(name, description, category, lifecycle, radar, icon, website, aliases, tags, notes, radarRationale, reviewDate)
+        val fields = TechnologyFields(name, description, category, radar, icon, website, aliases, tags, notes, radarRationale, reviewDate)
         json(service.update(workspace, id, version, fields))
     }
 
     @Tool(
         name = "technology_delete",
-        description = "Removes a technology that no element and no relationship has. One that is assigned is refused (code technology_in_use): take it off its owners first, or set its lifecycle to retired. This cannot be undone.",
+        description = "Removes a technology that no element and no relationship has. One that is assigned is refused (code technology_in_use): take it off its owners first, or set its radar to hold. This cannot be undone.",
         annotations = Tool.Annotations(destructiveHint = true),
     )
     fun delete(
@@ -144,11 +138,10 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(description = "The target's version as last read; checked when given", required = false) version: Int?,
         @ToolArg(description = "true: add the sources' names and aliases to the target's aliases", required = false) aliases: Boolean?,
         @ToolArg(description = "New $CATEGORY for the target", required = false) category: String?,
-        @ToolArg(description = "New lifecycle for the target: $LIFECYCLE", required = false) lifecycle: String?,
         @ToolArg(description = "New recommendation for the target: unclassified, adopt, trial, assess or hold", required = false) radar: String?,
         @ToolArg(description = "New description for the target", required = false) description: String?,
     ): ToolResponse = tool {
-        val fields = TechnologyFields(description = description, category = category, lifecycle = lifecycle, radar = radar)
+        val fields = TechnologyFields(description = description, category = category, radar = radar)
             .takeIf { it != TechnologyFields() }
         val merge = service.merge(workspace, target, sources, version, fields, aliases == true, dryRun == true)
         McpJson.encodeToString(TechnologyMerge.serializer(), merge)
@@ -166,7 +159,7 @@ internal class TechnologyTools(private val service: TechnologyService) {
 
     @Tool(
         name = "technology_starter_add",
-        description = "Adds a starter to the workspace's catalogue as an ordinary technology (lifecycle unknown, radar unclassified) and answers it; assign its id with `technologies`. If the catalogue already has that technology, answers the existing one unchanged: nothing is overwritten and nothing is added twice.",
+        description = "Adds a starter to the workspace's catalogue as an ordinary technology (radar unclassified) and answers it; assign its id with `technologies`. If the catalogue already has that technology, answers the existing one unchanged: nothing is overwritten and nothing is added twice.",
     )
     fun addStarter(
         @ToolArg(description = "Workspace key") workspace: String,
@@ -202,8 +195,8 @@ relationship that has it, so its name is spelt one way and a rename shows everyw
 - name: required, unique in the catalogue without regard to case, at most ${TechnologyService.MAX_NAME} characters, no comma.
   A version is part of the name ("PostgreSQL 16" and "PostgreSQL 17" are two technologies).
 - category (optional): $CATEGORIES.
-- lifecycle: $LIFECYCLES; unknown unless said. radar: $RADARS; unclassified unless said. The two are
-  independent, and neither is derived from how much a technology is used.
+- radar: $RADARS; unclassified unless said. It is the organisation's recommendation and is never
+  derived from how much a technology is used. Hold is what a technology on its way out has.
 - aliases: other names it is found by. Two technologies may share an alias; a search for it shows both, and writing that
   alias as an element's `technology` is refused until the name says which one is meant.
 - icon: a reference, never markup or an address. A logo of the icon library (`technology_icon_list`, for example
@@ -214,7 +207,7 @@ relationship that has it, so its name is spelt one way and a rename shows everyw
 
 Starters: `technology_starter_list` shows well-known technologies the catalogue does not have yet, and
 `technology_starter_add` adds one with its logo and basic facts. Prefer it to `technology_create` for a technology it knows.
-A starter says nothing about lifecycle or radar, and adding it twice gives the one technology.
+A starter says nothing about the radar, and adding it twice gives the one technology.
 
 Assigning: `technologies` on element_create, element_update, relationship_create and relationship_update is the ordered list of
 ids; send the whole list to add, remove or reorder. `technology` on the same tools takes names with commas between and adds

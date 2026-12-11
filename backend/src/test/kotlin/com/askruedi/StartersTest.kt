@@ -64,9 +64,9 @@ class StartersTest {
             setOf("language", "framework_library", "platform_runtime", "data_storage", "protocol_integration", "tool"),
             STARTERS.map { it.category.wire }.toSet(),
         )
-        // A starter is the Starter type and nothing more: it has no lifecycle and no recommendation to copy.
+        // A starter is the Starter type and nothing more: it has no recommendation to copy.
         val fields = Starter::class.java.declaredFields.map { it.name }.toSet()
-        assertTrue(fields.none { it.contains("lifecycle", true) || it.contains("radar", true) || it.contains("version", true) }, "$fields")
+        assertTrue(fields.none { it.contains("radar", true) || it.contains("version", true) }, "$fields")
     }
 
     @Test

@@ -5,8 +5,8 @@ import type { RuediModule } from "@/shell/module"
 import {
   CATEGORIES,
   labelIn,
-  LIFECYCLES,
   pageOf,
+  RADARS,
   TECHNOLOGIES,
   technologyHref,
 } from "./catalogue"
@@ -34,7 +34,7 @@ export const technologyModule: RuediModule = {
         hint: [
           "Technology",
           labelIn(CATEGORIES, t.category),
-          labelIn(LIFECYCLES, t.lifecycle),
+          labelIn(RADARS, t.radar),
         ]
           .filter(Boolean)
           .join(" · "),

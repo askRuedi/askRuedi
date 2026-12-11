@@ -255,24 +255,24 @@ describe("the details of a finding", () => {
   })
 
   describe("about a technology", () => {
-    const jdbc = technology("JDBC", { lifecycle: "deprecated", radar: "hold" })
+    const jdbc = technology("JDBC", { radar: "hold" })
     const { stores, pays } = shop
-    const deprecated = finding("deprecated_technology_in_use", {
+    const onHold = finding("technology_on_hold_in_use", {
       technology: jdbc.id,
       owners: [web.id, stores.id, pays.id],
       subject: "JDBC",
     })
-    const data = report([deprecated])
+    const data = report([onHold])
 
     it("names the technology as the catalogue has it and every owner, each a link", () => {
       const html = render(
         { data, technologies: [jdbc] },
         "details",
-        at(deprecated.id)
+        at(onHold.id)
       )
-      expect(html).toContain("Deprecated technology in use")
+      expect(html).toContain("Technology on hold in use")
       expect(html).toContain("Affected technology")
-      expect(html).toContain("Deprecated · Hold")
+      expect(html).toContain(">Hold<")
       expect(html).toContain(`href="/w/acme/technologies?technology=jdbc"`)
       expect(html).toContain("Affected elements (1)")
       expect(html).toContain(`href="/w/acme/model?scope=${web.id}"`)
@@ -293,25 +293,21 @@ describe("the details of a finding", () => {
       const html = render(
         { data, technologies: [jdbc], model: without },
         "details",
-        at(deprecated.id)
+        at(onHold.id)
       )
       expect(html).toContain("Affected relationships (1)")
       expect(html).not.toContain(pays.id)
     })
 
     it("is stale once the catalogue no longer has the technology", () => {
-      const html = render(
-        { data, technologies: [] },
-        "details",
-        at(deprecated.id)
-      )
+      const html = render({ data, technologies: [] }, "details", at(onHold.id))
       expect(html).toContain("no longer in the model")
       expect(html).not.toContain("Open technology")
     })
 
     it("can be narrowed to by its category", async () => {
       const both = report([
-        deprecated,
+        onHold,
         finding("missing_technology", { element: web.id }),
       ])
       const check = { data: both, technologies: [jdbc] }

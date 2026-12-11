@@ -25,12 +25,10 @@ describe("the overview", () => {
     expect(words).toContain("Unique technologies 6")
     expect(words).toContain("Technologies in use 5")
     expect(words).toContain("Unclassified radar 1")
-    expect(words).toContain("Deprecated in use 1")
+    expect(words).toContain("On hold in use 1")
     expect(html).toContain('href="/w/acme/technologies?usage=used"')
     expect(html).toContain('href="/w/acme/technologies?radar=unclassified"')
-    expect(html).toContain(
-      'href="/w/acme/technologies?lifecycle=deprecated&usage=used"'
-    )
+    expect(html).toContain('href="/w/acme/technologies?radar=hold&usage=used"')
   })
 
   it("shows the most used first, the categories, and the totals of direct assignments", () => {
@@ -48,7 +46,7 @@ describe("the overview", () => {
   })
 
   it("names what may want a look as facts, with a way to each", () => {
-    expect(words).toContain("JDBC — deprecated and in use")
+    expect(words).toContain("JDBC — on hold and in use")
     expect(words).toContain(
       "0 element assignments, 1 relationship assignment · Review usage"
     )
@@ -62,9 +60,7 @@ describe("the overview", () => {
 
   it("says so when nothing stands out, when nothing is assigned, and when there is nothing", () => {
     const { owners, technologies } = shop()
-    const tidy = technologies
-      .filter((t) => t.id === "kotlin")
-      .map((t) => ({ ...t, lifecycle: "active" as const }))
+    const tidy = technologies.filter((t) => t.id === "kotlin")
     expect(
       text(main("?page=overview", { owners, technologies: tidy }))
     ).toContain("Nothing stands out.")
@@ -95,7 +91,7 @@ describe("a technology's own page", () => {
     const words = text(html)
     expect(html).toMatch(/<h1[^>]*>Kotlin<\/h1>/)
     expect(words).toContain("Technologies / Catalogue / Kotlin")
-    expect(words).toContain("Language Active Adopt")
+    expect(words).toContain("Language Adopt")
     expect(words).toContain("A language for the JVM.")
     expect(
       [...html.matchAll(/role="tab"[^>]*>([^<]+)</g)].map((m) => m[1])
@@ -175,7 +171,6 @@ describe("the radar page", () => {
     for (const filter of [
       "category",
       "system",
-      "lifecycle",
       "usage",
       "radar recommendation",
     ]) {
@@ -364,7 +359,6 @@ describe("a page as someone left it", () => {
         system: "",
         kind: "",
         category: "",
-        lifecycle: "",
         radar: "",
         query: "",
         columns: null,
@@ -423,12 +417,11 @@ describe("a page as someone left it", () => {
     )
   })
 
-  it("narrows the radar by category, system, lifecycle, usage and recommendation", () => {
+  it("narrows the radar by category, system, usage and recommendation", () => {
     const radar = (filter: object) =>
       left("?page=radar", "technology-radar", {
         category: "",
         system: "",
-        lifecycle: "",
         usage: "",
         radar: "",
         ...filter,
@@ -437,7 +430,6 @@ describe("a page as someone left it", () => {
       "2 on the radar · 0 unclassified"
     )
     expect(radar({ system: "bank" })).toContain("2 on the radar")
-    expect(radar({ lifecycle: "deprecated" })).toContain("1 on the radar")
     expect(radar({ radar: "trial" })).toContain("2 on the radar")
     expect(radar({ usage: "unused" })).toContain(
       "0 on the radar · 1 unclassified"
@@ -455,7 +447,6 @@ describe("a page as someone left it", () => {
         filter: {
           query: "",
           category: "",
-          lifecycle: "",
           radar: "",
           usage: "",
         },
@@ -473,13 +464,11 @@ describe("a page as someone left it", () => {
     expect(by("uses")[0]).toBe("Redis")
     expect(by("name", true)[0]).toBe("Redis")
     expect(by("category")[0]).toBe("Java")
-    expect(by("lifecycle").at(-1)).toBe("JDBC")
     expect(by("radar")[0]).toBe("Redis")
     const found = catalogue({
       filter: {
         query: "kt",
         category: "",
-        lifecycle: "",
         radar: "",
         usage: "",
       },

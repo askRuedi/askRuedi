@@ -58,7 +58,7 @@ test("the overview, a technology's page and the usage analysis count direct assi
   await expect(figure("Unique technologies")).toHaveText("18")
   await expect(figure("Technologies in use")).toHaveText("16")
   await expect(figure("Unclassified radar")).toHaveText("1")
-  await expect(figure("Deprecated in use")).toHaveText("1")
+  await expect(figure("On hold in use")).toHaveText("2")
   await expect(
     main.getByText("13 on elements · 14 on relationships")
   ).toBeVisible()
@@ -86,7 +86,7 @@ test("the overview, a technology's page and the usage analysis count direct assi
     attention.getByRole("link", { name: /2 unused technologies/ })
   ).toBeVisible()
   await attention
-    .getByRole("link", { name: /JDBC — deprecated and in use/ })
+    .getByRole("link", { name: /JDBC — on hold and in use/ })
     .click()
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("JDBC")
   await expect(main.getByRole("tab", { name: "Usage" })).toHaveAttribute(
@@ -107,7 +107,7 @@ test("the overview, a technology's page and the usage analysis count direct assi
   ).toBeVisible()
 
   // A technology's page is reached from the catalogue and stays part of it.
-  await open(page)
+  await open(page, "?page=catalogue")
   await main
     .getByRole("link", { name: "Open Kotlin: usage and related technologies" })
     .click()
@@ -303,11 +303,10 @@ test("the radar plots recommendations, follows edits and leaves the unclassified
   await expect(details.getByLabel("Name")).toHaveValue("Kafka")
   await shot(page, "07-radar-selected")
 
-  // A new recommendation moves the blip to its ring. The lifecycle stays what it was.
+  // A new recommendation moves the blip to its ring.
   await chooseOption(details.getByLabel("Radar recommendation"), "Adopt")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
-  await expect(details.getByLabel("Lifecycle")).toContainText("Active")
   await page.keyboard.press("Escape")
   await expect(details).toHaveCount(0)
   expect((await place("Kafka")).r).toBeLessThan(130)

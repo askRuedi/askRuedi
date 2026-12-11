@@ -44,14 +44,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import {
-  CATEGORIES,
-  detailHref,
-  LIFECYCLES,
-  matching,
-  RADARS,
-  toggled,
-} from "./catalogue"
+import { CATEGORIES, detailHref, matching, RADARS, toggled } from "./catalogue"
 import { byId, Count, PageHeader, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
 import {
@@ -137,7 +130,7 @@ export function UsageAnalysis({ workspace }: PaneProps) {
   }
   const choice = (
     label: string,
-    key: "system" | "kind" | "category" | "lifecycle" | "radar",
+    key: "system" | "kind" | "category" | "radar",
     options: { value: string; label: string }[],
     width: string
   ) => {
@@ -197,7 +190,6 @@ export function UsageAnalysis({ workspace }: PaneProps) {
               )
             : null}
           {choice("Category", "category", CATEGORIES, "w-44")}
-          {choice("Lifecycle", "lifecycle", LIFECYCLES, "w-36")}
           {choice("Radar", "radar", RADARS, "w-36")}
           <Popover>
             <PopoverTrigger render={<Button variant="outline" />}>

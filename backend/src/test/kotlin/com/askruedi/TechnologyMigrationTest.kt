@@ -87,6 +87,24 @@ class TechnologyMigrationTest {
             element("c6", "w2", "container", "s2", "java", 2)
         }
 
+        // The catalogue as it was while a technology had a lifecycle: where there is no recommendation
+        // the lifecycle becomes one, and a recommendation someone gave stays.
+        flyway("202612111000").migrate()
+        // Run again by force, on the schema it was written for: the end of the test shows nothing was added.
+        connect(url, user, password).use { c ->
+            c.autoCommit = false
+            V202612091300__model_technologies_from_text().migrate(object : org.flywaydb.core.api.migration.Context {
+                override fun getConfiguration() = flyway(null).configuration
+                override fun getConnection() = c
+            })
+            c.commit()
+        }
+        sql { s ->
+            s.executeUpdate("UPDATE technology_technology SET lifecycle = 'deprecated' WHERE name = 'gRPC'")
+            s.executeUpdate("UPDATE technology_technology SET lifecycle = 'active' WHERE name = 'Spring Boot'")
+            s.executeUpdate("UPDATE technology_technology SET lifecycle = 'retired', radar = 'trial' WHERE name = 'HTTP/2'")
+            s.executeUpdate("UPDATE technology_technology SET lifecycle = 'planned' WHERE name = 'PostgreSQL 16'")
+        }
         flyway(null).migrate()
 
         val expected = listOf(
@@ -108,12 +126,12 @@ class TechnologyMigrationTest {
             ),
         )
         // One entry per name and workspace, spelt as it was first written; the other workspace has its own.
-        val catalogue = "SELECT workspace_id, name, lifecycle, radar FROM technology_technology ORDER BY workspace_id, name_key"
+        val catalogue = "SELECT workspace_id, name, radar FROM technology_technology ORDER BY workspace_id, name_key"
         assertEquals(
             listOf(
-                "w1|gRPC|unknown|unclassified", "w1|HTTP/2|unknown|unclassified", "w1|Spring Boot|unknown|unclassified" ,
-                "w1|Java|unknown|unclassified", "w1|JAVA / Kotlin and Go|unknown|unclassified", "w1|PostgreSQL 16|unknown|unclassified",
-                "w2|java|unknown|unclassified",
+                "w1|gRPC|hold", "w1|HTTP/2|trial", "w1|Spring Boot|adopt",
+                "w1|Java|unclassified", "w1|JAVA / Kotlin and Go|unclassified", "w1|PostgreSQL 16|unclassified",
+                "w2|java|unclassified",
             ).sorted(),
             rows(catalogue).sorted(),
         )
@@ -124,15 +142,7 @@ class TechnologyMigrationTest {
         )
         assertEquals(listOf("r1|gRPC,HTTP/2,grpc|2", "r2|null|2"), rows("SELECT id, technology_before_catalogue, version FROM model_relationship ORDER BY id"))
 
-        // Run again by force: nothing is added.
-        connect(url, user, password).use { c ->
-            c.autoCommit = false
-            V202612091300__model_technologies_from_text().migrate(object : org.flywaydb.core.api.migration.Context {
-                override fun getConfiguration() = flyway(null).configuration
-                override fun getConnection() = c
-            })
-            c.commit()
-        }
+        // It was run again by force above, and nothing was added.
         assertEquals(expected, rows(elementLinks))
         assertEquals(7, rows(catalogue).size)
     }

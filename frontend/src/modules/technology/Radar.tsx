@@ -33,7 +33,6 @@ import {
   CATEGORIES,
   detailHref,
   labelIn,
-  LIFECYCLES,
   RADARS,
   technologiesHref,
 } from "./catalogue"
@@ -44,14 +43,12 @@ import { radarEntries, RINGS, SECTORS, systemsIn, usesOf } from "./usage"
 type Filter = {
   category: string
   system: string
-  lifecycle: string
   usage: "" | "used" | "unused"
   radar: string
 }
 const NO_FILTER: Filter = {
   category: "",
   system: "",
-  lifecycle: "",
   usage: "",
   radar: "",
 }
@@ -207,7 +204,6 @@ export function Radar({ workspace }: PaneProps) {
   const kept = data.technologies.filter(
     (t) =>
       (filter.category === "" || t.category === filter.category) &&
-      (filter.lifecycle === "" || t.lifecycle === filter.lifecycle) &&
       (filter.radar === "" || t.radar === filter.radar) &&
       (filter.usage === "" || usesOf(t) > 0 === (filter.usage === "used")) &&
       (filter.system === "" || inSystem.has(t.id))
@@ -248,7 +244,7 @@ export function Radar({ workspace }: PaneProps) {
     <div className="flex h-full flex-col">
       <PageHeader
         title="Technology radar"
-        hint="Architecture recommendations, independent of lifecycle and of how much a technology is used."
+        hint="Architecture recommendations, independent of how much a technology is used."
       />
       <div className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto px-6 pb-6">
         <div className="flex flex-wrap items-center gap-2 py-3">
@@ -260,7 +256,6 @@ export function Radar({ workspace }: PaneProps) {
             systemsIn(data.owners).map((s) => ({ value: s.id, label: s.name })),
             "w-44"
           )}
-          {choice("Lifecycle", "lifecycle", "lifecycle", LIFECYCLES, "w-36")}
           {choice(
             "In use",
             "usage",

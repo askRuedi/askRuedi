@@ -69,7 +69,6 @@ async function seed(request: APIRequestContext) {
   await post(request, "/technologies", {
     name: "Rust",
     category: "language",
-    lifecycle: "planned",
     aliases: ["rs"],
   })
   const view = await post(request, "/views", {
@@ -91,6 +90,14 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
     .getByRole("link", { name: "Technologies" })
     .click()
   const main = page.getByRole("main")
+  // The module opens on its overview; the catalogue is one step on.
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+    "Technology portfolio"
+  )
+  await page
+    .getByRole("navigation", { name: "Technologies" })
+    .getByRole("link", { name: "Catalogue" })
+    .click()
   const details = page.getByRole("complementary", { name: "Details" })
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(
     "Technology catalogue"
@@ -106,7 +113,7 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   await expect(figure("In use")).toHaveText("7")
   await expect(figure("Unused")).toHaveText("1")
   const row = (name: RegExp) => main.getByRole("row", { name })
-  const uses = (name: RegExp) => row(name).getByRole("cell").nth(4)
+  const uses = (name: RegExp) => row(name).getByRole("cell").nth(3)
   await expect(uses(/^Kotlin/)).toHaveText("22 E / 0 R")
   await expect(uses(/^gRPC/)).toHaveText("10 E / 1 R")
 
@@ -117,7 +124,7 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   await main.getByRole("button", { name: "Clear filters" }).click()
   await chooseOption(main.getByLabel("Filter by usage"), "Unused")
   await expect(main.getByRole("row")).toHaveCount(2)
-  await chooseOption(main.getByLabel("Filter by lifecycle"), "Active")
+  await chooseOption(main.getByLabel("Filter by radar recommendation"), "Adopt")
   await expect(main.getByText("No technology matches.")).toBeVisible()
   await main.getByRole("button", { name: "Show all" }).click()
   await main.getByRole("button", { name: "Uses" }).click()
@@ -154,7 +161,6 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
     details.getByLabel("Category", { exact: true }),
     "Language"
   )
-  await chooseOption(details.getByLabel("Lifecycle"), "Deprecated")
   await chooseOption(details.getByLabel("Radar recommendation"), "Hold")
   await details.getByLabel("Website").fill("javascript:x")
   await details.getByRole("button", { name: "Save" }).click()
@@ -162,7 +168,6 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   await details.getByLabel("Website").fill("https://kotlinlang.org")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
-  await expect(row(/^Kotlin 2/)).toContainText("Deprecated")
   await expect(row(/^Kotlin 2/)).toContainText("Hold")
 
   // A name that is taken is refused, whatever its case.
@@ -179,7 +184,7 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
     .toEqual(["Kotlin 2", "Quarkus", "Java", "Docker"])
   await expect(
     details.getByRole("listitem").filter({ hasText: "Kotlin 2" })
-  ).toContainText("Deprecated")
+  ).toContainText("Hold")
   // And back, by the name in the picker.
   await details.getByRole("link", { name: "Kotlin 2" }).click()
   await expect(details.getByLabel("Name")).toHaveValue("Kotlin 2")
@@ -196,7 +201,6 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   await expect(details.getByLabel("Name")).toBeFocused()
   await expect(details.getByLabel("Name")).toHaveValue("Micrometer")
   await details.getByRole("button", { name: "Save" }).click()
-  await expect(row(/^Micrometer/)).toContainText("Unknown")
   await expect(row(/^Micrometer/)).toContainText("Unclassified")
   await details.getByRole("button", { name: "Delete" }).click()
   await page
@@ -245,7 +249,7 @@ test("the picker orders, creates and removes, by pointer and by keyboard", async
     "Language"
   )
   await expect(page.getByRole("option", { name: /^Rust/ })).toContainText(
-    "Planned"
+    "Unclassified"
   )
   // Enter takes the first match: the whole thing works without a pointer.
   await search.press("Enter")

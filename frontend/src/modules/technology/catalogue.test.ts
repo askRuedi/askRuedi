@@ -20,7 +20,6 @@ function technology(name: string, more: Partial<Technology> = {}): Technology {
     name,
     description: null,
     category: null,
-    lifecycle: "unknown",
     radar: "unclassified",
     icon: null,
     website: null,
@@ -102,13 +101,11 @@ describe("finding technologies", () => {
 describe("the rows of the catalogue", () => {
   const kotlin = technology("Kotlin", {
     category: "language",
-    lifecycle: "active",
     radar: "adopt",
     elements: 3,
   })
   const jdbc = technology("JDBC", {
     category: "protocol_integration",
-    lifecycle: "deprecated",
     radar: "hold",
     relationships: 1,
   })
@@ -117,7 +114,6 @@ describe("the rows of the catalogue", () => {
   const none: Filter = {
     query: "",
     category: "",
-    lifecycle: "",
     radar: "",
     usage: "",
   }
@@ -131,12 +127,11 @@ describe("the rows of the catalogue", () => {
     ])
   })
 
-  it("are narrowed by search, category, lifecycle, radar and usage, together", () => {
+  it("are narrowed by search, category, radar and usage, together", () => {
     const rows = (filter: Partial<Filter>) =>
       names(catalogueRows(all, { ...none, ...filter }, null))
     expect(rows({ query: "rs" })).toEqual(["Rust"])
     expect(rows({ category: "language" })).toEqual(["Kotlin", "Rust"])
-    expect(rows({ lifecycle: "deprecated" })).toEqual(["JDBC"])
     expect(rows({ radar: "adopt" })).toEqual(["Kotlin"])
     expect(rows({ usage: "unused" })).toEqual(["Rust"])
     expect(rows({ usage: "used" })).toEqual(["Kotlin", "JDBC"])
@@ -144,11 +139,11 @@ describe("the rows of the catalogue", () => {
   })
 
   it("are ordered by a column, either way", () => {
-    const by = (key: "name" | "uses" | "lifecycle", descending: boolean) =>
+    const by = (key: "name" | "uses" | "radar", descending: boolean) =>
       names(catalogueRows(all, none, { key, descending }))
     expect(by("name", false)).toEqual(["JDBC", "Kotlin", "Rust"])
     expect(by("uses", true)[0]).toBe("Kotlin")
-    expect(by("lifecycle", false)).toEqual(["Rust", "Kotlin", "JDBC"])
+    expect(by("radar", false)).toEqual(["Rust", "Kotlin", "JDBC"])
   })
 })
 

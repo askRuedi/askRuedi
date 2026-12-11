@@ -9,8 +9,7 @@ import kotlinx.serialization.Serializable
  * workspace's own to change. The list below is the whole of it: it is changed by a release and
  * nowhere else, and a change never reaches technologies that were already added.
  *
- * It says what a thing is and nothing about whether to use it: no lifecycle, no recommendation,
- * no version.
+ * It says what a thing is and nothing about whether to use it: no recommendation, no version.
  */
 @Serializable
 data class Starter(

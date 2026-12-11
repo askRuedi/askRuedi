@@ -26,9 +26,9 @@ const RULES = [
   rule("element_missing_from_view", "warning", "Element missing from view"),
   rule("unconnected_element", "suggestion", "Unconnected element"),
   rule(
-    "deprecated_technology_in_use",
+    "technology_on_hold_in_use",
     "warning",
-    "Deprecated technology in use",
+    "Technology on hold in use",
     "Technology"
   ),
 ]
