@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 
 import type { Element, Kind, Model } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { internalFirst, kindInfo } from "./kinds"
 import { paletteRowOf, tintOf } from "./c4Colour"
@@ -50,7 +51,7 @@ export function Landing({
               {title}
             </h2>
             {loading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
+              <Skeleton className="h-24" />
             ) : elements.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 None yet. Add one from the list on the left.

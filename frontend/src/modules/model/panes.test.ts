@@ -13,7 +13,7 @@ describe("what the details pane says when there is no form to show", () => {
   })
 
   it("waits while loading, and otherwise asks to select something", () => {
-    expect(detailsPlaceholder(undefined, true, { type: "none" })).toBe("Loading…")
+    expect(detailsPlaceholder(undefined, true, { type: "none" })).toBeNull()
     expect(detailsPlaceholder(model, false, { type: "none" })).toMatch(/^Select an element/)
     expect(detailsPlaceholder(model, false, { type: "missing", what: "group" })).toBe(
       "This group is not in the workspace. It may have been deleted."

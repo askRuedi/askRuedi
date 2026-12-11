@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import { ArrowUpRightIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { DetailSection, DetailSectionProps } from "@/shell/module"
 import { FINDING_VIEW_SUBJECT } from "../model/kinds"
 import { useViewList } from "./queries"
@@ -12,7 +13,7 @@ function ViewLink({ workspace, subjectId }: DetailSectionProps) {
   const views = useViewList(workspace)
   const view = views.data?.find((v) => v.id === subjectId)
   if (views.isPending) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>
+    return <Skeleton className="h-9" />
   }
   if (!view) {
     return (

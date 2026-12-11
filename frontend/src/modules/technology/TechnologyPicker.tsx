@@ -13,6 +13,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Skeleton } from "@/components/ui/skeleton"
 import { technologyHref } from "./catalogue"
 import { useTechnologies } from "./queries"
 import { StateChip } from "./TechnologyChip"
@@ -94,8 +95,9 @@ export function TechnologyPicker({
             const technology = byId.get(id)
             const name =
               technology?.name ??
+              // While the catalogue loads a skeleton stands for the name; the buttons still need a word.
               (technologies.isPending
-                ? "Loading…"
+                ? "this technology"
                 : "No longer in the catalogue")
             const lifecycle = technology?.lifecycle
             return (
@@ -134,6 +136,8 @@ export function TechnologyPicker({
                     </TooltipTrigger>
                     <TooltipContent>{`${name}: open in the catalogue`}</TooltipContent>
                   </Tooltip>
+                ) : technologies.isPending ? (
+                  <Skeleton className="h-4 w-24" />
                 ) : (
                   <span className="min-w-0 truncate text-muted-foreground">
                     {name}

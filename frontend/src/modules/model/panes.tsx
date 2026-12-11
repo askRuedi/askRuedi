@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { DeletionNotes } from "@/shell/DeletionNotes"
 import { DetailSections } from "@/shell/DetailSections"
@@ -233,9 +234,11 @@ export function ModelList({ workspace }: PaneProps) {
             }}
           />
         )
+      ) : loading ? (
+        <Skeleton className="m-4 h-40" />
       ) : (
         <p className="p-4 text-sm text-muted-foreground">
-          {loading ? "Loading…" : "The model could not be loaded."}
+          The model could not be loaded.
         </p>
       )}
       {subject ? (
@@ -288,10 +291,12 @@ export function ModelMain({ workspace }: PaneProps) {
         selection={selection}
         finding={finding}
       />
-    ) : (
+    ) : error ? (
       <p className="p-6 text-sm text-muted-foreground">
-        {error ? "The model could not be loaded." : "Loading…"}
+        The model could not be loaded.
       </p>
+    ) : (
+      <Skeleton className="m-6 h-64" />
     )
   }
   if (model && scope.type === "element") {
@@ -509,10 +514,11 @@ export function ModelDetails({ workspace }: PaneProps) {
         />
       )
     }
-    return (
-      <p className="p-4 text-sm text-muted-foreground">
-        {detailsPlaceholder(model, loading, inspected)}
-      </p>
+    const words = detailsPlaceholder(model, loading, inspected)
+    return words ? (
+      <p className="p-4 text-sm text-muted-foreground">{words}</p>
+    ) : (
+      <Skeleton className="m-4 h-40" />
     )
   }
 }
@@ -576,13 +582,13 @@ function OpenLinks({
   )
 }
 
-/** What the details pane says when it has no form to show. */
+/** What the details pane says when it has no form to show; nothing while it loads, a skeleton stands there. */
 export function detailsPlaceholder(
   model: Model | undefined,
   loading: boolean,
   selection: Selection
-): string {
-  if (loading) return "Loading…"
+): string | null {
+  if (loading) return null
   if (!model) return "The model could not be loaded."
   if (selection.type === "missing") {
     return `This ${selection.what} is not in the workspace. It may have been deleted.`

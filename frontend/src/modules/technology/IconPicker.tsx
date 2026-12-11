@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import {
@@ -249,15 +250,17 @@ function Library({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <p className="text-xs text-muted-foreground">
-        {logos.isPending
-          ? "Loading the logos…"
-          : logos.isError
+      {logos.isPending ? (
+        <Skeleton className="h-4 w-40" />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {logos.isError
             ? "The logos could not be loaded."
             : total === 0
               ? `No logo matches “${q}”. Try another word, or upload your own.`
               : `${total} technology logo${total === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`}
-      </p>
+        </p>
+      )}
       <div
         role="group"
         aria-label="Logos"

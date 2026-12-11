@@ -7,6 +7,7 @@ import {
   type DetailSectionProps,
 } from "@/shell/module"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Skeleton } from "@/components/ui/skeleton"
 import { TECHNOLOGY_SUBJECT } from "../technology/catalogue"
 import { Figure } from "../technology/TechnologyForm"
 import { labelsOf } from "./choices"
@@ -70,7 +71,7 @@ function Systems({ workspace, subjectId }: DetailSectionProps) {
 function Usage({ workspace, subjectId }: DetailSectionProps) {
   const { data: model, isPending, isError } = useModelData(workspace)
   if (isPending) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>
+    return <Skeleton className="h-9" />
   }
   if (isError) {
     return (

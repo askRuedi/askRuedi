@@ -3,6 +3,7 @@ import { useState } from "react"
 import type { View } from "@/api/types"
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { PaneProps } from "@/shell/module"
 import { useModelData } from "../model/queries"
 import { copyText } from "../model/reference"
@@ -37,9 +38,11 @@ export function ViewsList({ workspace }: PaneProps) {
             setDeleting(view)
           }}
         />
+      ) : loading ? (
+        <Skeleton className="m-4 h-40" />
       ) : (
         <p className="p-4 text-sm text-muted-foreground">
-          {loading ? "Loading…" : "The views could not be loaded."}
+          The views could not be loaded.
         </p>
       )}
       {deleting ? (
@@ -88,12 +91,10 @@ export function ViewsMain({ workspace }: PaneProps) {
         />
       )
     }
-    return (
-      <Message>
-        {loading || modelQuery.isPending
-          ? "Loading…"
-          : "The view could not be loaded."}
-      </Message>
+    return loading || modelQuery.isPending ? (
+      <Skeleton className="m-4 h-64" />
+    ) : (
+      <Message>The view could not be loaded.</Message>
     )
   }
   return (
@@ -167,13 +168,12 @@ export function ViewsDetails({ workspace }: PaneProps) {
   }
   const waiting = loading || modelQuery.isPending
   const failed = selection.type === "view" && !missing && !waiting
+  if (waiting) return <Skeleton className="m-4 h-40" />
   return (
     <p className="p-4 text-sm text-muted-foreground">
-      {waiting
-        ? "Loading…"
-        : failed
-          ? "The view could not be loaded."
-          : "Open a view, or create one with the + button on the left."}
+      {failed
+        ? "The view could not be loaded."
+        : "Open a view, or create one with the + button on the left."}
     </p>
   )
 }

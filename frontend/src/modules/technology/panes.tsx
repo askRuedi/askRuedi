@@ -29,6 +29,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -417,7 +418,7 @@ function Catalogue({ workspace }: PaneProps) {
             </AlertDescription>
           </Alert>
         ) : !all ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <Skeleton className="h-64" />
         ) : all.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center">
             <p className="text-sm text-muted-foreground">
@@ -632,13 +633,12 @@ export function TechnologyDetails({ workspace }: PaneProps) {
       />
     )
   }
+  if (technologies.isPending) return <Skeleton className="m-4 h-40" />
   return (
     <p className="p-4 text-sm text-muted-foreground">
-      {technologies.isPending
-        ? "Loading…"
-        : selectedId
-          ? "This technology is no longer in the catalogue. It may have been deleted."
-          : "Pick a technology to see and change its details, or add one with the + Technology button."}
+      {selectedId
+        ? "This technology is no longer in the catalogue. It may have been deleted."
+        : "Pick a technology to see and change its details, or add one with the + Technology button."}
     </p>
   )
 }

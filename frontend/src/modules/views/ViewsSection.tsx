@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 
 import type { DetailSection, DetailSectionProps } from "@/shell/module"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Skeleton } from "@/components/ui/skeleton"
 import { ELEMENT_SUBJECT } from "../model/kinds"
 import { KIND_LABEL } from "./kinds"
 import { useViewsOf } from "./queries"
@@ -47,7 +48,7 @@ export function ViewLinks({
 function ViewsSection({ workspace, subjectId }: DetailSectionProps) {
   const views = useViewsOf(workspace, subjectId)
   if (views.isPending) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>
+    return <Skeleton className="h-9" />
   }
   if (views.isError) {
     return (

@@ -35,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { KIND_LABEL } from "./kinds"
 import {
   hrefFromElement,
@@ -218,7 +219,7 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
         </div>
       </div>
       {views.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <Skeleton className="h-20" />
       ) : views.isError ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -281,7 +282,9 @@ function OpenInViews({ workspace, subjectId }: DetailSectionProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         {views.isPending ? (
-          <DropdownMenuItem disabled>Loading…</DropdownMenuItem>
+          <DropdownMenuItem disabled>
+            <Skeleton className="h-4 w-full" />
+          </DropdownMenuItem>
         ) : views.isError ? (
           <DropdownMenuItem disabled>
             The views could not be loaded.

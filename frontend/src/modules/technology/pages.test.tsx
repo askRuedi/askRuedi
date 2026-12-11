@@ -52,7 +52,7 @@ describe("the pages of the module", () => {
 
   it("say that they are loading until the catalogue and the owners are there", () => {
     for (const at of ["?page=overview", "?page=radar", "?page=usage"]) {
-      expect(main(at, null)).toContain("Loading…")
+      expect(main(at, null)).toContain('data-slot="skeleton"')
     }
   })
 })
@@ -128,7 +128,9 @@ describe("the inspector", () => {
   it("says what to do without a pick, and when the picked one is gone", () => {
     expect(details("")).toContain("Pick a technology")
     expect(details("?technology=gone")).toContain("no longer in the catalogue")
-    expect(details("?technology=kotlin", null)).toContain("Loading…")
+    expect(details("?technology=kotlin", null)).toContain(
+      'data-slot="skeleton"'
+    )
   })
 
   it("shows every field of a technology that has them all", async () => {
@@ -182,7 +184,7 @@ describe("the picker of technologies", () => {
 
   it("says so for a chosen one the catalogue no longer has, and while the catalogue loads", () => {
     expect(picker(["gone", "kotlin"])).toContain("No longer in the catalogue")
-    expect(picker(["kotlin"], null)).toContain("Loading…")
+    expect(picker(["kotlin"], null)).toContain('data-slot="skeleton"')
   })
 
   it("marks a retired one too", () => {

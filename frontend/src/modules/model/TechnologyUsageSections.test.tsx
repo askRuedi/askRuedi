@@ -56,6 +56,6 @@ describe("what Model says about a technology in the catalogue", () => {
     expect(sections("tech:unused", model)).toContain(
       "No element and no relationship has it."
     )
-    expect(sections("tech:react")).toContain("Loading…")
+    expect(sections("tech:react")).toContain('data-slot="skeleton"')
   })
 })

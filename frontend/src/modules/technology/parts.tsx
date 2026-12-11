@@ -4,6 +4,7 @@ import { ChevronRightIcon, type LucideIcon } from "lucide-react"
 
 import type { Technology } from "@/api/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { useOwners, useTechnologies } from "./queries"
 
@@ -160,7 +161,7 @@ export function useUsageData(workspace: string) {
         </Alert>
       </div>
     ) : (
-      <p className="px-6 py-4 text-sm text-muted-foreground">Loading…</p>
+      <Skeleton className="mx-6 my-4 h-64" />
     ),
   }
 }
