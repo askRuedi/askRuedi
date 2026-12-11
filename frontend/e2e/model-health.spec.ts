@@ -328,7 +328,9 @@ test("an empty workspace is checked and has nothing to report", async ({
   )
   await expect(main.getByRole("table")).toHaveCount(0)
   await expect(
-    page.getByRole("link", { name: /Model health/ })
+    page
+      .getByRole("navigation", { name: "Across the workspace" })
+      .getByRole("link", { name: /Model health/ })
   ).not.toContainText("warning")
 
   // An address that names a finding of another workspace finds nothing.

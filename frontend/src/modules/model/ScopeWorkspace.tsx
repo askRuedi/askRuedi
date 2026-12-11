@@ -1,8 +1,16 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { PlusIcon } from "lucide-react"
 
 import type { Element, Model } from "@/api/types"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -137,30 +145,29 @@ export function ScopeWorkspace({
   return (
     <Tabs value={active} className="h-full gap-0">
       <header className="shrink-0 border-b px-6 pt-4">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link to={scopeHref(null)} className="hover:text-foreground">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to={scopeHref(null)} />}>
                 {sectionOf(model, path[0] ?? scope)}
-              </Link>
-            </li>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
             {path.map((ancestor) => (
-              <li key={ancestor.id} className="flex items-center gap-2">
-                <span aria-hidden>/</span>
-                <Link
-                  to={scopeHref(ancestor.id)}
-                  className="hover:text-foreground"
-                >
-                  {ancestor.name}
-                </Link>
-              </li>
+              <Fragment key={ancestor.id}>
+                <BreadcrumbSeparator>/</BreadcrumbSeparator>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<Link to={scopeHref(ancestor.id)} />}>
+                    {ancestor.name}
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+              </Fragment>
             ))}
-            <li className="flex items-center gap-2" aria-current="page">
-              <span aria-hidden>/</span>
-              {scope.name}
-            </li>
-          </ol>
-        </nav>
+            <BreadcrumbSeparator>/</BreadcrumbSeparator>
+            <BreadcrumbItem>
+              <BreadcrumbPage>{scope.name}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         <div className="mt-3 flex flex-wrap items-start gap-3">
           <PaletteTile
             row={paletteRowOf(model, scope)}

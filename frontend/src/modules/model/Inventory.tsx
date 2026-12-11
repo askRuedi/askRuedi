@@ -8,6 +8,14 @@ import {
 } from "lucide-react"
 
 import type { Model } from "@/api/types"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { buttonVariants } from "@/components/ui/button"
 import { ElementTable } from "./ElementTable"
 import { HealthPanel } from "./Health"
@@ -101,19 +109,19 @@ export function InventoryWorkspace({
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 px-6 pt-4">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link to={scopeHref(null)} className="hover:text-foreground">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to={scopeHref(null)} />}>
                 Model
-              </Link>
-            </li>
-            <li className="flex items-center gap-2" aria-current="page">
-              <span aria-hidden>/</span>
-              {title}
-            </li>
-          </ol>
-        </nav>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator>/</BreadcrumbSeparator>
+            <BreadcrumbItem>
+              <BreadcrumbPage>{title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{about}</p>
       </header>

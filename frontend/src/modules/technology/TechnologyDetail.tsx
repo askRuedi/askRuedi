@@ -10,6 +10,14 @@ import {
 
 import type { Technology } from "@/api/types"
 import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import {
   Card,
   CardContent,
   CardDescription,
@@ -339,16 +347,21 @@ export function TechnologyDetail({
 
   return (
     <div className="h-full overflow-y-auto px-6 pt-4 pb-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        Technologies /{" "}
-        <Link
-          to={technologiesHref(workspace)}
-          className="rounded-sm hover:underline focus-visible:underline focus-visible:outline-none"
-        >
-          Catalogue
-        </Link>{" "}
-        / {technology.name}
-      </nav>
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>Technologies</BreadcrumbItem>
+          <BreadcrumbSeparator>/</BreadcrumbSeparator>
+          <BreadcrumbItem>
+            <BreadcrumbLink render={<Link to={technologiesHref(workspace)} />}>
+              Catalogue
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator>/</BreadcrumbSeparator>
+          <BreadcrumbItem>
+            <BreadcrumbPage>{technology.name}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <header className="mt-4 flex flex-wrap items-start gap-4">
         <TechnologyIcon
           technology={technology}
