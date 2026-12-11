@@ -77,8 +77,8 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   mixed.
 - Files (uploaded icons) go through `core.storage.FileStorage` under keys the server makes
   up. The database says which files exist and whose they are; a module never stores a path.
-  Only local storage exists; `ruedi.storage.*` is deployment configuration, shown in the
-  app and not editable there. An upload is decoded and redrawn as a PNG (`IconImages`);
+  Only local storage exists; `ruedi.storage.*` is deployment configuration: environment or
+  yml, and no screen in the app. An upload is decoded and redrawn as a PNG (`IconImages`);
   SVG is never accepted by the server.
 - An uploaded file is removed only after the change that let go of it is stored, and never
   while a technology still has it (`TechnologyIcons`).

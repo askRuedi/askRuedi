@@ -20,7 +20,6 @@ import type {
   CatchUp,
   LibraryIcon,
   Starter,
-  StorageInfo,
   Technology,
   TechnologyCreate,
   TechnologyMerge,
@@ -316,12 +315,6 @@ export const api = {
   /** The logos that ship with Ruedi, a page at a time. */
   icons: (params: { q?: string; page?: number; size?: number } = {}) =>
     request<Page<LibraryIcon>>("GET", "/technology-icons", { query: params }),
-
-  /** Where this deployment keeps uploaded files. `test` tries the directory now. */
-  storage: {
-    get: () => request<StorageInfo>("GET", "/admin/storage"),
-    test: () => request<StorageInfo>("POST", "/admin/storage/test"),
-  },
 
   /** The views of a workspace. Every call that changes a view answers with it in full. */
   views: (workspace: string) => {

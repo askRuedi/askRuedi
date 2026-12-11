@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom"
 import { CircleUserRoundIcon, SettingsIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -8,13 +7,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useSettingsDialog } from "./SettingsDialog"
 
 /**
  * The profile icon at the end of the top bar. ruedi has no sign-in yet, so there is no
- * profile behind it: for now it only leads to the settings.
+ * profile behind it: for now it only opens the settings.
  */
 export function ProfileMenu() {
-  const navigate = useNavigate()
+  const [, setSettingsOpen] = useSettingsDialog()
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
@@ -30,7 +30,7 @@ export function ProfileMenu() {
         <CircleUserRoundIcon className="size-5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
-        <DropdownMenuItem onClick={() => navigate("/settings")}>
+        <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
           <SettingsIcon />
           Settings
         </DropdownMenuItem>

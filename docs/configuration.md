@@ -46,11 +46,9 @@ their bytes. Both belong together.
 
 - **Where.** `ruedi.storage.local.root`, by default `./ruedi-data`. A relative path starts at
   the directory the server process was started in. The Docker image sets it to `/data/files`,
-  on the same volume as the SQLite file. Settings → File storage in the app shows the directory
-  as configured, the absolute directory in use, whether it can be written to, and how many
-  files are recorded; "Test configuration" writes, reads and removes a small file there.
-- **It is set here and nowhere else.** The app shows the setting and cannot change it. A change
-  takes effect at the next start.
+  on the same volume as the SQLite file. Ruedi logs the directory it uses when it starts.
+- **It is set here and nowhere else.** The app has no screen for it. A change takes effect at
+  the next start.
 - **Persistence.** Put the directory on a persistent volume. Never point it into the
   application's own files or anything a web server serves.
 - **Backups.** Back up the database and this directory together, and restore them together. A
@@ -59,12 +57,12 @@ their bytes. Both belong together.
 - **Permissions.** The user Ruedi runs as needs to create, read, write and delete in the
   directory. Nobody else needs access: files are served by Ruedi, not from the directory.
 - **If it cannot be used** (missing permissions, a file in its place, a full disk), Ruedi
-  still starts and says so in its log and on the settings page. Uploads then answer
+  still starts and says so in its log. Uploads then answer
   `503 storage_unavailable`; everything else works. Ruedi never falls back to another directory.
 - **Changing the directory when files exist.** Stop Ruedi, move the whole directory to the new
   place (`icons/` and everything under it, unchanged), change the setting, start Ruedi. Files
-  are not moved for you. If the settings page then reports files "recorded but not found", the
-  directory was changed without its files: move them, or change the setting back.
+  are not moved for you. If icons then show as
+  initials, the directory was changed without its files: move them, or change the setting back.
 - **Several instances** must all see the same directory (a shared volume). A directory local
   to each instance does not work: an icon uploaded on one would be missing on the others.
 - **Only local storage exists.** There is no object storage (S3, Azure Blob Storage) yet, and

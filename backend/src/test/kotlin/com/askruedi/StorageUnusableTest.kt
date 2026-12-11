@@ -23,12 +23,7 @@ class StorageUnusableTest {
     }
 
     @Test
-    fun `uploads are refused with the reason, the page shows it, and the rest works`() {
-        given().get("/api/admin/storage").then().statusCode(200)
-            .body("usable", equalTo(false)).body("provider", equalTo("local"))
-            .body("root", containsString("ruedi-not-a-directory")).body("problem", containsString("ruedi-not-a-directory"))
-        given().post("/api/admin/storage/test").then().statusCode(200).body("usable", equalTo(false))
-
+    fun `uploads are refused with the reason, and the rest works`() {
         val ws = "nostore-${UUID.randomUUID().toString().take(8)}"
         given().contentType(ContentType.JSON).body("""{"name":"No storage","key":"$ws"}""").post("/api/workspaces").then().statusCode(201)
         given().contentType("image/png").body(Pictures.png()).post("/api/workspaces/$ws/technologies/icons")

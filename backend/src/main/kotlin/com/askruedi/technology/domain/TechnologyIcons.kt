@@ -1,9 +1,7 @@
 package com.askruedi.technology.domain
 
 import com.askruedi.core.db.Db
-import com.askruedi.core.storage.FileStorage
 import com.askruedi.core.storage.Storage
-import com.askruedi.core.storage.StoredFiles
 import com.askruedi.core.web.RuediException
 import com.askruedi.core.workspace.WorkspaceCleanup
 import com.askruedi.core.workspace.WorkspaceService
@@ -50,7 +48,7 @@ class TechnologyIcons(
     private val db: Db,
     private val workspaces: WorkspaceService,
     private val storage: Storage,
-) : WorkspaceCleanup, StoredFiles {
+) : WorkspaceCleanup {
 
     private val log = Logger.getLogger(TechnologyIcons::class.java)
     private val i = TechnologyIconTable
@@ -146,11 +144,6 @@ class TechnologyIcons(
         val files = runCatching { storage.files }.getOrNull() ?: return
         keys.forEach { key -> runCatching { files.delete(key) }.onFailure { log.warnf("File %s could not be removed", key) } }
     }
-
-    override fun recorded(): Int = db.tx { i.selectAll().count().toInt() }
-
-    override fun missing(files: FileStorage): Int =
-        db.tx { i.select(i.storageKey).map { it[i.storageKey] } }.count { key -> runCatching { !files.exists(key) }.getOrDefault(true) }
 
     private fun unavailable(e: Exception) =
         RuediException(503, RuediException.STORAGE_UNAVAILABLE, "The file storage could not be used: ${e.message ?: e.javaClass.simpleName}")

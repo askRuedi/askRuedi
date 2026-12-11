@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo"
 import { cn } from "@/lib/utils"
 import { McpDialog, useMcpDialog } from "./McpDialog"
 import { ProfileMenu } from "./ProfileMenu"
+import { SettingsDialog } from "./SettingsDialog"
 import { useInfo } from "./queries"
 
 /** The bar across the top of every screen outside the admin. */
@@ -37,6 +38,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
         <ProfileMenu />
       </nav>
       <McpDialog />
+      <SettingsDialog />
     </header>
   )
 }

@@ -113,7 +113,7 @@ class TechnologyIconsApiTest {
 
     @Test
     fun `what is not a safe picture is refused and nothing is stored`() {
-        val before = icons.recorded()
+        val before = stored()
         send(Pictures.MALICIOUS_SVG.toByteArray(), "image/svg+xml").then().statusCode(400).body("errors[0].field", equalTo("file"))
         // An SVG that says it is a PNG.
         send(Pictures.MALICIOUS_SVG.toByteArray(), "image/png").then().statusCode(400).body("detail", containsString("not a PNG or JPEG"))
@@ -122,7 +122,7 @@ class TechnologyIconsApiTest {
         send(Pictures.bytes(Pictures.image(5000, 10, paint = null), "png")).then().statusCode(400).body("detail", containsString("4096"))
         send(ByteArray(0)).then().statusCode(400)
         given().contentType("image/png").body(Pictures.png()).post("/api/workspaces/nope/technologies/icons").then().statusCode(404)
-        assertEquals(before, icons.recorded())
+        assertEquals(before, stored())
     }
 
     @Test
@@ -214,10 +214,8 @@ class TechnologyIconsApiTest {
     fun `a file that is gone from the directory is told, not served`() {
         val id = upload()
         tech("""{"name":"Lost","icon":"upload:$id"}""")
-        val missingBefore: Int = get("/api/admin/storage").then().statusCode(200).extract().path("missing")
         Files.walk(storage.root.resolve("icons")).use { paths -> paths.filter { it.fileName.toString() == "$id.png" }.forEach(Files::delete) }
         assertEquals(404, served(id))
-        get("/api/admin/storage").then().body("missing", equalTo(missingBefore + 1))
         // The technology is still read; the app shows its initial.
         get("$techs?q=Lost").then().statusCode(200).body("items[0].icon", equalTo("upload:$id"))
     }
@@ -232,17 +230,9 @@ class TechnologyIconsApiTest {
         assertEquals(0L, files())
     }
 
-    @Test
-    fun `the storage page says where files are and tests the directory`() {
-        upload()
-        get("/api/admin/storage").then().statusCode(200)
-            .body("provider", equalTo("local")).body("usable", equalTo(true)).body("problem", equalTo(null as String?))
-            .body("root", equalTo(storage.root.toString())).body("files", greaterThan(0))
-        given().post("/api/admin/storage/test").then().statusCode(200).body("usable", equalTo(true))
-        // The test leaves nothing behind.
-        val probe = storage.root.resolve("probe")
-        assertFalse(probe.exists() && Files.list(probe).use { it.findAny().isPresent })
-    }
+    /** How many files the storage directory holds. */
+    private fun stored(): Long =
+        if (storage.root.exists()) Files.walk(storage.root).use { paths -> paths.filter { Files.isRegularFile(it) }.count() } else 0
 
     private fun age(id: String) = db.tx {
         org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager.current()
