@@ -354,7 +354,11 @@ test("the catalogue adds with the same search; an icon is chosen from the librar
   await dialog.getByRole("button", { name: "Vue.js" }).click()
   await dialog.getByRole("button", { name: "Cancel" }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(details.getByText("react", { exact: true })).toBeVisible()
+  await expect(
+    details
+      .getByRole("group", { name: "Icon" })
+      .getByText("React", { exact: true })
+  ).toBeVisible()
 
   await details.getByRole("button", { name: "Change icon" }).click()
   await dialog.getByRole("searchbox", { name: "Search icons" }).fill("zzzz")
