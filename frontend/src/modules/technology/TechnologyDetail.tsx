@@ -117,7 +117,7 @@ export function TechnologyDetail({
                       <TableCell className="whitespace-normal">
                         {/* What the Views module knows of the element: the views that show it. None is made here. */}
                         <details>
-                          <summary className="cursor-pointer rounded-sm text-sm text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+                          <summary className="cursor-pointer rounded-sm text-sm text-link outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                             Show
                           </summary>
                           <div className="mt-2 max-w-64">

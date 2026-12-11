@@ -8,6 +8,26 @@ was rebased onto `master` (after the brand colour work) and pushed with force: i
 merge commit, and the renumbering of WP1's migrations that the earlier merge of `master` had
 made is part of WP1's commit. Screenshots are in `screenshots-wp4/`.
 
+## 0. Changed after the owner's review
+
+This file was written before the review; where it disagrees with this section, this section is right.
+
+- **No settings page and no file storage screen.** The colour mode is in the settings dialog, as
+  on `master`. `/api/admin/storage`, `StorageInfo`, `StoredFiles` and the page are removed. File
+  storage is configured by environment or yml and logged at startup; nothing in the app shows it.
+- **Logos checked on a white tile.** Four brands use their `plain` drawing because `original`
+  cannot be seen (gRPC, GitHub Copilot, Linear, Stencil); four with only white drawings are left
+  out (datatables, icinga, railway, terramate). 648 logos ship. The lists are in
+  `backend/scripts/devicon-icons.mjs`.
+- **"+ Technology"** shows its choices inside its popover; the picker scrolls its choices into view.
+- **Icons are named in words** in the form, the picker and the merge dialog, not by reference.
+- **`text-link`**: the brand blue as text, lighter in dark mode; native controls follow the colour mode.
+- **The showcase has a catalogue made on purpose**: twelve starters and ten entries of Acme's own,
+  each with a category, a lifecycle and a radar recommendation; JDBC is deprecated and in use.
+- **Known and not fixed here:** the main app's form dropdowns are native selects, and Lifecycle
+  and Radar lay a pill over one, which indents the options. Replacing hand-made controls with the
+  UI library's components is a task of its own.
+
 ## 1. What is implemented
 
 **One search for technologies, in three parts.** `TechnologySearch` replaces the search box

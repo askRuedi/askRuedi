@@ -24,7 +24,7 @@ function ViewLink({ workspace, subjectId }: DetailSectionProps) {
   return (
     <Link
       to={viewHref(workspace, view.id)}
-      className="inline-flex items-center gap-1 rounded-sm text-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+      className="inline-flex items-center gap-1 rounded-sm text-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"
     >
       {view.name}
       <ArrowUpRightIcon aria-hidden className="size-3.5" />

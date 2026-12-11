@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Contributed, DetailSections } from "@/shell/DetailSections"
 import { CATEGORIES, LIFECYCLES, RADARS, TECHNOLOGY_SUBJECT } from "./catalogue"
 import { IconPicker } from "./IconPicker"
-import { DEVICON, iconKind, UPLOAD } from "./icons"
+import { iconKind, iconName } from "./icons"
 import { useTechnologyMutations } from "./queries"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -306,13 +306,9 @@ export function TechnologyForm({
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{iconKind(values.icon)}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {values.icon.startsWith(DEVICON)
-                    ? values.icon.slice(DEVICON.length)
-                    : values.icon.startsWith(UPLOAD)
-                      ? "An uploaded picture"
-                      : values.icon
-                        ? values.icon.replace("_", " ")
-                        : "The first letter of the name is shown"}
+                  {values.icon
+                    ? iconName(values.icon)
+                    : "The first letter of the name is shown"}
                 </p>
               </div>
               <Button
@@ -328,7 +324,7 @@ export function TechnologyForm({
               <button
                 type="button"
                 onClick={() => set({ icon: "" })}
-                className="justify-self-start rounded-sm text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="justify-self-start rounded-sm text-sm text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 Remove icon
               </button>
@@ -365,7 +361,7 @@ export function TechnologyForm({
               href={base.website}
               target="_blank"
               rel="noreferrer noopener"
-              className="text-primary hover:underline"
+              className="text-link hover:underline"
             >
               Open {base.website}
             </a>
@@ -526,7 +522,7 @@ export function TechnologyForm({
           </details>
           <Link
             to={usage}
-            className="text-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+            className="text-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"
           >
             Usage and related technologies
           </Link>

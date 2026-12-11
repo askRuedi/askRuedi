@@ -1181,17 +1181,6 @@
    ]
   },
   {
-   "key": "datatables",
-   "variant": "original",
-   "terms": [
-    "css",
-    "framework",
-    "html",
-    "javascript",
-    "library"
-   ]
-  },
-  {
    "key": "dbeaver",
    "variant": "original",
    "terms": [
@@ -1870,7 +1859,7 @@
   },
   {
    "key": "githubcopilot",
-   "variant": "original",
+   "variant": "plain",
    "terms": [
     "github copilot",
     "automation",
@@ -2070,7 +2059,7 @@
   },
   {
    "key": "grpc",
-   "variant": "original",
+   "variant": "plain",
    "terms": [
     "grpcio",
     "Google Remote Procedure Call",
@@ -2290,16 +2279,6 @@
     "tiling",
     "window manager",
     "wayland"
-   ]
-  },
-  {
-   "key": "icinga",
-   "variant": "original",
-   "terms": [
-    "monitoring",
-    "observability",
-    "infrastructure",
-    "devops"
    ]
   },
   {
@@ -2841,7 +2820,7 @@
   },
   {
    "key": "linear",
-   "variant": "original",
+   "variant": "plain",
    "terms": [
     "project-management"
    ]
@@ -4308,15 +4287,6 @@
    ]
   },
   {
-   "key": "railway",
-   "variant": "original",
-   "terms": [
-    "hosting",
-    "platform",
-    "deployment"
-   ]
-  },
-  {
    "key": "rancher",
    "variant": "original",
    "terms": [
@@ -4949,7 +4919,7 @@
   },
   {
    "key": "stenciljs",
-   "variant": "original",
+   "variant": "plain",
    "terms": [
     "stencil",
     "framework",
@@ -5186,15 +5156,6 @@
    "terms": [
     "deployment",
     "architecture",
-    "automation"
-   ]
-  },
-  {
-   "key": "terramate",
-   "variant": "original",
-   "terms": [
-    "deployment",
-    "devops",
     "automation"
    ]
   },

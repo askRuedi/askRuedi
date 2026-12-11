@@ -266,7 +266,7 @@ export function Radar({ workspace }: PaneProps) {
             This workspace has no technologies yet, so the radar is empty.{" "}
             <Link
               to={technologiesHref(workspace, { new: "technology" })}
-              className="text-primary hover:underline"
+              className="text-link hover:underline"
             >
               Add one to the catalogue
             </Link>
@@ -315,7 +315,7 @@ export function Radar({ workspace }: PaneProps) {
                 href="https://github.com/zalando/tech-radar"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-primary hover:underline"
+                className="text-link hover:underline"
               >
                 Zalando Tech Radar
               </a>

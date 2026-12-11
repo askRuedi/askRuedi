@@ -154,7 +154,7 @@ export function Tabs<V extends string>({
   const look = (value: V) =>
     cn(
       "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-      value === active && "border-primary font-semibold text-primary"
+      value === active && "border-primary font-semibold text-link"
     )
   return (
     <div

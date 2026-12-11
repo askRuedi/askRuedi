@@ -112,7 +112,7 @@ export function OverviewTab({
           <Link
             to={scopeHref(element.id, "overview")}
             state={{ focus: "Name" }}
-            className="text-sm text-primary underline-offset-3 hover:underline"
+            className="text-sm text-link underline-offset-3 hover:underline"
           >
             Edit in details →
           </Link>

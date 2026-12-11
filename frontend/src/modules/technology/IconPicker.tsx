@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils"
 import {
   DEVICON,
   fileSize,
+  iconName,
   uploadable,
   UPLOAD_TYPES,
   whyNotUploadable,
@@ -171,7 +172,7 @@ function Choice({
       {tab === "library" ? (
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {picked
-            ? `Selected: ${pickedName || picked.slice(DEVICON.length)}`
+            ? `Selected: ${pickedName || iconName(picked)}`
             : "No logo selected."}
         </p>
       ) : null}
@@ -276,7 +277,7 @@ function Library({
               {selected ? (
                 <CheckIcon
                   aria-hidden
-                  className="absolute top-1.5 right-1.5 size-3.5 text-primary"
+                  className="absolute top-1.5 right-1.5 size-3.5 text-link"
                 />
               ) : null}
             </button>
@@ -346,7 +347,7 @@ function Upload({
           over && "border-primary bg-primary/5"
         )}
       >
-        <UploadIcon aria-hidden className="size-6 text-primary" />
+        <UploadIcon aria-hidden className="size-6 text-link" />
         <span className="text-sm font-semibold">
           Choose a file or drop it here
         </span>

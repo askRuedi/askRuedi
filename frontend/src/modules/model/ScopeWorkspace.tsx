@@ -204,7 +204,7 @@ export function ScopeWorkspace({
               to={scopeHref(scope.id, t.id)}
               className={cn(
                 "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-                t.id === active && "border-primary font-semibold text-primary"
+                t.id === active && "border-primary font-semibold text-link"
               )}
             >
               {t.title}

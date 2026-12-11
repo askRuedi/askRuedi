@@ -11,6 +11,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command"
+import { cn } from "@/lib/utils"
 import { CATEGORIES, labelIn, nameKey } from "./catalogue"
 import { searchSections, SECTION_SIZE } from "./icons"
 import { useStarters, useTechnologies, useTechnologyMutations } from "./queries"
@@ -53,6 +54,7 @@ export function TechnologySearch({
   onPick,
   onScratch,
   autoFocus,
+  inline,
   ...props
 }: {
   workspace: string
@@ -64,6 +66,11 @@ export function TechnologySearch({
   onPick: (technology: Technology) => void
   onScratch?: (name: string) => void
   autoFocus?: boolean
+  /**
+   * Whether the choices are part of what surrounds the search (a popover made for it) and
+   * always shown, instead of lying over what follows while the search has the focus.
+   */
+  inline?: boolean
   "aria-invalid"?: boolean
   "aria-describedby"?: string
 }) {
@@ -73,7 +80,8 @@ export function TechnologySearch({
   const [query, setQuery] = useState("")
   const [problem, setProblem] = useState("")
   // The choices show while the search box has the focus, typed in or not.
-  const [open, setOpen] = useState(Boolean(autoFocus))
+  const [focused, setOpen] = useState(Boolean(autoFocus))
+  const open = focused || Boolean(inline)
   // How many of each part are shown; "Show more" raises it, another text starts again.
   const [shown, setShown] = useState({
     workspace: SECTION_SIZE,
@@ -155,7 +163,10 @@ export function TechnologySearch({
         shouldFilter={false}
         label="Technologies"
         // The choices lie over what follows, so the form does not move when they come and go.
-        className="relative h-auto overflow-visible rounded-md border"
+        className={cn(
+          "relative h-auto overflow-visible rounded-md",
+          !inline && "border"
+        )}
         onFocus={() => setOpen(true)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false)
@@ -179,10 +190,17 @@ export function TechnologySearch({
           placeholder="Search or create a technology…"
         />
         <CommandList
+          // Opening below the last field of a pane, the choices would lie under its edge: the pane scrolls to them.
+          ref={(list) => {
+            if (list && open && !inline)
+              list.scrollIntoView({ block: "nearest" })
+          }}
           className={
-            open
-              ? "absolute top-full right-0 left-0 z-20 mt-1 max-h-[min(28rem,60vh)] rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-              : "hidden"
+            !open
+              ? "hidden"
+              : inline
+                ? "mt-2 max-h-[min(24rem,55vh)] border-t pt-1"
+                : "absolute top-full right-0 left-0 z-20 mt-1 max-h-80 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
           }
         >
           {open ? (
@@ -279,7 +297,7 @@ export function TechnologySearch({
                               {labelIn(CATEGORIES, starter.category)}
                             </span>
                           </span>
-                          <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-primary">
+                          <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-link">
                             <PlusIcon aria-hidden className="size-3" />
                             {addStarter.isPending &&
                             addStarter.variables === starter.key
@@ -302,8 +320,8 @@ export function TechnologySearch({
                     onSelect={scratch}
                     className="mt-1 bg-primary/5"
                   >
-                    <PlusIcon className="text-primary" />
-                    <span className="min-w-0 truncate font-medium text-primary">
+                    <PlusIcon className="text-link" />
+                    <span className="min-w-0 truncate font-medium text-link">
                       Create “{text}” from scratch
                     </span>
                   </CommandItem>

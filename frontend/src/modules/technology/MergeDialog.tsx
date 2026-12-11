@@ -26,6 +26,7 @@ import {
   RADARS,
   toggled,
 } from "./catalogue"
+import { iconName } from "./icons"
 import { useTechnologies, useTechnologyMutations } from "./queries"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -46,6 +47,7 @@ const FIELD_LABEL: Record<string, string> = {
 /** A field's value as people read it. */
 function shown(field: string, value: string | null | undefined): string {
   if (!value) return "none"
+  if (field === "icon") return iconName(value)
   const label =
     field === "category"
       ? labelIn(CATEGORIES, value as never)

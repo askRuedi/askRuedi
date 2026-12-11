@@ -39,6 +39,19 @@ export function iconSrc(
   return undefined
 }
 
+/**
+ * An icon reference in words: a logo by its name in the library, an upload as what it is,
+ * a generic icon by its name. Never the reference itself, which is for the API.
+ */
+export function iconName(icon: string | null | undefined): string {
+  if (!icon) return "none"
+  if (icon.startsWith(UPLOAD)) return "an uploaded picture"
+  const name = icon.startsWith(DEVICON)
+    ? icon.slice(DEVICON.length)
+    : icon.replaceAll("_", " ")
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 /** What kind of icon a reference is, in the words the form shows. */
 export function iconKind(icon: string | null | undefined): string {
   if (!icon) return "No icon"

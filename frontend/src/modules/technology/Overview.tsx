@@ -96,7 +96,7 @@ export function Overview({ workspace }: PaneProps) {
             This workspace has no technologies yet.{" "}
             <Link
               to={href({ new: "technology" })}
-              className="text-primary hover:underline"
+              className="text-link hover:underline"
             >
               Add one to the catalogue
             </Link>

@@ -41,10 +41,10 @@ object IconLibrary {
     /** The Devicon release the logos are from. */
     val version: String get() = index.version
 
-    // A starter's name is how people write the brand; the rest go by their key.
+    // A starter's name is how people write the brand; the rest go by their key, which is all Devicon says of them.
     private val names = STARTERS.mapNotNull { s -> s.icon?.let { it to s.name } }.toMap()
 
-    val icons: List<LibraryIcon> = index.icons.map { LibraryIcon("$DEVICON${it.key}", names["$DEVICON${it.key}"] ?: it.key, it.terms) }
+    val icons: List<LibraryIcon> = index.icons.map { LibraryIcon("$DEVICON${it.key}", names["$DEVICON${it.key}"] ?: it.key.replaceFirstChar(Char::uppercase), it.terms) }
 
     private val keys = index.icons.mapTo(hashSetOf()) { it.key }
 

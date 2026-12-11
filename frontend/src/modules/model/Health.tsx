@@ -430,7 +430,7 @@ export function FindingDetails({ workspace }: { workspace: string }) {
             <Affected title={`Affected ${target.what}`}>
               <Link
                 to={target.to}
-                className="inline-flex items-center gap-1 rounded-sm text-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+                className="inline-flex items-center gap-1 rounded-sm text-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"
               >
                 {finding.subject}
                 <ArrowUpRightIcon aria-hidden className="size-3.5" />
@@ -502,7 +502,7 @@ export function FindingDetails({ workspace }: { workspace: string }) {
 }
 
 const linkLook =
-  "rounded-sm text-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+  "rounded-sm text-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"
 
 /**
  * What a technology finding is about: the technology, as the catalogue has it now, and the

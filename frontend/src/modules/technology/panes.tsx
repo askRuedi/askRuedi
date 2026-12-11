@@ -128,7 +128,7 @@ export function TechnologyList() {
           aria-current={page === current ? "page" : undefined}
           className={cn(
             "flex items-center gap-2.5 rounded-md px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50",
-            page === current && "bg-primary/10 font-semibold text-primary"
+            page === current && "bg-primary/10 font-semibold text-link"
           )}
         >
           <Icon className="size-4" />
@@ -391,7 +391,7 @@ function Catalogue({ workspace }: PaneProps) {
             <button
               type="button"
               onClick={clear}
-              className="text-primary hover:underline"
+              className="text-link hover:underline"
             >
               Show all
             </button>
@@ -511,10 +511,9 @@ function AddTechnology({
         <PlusIcon />
         Technology
       </PopoverTrigger>
-      {/* Tall enough for the choices, which lie below the search box. */}
       <PopoverContent
         align="end"
-        className="w-96 overflow-visible"
+        className="w-[min(26rem,calc(100vw-2rem))] gap-2"
         finalFocus={() => {
           if (!picked.current) return true
           picked.current = false
@@ -531,6 +530,7 @@ function AddTechnology({
           workspace={workspace}
           assigns={false}
           autoFocus
+          inline
           onPick={(technology) => {
             done()
             onPick(technology.id)
@@ -540,9 +540,6 @@ function AddTechnology({
             void navigate(`?new=technology&name=${encodeURIComponent(name)}`)
           }}
         />
-        <p className="text-xs text-muted-foreground">
-          Search the workspace and the suggestions, or type a new name.
-        </p>
       </PopoverContent>
     </Popover>
   )

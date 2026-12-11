@@ -549,7 +549,7 @@ function OpenLinks({
             <li key={id}>
               <Link
                 to={scopeHref(id)}
-                className="inline-flex items-center gap-1 rounded-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+                className="inline-flex items-center gap-1 rounded-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"
               >
                 Open {element.name}
                 <ArrowUpRightIcon className="size-3.5" />
