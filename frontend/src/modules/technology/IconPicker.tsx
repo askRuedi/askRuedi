@@ -1,0 +1,421 @@
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+} from "react"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { CheckIcon, UploadIcon } from "lucide-react"
+
+import { api, isApiError } from "@/api/client"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+import {
+  DEVICON,
+  fileSize,
+  uploadable,
+  UPLOAD_TYPES,
+  whyNotUploadable,
+} from "./icons"
+import { Tabs } from "./parts"
+import { TechnologyIcon } from "./TechnologyIcon"
+
+const TABS = [
+  { value: "library", label: "Library" },
+  { value: "upload", label: "Upload custom" },
+] as const
+type Tab = (typeof TABS)[number]["value"]
+
+const PAGE = 48
+
+/**
+ * Chooses a technology's icon: a logo of the library, or a picture of one's own. Nothing
+ * changes until "Use icon"; Cancel, Escape and the close button leave the icon as it was.
+ * It answers an icon reference for the form around it to save. A picture is uploaded on
+ * "Use icon", not before; it becomes the technology's icon when the form is saved.
+ */
+export function IconPicker({
+  workspace,
+  name,
+  icon,
+  open,
+  onOpenChange,
+  onUse,
+}: {
+  workspace: string
+  /** The technology's name, for the preview's initial. */
+  name: string
+  /** The icon it has now. */
+  icon: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onUse: (icon: string) => void
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Choose technology icon</DialogTitle>
+          <DialogDescription>
+            Choose a library logo or upload your own.
+          </DialogDescription>
+        </DialogHeader>
+        {/* Mounted with the dialog, so every opening starts from the icon as it is. */}
+        {open ? (
+          <Choice
+            workspace={workspace}
+            name={name}
+            icon={icon}
+            onCancel={() => onOpenChange(false)}
+            onUse={(next) => {
+              onUse(next)
+              onOpenChange(false)
+            }}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function Choice({
+  workspace,
+  name,
+  icon,
+  onCancel,
+  onUse,
+}: {
+  workspace: string
+  name: string
+  icon: string
+  onCancel: () => void
+  onUse: (icon: string) => void
+}) {
+  const [tab, setTab] = useState<Tab>("library")
+  const [picked, setPicked] = useState(icon.startsWith(DEVICON) ? icon : "")
+  const [pickedName, setPickedName] = useState("")
+  const [file, setFile] = useState<File>()
+  const [problem, setProblem] = useState("")
+  const [sending, setSending] = useState(false)
+
+  const choose = (next: File | undefined) => {
+    setProblem(next ? (whyNotUploadable(next) ?? "") : "")
+    setFile(next)
+  }
+
+  const use = async () => {
+    if (tab === "library") return onUse(picked)
+    if (!file) return
+    setSending(true)
+    setProblem("")
+    try {
+      const uploaded = await api
+        .technologies(workspace)
+        .uploadIcon(await uploadable(file))
+      onUse(uploaded.icon)
+    } catch (error) {
+      // The icon the technology has stays: nothing was handed back.
+      setProblem(
+        isApiError(error)
+          ? (Object.values(error.fieldErrors)[0] ?? error.message)
+          : error instanceof Error
+            ? error.message
+            : "The picture could not be uploaded."
+      )
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const ready =
+    tab === "library"
+      ? picked !== "" && picked !== icon
+      : Boolean(file) && !whyNotUploadable(file!) && !sending
+
+  return (
+    <>
+      <Tabs
+        label="Where the icon comes from"
+        tabs={TABS}
+        active={tab}
+        onPick={setTab}
+        className="border-b"
+      />
+      {tab === "library" ? (
+        <Library
+          picked={picked}
+          onPick={(next, label) => {
+            setPicked(next)
+            setPickedName(label)
+          }}
+        />
+      ) : (
+        <Upload
+          name={name}
+          file={file}
+          problem={problem}
+          sending={sending}
+          onChoose={choose}
+        />
+      )}
+      {tab === "library" ? (
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          {picked
+            ? `Selected: ${pickedName || picked.slice(DEVICON.length)}`
+            : "No logo selected."}
+        </p>
+      ) : null}
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="button" disabled={!ready} onClick={() => void use()}>
+          {sending ? "Uploading…" : "Use icon"}
+        </Button>
+      </DialogFooter>
+    </>
+  )
+}
+
+/** The library: one search box and a grid of logos, a page at a time. */
+function Library({
+  picked,
+  onPick,
+}: {
+  picked: string
+  onPick: (icon: string, name: string) => void
+}) {
+  const [query, setQuery] = useState("")
+  // The list follows the typing a moment behind, so each key does not ask the server.
+  const q = useDeferredValue(query.trim())
+  const logos = useInfiniteQuery({
+    queryKey: ["technology-icons", q],
+    queryFn: ({ pageParam }) => api.icons({ q, page: pageParam, size: PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page * last.size < last.total ? last.page + 1 : undefined,
+    staleTime: Infinity,
+  })
+  const items = logos.data?.pages.flatMap((page) => page.items) ?? []
+  const total = logos.data?.pages[0]?.total ?? 0
+
+  // Arrow keys move through the grid as it is laid out; Tab leaves it.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const tiles = [
+      ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
+    ]
+    const at = tiles.indexOf(document.activeElement as HTMLButtonElement)
+    if (at < 0) return
+    const columns = tiles.filter(
+      (tile) => tile.offsetTop === tiles[0].offsetTop
+    ).length
+    const step = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: columns,
+      ArrowUp: -columns,
+    }[event.key]
+    if (!step) return
+    event.preventDefault()
+    tiles[Math.max(0, Math.min(tiles.length - 1, at + step))].focus()
+  }
+
+  return (
+    <div className="grid gap-3">
+      <Input
+        type="search"
+        aria-label="Search icons"
+        placeholder="Search icons…"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">
+        {logos.isPending
+          ? "Loading the logos…"
+          : logos.isError
+            ? "The logos could not be loaded."
+            : total === 0
+              ? `No logo matches “${q}”. Try another word, or upload your own.`
+              : `${total} technology logo${total === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`}
+      </p>
+      <div
+        role="group"
+        aria-label="Logos"
+        onKeyDown={onKeyDown}
+        className="grid max-h-[22rem] grid-cols-3 gap-2 overflow-y-auto p-0.5 sm:grid-cols-4"
+      >
+        {items.map((logo) => {
+          const selected = logo.icon === picked
+          return (
+            <button
+              key={logo.icon}
+              type="button"
+              aria-pressed={selected}
+              title={logo.name}
+              onClick={() => onPick(logo.icon, logo.name)}
+              className={cn(
+                "relative flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50",
+                selected && "border-primary bg-primary/5 ring-1 ring-primary"
+              )}
+            >
+              <TechnologyIcon
+                technology={logo}
+                className="size-10 rounded-lg border-0"
+              />
+              <span className="w-full truncate text-center">{logo.name}</span>
+              {selected ? (
+                <CheckIcon
+                  aria-hidden
+                  className="absolute top-1.5 right-1.5 size-3.5 text-primary"
+                />
+              ) : null}
+            </button>
+          )
+        })}
+      </div>
+      {logos.hasNextPage ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={logos.isFetchingNextPage}
+          onClick={() => void logos.fetchNextPage()}
+          className="justify-self-start"
+        >
+          {logos.isFetchingNextPage
+            ? "Loading…"
+            : `Show more (${total - items.length} more)`}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+/** A file of one's own: chosen or dropped, shown as it will look, sent only on "Use icon". */
+function Upload({
+  name,
+  file,
+  problem,
+  sending,
+  onChoose,
+}: {
+  name: string
+  file: File | undefined
+  problem: string
+  sending: boolean
+  onChoose: (file: File | undefined) => void
+}) {
+  const [over, setOver] = useState(false)
+  // The chosen file as a picture, from the browser's own memory: nothing is sent to show it.
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : undefined),
+    [file]
+  )
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview)
+    },
+    [preview]
+  )
+
+  return (
+    <div className="grid gap-3">
+      <label
+        onDragOver={(event) => {
+          event.preventDefault()
+          setOver(true)
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault()
+          setOver(false)
+          onChoose(event.dataTransfer.files[0])
+        }}
+        className={cn(
+          "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-6 text-center focus-within:ring-2 focus-within:ring-ring/50 hover:bg-muted/50",
+          over && "border-primary bg-primary/5"
+        )}
+      >
+        <UploadIcon aria-hidden className="size-6 text-primary" />
+        <span className="text-sm font-semibold">
+          Choose a file or drop it here
+        </span>
+        <span className="text-xs text-muted-foreground">
+          PNG, JPEG, WebP or SVG · up to 2 MiB
+        </span>
+        <input
+          type="file"
+          aria-label="Icon file"
+          accept={UPLOAD_TYPES.join(",")}
+          className="sr-only"
+          onChange={(event) => {
+            onChoose(event.target.files?.[0])
+            // The same file can be chosen again after it was removed.
+            event.target.value = ""
+          }}
+        />
+      </label>
+      {file ? (
+        <div className="flex items-center gap-3 rounded-lg border p-3">
+          <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white">
+            {preview && !whyNotUploadable(file) ? (
+              // Drawn as a background, not as an element's address: the address is one this page
+              // made for the file (blob:), and a background can only ever paint.
+              <span
+                role="img"
+                aria-label={`Preview of ${file.name}`}
+                style={{ backgroundImage: `url("${preview}")` }}
+                className="size-full bg-contain bg-center bg-no-repeat bg-origin-content p-1"
+              />
+            ) : (
+              <span className="text-lg font-semibold text-muted-foreground">
+                {name.trim().charAt(0).toUpperCase() || "?"}
+              </span>
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{file.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {fileSize(file.size)} ·{" "}
+              {sending
+                ? "Uploading…"
+                : problem
+                  ? "Not usable"
+                  : "Ready to use, not uploaded yet"}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={sending}
+            onClick={() => onChoose(undefined)}
+          >
+            Remove
+          </Button>
+        </div>
+      ) : null}
+      {problem ? (
+        <p role="alert" className="text-sm text-destructive">
+          {problem} The technology keeps the icon it has.
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          The picture is uploaded when you choose “Use icon” and becomes the
+          technology's icon when you save. It is stored as a PNG of at most 512
+          pixels.
+        </p>
+      )}
+    </div>
+  )
+}

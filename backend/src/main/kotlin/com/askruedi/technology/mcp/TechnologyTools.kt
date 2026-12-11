@@ -7,6 +7,9 @@ import com.askruedi.core.web.Page
 import com.askruedi.core.web.PageRequest
 import com.askruedi.technology.domain.Category
 import com.askruedi.technology.domain.ICONS
+import com.askruedi.technology.domain.IconLibrary
+import com.askruedi.technology.domain.LibraryIcon
+import com.askruedi.technology.domain.Starter
 import com.askruedi.technology.domain.Lifecycle
 import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.Technology
@@ -26,6 +29,7 @@ private val LIFECYCLES = Lifecycle.entries.joinToString(", ") { it.wire }
 private val RADARS = Radar.entries.joinToString(", ") { it.wire }
 private const val CATEGORY = "What sort of thing it is: language, framework_library, platform_runtime, data_storage, protocol_integration, tool or other"
 private const val LIFECYCLE = "unknown, planned, active, deprecated or retired"
+private const val ICON = "A logo of the icon library as technology_icon_list gives it (devicon:postgresql), or a picture already uploaded to this workspace through the app (upload:<id>)"
 private const val RADAR = "The recommendation: unclassified, adopt, trial, assess or hold"
 
 internal class TechnologyTools(private val service: TechnologyService) {
@@ -69,7 +73,7 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(description = "Why it has this recommendation", required = false) radarRationale: String?,
         @ToolArg(description = "When to look at it again, as a date: 2027-06-30", required = false) reviewDate: String?,
         @ToolArg(description = "Its website or documentation, starting with http:// or https://", required = false) website: String?,
-        @ToolArg(description = "The name of one of the catalogue's icons; modeling_guide lists them", required = false) icon: String?,
+        @ToolArg(description = ICON, required = false) icon: String?,
         @ToolArg(description = "Other names it is found by", required = false) aliases: List<String>?,
         @ToolArg(required = false) tags: List<String>?,
         @ToolArg(required = false) notes: String?,
@@ -91,7 +95,7 @@ internal class TechnologyTools(private val service: TechnologyService) {
         @ToolArg(required = false) radarRationale: String?,
         @ToolArg(description = "A date: 2027-06-30", required = false) reviewDate: String?,
         @ToolArg(required = false) website: String?,
-        @ToolArg(required = false) icon: String?,
+        @ToolArg(description = "$ICON. Empty for none.", required = false) icon: String?,
         @ToolArg(description = "The whole list", required = false) aliases: List<String>?,
         @ToolArg(description = "The whole list", required = false) tags: List<String>?,
         @ToolArg(required = false) notes: String?,
@@ -150,6 +154,39 @@ internal class TechnologyTools(private val service: TechnologyService) {
         McpJson.encodeToString(TechnologyMerge.serializer(), merge)
     }
 
+    @Tool(
+        name = "technology_starter_list",
+        description = "The well-known technologies Ruedi can add to this workspace's catalogue ready-made, with name, category, logo, description, website and aliases: those the catalogue does not have yet. They ship with Ruedi and cannot be changed. Look here before technology_create: adding a starter gives the technology its logo.",
+        annotations = Tool.Annotations(readOnlyHint = true),
+    )
+    fun starters(
+        @ToolArg(description = "Workspace key") workspace: String,
+        @ToolArg(description = "Only names, aliases or keywords containing this text", required = false) q: String?,
+    ): ToolResponse = tool { McpJson.encodeToString(ListSerializer(Starter.serializer()), service.starters(workspace, q)) }
+
+    @Tool(
+        name = "technology_starter_add",
+        description = "Adds a starter to the workspace's catalogue as an ordinary technology (lifecycle unknown, radar unclassified) and answers it; assign its id with `technologies`. If the catalogue already has that technology, answers the existing one unchanged: nothing is overwritten and nothing is added twice.",
+    )
+    fun addStarter(
+        @ToolArg(description = "Workspace key") workspace: String,
+        @ToolArg(description = "The starter's key from technology_starter_list") starter: String,
+    ): ToolResponse = tool { json(service.addStarter(workspace, starter).first) }
+
+    @Tool(
+        name = "technology_icon_list",
+        description = "The logos of the icon library, a page at a time. An entry's `icon` (devicon:postgresql) is what technology_create and technology_update take as `icon`.",
+        annotations = Tool.Annotations(readOnlyHint = true),
+    )
+    fun icons(
+        @ToolArg(description = "Only names or other words containing this text", required = false) q: String?,
+        @ToolArg(description = "Starts at 1", required = false) page: Int?,
+        @ToolArg(description = "Up to ${PageRequest.MAX_SIZE}; default ${PageRequest.DEFAULT_SIZE}", required = false) size: Int?,
+    ): ToolResponse = tool {
+        val request = PageRequest.of(page, size, null, setOf("name"), "name,asc")
+        McpJson.encodeToString(Page.serializer(LibraryIcon.serializer()), IconLibrary.search(q, request.page, request.size))
+    }
+
     private fun json(t: Technology) = McpJson.encodeToString(Technology.serializer(), t)
 }
 
@@ -169,8 +206,15 @@ relationship that has it, so its name is spelt one way and a rename shows everyw
   independent, and neither is derived from how much a technology is used.
 - aliases: other names it is found by. Two technologies may share an alias; a search for it shows both, and writing that
   alias as an element's `technology` is refused until the name says which one is meant.
-- icon: one of ${ICONS.joinToString(", ")}. website: an http or https address.
+- icon: a reference, never markup or an address. A logo of the icon library (`technology_icon_list`, for example
+  devicon:postgresql), a picture uploaded to the workspace in the app (upload:<id>; files cannot be uploaded over MCP), or a
+  generic icon: ${ICONS.joinToString(", ")}. None is fine: the app then shows the name's initial.
+- website: an http or https address.
 - description, tags, notes, radarRationale, reviewDate (a date).
+
+Starters: `technology_starter_list` shows well-known technologies the catalogue does not have yet, and
+`technology_starter_add` adds one with its logo and basic facts. Prefer it to `technology_create` for a technology it knows.
+A starter says nothing about lifecycle or radar, and adding it twice gives the one technology.
 
 Assigning: `technologies` on element_create, element_update, relationship_create and relationship_update is the ordered list of
 ids; send the whole list to add, remove or reorder. `technology` on the same tools takes names with commas between and adds
@@ -186,6 +230,6 @@ Merging: `technology_merge` makes one technology of several that mean the same. 
 two names are. Run it with dryRun first and read `conflicts`; the target keeps its metadata unless the call says otherwise.
 
 Tools: `technology_list`, `technology_get`, `technology_create`, `technology_update`, `technology_delete`, `technology_usage`,
-`technology_merge`.
+`technology_merge`, `technology_starter_list`, `technology_starter_add`, `technology_icon_list`.
     """.trim()
 }

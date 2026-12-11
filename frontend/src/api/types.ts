@@ -66,6 +66,14 @@ export type TechnologyMergeRequest = Schemas["TechnologyMergeRequest"]
 /** What a merge changes, or with `merged` what it changed. */
 export type TechnologyMerge = Schemas["TechnologyMerge"]
 
+/** A technology Ruedi can suggest: it ships with the application and becomes a technology when added. */
+export type Starter = Schemas["Starter"]
+/** A logo of the icon library. Its `icon` is what a technology takes as its icon. */
+export type LibraryIcon = Schemas["LibraryIcon"]
+export type UploadedIcon = Schemas["UploadedIcon"]
+/** Where this deployment keeps uploaded files, and whether that works. */
+export type StorageInfo = Schemas["StorageInfo"]
+
 export type Page<T> = { items: T[]; total: number; page: number; size: number }
 
 export type FieldError = { field: string; message: string }

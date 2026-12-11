@@ -37,6 +37,7 @@ class TechnologyService(
     private val db: Db,
     private val workspaces: WorkspaceService,
     private val users: Instance<TechnologyUsers>,
+    private val icons: TechnologyIcons,
 ) {
 
     private val t = TechnologyTable
@@ -90,12 +91,57 @@ class TechnologyService(
     }
 
     /** Changes the fields given. The id stays, so everything that has the technology follows a new name. */
-    fun update(workspace: String, id: String, version: Int, change: TechnologyFields): Technology = db.tx {
+    fun update(workspace: String, id: String, version: Int, change: TechnologyFields): Technology {
+        var before: String? = null
+        val after = db.tx {
+            val workspaceId = workspaces.lockForWrite(workspace)
+            val current = find(workspaceId, workspace, id) ?: throw notFound(id)
+            before = current.icon
+            val row = validated(Validation(), workspaceId, current, change, exceptId = id)
+            store(id, version, row, current)
+            find(workspaceId, workspace, id)!!
+        }
+        // Only once the change is stored: an uploaded icon it let go of is removed if nothing else has it.
+        if (before != after.icon) icons.discard(workspace, listOf(before))
+        return after
+    }
+
+    /**
+     * The starters to suggest in this workspace: those [q] finds (all of them without [q]) that
+     * the catalogue does not have yet. A starter is there already when a technology was added
+     * from it, has its name, or is the only one with its name as an alias.
+     */
+    fun starters(workspace: String, q: String?): List<Starter> {
+        val catalogue = all(workspace)
+        return ranked(STARTERS.filter { represented(it, catalogue) == null }, q, { it.name }) { it.aliases + it.keywords }
+    }
+
+    /**
+     * Adds the starter [key] to the workspace as an ordinary technology with its name, category,
+     * icon, description, website and aliases; lifecycle unknown and radar unclassified, as for any
+     * new one. When the catalogue has it already, that technology is the answer, untouched.
+     * The second value says whether one was made. Two calls at once give one technology.
+     */
+    fun addStarter(workspace: String, key: String): Pair<Technology, Boolean> = db.tx {
+        val starter = STARTERS.firstOrNull { it.key == key } ?: throw RuediException.notFound("technology starter", key)
         val workspaceId = workspaces.lockForWrite(workspace)
-        val current = find(workspaceId, workspace, id) ?: throw notFound(id)
-        val row = validated(Validation(), workspaceId, current, change, exceptId = id)
-        store(id, version, row, current)
-        find(workspaceId, workspace, id)!!
+        represented(starter, read(workspaceId, workspace))?.let { return@tx it to false }
+        val id = insert(
+            workspaceId,
+            Row(
+                starter.name, starter.description, starter.category, icon = starter.icon, website = starter.website,
+                aliases = starter.aliases, starter = starter.key,
+            ),
+        )
+        find(workspaceId, workspace, id)!! to true
+    }
+
+    /** The technology of [catalogue] that is [starter] already, if one is, without doubt. An alias that several share settles nothing. */
+    private fun represented(starter: Starter, catalogue: List<Technology>): Technology? {
+        val key = nameKey(starter.name)
+        return catalogue.firstOrNull { it.starter == starter.key }
+            ?: catalogue.firstOrNull { nameKey(it.name) == key }
+            ?: catalogue.filter { t -> t.aliases.any { nameKey(it) == key } }.singleOrNull()
     }
 
     private fun store(id: String, version: Int, row: Row, current: Technology) {
@@ -135,7 +181,18 @@ class TechnologyService(
     fun merge(
         workspace: String, targetId: String, sourceIds: List<String>, version: Int?, fields: TechnologyFields?, aliases: Boolean,
         dryRun: Boolean,
-    ): TechnologyMerge = db.tx {
+    ): TechnologyMerge {
+        val merge = mergeInTx(workspace, targetId, sourceIds, version, fields, aliases, dryRun)
+        // What the merge changed is stored: uploaded icons that nothing has any more go now.
+        if (merge.second.isNotEmpty()) icons.discard(workspace, merge.second)
+        return merge.first
+    }
+
+    /** The merge, and the icons it may have let go of. */
+    private fun mergeInTx(
+        workspace: String, targetId: String, sourceIds: List<String>, version: Int?, fields: TechnologyFields?, aliases: Boolean,
+        dryRun: Boolean,
+    ): Pair<TechnologyMerge, List<String?>> = db.tx {
         val workspaceId = if (dryRun) workspaces.idOf(workspace) else workspaces.lockForWrite(workspace)
         val all = read(workspaceId, workspace).associateBy { it.id }
         val target = all[targetId] ?: throw notFound(targetId)
@@ -155,7 +212,7 @@ class TechnologyService(
             target, sources, sourceAssignments, affected.size, sourceAssignments - gaining,
             target.elements + target.relationships + gaining, conflicts(target, sources), merged = false,
         )
-        if (dryRun) return@tx preview
+        if (dryRun) return@tx preview to emptyList()
         if (version != null && version != target.version) {
             throw RuediException.stale("technology", RuediJson.encodeToJsonElement(Technology.serializer(), target))
         }
@@ -168,7 +225,7 @@ class TechnologyService(
             val named = if (aliases) (change.aliases ?: target.aliases) + sources.flatMap { listOf(it.name) + it.aliases } else change.aliases
             store(targetId, target.version, validated(Validation(), workspaceId, target, change.copy(aliases = named), exceptId = targetId), target)
         }
-        preview.copy(target = find(workspaceId, workspace, targetId)!!, merged = true)
+        preview.copy(target = find(workspaceId, workspace, targetId)!!, merged = true) to (sources.map { it.icon } + target.icon)
     }
 
     /** The fields in which a source says something, and something else than the target. What says nothing (unknown, unclassified, empty) is no conflict. */
@@ -192,7 +249,12 @@ class TechnologyService(
     }
 
     /** Deletes a technology nothing has. One that is assigned is refused: take it off its elements and relationships first. */
-    fun delete(workspace: String, id: String) = db.tx {
+    fun delete(workspace: String, id: String) {
+        icons.discard(workspace, listOf(deleteInTx(workspace, id)))
+    }
+
+    /** Deletes it and answers the icon it had. */
+    private fun deleteInTx(workspace: String, id: String): String? = db.tx {
         val workspaceId = workspaces.lockForWrite(workspace)
         val current = find(workspaceId, workspace, id) ?: throw notFound(id)
         if (current.elements + current.relationships > 0) {
@@ -203,7 +265,7 @@ class TechnologyService(
             )
         }
         t.deleteWhere { (t.id eq id) and (t.workspaceId eq workspaceId) }
-        Unit
+        current.icon
     }
 
     /** Those of [ids] that are not technologies of this workspace. For the modules that assign them. */
@@ -272,6 +334,7 @@ class TechnologyService(
         val notes: String? = null,
         val radarRationale: String? = null,
         val reviewDate: String? = null,
+        val starter: String? = null,
     )
 
     /** The record as it is to be stored: [current] with [f] over it. Throws when a field is not valid or the name is taken. */
@@ -295,7 +358,12 @@ class TechnologyService(
         val radar = f.radar?.trim()?.ifEmpty { Radar.UNCLASSIFIED.wire }
             ?.let { parse(v, "radar", it, Radar.entries) { r -> r.wire } } ?: current?.radar ?: Radar.UNCLASSIFIED
         val icon = text(f.icon, current?.icon)
-        v.check(icon == null || icon in ICONS, "icon", "must be one of ${ICONS.joinToString(", ")}")
+        v.check(
+            icon == null || icon == current?.icon || icon in ICONS || IconLibrary.has(icon) || icons.has(workspaceId, icon),
+            "icon",
+            "must be a logo of the icon library such as ${DEVICON}postgresql, an icon uploaded to this workspace " +
+                "($UPLOAD<id>), or one of ${ICONS.joinToString(", ")}",
+        )
         val website = text(f.website, current?.website)
         v.check(website == null || isWebAddress(website), "website", "must be an address that starts with http:// or https://")
         val reviewDate = text(f.reviewDate, current?.reviewDate)
@@ -317,7 +385,7 @@ class TechnologyService(
                 listOf(FieldError("name", "is already used by another technology")),
             )
         }
-        return Row(name, description, category, lifecycle, radar, icon, website, aliases, tags, notes, rationale, reviewDate)
+        return Row(name, description, category, lifecycle, radar, icon, website, aliases, tags, notes, rationale, reviewDate, current?.starter)
     }
 
     private fun validateName(v: Validation, name: String) {
@@ -364,6 +432,7 @@ class TechnologyService(
             it[notes] = row.notes
             it[radarRationale] = row.radarRationale
             it[reviewDate] = row.reviewDate
+            it[starter] = row.starter
             it[createdAt] = now
             it[updatedAt] = now
             it[version] = 1
@@ -395,6 +464,7 @@ class TechnologyService(
         lifecycle = Lifecycle.entries.first { it.wire == row[t.lifecycle] },
         radar = Radar.entries.first { it.wire == row[t.radar] },
         icon = row[t.icon],
+        starter = row[t.starter],
         website = row[t.website],
         aliases = RuediJson.decodeFromString(texts, row[t.aliases]),
         tags = RuediJson.decodeFromString(texts, row[t.tags]),

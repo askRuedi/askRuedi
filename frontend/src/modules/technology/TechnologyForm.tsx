@@ -8,16 +8,13 @@ import { DetailsForm } from "@/app/DetailsForm"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Select } from "@/app/Select"
 import { leaving } from "@/app/unsaved"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Contributed, DetailSections } from "@/shell/DetailSections"
-import {
-  CATEGORIES,
-  ICONS,
-  LIFECYCLES,
-  RADARS,
-  TECHNOLOGY_SUBJECT,
-} from "./catalogue"
+import { CATEGORIES, LIFECYCLES, RADARS, TECHNOLOGY_SUBJECT } from "./catalogue"
+import { IconPicker } from "./IconPicker"
+import { DEVICON, iconKind, UPLOAD } from "./icons"
 import { useTechnologyMutations } from "./queries"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -41,7 +38,6 @@ const FIELDS = [
 /** The fields folded away under "Metadata". */
 const METADATA = [
   "category",
-  "icon",
   "aliases",
   "tags",
   "notes",
@@ -65,8 +61,8 @@ type Values = {
   notes: string
 }
 
-export const valuesOf = (t?: Technology): Values => ({
-  name: t?.name ?? "",
+export const valuesOf = (t?: Technology, name = ""): Values => ({
+  name: t?.name ?? name,
   description: t?.description ?? "",
   category: t?.category ?? "",
   lifecycle: t?.lifecycle ?? "unknown",
@@ -115,6 +111,7 @@ export function bodyOf(values: Values) {
 export function TechnologyForm({
   workspace,
   technology,
+  name,
   usage,
   onCreated,
   onDeleted,
@@ -122,6 +119,8 @@ export function TechnologyForm({
 }: {
   workspace: string
   technology?: Technology
+  /** The name a new one starts with: what was typed where it was asked for. */
+  name?: string
   /** Where the technology's usage is shown in full. Without it the form leaves usage out: it is on the page beside it. */
   usage?: string
   onCreated: (technology: Technology) => void
@@ -129,7 +128,8 @@ export function TechnologyForm({
   onCancel: () => void
 }) {
   const [base, setBase] = useState(technology)
-  const [values, setValues] = useState(() => valuesOf(technology))
+  const [values, setValues] = useState(() => valuesOf(technology, name))
+  const [choosingIcon, setChoosingIcon] = useState(false)
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [saved, setSaved] = useState(false)
   const { create, update, remove, refresh } = useTechnologyMutations(workspace)
@@ -256,7 +256,11 @@ export function TechnologyForm({
     >
       <div className="flex items-center gap-3">
         <TechnologyIcon
-          technology={{ name: values.name || "?", icon: values.icon || null }}
+          technology={{
+            name: values.name || "?",
+            icon: values.icon || null,
+            workspace,
+          }}
           className="size-12 rounded-lg text-lg"
         />
         <div className="min-w-0">
@@ -279,6 +283,67 @@ export function TechnologyForm({
           />
         )}
       </Field>
+      <Field
+        label="Icon"
+        error={problem.fields.icon}
+        hint={
+          values.icon !== (base?.icon ?? "")
+            ? "The icon changes when you save."
+            : undefined
+        }
+      >
+        {(props) => (
+          <div {...props} role="group" className="grid gap-1.5">
+            <div className="flex items-center gap-3 rounded-lg border p-2.5">
+              <TechnologyIcon
+                technology={{
+                  name: values.name || "?",
+                  icon: values.icon || null,
+                  workspace,
+                }}
+                className="size-9"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">{iconKind(values.icon)}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {values.icon.startsWith(DEVICON)
+                    ? values.icon.slice(DEVICON.length)
+                    : values.icon.startsWith(UPLOAD)
+                      ? "An uploaded picture"
+                      : values.icon
+                        ? values.icon.replace("_", " ")
+                        : "The first letter of the name is shown"}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setChoosingIcon(true)}
+              >
+                {values.icon ? "Change icon" : "Choose icon"}
+              </Button>
+            </div>
+            {values.icon ? (
+              <button
+                type="button"
+                onClick={() => set({ icon: "" })}
+                className="justify-self-start rounded-sm text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                Remove icon
+              </button>
+            ) : null}
+          </div>
+        )}
+      </Field>
+      <IconPicker
+        workspace={workspace}
+        name={values.name}
+        icon={values.icon}
+        open={choosingIcon}
+        onOpenChange={setChoosingIcon}
+        onUse={(icon) => set({ icon })}
+      />
       {select("lifecycle", LIFECYCLES)}
       {select("radar", RADARS)}
       <Field label="Description" error={problem.fields.description}>
@@ -328,7 +393,7 @@ export function TechnologyForm({
           <span>
             <span className="block text-sm font-semibold">Metadata</span>
             <span className="block text-xs text-muted-foreground">
-              Category, icon, aliases, tags, notes, rationale, review date
+              Category, aliases, tags, notes, rationale, review date
             </span>
           </span>
           <ChevronDownIcon
@@ -348,22 +413,6 @@ export function TechnologyForm({
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label="Icon" error={problem.fields.icon}>
-            {(props) => (
-              <Select
-                {...props}
-                value={values.icon}
-                onChange={(e) => set({ icon: e.target.value })}
-              >
-                <option value="">None: the first letter of the name</option>
-                {Object.keys(ICONS).map((name) => (
-                  <option key={name} value={name}>
-                    {name.replace("_", " ")}
                   </option>
                 ))}
               </Select>

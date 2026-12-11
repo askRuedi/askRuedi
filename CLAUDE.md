@@ -11,7 +11,7 @@ first-class users: everything a person can do in the UI should also be possible 
   frontend under `/`, with an admin UI under `/admin`. Quinoa, in the backend, builds the
   frontend. Inside it, package `com.askruedi.core` is the shared kernel (configuration,
   Ruedi's own connection pool with Flyway and Exposed, workspaces, error and paging
-  conventions, MCP plumbing), `com.askruedi.model` is the Model module and
+  conventions, file storage, MCP plumbing), `com.askruedi.model` is the Model module and
   `com.askruedi.views` is the Views module beside it. `com.askruedi.technology` is the
   Technology module: the technology catalogue of a workspace. `com.askruedi.showcase` makes
   the Acme Corp workspace that a new install starts with; it may use `core`, `model`,
@@ -61,6 +61,27 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   knowing its addresses.
 - A technology that is assigned cannot be deleted. Its lifecycle and its radar
   recommendation are independent and are never derived from how much it is used.
+- A technology's `icon` is a reference, never markup or an address: `devicon:<key>` for a
+  logo of the library, `upload:<id>` for a picture uploaded to its workspace, or the name
+  of a generic icon. `TechnologyIcon` is the one component that draws it; `iconSrc` the one
+  function that makes an address of it.
+- The icon library is a pinned Devicon release, vendored unchanged in
+  `backend/src/main/resources/icons/devicon/` by `backend/scripts/devicon-icons.mjs` and
+  served by the application. Nothing is loaded from a CDN. A key is never renamed or
+  dropped without a mapping: technologies refer to icons by key.
+- Starters (`Starters.kt`) are the technologies Ruedi suggests. They are code: no table, no
+  CRUD, no admin screen, no seeding. Adding one makes an ordinary technology; a starter
+  carries no lifecycle, no radar and no version.
+- `TechnologySearch` is the one way to find or add a technology, in an owner's list and in
+  the catalogue: the workspace's entries, the suggestions, and "create from scratch", never
+  mixed.
+- Files (uploaded icons) go through `core.storage.FileStorage` under keys the server makes
+  up. The database says which files exist and whose they are; a module never stores a path.
+  Only local storage exists; `ruedi.storage.*` is deployment configuration, shown in the
+  app and not editable there. An upload is decoded and redrawn as a PNG (`IconImages`);
+  SVG is never accepted by the server.
+- An uploaded file is removed only after the change that let go of it is stored, and never
+  while a technology still has it (`TechnologyIcons`).
 - A view stores which elements are on it, where they are and which side of a card a line
   attaches to. It never stores which relationships exist: that is Model's to say.
 - Views changes the model only through Model's services.

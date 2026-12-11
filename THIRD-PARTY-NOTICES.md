@@ -34,3 +34,18 @@ the top of that file.
 
 It needs `d3-selection`, `d3-force` and `d3-shape` (ISC licence, https://github.com/d3), which
 Ruedi ships unchanged.
+
+## Devicon
+
+The logos a technology can take from the icon library are from Devicon, release 2.18.0. Ruedi
+ships one unchanged SVG per brand (its `original` drawing, else `plain`, else `line`; no
+wordmarks, no fonts) in `backend/src/main/resources/icons/devicon/`, with an index made from
+Devicon's `devicon.json` by `backend/scripts/devicon-icons.mjs` and Devicon's licence text
+beside them. They are served by the application itself; nothing is loaded from a CDN.
+
+- Licence: MIT, Copyright (c) 2015 konpa.
+- Source code: https://github.com/devicons/devicon
+
+The licence covers the icon files. The logos themselves are trademarks of their owners and are
+shown only to identify the technology they stand for; that is no endorsement by, or of, their
+owners. Someone who must not show a logo can remove it from a technology or upload their own.

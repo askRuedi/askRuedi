@@ -41,8 +41,10 @@ enum class Radar(val wire: String) {
 }
 
 /**
- * The pictures a technology can have. The list is closed and holds names only, which the app
- * draws from its own icon set: no markup and no address ever comes from a caller.
+ * The generic pictures of the app's own icon set, by name. A technology's `icon` is one of these
+ * names, a logo of the library (`devicon:angular`, see [IconLibrary]) or a picture uploaded to its
+ * workspace (`upload:<id>`, see [TechnologyIcons]). It is always such a reference: no markup and
+ * no address ever comes from a caller.
  */
 val ICONS = listOf(
     "code", "braces", "terminal", "package", "puzzle", "layers", "box", "server", "cpu", "cloud", "database",
@@ -62,8 +64,10 @@ data class Technology(
     val category: Category?,
     val lifecycle: Lifecycle,
     val radar: Radar,
-    /** One of the icon names the catalogue knows. */
+    /** A reference to its picture: `devicon:<key>` from the library, `upload:<id>` for an uploaded one, or a generic icon's name. */
     val icon: String?,
+    /** The key of the starter it was added from, if it was. Kept through renames; never changed by a caller. */
+    val starter: String? = null,
     /** An http or https address: its website or documentation. */
     val website: String?,
     /** Other names it is found by. Two technologies may share one; a search then shows both. */

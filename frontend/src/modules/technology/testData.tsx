@@ -4,7 +4,7 @@ import { BoxesIcon } from "lucide-react"
 import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 
-import type { Technology, TechnologyOwner } from "@/api/types"
+import type { Starter, Technology, TechnologyOwner } from "@/api/types"
 import type { RuediModule } from "@/shell/module"
 import { ModulesContext } from "@/shell/ModulesContext"
 
@@ -140,10 +140,13 @@ export function page(
     data = shop(),
     kept = {},
     modules = [model],
+    starters,
   }: {
     at?: string
     data?: ReturnType<typeof shop> | null
     kept?: Record<string, object>
+    /** The suggestions the workspace is offered, as if the API had answered. */
+    starters?: Starter[]
     /** The other modules of the installation; none when Technology is on its own. */
     modules?: RuediModule[]
   } = {}
@@ -154,6 +157,12 @@ export function page(
     getItem: (key: string) => (key in kept ? JSON.stringify(kept[key]) : null),
     setItem: () => {},
   } as unknown as Storage
+  if (starters) {
+    client.setQueryData(
+      ["workspaces", "acme", "technologies", "starters"],
+      starters
+    )
+  }
   if (data) {
     client.setQueryData(
       ["workspaces", "acme", "technologies"],

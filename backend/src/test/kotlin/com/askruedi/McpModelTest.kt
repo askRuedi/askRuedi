@@ -433,6 +433,32 @@ class McpModelTest {
     }
 
     @Test
+    fun `an agent finds a starter, adds it once, and gives a technology a logo of the library`() {
+        val offered = call("technology_starter_list", "workspace" to ws, "q" to "angu")
+        assertFalse(offered.error, offered.text)
+        assertEquals(listOf("angular", "angularmaterial", "angularjs"), Json.parseToJsonElement(offered.text).jsonArray.map { it.jsonObject["key"]!!.jsonPrimitive.content })
+
+        val added = call("technology_starter_add", "workspace" to ws, "starter" to "angular")
+        assertFalse(added.error, added.text)
+        assertEquals("devicon:angular", added.field("icon"))
+        assertEquals("unknown", added.field("lifecycle"))
+        assertEquals(added.field("id"), call("technology_starter_add", "workspace" to ws, "starter" to "angular").field("id"))
+        assertEquals("not_found", call("technology_starter_add", "workspace" to ws, "starter" to "nope").field("code"))
+        assertFalse(call("technology_starter_list", "workspace" to ws, "q" to "angular").text.contains("\"key\":\"angular\""))
+        val shop = create("software_system", "Shop", "technologies" to listOf(added.field("id")))
+        assertEquals("Angular", call("element_get", "workspace" to ws, "id" to shop).field("technology"))
+
+        val logos = call("technology_icon_list", "q" to "kotlin", "size" to 3)
+        assertEquals("devicon:kotlin", logos.json["items"]!!.jsonArray.first().jsonObject["icon"]!!.jsonPrimitive.content)
+        val kotlin = call("technology_create", "workspace" to ws, "name" to "Kotlin", "icon" to "devicon:kotlin")
+        assertEquals("devicon:kotlin", kotlin.field("icon"))
+        assertEquals("validation_failed", call("technology_update", "workspace" to ws, "id" to kotlin.field("id"), "version" to 1, "icon" to "https://evil.example/x.svg").field("code"))
+        assertEquals("validation_failed", call("technology_update", "workspace" to ws, "id" to kotlin.field("id"), "version" to 1, "icon" to "upload:${UUID.randomUUID()}").field("code"))
+        val guide = call("modeling_guide").text
+        assertTrue(guide.contains("technology_starter_add") && guide.contains("devicon:postgresql"))
+    }
+
+    @Test
     fun `the guide explains containers, components and relationships`() {
         val guide = call("modeling_guide").text
         for (expected in listOf(

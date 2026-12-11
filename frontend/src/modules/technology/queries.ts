@@ -40,6 +40,20 @@ export function useOwners(workspace: string) {
   })
 }
 
+/**
+ * The technologies Ruedi can suggest that this workspace does not have yet. The list is
+ * short and ships with the application, so it is read whole and searched here: typing asks
+ * the server nothing. Its key lies under the catalogue's, so a technology that is added,
+ * renamed or deleted changes what is suggested at once.
+ */
+export function useStarters(workspace: string) {
+  return useQuery({
+    queryKey: [...key(workspace), "starters"],
+    queryFn: () => api.technologies(workspace).starters(),
+    retry: false,
+  })
+}
+
 /** For the modules that assign technologies: the usage figures follow what they change. */
 export function refreshTechnologies(client: QueryClient, workspace: string) {
   return client.invalidateQueries({ queryKey: key(workspace) })
@@ -62,6 +76,11 @@ export function useTechnologyMutations(workspace: string) {
     refresh,
     create: useMutation({
       mutationFn: (body: TechnologyCreate) => technologies.create(body),
+      onSuccess: refresh,
+    }),
+    /** Adds a suggested technology; the answer is the workspace's own entry, new or already there. */
+    addStarter: useMutation({
+      mutationFn: (starter: string) => technologies.addStarter(starter),
       onSuccess: refresh,
     }),
     update: useMutation({

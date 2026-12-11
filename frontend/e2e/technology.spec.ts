@@ -176,9 +176,16 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   await expect(details.getByLabel("Name")).toHaveValue("Kotlin 2")
 
   // An unused one is added name first, and deleted after a question.
-  await main.getByRole("link", { name: "Technology", exact: true }).click()
+  await main
+    .getByRole("button", { name: "Technology", exact: true })
+    .first()
+    .click()
+  await page.getByRole("combobox", { name: "Technologies" }).fill("Micrometer")
+  await page
+    .getByRole("option", { name: "Create “Micrometer” from scratch" })
+    .click()
   await expect(details.getByLabel("Name")).toBeFocused()
-  await details.getByLabel("Name").fill("Micrometer")
+  await expect(details.getByLabel("Name")).toHaveValue("Micrometer")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(row(/^Micrometer/)).toContainText("Unknown")
   await expect(row(/^Micrometer/)).toContainText("Unclassified")

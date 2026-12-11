@@ -29,6 +29,7 @@ const app = spawn(java, ["-jar", jar], {
     RUEDI_HTTP_PORT: process.env.RUEDI_E2E_PORT ?? "18085",
     RUEDI_DB_KIND: "sqlite",
     RUEDI_DB_PATH: join(data, "ruedi.db"),
+    RUEDI_STORAGE_LOCAL_ROOT: join(data, "files"),
     RUEDI_SHOWCASE_ENABLED: "false",
   },
 })

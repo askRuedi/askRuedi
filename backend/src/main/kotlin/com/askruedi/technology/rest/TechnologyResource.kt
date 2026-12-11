@@ -6,7 +6,16 @@ import com.askruedi.core.web.RuediException
 import com.askruedi.technology.domain.Category
 import com.askruedi.technology.domain.Lifecycle
 import com.askruedi.technology.domain.Radar
+import com.askruedi.technology.domain.IconLibrary
+import com.askruedi.technology.domain.LibraryIcon
+import com.askruedi.technology.domain.Starter
 import com.askruedi.technology.domain.Technology
+import com.askruedi.technology.domain.TechnologyIcons
+import com.askruedi.technology.domain.UploadedIcon
+import jakarta.ws.rs.Consumes
+import jakarta.ws.rs.Produces
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType
+import java.io.InputStream
 import com.askruedi.technology.domain.TechnologyFields
 import com.askruedi.technology.domain.TechnologyFilter
 import com.askruedi.technology.domain.TechnologyMerge
@@ -59,6 +68,7 @@ data class TechnologyUpdate(
     val radarRationale: String? = null,
     val reviewDate: String? = null,
     val version: Int,
+    val starter: String? = null,
     val id: String? = null,
     val workspace: String? = null,
     val elements: Int? = null,
@@ -99,9 +109,12 @@ data class TechnologyMergeFields(
 @Serializable
 data class TechnologyOwners(val owners: List<TechnologyOwner>)
 
+@Serializable
+data class Starters(val items: List<Starter>)
+
 /** The technology catalogue of a workspace. */
 @Path("/workspaces/{workspace}/technologies")
-internal class TechnologyResource(private val service: TechnologyService) {
+internal class TechnologyResource(private val service: TechnologyService, private val icons: TechnologyIcons) {
 
     @GET
     fun list(
@@ -159,6 +172,50 @@ internal class TechnologyResource(private val service: TechnologyService) {
         return service.merge(workspace, id, body.sources, body.version, fields, body.aliases, body.dryRun)
     }
 
+    /**
+     * The technologies Ruedi can suggest that this workspace's catalogue does not have yet. They
+     * ship with the application and cannot be changed; `q` looks at names, aliases and keywords.
+     */
+    @GET
+    @Path("starters")
+    fun starters(@PathParam("workspace") workspace: String, @Parameter(required = false) @QueryParam("q") q: String?): Starters =
+        Starters(service.starters(workspace, q))
+
+    /**
+     * Adds a starter to the catalogue as an ordinary technology: `201`. When the catalogue has it
+     * already, answers that technology, unchanged, with `200`.
+     */
+    @POST
+    @Path("starters/{key}")
+    @APIResponse(responseCode = "200", content = [Content(mediaType = "application/json", schema = Schema(implementation = Technology::class))])
+    @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = Technology::class))])
+    fun addStarter(@PathParam("workspace") workspace: String, @PathParam("key") key: String): Response {
+        val (technology, created) = service.addStarter(workspace, key)
+        return Response.status(if (created) 201 else 200).entity(technology).build()
+    }
+
+    /**
+     * Uploads a picture to use as a technology's icon: the body is the file itself, a PNG or JPEG
+     * of at most 2 MiB and 4096 pixels a side. It is stored as a PNG of at most 512 pixels, drawn
+     * anew. The answer's `icon` is what a technology of this workspace takes as its `icon`; an
+     * upload that no technology is saved with is removed after an hour.
+     */
+    @POST
+    @Path("icons")
+    @Consumes("*/*")
+    @APIResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = UploadedIcon::class))])
+    fun uploadIcon(@PathParam("workspace") workspace: String, body: ByteArray): Response =
+        Response.status(201).entity(icons.upload(workspace, body)).build()
+
+    /** An uploaded icon of this workspace, as a PNG. */
+    @GET
+    @Path("icons/{id}")
+    @Produces("image/png")
+    @APIResponse(responseCode = "200", content = [Content(mediaType = "image/png", schema = Schema(type = SchemaType.STRING, format = "binary"))])
+    fun icon(@PathParam("workspace") workspace: String, @PathParam("id") id: String): Response =
+        // An upload never changes under its id, so a browser may keep it; it is the workspace's own, so nothing shared may.
+        picture(icons.open(workspace, id), "private, max-age=31536000, immutable")
+
     @GET
     @Path("{id}")
     fun get(@PathParam("workspace") workspace: String, @PathParam("id") id: String): Technology = service.get(workspace, id)
@@ -184,4 +241,39 @@ internal class TechnologyResource(private val service: TechnologyService) {
         service.delete(workspace, id)
         return Response.noContent().build()
     }
+}
+
+/**
+ * A picture, served so that a browser can only ever show it: its type is fixed and not to be
+ * guessed, and should it be opened on its own it may run and load nothing.
+ */
+internal fun picture(content: InputStream, cache: String, type: String = "image/png"): Response = Response.ok(content, type)
+    .header("Cache-Control", cache)
+    .header("X-Content-Type-Options", "nosniff")
+    .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+    .header("Content-Disposition", "inline")
+    .build()
+
+/** The logos that ship with Ruedi, for a technology's icon. The same for every workspace. */
+@Path("/technology-icons")
+internal class IconLibraryResource {
+
+    /** A page of the library; `q` looks at names and at the other words a logo is found by. */
+    @GET
+    fun list(
+        @Parameter(required = false) @QueryParam("q") q: String?,
+        @Parameter(required = false) @QueryParam("page") page: Int?,
+        @Parameter(required = false) @QueryParam("size") size: Int?,
+    ): Page<LibraryIcon> {
+        val request = PageRequest.of(page, size, null, setOf("name"), "name,asc")
+        return IconLibrary.search(q, request.page, request.size)
+    }
+
+    /** The drawing of one logo: `/technology-icons/devicon/angular.svg`. */
+    @GET
+    @Path("devicon/{key}.svg")
+    @Produces("image/svg+xml")
+    @APIResponse(responseCode = "200", content = [Content(mediaType = "image/svg+xml", schema = Schema(type = SchemaType.STRING, format = "binary"))])
+    fun svg(@PathParam("key") key: String): Response =
+        picture(IconLibrary.svg(key) ?: throw RuediException.notFound("icon", key), "public, max-age=86400", "image/svg+xml")
 }

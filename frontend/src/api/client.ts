@@ -18,12 +18,16 @@ import type {
   RelationshipCreate,
   RelationshipUpdate,
   CatchUp,
+  LibraryIcon,
+  Starter,
+  StorageInfo,
   Technology,
   TechnologyCreate,
   TechnologyMerge,
   TechnologyMergeRequest,
   TechnologyOwner,
   TechnologyUpdate,
+  UploadedIcon,
   Side,
   View,
   ViewCreate,
@@ -86,7 +90,7 @@ type Query = Record<string, string | number | boolean | undefined | null>
 async function request<T>(
   method: string,
   path: string,
-  options: { query?: Query; body?: unknown } = {}
+  options: { query?: Query; body?: unknown; file?: Blob } = {}
 ): Promise<T> {
   const search = new URLSearchParams()
   for (const [name, value] of Object.entries(options.query ?? {})) {
@@ -102,12 +106,15 @@ async function request<T>(
       method,
       headers: {
         Accept: "application/json",
-        ...(options.body === undefined
-          ? {}
-          : { "Content-Type": "application/json" }),
+        ...(options.file
+          ? { "Content-Type": options.file.type || "application/octet-stream" }
+          : options.body === undefined
+            ? {}
+            : { "Content-Type": "application/json" }),
       },
       body:
-        options.body === undefined ? undefined : JSON.stringify(options.body),
+        options.file ??
+        (options.body === undefined ? undefined : JSON.stringify(options.body)),
     })
   } catch {
     throw new ApiError({
@@ -294,7 +301,26 @@ export const api = {
       /** Merges `sources` into the technology `id`; with `dryRun` it only says what would change. */
       merge: (id: string, body: TechnologyMergeRequest) =>
         request<TechnologyMerge>("POST", `${base}/${enc(id)}/merge`, { body }),
+      /** The technologies Ruedi can suggest that the catalogue does not have yet. */
+      starters: async () =>
+        (await request<{ items: Starter[] }>("GET", `${base}/starters`)).items,
+      /** Adds a starter as a technology; answers the one the catalogue already has if it does. */
+      addStarter: (key: string) =>
+        request<Technology>("POST", `${base}/starters/${enc(key)}`),
+      /** Uploads a PNG or JPEG picture; its `icon` is then a technology's to take. */
+      uploadIcon: (file: Blob) =>
+        request<UploadedIcon>("POST", `${base}/icons`, { file }),
     }
+  },
+
+  /** The logos that ship with Ruedi, a page at a time. */
+  icons: (params: { q?: string; page?: number; size?: number } = {}) =>
+    request<Page<LibraryIcon>>("GET", "/technology-icons", { query: params }),
+
+  /** Where this deployment keeps uploaded files. `test` tries the directory now. */
+  storage: {
+    get: () => request<StorageInfo>("GET", "/admin/storage"),
+    test: () => request<StorageInfo>("POST", "/admin/storage/test"),
   },
 
   /** The views of a workspace. Every call that changes a view answers with it in full. */

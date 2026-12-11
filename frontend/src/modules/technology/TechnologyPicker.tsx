@@ -4,48 +4,18 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   GripVerticalIcon,
-  PlusIcon,
   XIcon,
 } from "lucide-react"
 
-import { api, isApiError } from "@/api/client"
 import type { Technology } from "@/api/types"
-import {
-  Command,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
-import {
-  called,
-  CATEGORIES,
-  labelIn,
-  matching,
-  nameKey,
-  technologyHref,
-} from "./catalogue"
-import { useTechnologies, useTechnologyMutations } from "./queries"
+import { technologyHref } from "./catalogue"
+import { useTechnologies } from "./queries"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
+import { TechnologySearch } from "./TechnologySearch"
 
-/**
- * After a creation was refused because the name is taken: the technology of that name,
- * which someone made in the meantime and is the one to take. Nothing for any other refusal.
- */
-export async function madeMeanwhile(
-  error: unknown,
-  name: string,
-  catalogue: () => Promise<Technology[]>
-): Promise<Technology | undefined> {
-  if (!(isApiError(error) && error.code === "name_taken")) return undefined
-  return (await catalogue()).find((t) => nameKey(t.name) === nameKey(name))
-}
-
-/** Why a technology could not be created, in words to show beside the picker. */
-export const whyNotCreated = (error: unknown): string =>
-  isApiError(error)
-    ? (Object.values(error.fieldErrors)[0] ?? error.message)
-    : "The technology could not be created."
+// Where they were before the search became a component of its own.
+export { madeMeanwhile, whyNotCreated } from "./TechnologySearch"
 
 /** The list with one entry moved from one place to another. */
 export function moved<T>(list: T[], from: number, to: number): T[] {
@@ -61,9 +31,9 @@ const iconButton =
 /**
  * The technologies of one element or relationship: an ordered list of entries of the
  * workspace's catalogue. Entries are found by name or alias and appended, moved with the
- * arrow buttons or by dragging, and removed. A name the catalogue does not have can be
- * created on the spot; the new technology is in the catalogue at once, whether or not the
- * form around this is saved. It takes the props a `Field` hands its control.
+ * arrow buttons or by dragging, and removed. What the search adds or creates on the way
+ * (see `TechnologySearch`) is in the catalogue at once, whether or not the form around this
+ * is saved. It takes the props a `Field` hands its control.
  */
 export function TechnologyPicker({
   workspace,
@@ -84,52 +54,16 @@ export function TechnologyPicker({
   "aria-describedby"?: string
 }) {
   const technologies = useTechnologies(workspace)
-  const { create, refresh } = useTechnologyMutations(workspace)
-  const [query, setQuery] = useState("")
-  const [problem, setProblem] = useState("")
   const [dragged, setDragged] = useState<number | null>(null)
   const [announcement, setAnnouncement] = useState("")
-  // The choices show while the search box has the focus, typed in or not.
-  const [open, setOpen] = useState(false)
 
   const all = technologies.data ?? []
   const byId = new Map(all.map((t) => [t.id, t]))
-  const text = query.trim()
-  // What is chosen already is not offered again.
-  const found = text ? matching(all, text) : all
-  const matches = found.filter((t) => !value.includes(t.id))
-  const exact = text ? called(all, text) : []
-  // An alias that several technologies share: which one is meant is for the person to say.
-  const ambiguous = exact.length > 1
-  const creatable = text !== "" && exact.length === 0 && technologies.isSuccess
-
+  // What is picked is appended once: an id is never in the list twice.
   const add = (technology: Technology) => {
-    if (!value.includes(technology.id)) onChange([...value, technology.id])
-    setQuery("")
-    setProblem("")
-    setOpen(false)
+    if (value.includes(technology.id)) return
+    onChange([...value, technology.id])
     setAnnouncement(`${technology.name} added at position ${value.length + 1}.`)
-  }
-
-  const createAndAdd = () => {
-    setProblem("")
-    create.mutate(
-      { name: text },
-      {
-        onSuccess: add,
-        onError: async (error) => {
-          const theirs = await madeMeanwhile(error, text, () =>
-            api.technologies(workspace).listAll()
-          )
-          if (theirs) {
-            // The catalogue this picker holds does not know it yet.
-            void refresh()
-            return add(theirs)
-          }
-          setProblem(whyNotCreated(error))
-        },
-      }
-    )
   }
 
   const move = (from: number, to: number) => {
@@ -243,126 +177,17 @@ export function TechnologyPicker({
         {announcement}
       </span>
 
-      {/* cmdk gives its input an id and a label of its own, so the field's name is handed to it. */}
-      <Command
-        shouldFilter={false}
-        label="Technologies"
-        // The choices lie over what follows, so the form does not move when they come and go.
-        className="relative h-auto overflow-visible rounded-md border"
-        onFocus={() => setOpen(true)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false)
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
-        }}
-      >
-        <CommandInput
-          onClick={() => setOpen(true)}
-          aria-invalid={props["aria-invalid"]}
-          aria-describedby={props["aria-describedby"]}
-          value={query}
-          onValueChange={(next) => {
-            setOpen(true)
-            setQuery(next)
-            setProblem("")
-          }}
-          placeholder="Search or create a technology…"
-        />
-        <CommandList
-          className={
-            open
-              ? "absolute top-full right-0 left-0 z-20 mt-1 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-              : "hidden"
-          }
-        >
-          {open ? (
-            <>
-              {matches.map((technology) => {
-                const alias = technology.aliases.find((a) =>
-                  nameKey(a).includes(nameKey(text))
-                )
-                const also =
-                  text &&
-                  !nameKey(technology.name).includes(nameKey(text)) &&
-                  alias
-                    ? `also called ${alias}`
-                    : null
-                return (
-                  <CommandItem
-                    key={technology.id}
-                    value={technology.id}
-                    onSelect={() => add(technology)}
-                  >
-                    <TechnologyIcon technology={technology} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
-                        {technology.name}
-                      </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {[labelIn(CATEGORIES, technology.category), also]
-                          .filter(Boolean)
-                          .join(" · ") || "No category"}
-                      </span>
-                    </span>
-                    <StateChip value={technology.lifecycle} />
-                    <PlusIcon aria-hidden className="text-muted-foreground" />
-                  </CommandItem>
-                )
-              })}
-              {matches.length === 0 ? (
-                <p className="px-3 py-2 text-xs text-muted-foreground">
-                  {all.length === 0 && technologies.isSuccess
-                    ? "The catalogue is empty. Type a name to create the first technology."
-                    : found.length > 0 && text
-                      ? `${found.map((t) => t.name).join(", ")} ${found.length === 1 ? "is" : "are"} already in the list.`
-                      : technologies.isPending
-                        ? "Loading the catalogue…"
-                        : text
-                          ? "No matching technologies."
-                          : "Every technology of the catalogue is in the list."}
-                </p>
-              ) : null}
-              {ambiguous && matches.length > 0 ? (
-                <p className="px-3 py-2 text-xs text-muted-foreground">
-                  Several technologies are called “{text}”. Choose the one that
-                  is meant.
-                </p>
-              ) : null}
-              {creatable ? (
-                <CommandItem
-                  value={`create:${text}`}
-                  disabled={create.isPending}
-                  onSelect={createAndAdd}
-                >
-                  <PlusIcon className="text-primary" />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium text-primary">
-                      Create “{text}”
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      Create and assign immediately
-                    </span>
-                  </span>
-                </CommandItem>
-              ) : null}
-            </>
-          ) : null}
-        </CommandList>
-      </Command>
-      {problem ? (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      ) : technologies.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          The catalogue could not be loaded: {technologies.error.message}
-        </p>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          New catalogue entries persist even if owner changes are cancelled.
-        </p>
-      )}
+      <TechnologySearch
+        workspace={workspace}
+        chosen={value}
+        assigns
+        onPick={add}
+        aria-invalid={props["aria-invalid"]}
+        aria-describedby={props["aria-describedby"]}
+      />
+      <p className="text-xs text-muted-foreground">
+        New catalogue entries are kept if this edit is cancelled.
+      </p>
     </div>
   )
 }

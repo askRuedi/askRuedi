@@ -1,3 +1,4 @@
+import { useRef, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import {
   ChartNoAxesColumnIcon,
@@ -14,8 +15,13 @@ import type { Technology } from "@/api/types"
 import { useKept } from "@/app/kept"
 import { Select } from "@/app/Select"
 import { SortableHead, type Sort } from "@/app/SortableHead"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   Table,
   TableBody,
@@ -45,6 +51,7 @@ import { useTechnologies } from "./queries"
 import { Radar } from "./Radar"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyForm } from "./TechnologyForm"
+import { TechnologySearch } from "./TechnologySearch"
 import { TechnologyDetail } from "./TechnologyDetail"
 import { TechnologyIcon } from "./TechnologyIcon"
 import { UsageAnalysis } from "./UsageAnalysis"
@@ -262,12 +269,7 @@ function Catalogue({ workspace }: PaneProps) {
       onSort={(sort) => setState({ ...state, sort })}
     />
   )
-  const add = (
-    <Link to="?new=technology" className={buttonVariants()}>
-      <PlusIcon />
-      Technology
-    </Link>
-  )
+  const add = <AddTechnology workspace={workspace} onPick={select} />
 
   return (
     <div className="flex h-full flex-col">
@@ -486,14 +488,78 @@ function Catalogue({ workspace }: PaneProps) {
   )
 }
 
+/**
+ * "+ Technology": the same search an element's list has, without anything to assign to.
+ * An entry of the workspace is opened, a suggested one is added and opened, and a name of
+ * one's own opens the form of a new technology with that name.
+ */
+function AddTechnology({
+  workspace,
+  onPick,
+}: PaneProps & { onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  // After a pick the focus goes on to the inspector; after Escape the button gets it back.
+  const picked = useRef(false)
+  const done = () => {
+    picked.current = true
+    setOpen(false)
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button />}>
+        <PlusIcon />
+        Technology
+      </PopoverTrigger>
+      {/* Tall enough for the choices, which lie below the search box. */}
+      <PopoverContent
+        align="end"
+        className="w-96 overflow-visible"
+        finalFocus={() => {
+          if (!picked.current) return true
+          picked.current = false
+          // The inspector that just opened, at its first field; nowhere when it is a drawer that is shut.
+          return (
+            document.querySelector<HTMLElement>(
+              'aside[aria-label="Details"] input'
+            ) ?? false
+          )
+        }}
+      >
+        <p className="text-sm font-semibold">Add a technology</p>
+        <TechnologySearch
+          workspace={workspace}
+          assigns={false}
+          autoFocus
+          onPick={(technology) => {
+            done()
+            onPick(technology.id)
+          }}
+          onScratch={(name) => {
+            done()
+            void navigate(`?new=technology&name=${encodeURIComponent(name)}`)
+          }}
+        />
+        <p className="text-xs text-muted-foreground">
+          Search the workspace and the suggestions, or type a new name.
+        </p>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 /** The right pane: the selected technology's form, a new one's, or what to do. */
 export function TechnologyDetails({ workspace }: PaneProps) {
   const { technologies, creating, selected, selectedId, tab, select, clear } =
     useCatalogue(workspace)
+  const [search] = useSearchParams()
+  const name = search.get("name") ?? ""
   if (creating) {
     return (
       <TechnologyForm
-        key="new"
+        // Another name asked for is another new technology.
+        key={`new:${name}`}
+        name={name}
         workspace={workspace}
         onCreated={(created) => select(created.id)}
         onDeleted={clear}
