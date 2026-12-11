@@ -57,7 +57,8 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 
 - People, software systems, containers and components, with their relationships and groups
 - Deployment: environments, nodes and what runs on them
-- Model health: what your model and diagrams fall short of
+- Technologies on every element and relationship, picked from the workspace's catalogue
+- Model health: what your model, diagrams and technologies fall short of
 
 ![The Model module](docs/screenshot-model.png)
 
@@ -68,7 +69,24 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 - Diagrams tell you when the model has moved on; they never change by themselves
 - Draw a line on the canvas and the relationship lands in the model
 
-![A system landscape view](docs/screenshot-views.png)
+![A container view](docs/screenshot-views.png)
+
+### Technologies
+
+- One catalogue per workspace, with categories, lifecycle and logos from the bundled
+  [Devicon](https://devicon.dev) set, or your own upload
+- Suggestions for well-known technologies, so you rarely start from scratch
+- Overview: what is used most, what is deprecated but still in use
+- Technology radar with Adopt, Trial, Assess and Hold, drawn by the
+  [Zalando Tech Radar](https://github.com/zalando/tech-radar)
+- Usage analysis: who has which technology, as a matrix or a list
+- Merge duplicates into one, with every assignment moved along
+
+![The technology overview](docs/screenshot-technology-overview.png)
+
+![The technology radar](docs/screenshot-technology-radar.png)
+
+![The technology catalogue](docs/screenshot-technology-catalogue.png)
 
 ### Agents
 
@@ -78,7 +96,7 @@ Everything above is available over MCP at `/mcp` and REST at `/api`.
 
 - [x] Model
 - [x] Views
-- [ ] Technology management, incl. intelligence and radar
+- [x] Technology management, incl. intelligence and radar
 - [ ] Login and permissions, incl. SSO / OAuth
 - [ ] Architecture decision records
 - [ ] Deployment Architecture
