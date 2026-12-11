@@ -35,7 +35,7 @@ steps. Leaving Edit forgets the steps.
 
 ## Verification performed
 
-- `npx vitest run`: 59 files, 508 tests pass. New: `history.test.ts`, `ViewSettings.test.tsx`, `Inspector.test.tsx`. Removed with their components: `ViewForm.test.tsx`, `ViewDetails.test.tsx`.
+- `npx vitest run`: 58 files, 501 tests pass at this commit. New: `history.test.ts`, `ViewSettings.test.tsx`, `Inspector.test.tsx`. Removed with their components: `ViewForm.test.tsx`, `ViewDetails.test.tsx`.
 - `npx tsc --noEmit`, `npx eslint src`: clean.
 - Backend (`ViewContentsApiTest`, `McpViewsTest`, `ViewRulesTest`, `McpTest`): pass, including "a layout puts a view back as it was".
 - Browser run against the packaged backend (script output in the session): the sixteen checks listed above, all as expected. Ctrl+Z pressed inside the Name field of the settings dialog did not touch the canvas.

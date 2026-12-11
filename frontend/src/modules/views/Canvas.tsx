@@ -99,12 +99,14 @@ const CONTROLS_HEIGHT = 34
 /** Room between the view and the edge of the canvas, or the minimap and the buttons. */
 const ROOM = 24
 /**
- * A fit keeps free the strip the minimap lies on (bottom right) and the row of the zoom
- * buttons (bottom left), so no card is under either once a view is fitted.
+ * A fit keeps free the strip the minimap lies on (bottom right), the row of the zoom
+ * buttons (bottom left) and the row of the legend and the notice (top), so no card is
+ * under any of them once a view is fitted.
  */
 const FIT = {
   padding: {
-    top: ROOM,
+    // The legend and the notice lie along the top.
+    top: PANEL_MARGIN + CONTROLS_HEIGHT + ROOM / 2,
     bottom: PANEL_MARGIN + CONTROLS_HEIGHT + ROOM / 2,
     left: ROOM,
     right: PANEL_MARGIN + MINIMAP.width + ROOM / 2,
