@@ -4,17 +4,23 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   GripVerticalIcon,
+  SearchIcon,
   XIcon,
 } from "lucide-react"
 
 import type { Technology } from "@/api/types"
 import { Button } from "@/components/ui/button"
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { Skeleton } from "@/components/ui/skeleton"
 import { technologyHref } from "./catalogue"
 import { useTechnologies } from "./queries"
 import { StateChip } from "./TechnologyChip"
@@ -60,6 +66,7 @@ export function TechnologyPicker({
   const technologies = useTechnologies(workspace)
   const [dragged, setDragged] = useState<number | null>(null)
   const [announcement, setAnnouncement] = useState("")
+  const [searching, setSearching] = useState(false)
 
   const all = technologies.data ?? []
   const byId = new Map(all.map((t) => [t.id, t]))
@@ -193,14 +200,35 @@ export function TechnologyPicker({
         {announcement}
       </span>
 
-      <TechnologySearch
-        workspace={workspace}
-        chosen={value}
-        assigns
-        onPick={add}
-        aria-invalid={props["aria-invalid"]}
-        aria-describedby={props["aria-describedby"]}
-      />
+      <Popover open={searching} onOpenChange={setSearching}>
+        <PopoverTrigger
+          render={
+            <Button
+              id={props.id}
+              variant="outline"
+              aria-labelledby={props["aria-labelledby"]}
+              aria-invalid={props["aria-invalid"]}
+              aria-describedby={props["aria-describedby"]}
+              className="w-full justify-start font-normal text-muted-foreground"
+            />
+          }
+        >
+          <SearchIcon />
+          Search or create a technology…
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-(--anchor-width) min-w-80">
+          <TechnologySearch
+            workspace={workspace}
+            chosen={value}
+            assigns
+            autoFocus
+            onPick={(technology) => {
+              setSearching(false)
+              add(technology)
+            }}
+          />
+        </PopoverContent>
+      </Popover>
       <p className="text-xs text-muted-foreground">
         New catalogue entries are kept if this edit is cancelled.
       </p>

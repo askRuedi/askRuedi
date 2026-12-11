@@ -591,7 +591,6 @@ function AddTechnology({
           workspace={workspace}
           assigns={false}
           autoFocus
-          inline
           onPick={(technology) => {
             done()
             onPick(technology.id)

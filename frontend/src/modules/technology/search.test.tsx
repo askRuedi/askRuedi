@@ -93,7 +93,10 @@ describe("the search for a technology", () => {
       />,
       { starters: STARTERS }
     )
-    expect(html).toContain('placeholder="Search or create a technology…"')
+    // The search opens from a button of the same words; its box is in the popover.
+    expect(html).toMatch(
+      /<button[^>]*aria-haspopup="dialog"[^>]*>.*?Search or create a technology…<\/button>/
+    )
     expect(html).toContain(
       "New catalogue entries are kept if this edit is cancelled."
     )

@@ -12,7 +12,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command"
-import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 import { CATEGORIES, labelIn, nameKey } from "./catalogue"
 import { searchSections, SECTION_SIZE } from "./icons"
 import { useStarters, useTechnologies, useTechnologyMutations } from "./queries"
@@ -47,6 +47,7 @@ export const whyNotCreated = (error: unknown): string =>
  *
  * An element's or relationship's list uses it with `assigns`; the catalogue uses it to add
  * an entry, and gives `onScratch` to open the new technology's form instead of creating at once.
+ * Both show it in a popover of their own: the search itself is the box and its choices.
  */
 export function TechnologySearch({
   workspace,
@@ -55,8 +56,6 @@ export function TechnologySearch({
   onPick,
   onScratch,
   autoFocus,
-  inline,
-  ...props
 }: {
   workspace: string
   /** Ids that are in the owner's list already: they are not offered again. */
@@ -67,22 +66,12 @@ export function TechnologySearch({
   onPick: (technology: Technology) => void
   onScratch?: (name: string) => void
   autoFocus?: boolean
-  /**
-   * Whether the choices are part of what surrounds the search (a popover made for it) and
-   * always shown, instead of lying over what follows while the search has the focus.
-   */
-  inline?: boolean
-  "aria-invalid"?: boolean
-  "aria-describedby"?: string
 }) {
   const technologies = useTechnologies(workspace)
   const starters = useStarters(workspace)
   const { create, addStarter, refresh } = useTechnologyMutations(workspace)
   const [query, setQuery] = useState("")
   const [problem, setProblem] = useState("")
-  // The choices show while the search box has the focus, typed in or not.
-  const [focused, setOpen] = useState(Boolean(autoFocus))
-  const open = focused || Boolean(inline)
   // How many of each part are shown; "Show more" raises it, another text starts again.
   const [shown, setShown] = useState({
     workspace: SECTION_SIZE,
@@ -97,7 +86,6 @@ export function TechnologySearch({
   const pick = (technology: Technology) => {
     setQuery("")
     setProblem("")
-    setOpen(false)
     setShown({ workspace: SECTION_SIZE, suggestions: SECTION_SIZE })
     onPick(technology)
   }
@@ -121,7 +109,6 @@ export function TechnologySearch({
     setProblem("")
     if (onScratch) {
       setQuery("")
-      setOpen(false)
       return onScratch(text)
     }
     create.mutate(
@@ -160,174 +147,133 @@ export function TechnologySearch({
   return (
     <div className="grid gap-2">
       {/* cmdk gives its input an id and a label of its own, so the field's name is handed to it. */}
-      <Command
-        shouldFilter={false}
-        label="Technologies"
-        // The choices lie over what follows, so the form does not move when they come and go.
-        className={cn(
-          "relative h-auto overflow-visible rounded-md",
-          !inline && "border"
-        )}
-        onFocus={() => setOpen(true)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false)
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
-        }}
-      >
+      <Command shouldFilter={false} label="Technologies" className="h-auto">
         <CommandInput
           autoFocus={autoFocus}
-          onClick={() => setOpen(true)}
-          aria-invalid={props["aria-invalid"]}
-          aria-describedby={props["aria-describedby"]}
           value={query}
           onValueChange={(next) => {
-            setOpen(true)
             setQuery(next)
             setProblem("")
             setShown({ workspace: SECTION_SIZE, suggestions: SECTION_SIZE })
           }}
           placeholder="Search or create a technology…"
         />
-        <CommandList
-          // Opening below the last field of a pane, the choices would lie under its edge: the pane scrolls to them.
-          ref={(list) => {
-            if (list && open && !inline)
-              list.scrollIntoView({ block: "nearest" })
-          }}
-          className={
-            !open
-              ? "hidden"
-              : inline
-                ? "mt-2 max-h-[min(24rem,55vh)] border-t pt-1"
-                : "absolute top-full right-0 left-0 z-20 mt-1 max-h-80 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-          }
-        >
-          {open ? (
+        {/* No taller than the room its popover has, so the last choice is never cut off. */}
+        <CommandList className="max-h-[min(24rem,calc(var(--available-height)-5rem))]">
+          <CommandGroup heading="In this workspace">
+            {found.workspace.slice(0, shown.workspace).map((technology) => {
+              const alias = technology.aliases.find((a) =>
+                nameKey(a).includes(nameKey(text))
+              )
+              const also =
+                text &&
+                !nameKey(technology.name).includes(nameKey(text)) &&
+                alias
+                  ? `also called ${alias}`
+                  : null
+              return (
+                <CommandItem
+                  key={technology.id}
+                  value={technology.id}
+                  onSelect={() => pick(technology)}
+                >
+                  <TechnologyIcon technology={technology} className="size-7" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">
+                      {technology.name}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {[labelIn(CATEGORIES, technology.category), also]
+                        .filter(Boolean)
+                        .join(" · ") || "No category"}
+                    </span>
+                  </span>
+                  <StateChip value={technology.lifecycle} />
+                </CommandItem>
+              )
+            })}
+            {more("workspace", found.workspace.length)}
+            {found.workspace.length > 0 ? null : technologies.isPending ? (
+              <Skeleton className="mx-3 my-2 h-4" />
+            ) : (
+              <p className={note}>
+                {technologies.isError
+                  ? "The catalogue could not be loaded."
+                  : all.length === 0
+                    ? "No technologies in this workspace yet."
+                    : !text
+                      ? "Every technology of the workspace is in the list."
+                      : found.taken.length > 0
+                        ? `${found.taken.map((t) => t.name).join(", ")} ${found.taken.length === 1 ? "is" : "are"} already in the list.`
+                        : "No matching workspace technologies."}
+              </p>
+            )}
+            {found.ambiguous && found.workspace.length > 0 ? (
+              <p className={note}>
+                Several technologies are called “{text}”. Choose the one that is
+                meant.
+              </p>
+            ) : null}
+          </CommandGroup>
+
+          {found.suggestions.length > 0 || starters.isError ? (
             <>
-              <CommandGroup heading="In this workspace">
-                {found.workspace.slice(0, shown.workspace).map((technology) => {
-                  const alias = technology.aliases.find((a) =>
-                    nameKey(a).includes(nameKey(text))
-                  )
-                  const also =
-                    text &&
-                    !nameKey(technology.name).includes(nameKey(text)) &&
-                    alias
-                      ? `also called ${alias}`
-                      : null
-                  return (
+              <CommandSeparator />
+              <CommandGroup heading="Suggested technologies">
+                <p className="px-3 pb-1 text-xs text-muted-foreground">
+                  {assigns
+                    ? "Add to your workspace and assign"
+                    : "Add to your workspace"}
+                </p>
+                {starters.isError ? (
+                  <p className={note}>Suggestions could not be loaded.</p>
+                ) : null}
+                {found.suggestions
+                  .slice(0, shown.suggestions)
+                  .map((starter) => (
                     <CommandItem
-                      key={technology.id}
-                      value={technology.id}
-                      onSelect={() => pick(technology)}
+                      key={starter.key}
+                      value={`starter:${starter.key}`}
+                      disabled={busy}
+                      onSelect={() => add(starter)}
                     >
-                      <TechnologyIcon
-                        technology={technology}
-                        className="size-7"
-                      />
+                      <TechnologyIcon technology={starter} className="size-7" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">
-                          {technology.name}
+                          {starter.name}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {[labelIn(CATEGORIES, technology.category), also]
-                            .filter(Boolean)
-                            .join(" · ") || "No category"}
+                          {labelIn(CATEGORIES, starter.category)}
                         </span>
                       </span>
-                      <StateChip value={technology.lifecycle} />
+                      <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-link">
+                        <PlusIcon aria-hidden className="size-3" />
+                        {addStarter.isPending &&
+                        addStarter.variables === starter.key
+                          ? "Adding…"
+                          : "Add"}
+                      </span>
                     </CommandItem>
-                  )
-                })}
-                {more("workspace", found.workspace.length)}
-                {found.workspace.length === 0 ? (
-                  <p className={note}>
-                    {technologies.isPending
-                      ? "Loading the catalogue…"
-                      : technologies.isError
-                        ? "The catalogue could not be loaded."
-                        : all.length === 0
-                          ? "No technologies in this workspace yet."
-                          : !text
-                            ? "Every technology of the workspace is in the list."
-                            : found.taken.length > 0
-                              ? `${found.taken.map((t) => t.name).join(", ")} ${found.taken.length === 1 ? "is" : "are"} already in the list.`
-                              : "No matching workspace technologies."}
-                  </p>
-                ) : null}
-                {found.ambiguous && found.workspace.length > 0 ? (
-                  <p className={note}>
-                    Several technologies are called “{text}”. Choose the one
-                    that is meant.
-                  </p>
-                ) : null}
+                  ))}
+                {more("suggestions", found.suggestions.length)}
               </CommandGroup>
+            </>
+          ) : null}
 
-              {found.suggestions.length > 0 || starters.isError ? (
-                <>
-                  <CommandSeparator />
-                  <CommandGroup heading="Suggested technologies">
-                    <p className="px-3 pb-1 text-xs text-muted-foreground">
-                      {assigns
-                        ? "Add to your workspace and assign"
-                        : "Add to your workspace"}
-                    </p>
-                    {starters.isError ? (
-                      <p className={note}>Suggestions could not be loaded.</p>
-                    ) : null}
-                    {found.suggestions
-                      .slice(0, shown.suggestions)
-                      .map((starter) => (
-                        <CommandItem
-                          key={starter.key}
-                          value={`starter:${starter.key}`}
-                          disabled={busy}
-                          onSelect={() => add(starter)}
-                        >
-                          <TechnologyIcon
-                            technology={starter}
-                            className="size-7"
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">
-                              {starter.name}
-                            </span>
-                            <span className="block truncate text-xs text-muted-foreground">
-                              {labelIn(CATEGORIES, starter.category)}
-                            </span>
-                          </span>
-                          <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-link">
-                            <PlusIcon aria-hidden className="size-3" />
-                            {addStarter.isPending &&
-                            addStarter.variables === starter.key
-                              ? "Adding…"
-                              : "Add"}
-                          </span>
-                        </CommandItem>
-                      ))}
-                    {more("suggestions", found.suggestions.length)}
-                  </CommandGroup>
-                </>
-              ) : null}
-
-              {found.creatable && technologies.isSuccess ? (
-                <>
-                  <CommandSeparator />
-                  <CommandItem
-                    value={`create:${text}`}
-                    disabled={busy}
-                    onSelect={scratch}
-                    className="mt-1 bg-primary/5"
-                  >
-                    <PlusIcon className="text-link" />
-                    <span className="min-w-0 truncate font-medium text-link">
-                      Create “{text}” from scratch
-                    </span>
-                  </CommandItem>
-                </>
-              ) : null}
+          {found.creatable && technologies.isSuccess ? (
+            <>
+              <CommandSeparator />
+              <CommandItem
+                value={`create:${text}`}
+                disabled={busy}
+                onSelect={scratch}
+                className="mt-1 bg-primary/5"
+              >
+                <PlusIcon className="text-link" />
+                <span className="min-w-0 truncate font-medium text-link">
+                  Create “{text}” from scratch
+                </span>
+              </CommandItem>
             </>
           ) : null}
         </CommandList>

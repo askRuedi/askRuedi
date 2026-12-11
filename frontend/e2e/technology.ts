@@ -5,13 +5,14 @@ import type { Locator } from "@playwright/test"
  * of exactly that name, or a new one when the catalogue has none.
  */
 export async function pickTechnology(details: Locator, name: string) {
-  await details.getByRole("combobox", { name: "Technologies" }).fill(name)
+  const page = details.page()
+  await (await openTechnologySearch(details)).fill(name)
   const exact = new RegExp(
     `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w)`
   )
-  await details
+  await page
     .getByRole("option", { name: `Create “${name}”` })
-    .or(details.getByRole("option", { name: exact }))
+    .or(page.getByRole("option", { name: exact }))
     .first()
     .click()
   // A new one is created first; it is in the list once that is done.
@@ -19,6 +20,20 @@ export async function pickTechnology(details: Locator, name: string) {
     .getByRole("list", { name: "Technologies, in order" })
     .getByRole("link", { name, exact: true })
     .waitFor()
+}
+
+/**
+ * Opens the search of the form in `details`, if it is not open, and answers its box. The
+ * box and its choices are in a popover, outside the form.
+ */
+export async function openTechnologySearch(details: Locator) {
+  const search = details.page().getByRole("combobox", { name: "Technologies" })
+  if (!(await search.isVisible())) {
+    await details
+      .getByRole("button", { name: "Technologies", exact: true })
+      .click()
+  }
+  return search
 }
 
 /** The technologies the form in `details` lists, in their order. */

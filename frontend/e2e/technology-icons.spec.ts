@@ -8,7 +8,7 @@ import {
   type Page,
 } from "@playwright/test"
 
-import { pickedTechnologies } from "./technology.ts"
+import { pickedTechnologies, openTechnologySearch } from "./technology.ts"
 
 // A workspace of its own for each test: the tests run again and again on one server.
 let WORKSPACE = ""
@@ -88,25 +88,28 @@ test("an empty workspace is offered suggestions; picking Angular adds it once an
   expect(await catalogue(request)).toEqual([])
   await page.goto(`/w/${WORKSPACE}/model?scope=${ids.orders}`)
   const details = page.getByRole("complementary", { name: "Details" })
-  const search = details.getByRole("combobox", { name: "Technologies" })
+  const search = page.getByRole("combobox", { name: "Technologies" })
   const option = (name: string | RegExp) =>
-    details.getByRole("listbox").getByRole("option", { name })
+    page.getByRole("listbox").getByRole("option", { name })
 
   // Before anything is typed: nothing of the workspace, a few well-known suggestions, nothing to create.
-  await search.click()
+  await openTechnologySearch(details)
   await expect(
-    details.getByText("No technologies in this workspace yet.")
+    page.getByRole("dialog").getByText("No technologies in this workspace yet.")
   ).toBeVisible()
-  await expect(details.getByText("Suggested technologies")).toBeVisible()
+  await expect(
+    page.getByRole("dialog").getByText("Suggested technologies")
+  ).toBeVisible()
   await expect(option(/^Java/)).toBeVisible()
   await expect(option(/from scratch/)).toHaveCount(0)
 
+  await openTechnologySearch(details)
   await search.fill("ang")
   await expect(
-    details.getByText("In this workspace", { exact: true })
+    page.getByRole("dialog").getByText("In this workspace", { exact: true })
   ).toBeVisible()
   await expect(
-    details.getByText("Add to your workspace and assign")
+    page.getByRole("dialog").getByText("Add to your workspace and assign")
   ).toBeVisible()
   // Angular with its logo, AngularJS as a technology of its own, and the text typed as it is.
   await expect(option(/^Angular Framework/)).toContainText("Add")
@@ -152,18 +155,21 @@ test("an empty workspace is offered suggestions; picking Angular adds it once an
   expect(await container()).toEqual([added[0].id])
 
   // It has moved to the workspace: not suggested again, and in the list already.
+  await openTechnologySearch(details)
   await search.fill("ang")
   await expect(option(/^AngularJS/)).toBeVisible()
   await expect(option(/^Angular Framework/)).toHaveCount(0)
   await expect(
-    details.getByText("Angular is already in the list.")
+    page.getByRole("dialog").getByText("Angular is already in the list.")
   ).toBeVisible()
 
   // Typed in full it is the workspace's own: nothing to add and nothing to create.
+  await openTechnologySearch(details)
   await search.fill("Angular")
   await expect(option(/from scratch/)).toHaveCount(0)
 
   // A name of one's own is created as typed, without icon or category, and assigned.
+  await openTechnologySearch(details)
   await search.fill("ang")
   await option("Create “ang” from scratch").click()
   await expect
@@ -216,15 +222,16 @@ test("workspace entries, suggestions and creating stay apart, on a relationship 
 
   await page.goto(`/w/${WORKSPACE}/model?scope=${ids.orders}`)
   const details = page.getByRole("complementary", { name: "Details" })
-  const search = details.getByRole("combobox", { name: "Technologies" })
+  const search = page.getByRole("combobox", { name: "Technologies" })
   const option = (name: string | RegExp) =>
-    details.getByRole("listbox").getByRole("option", { name })
+    page.getByRole("listbox").getByRole("option", { name })
   await expect.poll(() => pickedTechnologies(details)).toEqual(["TypeScript"])
 
+  await openTechnologySearch(details)
   await search.fill("ang")
   // The workspace's own entry first; the starters it does not have after it; the text last.
   const names = () =>
-    details
+    page
       .getByRole("listbox")
       .locator("[cmdk-item] .truncate.font-medium")
       .allInnerTexts()
@@ -241,15 +248,19 @@ test("workspace entries, suggestions and creating stay apart, on a relationship 
   await shot(page, "02-picker-mixed")
 
   // What the workspace has is only ever found there, by alias too, and never created again.
+  await openTechnologySearch(details)
   await search.fill("ts")
   await expect(
-    details.getByText("TypeScript is already in the list.")
+    page.getByRole("dialog").getByText("TypeScript is already in the list.")
   ).toBeVisible()
   await expect(option(/from scratch/)).toHaveCount(0)
+  await openTechnologySearch(details)
   await search.fill("angular material")
   await expect(option(/^Angular Material/)).toBeVisible()
   await expect(option(/from scratch/)).toHaveCount(0)
-  await expect(details.getByText("Suggested technologies")).toHaveCount(0)
+  await expect(
+    page.getByRole("dialog").getByText("Suggested technologies")
+  ).toHaveCount(0)
   await shot(page, "03-picker-existing-only")
   await option(/^Angular Material/).click()
   await expect
@@ -264,6 +275,7 @@ test("workspace entries, suggestions and creating stay apart, on a relationship 
     `/w/${WORKSPACE}/model?page=relationships&relationship=${reads}`
   )
   await expect(details.getByLabel("Description")).toHaveValue("Reads orders")
+  await openTechnologySearch(details)
   await search.fill("postgres")
   await option(/^PostgreSQL/).click()
   await expect.poll(() => pickedTechnologies(details)).toEqual(["PostgreSQL"])

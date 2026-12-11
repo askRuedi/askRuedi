@@ -1,6 +1,10 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
-import { pickedTechnologies, pickTechnology } from "./technology.ts"
+import {
+  pickedTechnologies,
+  pickTechnology,
+  openTechnologySearch,
+} from "./technology.ts"
 import { expectTooltip } from "./tooltip.ts"
 import { chooseOption } from "./select.ts"
 
@@ -228,17 +232,19 @@ test("the picker orders, creates and removes, by pointer and by keyboard", async
     .toEqual(["Kotlin", "Quarkus"])
 
   // What is chosen already is not offered again; an alias finds its technology.
-  const search = details.getByRole("combobox", { name: "Technologies" })
+  const search = page.getByRole("combobox", { name: "Technologies" })
+  await openTechnologySearch(details)
   await search.fill("kotlin")
   await expect(
-    details.getByText("Kotlin is already in the list.")
+    page.getByRole("dialog").getByText("Kotlin is already in the list.")
   ).toBeVisible()
-  await expect(details.getByRole("option", { name: /Create/ })).toHaveCount(0)
+  await expect(page.getByRole("option", { name: /Create/ })).toHaveCount(0)
+  await openTechnologySearch(details)
   await search.fill("rs")
-  await expect(details.getByRole("option", { name: /^Rust/ })).toContainText(
+  await expect(page.getByRole("option", { name: /^Rust/ })).toContainText(
     "Language"
   )
-  await expect(details.getByRole("option", { name: /^Rust/ })).toContainText(
+  await expect(page.getByRole("option", { name: /^Rust/ })).toContainText(
     "Planned"
   )
   // Enter takes the first match: the whole thing works without a pointer.
@@ -287,12 +293,12 @@ test("the picker orders, creates and removes, by pointer and by keyboard", async
   expect(after.find((t) => t.name === "Kotlin")?.elements).toBe(2)
 
   // Someone else creates the same name while the picker still offers to: theirs is taken.
-  await details.getByRole("combobox", { name: "Technologies" }).fill("redis")
+  await (await openTechnologySearch(details)).fill("redis")
   await expect(
-    details.getByRole("option", { name: "Create “redis”" })
+    page.getByRole("option", { name: "Create “redis”" })
   ).toBeVisible()
   await post(request, "/technologies", { name: "Redis" })
-  await details.getByRole("option", { name: "Create “redis”" }).click()
+  await page.getByRole("option", { name: "Create “redis”" }).click()
   await expect
     .poll(() => pickedTechnologies(details))
     .toEqual(["Kotlin", "Quarkus", "Java", "Docker", "Redis"])
