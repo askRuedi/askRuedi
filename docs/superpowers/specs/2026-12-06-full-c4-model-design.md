@@ -232,9 +232,9 @@ A group has `id`, `workspace`, `parent`, `name`, `createdAt`, `updatedAt` and `v
 - The name is unique among the groups with the same parent.
 - Membership is the element's `group` field. An element is in at most one group.
 - Groups do not nest.
-- `colour` is optional: one of `green`, `teal`, `blue`, `violet`, `magenta`, `red`,
-  `amber`, `yellow`, `white`, `black`. The elements in the group, and what is inside them, are drawn in shades of it
-  instead of the workspace's colour (also one of these; green unless chosen), unless a
+- `colour` is optional: one of `blue`, `violet`, `magenta`, `red`, `amber`, `yellow`,
+  `green`, `teal`, `white`, `black`. The elements in the group, and what is inside them, are drawn in shades of it
+  instead of the workspace's colour (also one of these; blue unless chosen), unless a
   group further in has a colour of its own. External
   elements stay grey. Added after the first version; see `design/DESIGN.md`.
 - Deleting a group leaves its members in place, ungrouped. Their versions do not change.

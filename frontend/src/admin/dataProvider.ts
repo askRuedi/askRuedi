@@ -188,7 +188,7 @@ export function ruediDataProvider(
             // An empty key lets the server derive one from the name.
             key: data.key || null,
             description: data.description || null,
-            // Without a colour the server makes the workspace green.
+            // Without a colour the server makes the workspace blue.
             colour: data.colour || null,
           })
           return { data: toRecord(created) }

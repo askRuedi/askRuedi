@@ -107,7 +107,7 @@ const workspaceColour = (
   <SelectInput
     source="colour"
     choices={BASE_COLOURS.map((c) => ({ id: c.value, name: c.label }))}
-    emptyText="Green"
+    emptyText="Blue"
     helperText="The base colour of the workspace's elements. A group can have a colour of its own; external elements stay grey."
   />
 )

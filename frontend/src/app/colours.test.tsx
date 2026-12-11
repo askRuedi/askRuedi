@@ -9,16 +9,16 @@ const nothing = () => {}
 const radios = (html: string) => html.match(/<input[^>]*type="radio"[^>]*>/g)!
 
 describe("the base colours", () => {
-  it("are the wheel from the brand green, with the C4 blue third, then white and black", () => {
+  it("are the wheel from the brand's C4 blue, then white and black", () => {
     expect(BASE_COLOURS.map((c) => c.value)).toEqual([
-      "green",
-      "teal",
       "blue",
       "violet",
       "magenta",
       "red",
       "amber",
       "yellow",
+      "green",
+      "teal",
       "white",
       "black",
     ])
@@ -36,7 +36,7 @@ describe("the base colours", () => {
 describe("the colour field", () => {
   it("offers every colour as a named radio, the chosen one checked, each swatch in its colour", () => {
     const html = renderToString(
-      <ColourField value="teal" onChange={nothing} hint="Pick one." />
+      <ColourField value="violet" onChange={nothing} hint="Pick one." />
     )
     expect(html).toContain(">Colour<")
     expect(html).toContain("Pick one.")

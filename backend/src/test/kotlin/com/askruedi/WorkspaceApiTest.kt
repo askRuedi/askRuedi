@@ -36,9 +36,9 @@ class WorkspaceApiTest {
     }
 
     @Test
-    fun `a workspace is green unless another colour is chosen`() {
+    fun `a workspace is blue unless another colour is chosen`() {
         val key = create(unique("Colour"))
-        given().get("/api/workspaces/$key").then().body("colour", equalTo("green"))
+        given().get("/api/workspaces/$key").then().body("colour", equalTo("blue"))
         given().contentType(ContentType.JSON).body("""{"name":"Violet one","colour":"violet","version":1}""")
             .put("/api/workspaces/$key").then().statusCode(200).body("colour", equalTo("violet"))
         // A PUT without a colour keeps the one the workspace has.

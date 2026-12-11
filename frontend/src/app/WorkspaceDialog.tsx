@@ -47,7 +47,7 @@ export function CreateWorkspaceDialog({
   // null: the key follows the name. A string: the user typed their own.
   const [typedKey, setTypedKey] = useState<string | null>(null)
   const [description, setDescription] = useState("")
-  const [colour, setColour] = useState<BaseColour>("green")
+  const [colour, setColour] = useState<BaseColour>("blue")
   const [problem, setProblem] = useState(NO_PROBLEM)
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const create = useCreateWorkspace()
@@ -143,7 +143,7 @@ export function CreateWorkspaceDialog({
               error={problem.fields.colour}
               hint="The base colour of this workspace's elements. A group can be given a colour of its own later; external elements stay grey. For the original C4 blue, pick the third colour."
               value={colour}
-              onChange={(picked) => setColour(picked ?? "green")}
+              onChange={(picked) => setColour(picked ?? "blue")}
             />
           </div>
           <DialogFooter>

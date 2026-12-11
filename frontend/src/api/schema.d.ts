@@ -2647,7 +2647,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        BaseColour: "green" | "teal" | "blue" | "violet" | "magenta" | "red" | "amber" | "yellow" | "white" | "black";
+        BaseColour: "blue" | "violet" | "magenta" | "red" | "amber" | "yellow" | "green" | "teal" | "white" | "black";
         /** @enum {string} */
         ContainerType: "web_app" | "mobile_app" | "desktop_app" | "command_line_app" | "api" | "service" | "worker" | "serverless_function" | "ai_agent" | "ai_function" | "database" | "message_broker" | "object_store" | "cache";
         /** @enum {string} */
