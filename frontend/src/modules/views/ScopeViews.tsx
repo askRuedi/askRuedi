@@ -13,7 +13,7 @@ import {
 
 import type { View, ViewKind } from "@/api/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -233,16 +233,16 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
       ) : scoped.length + containing.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No view matches the search and filter.{" "}
-          <button
-            type="button"
-            className="underline underline-offset-3"
+          <Button
+            variant="link"
+            className="h-auto p-0"
             onClick={() => {
               setQuery("")
               setKind("")
             }}
           >
             Show all
-          </button>
+          </Button>
         </p>
       ) : (
         <>

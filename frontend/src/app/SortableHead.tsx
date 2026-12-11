@@ -1,5 +1,6 @@
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { TableHead } from "@/components/ui/table"
 
 /** A column to order by, and which way. */
@@ -29,8 +30,9 @@ export function SortableHead<K extends string>({
         active ? (sort.descending ? "descending" : "ascending") : undefined
       }
     >
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() =>
           onSort(
             !active
@@ -40,11 +42,11 @@ export function SortableHead<K extends string>({
                 : { key: column, descending: true }
           )
         }
-        className="flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="-ml-2.5"
       >
         {label}
-        <Icon className="size-3 text-muted-foreground" />
-      </button>
+        <Icon data-icon="inline-end" className="text-muted-foreground" />
+      </Button>
     </TableHead>
   )
 }

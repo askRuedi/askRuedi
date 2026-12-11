@@ -264,13 +264,9 @@ export function RelationshipTable({
           ) : (
             <>
               No relationship matches the search and filters.{" "}
-              <button
-                type="button"
-                className="underline underline-offset-3"
-                onClick={clear}
-              >
+              <Button variant="link" className="h-auto p-0" onClick={clear}>
                 Show all
-              </button>
+              </Button>
             </>
           )}
         </p>

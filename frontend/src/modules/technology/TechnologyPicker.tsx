@@ -8,6 +8,7 @@ import {
 } from "lucide-react"
 
 import type { Technology } from "@/api/types"
+import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
@@ -30,9 +31,6 @@ export function moved<T>(list: T[], from: number, to: number): T[] {
   next.splice(to, 0, ...next.splice(from, 1))
   return next
 }
-
-const iconButton =
-  "flex size-6 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-30"
 
 /**
  * The technologies of one element or relationship: an ordered list of entries of the
@@ -147,35 +145,38 @@ export function TechnologyPicker({
                   <StateChip value={lifecycle} className="shrink-0" />
                 ) : null}
                 <span className="ml-auto flex shrink-0 items-center">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={`Move ${name} up`}
                     disabled={index === 0}
                     onClick={() => move(index, index - 1)}
-                    className={iconButton}
                   >
-                    <ArrowUpIcon className="size-3.5" />
-                  </button>
-                  <button
+                    <ArrowUpIcon />
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={`Move ${name} down`}
                     disabled={index === value.length - 1}
                     onClick={() => move(index, index + 1)}
-                    className={iconButton}
                   >
-                    <ArrowDownIcon className="size-3.5" />
-                  </button>
-                  <button
+                    <ArrowDownIcon />
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={`Remove ${name}`}
                     onClick={() => {
                       onChange(value.filter((other) => other !== id))
                       setAnnouncement(`${name} removed.`)
                     }}
-                    className={iconButton}
                   >
-                    <XIcon className="size-3.5" />
-                  </button>
+                    <XIcon />
+                  </Button>
                 </span>
               </li>
             )

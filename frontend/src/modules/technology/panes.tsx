@@ -430,13 +430,9 @@ function Catalogue({ workspace }: PaneProps) {
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No technology matches.{" "}
-            <button
-              type="button"
-              onClick={clear}
-              className="text-link hover:underline"
-            >
+            <Button variant="link" className="h-auto p-0" onClick={clear}>
               Show all
-            </button>
+            </Button>
           </p>
         ) : (
           <Table>

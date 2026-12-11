@@ -315,13 +315,9 @@ export function HealthPanel({
       ) : rows.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">
           No finding matches the search and filters.{" "}
-          <button
-            type="button"
-            className="underline underline-offset-3"
-            onClick={clear}
-          >
+          <Button variant="link" className="h-auto p-0" onClick={clear}>
             Show all
-          </button>
+          </Button>
         </p>
       ) : (
         <Table>

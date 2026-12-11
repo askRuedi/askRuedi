@@ -4,7 +4,7 @@ import { ArrowUpRightIcon, PlusIcon } from "lucide-react"
 
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { discardUnsaved } from "@/app/unsaved"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -208,13 +208,13 @@ export function ModelList({ workspace }: PaneProps) {
         filtering && sections.every((section) => section.nodes.length === 0) ? (
           <p className="p-4 text-sm text-muted-foreground">
             Nothing in the model matches “{filter.trim()}”.{" "}
-            <button
-              type="button"
-              className="underline underline-offset-3"
+            <Button
+              variant="link"
+              className="h-auto p-0"
               onClick={() => setFilter("")}
             >
               Clear the filter
-            </button>
+            </Button>
           </p>
         ) : (
           <ModelTree

@@ -280,13 +280,9 @@ export function ElementTable({
       ) : rows.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">
           No {what} match the search and filter.{" "}
-          <button
-            type="button"
-            className="underline underline-offset-3"
-            onClick={clear}
-          >
+          <Button variant="link" className="h-auto p-0" onClick={clear}>
             Show all
-          </button>
+          </Button>
         </p>
       ) : (
         <Table>

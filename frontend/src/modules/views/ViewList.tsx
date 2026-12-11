@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { CheckIcon, CopyIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
 
 import type { View } from "@/api/types"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -152,11 +152,11 @@ export function ViewList({
                         <Tooltip>
                           <TooltipTrigger
                             render={
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
                                 aria-label={`Copy a reference to ${view.name}`}
                                 onClick={() => copy(view)}
-                                className={actionButton}
                               />
                             }
                           >
@@ -177,11 +177,11 @@ export function ViewList({
                         <Tooltip>
                           <TooltipTrigger
                             render={
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
                                 aria-label={`Delete ${view.name}`}
                                 onClick={() => onDelete(view)}
-                                className={actionButton}
                               />
                             }
                           >

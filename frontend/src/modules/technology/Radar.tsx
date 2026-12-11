@@ -323,14 +323,14 @@ export function Radar({ workspace }: PaneProps) {
                 <ul className="flex flex-wrap gap-1.5">
                   {unclassified.map((t) => (
                     <li key={t.id}>
-                      <button
-                        type="button"
+                      <Button
+                        variant={t.id === selectedId ? "secondary" : "outline"}
+                        size="sm"
                         aria-pressed={t.id === selectedId}
                         onClick={() => select(t.id)}
-                        className="rounded-md border px-2 py-0.5 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-primary/10"
                       >
                         {t.name}
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

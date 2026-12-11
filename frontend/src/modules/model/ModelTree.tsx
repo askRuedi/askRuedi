@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -170,20 +170,17 @@ export function ModelTree({
           }}
         >
           {node.children.length > 0 ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-xs"
               aria-expanded={open}
               aria-label={`${open ? "Fold" : "Unfold"} ${node.label}`}
               disabled={filtering}
               onClick={() => toggle(node.key)}
-              className="flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+              className="size-5 text-muted-foreground"
             >
-              {open ? (
-                <ChevronDownIcon className="size-3.5" />
-              ) : (
-                <ChevronRightIcon className="size-3.5" />
-              )}
-            </button>
+              {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
+            </Button>
           ) : (
             <span className="size-5 shrink-0" />
           )}
@@ -216,11 +213,11 @@ export function ModelTree({
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={`Copy a reference to ${node.label}`}
                     onClick={() => copy(node)}
-                    className={actionButton}
                   />
                 }
               >
@@ -241,11 +238,11 @@ export function ModelTree({
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={`Delete ${node.label}`}
                     onClick={() => onDelete(node)}
-                    className={actionButton}
                   />
                 }
               >

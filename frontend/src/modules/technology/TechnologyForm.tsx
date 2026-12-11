@@ -337,13 +337,15 @@ export function TechnologyForm({
               </Button>
             </div>
             {values.icon ? (
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => set({ icon: "" })}
-                className="justify-self-start rounded-sm text-sm text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="justify-self-start px-0"
               >
                 Remove icon
-              </button>
+              </Button>
             ) : null}
           </div>
         )}
