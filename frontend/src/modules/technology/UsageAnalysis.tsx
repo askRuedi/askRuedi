@@ -11,7 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Popover,
   PopoverContent,
@@ -195,19 +197,17 @@ export function UsageAnalysis({ workspace }: PaneProps) {
                   : m.offered
                 ).map((t) => (
                   <li key={t.id}>
-                    <label className="flex cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-sm hover:bg-muted/50">
-                      <input
-                        type="checkbox"
+                    <Label className="cursor-pointer rounded-sm px-1 py-1 font-normal hover:bg-muted/50">
+                      <Checkbox
                         checked={shownIds.includes(t.id)}
-                        onChange={() => toggleColumn(t.id)}
-                        className="size-4 accent-primary"
+                        onCheckedChange={() => toggleColumn(t.id)}
                       />
                       <TechnologyIcon technology={t} className="size-5" />
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {m.columnTotal(t.id)}
                       </span>
-                    </label>
+                    </Label>
                   </li>
                 ))}
               </ul>

@@ -23,7 +23,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   CATEGORIES,
   labelIn,
@@ -191,12 +193,10 @@ export function MergeDialog({
               <ul className="mt-2 max-h-48 divide-y overflow-y-auto rounded-lg border">
                 {offered.map((t) => (
                   <li key={t.id}>
-                    <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50">
-                      <input
-                        type="checkbox"
+                    <Label className="cursor-pointer gap-3 px-3 py-2 font-normal hover:bg-muted/50">
+                      <Checkbox
                         checked={sources.includes(t.id)}
-                        onChange={() => toggle(t.id)}
-                        className="size-4 accent-primary"
+                        onCheckedChange={() => toggle(t.id)}
                       />
                       <TechnologyIcon technology={t} />
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
@@ -204,7 +204,7 @@ export function MergeDialog({
                         {plural(usesOf(t), "direct use")}
                       </span>
                       <StateChip value={t.radar} />
-                    </label>
+                    </Label>
                   </li>
                 ))}
                 {offered.length === 0 ? (
@@ -339,12 +339,11 @@ export function MergeImpact({
             </Select>
           ))}
         </div>
-        <label className="mt-3 flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
+        <Label className="mt-3 items-start leading-normal font-normal">
+          <Checkbox
             checked={aliases}
-            onChange={(e) => onAliases(e.target.checked)}
-            className="mt-0.5 size-4 accent-primary"
+            onCheckedChange={(checked) => onAliases(checked === true)}
+            className="mt-0.5"
           />
           <span>
             Keep the source names as aliases of {target.name}
@@ -353,7 +352,7 @@ export function MergeImpact({
               still says the old name is assigned to it.
             </span>
           </span>
-        </label>
+        </Label>
         <p className="mt-2 text-xs text-muted-foreground">
           Each owner keeps {target.name} at the earliest position it or a source
           had; duplicate assignments are removed. Source names are not kept as
