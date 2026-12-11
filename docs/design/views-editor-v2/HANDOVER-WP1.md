@@ -24,11 +24,11 @@ another module is shown. No other module uses them, and their panes are unchange
 | Opening a diagram leaves no persistent properties editor on the right | pass | same screenshots: no right pane until something is selected or the gear is pressed |
 | Left navigation collapses and restores without losing the active diagram | pass | `wp1-collapsed.png` (list folded, view still open, restore button left of the head) |
 | Pan, zoom, fit and minimap usable; focus enters and exits predictably | pass | `wp1-focus.png`; fit pressed in focus in the browser run |
-| Existing navigation and access to existing functions still work | pass | list links, row actions (copy reference, delete), Add element, Arrange, the notice, the element/relationship forms and the view form are all reachable; 505 unit tests pass |
+| Existing navigation and access to existing functions still work | pass | list links, row actions (copy reference, delete), Add element, Arrange, the notice, the element/relationship forms and the view form are all reachable; 507 unit tests pass |
 
 ## Verification performed
 
-- `npx vitest run`: 57 files, 505 tests pass. New: `CreateView.test.tsx`, the `creatingOf` cases in `useViews.test.ts`, the library/fold cases in `ViewList.test.tsx`.
+- `npx vitest run`: 57 files, 507 tests pass. New: `CreateView.test.tsx`, the `creatingOf` cases in `useViews.test.ts`, the library/fold cases in `ViewList.test.tsx`.
 - `npx tsc --noEmit`, `npx eslint src`: clean.
 - In the running application (packaged backend with the Acme Corp showcase, Vite in front), with Chrome driven by Playwright at 1536×960: the library, each of the four levels, fold and restore of the list, focus and leaving it, a selection opening the panel, the dialog of a new view.
 

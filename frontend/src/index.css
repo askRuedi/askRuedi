@@ -279,8 +279,12 @@
     opacity: 0;
     transition: opacity 120ms;
 }
-.react-flow__node:hover .react-flow__handle,
-.react-flow.connecting .react-flow__handle {
+/* Only while editing: a view that is read shows no editing marker at all. */
+.react-flow:not(.editing) .react-flow__handle {
+    pointer-events: none;
+}
+.react-flow.editing .react-flow__node:hover .react-flow__handle,
+.react-flow.editing.connecting .react-flow__handle {
     opacity: 1;
 }
 .react-flow__handle.connectingto.valid {

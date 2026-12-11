@@ -29,6 +29,7 @@ export function useCardDrag({
   focus,
   focusKey,
   onRefused,
+  onMoved,
 }: {
   workspace: string
   view: ViewDetail
@@ -40,6 +41,8 @@ export function useCardDrag({
   focusKey: string
   /** A move the server refused. */
   onRefused: (error: unknown) => void
+  /** A move the server stored: the view as it was before and as it is now. */
+  onMoved: (before: ViewDetail | undefined, after: ViewDetail) => void
 }): {
   nodes: CanvasNode[]
   onNodesChange: OnNodesChange<CanvasNode>
@@ -47,7 +50,10 @@ export function useCardDrag({
   onDragStop: (dropped: CanvasNode[]) => void
   /** Lets go of every held position, so the server's view shows as it is (after Arrange). */
   release: () => void
+  /** A move is on its way to the server. */
+  saving: boolean
 } {
+  const [sending, setSending] = useState(0)
   const sendMoves = useMoveQueue(workspace, view.id)
   const dragStart = useRef<DragStart | null>(null)
 
@@ -191,21 +197,34 @@ export function useCardDrag({
       return stillHeld(next, view)
     })
     if (moves.length === 0) return
-    sendMoves(moves).catch((error: unknown) => {
-      onRefused(error)
-      setHeld((prev) => {
-        const next = new Map(prev)
-        for (const move of moves) next.delete(move.element)
-        return next
-      })
-    })
+    setSending((n) => n + 1)
+    sendMoves(moves)
+      .then(
+        ({ before, after }) => onMoved(before, after),
+        (error: unknown) => {
+          onRefused(error)
+          setHeld((prev) => {
+            const next = new Map(prev)
+            for (const move of moves) next.delete(move.element)
+            return next
+          })
+        }
+      )
+      .finally(() => setSending((n) => n - 1))
   }
 
   const release = () => {
     if (held.size > 0) setHeld(new Map())
   }
 
-  return { nodes, onNodesChange, onDragStart, onDragStop, release }
+  return {
+    nodes,
+    onNodesChange,
+    onDragStart,
+    onDragStop,
+    release,
+    saving: sending > 0,
+  }
 }
 
 /** The held positions the server's view does not yet agree with, of cards still on it. */

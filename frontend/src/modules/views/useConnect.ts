@@ -11,6 +11,7 @@ import {
   waitingSource,
 } from "./connect"
 import type { LineEdgeData } from "./graph"
+import { lineLayoutOf } from "./history"
 import { useViewMutations } from "./queries"
 import type { OnView } from "./useViews"
 
@@ -31,6 +32,7 @@ export function useConnect({
   select,
   onRefused,
   onStart,
+  onChanged,
 }: {
   workspace: string
   view: ViewDetail
@@ -40,6 +42,8 @@ export function useConnect({
   onRefused: (error: unknown) => void
   /** Something is being drawn: an earlier refusal is no longer news. */
   onStart: () => void
+  /** The layout of the view was changed and stored: a step that can be undone. */
+  onChanged: (label: string, before: ViewDetail, after: ViewDetail) => void
 }) {
   const relationships = useRelationshipMutations(workspace)
   const { attach, reread } = useViewMutations(workspace)
@@ -73,7 +77,14 @@ export function useConnect({
       {
         createRelationship: (body) => relationships.create.mutateAsync(body),
         attach: (relationship, sides) =>
-          attach.mutateAsync({ id: view.id, relationship, ...sides }),
+          attach.mutateAsync({
+            id: view.id,
+            relationship,
+            sourceAt: null,
+            targetAt: null,
+            routing: null,
+            ...sides,
+          }),
       },
       ends
     )
@@ -105,18 +116,29 @@ export function useConnect({
     const targetMoved = connection.targetHandle !== edge.targetHandle
     if (!sourceMoved && !targetMoved) return
     onStart()
+    const stored = lineLayoutOf(data.line)
     attach.mutate(
       {
         id: view.id,
         relationship: data.single.id,
-        sourceSide: sourceMoved
-          ? sideOfHandle(connection.sourceHandle)
-          : (data.line.sourceSide ?? null),
-        targetSide: targetMoved
-          ? sideOfHandle(connection.targetHandle)
-          : (data.line.targetSide ?? null),
+        ...stored,
+        ...(sourceMoved
+          ? {
+              sourceSide: sideOfHandle(connection.sourceHandle),
+              sourceAt: null,
+            }
+          : {}),
+        ...(targetMoved
+          ? {
+              targetSide: sideOfHandle(connection.targetHandle),
+              targetAt: null,
+            }
+          : {}),
       },
-      { onError: onRefused }
+      {
+        onSuccess: (after) => onChanged("Move a line's end", view, after),
+        onError: onRefused,
+      }
     )
   }
 

@@ -44,7 +44,7 @@ export async function connect(
     attach(
       relationship: string,
       body: { sourceSide: Side | null; targetSide: Side | null }
-    ): Promise<ViewDetail>
+    ): Promise<unknown>
   },
   ends: {
     source: string

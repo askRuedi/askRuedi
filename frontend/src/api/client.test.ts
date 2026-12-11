@@ -55,16 +55,14 @@ describe("requests", () => {
       respond(200, { items: [], total: 0, page: 2, size: 10 })
     )
 
-    await api
-      .elements("acme", "people")
-      .list({
-        page: 2,
-        size: 10,
-        sort: "name,desc",
-        q: "",
-        ids: ["a", "b"],
-        external: true,
-      })
+    await api.elements("acme", "people").list({
+      page: 2,
+      size: 10,
+      sort: "name,desc",
+      q: "",
+      ids: ["a", "b"],
+      external: true,
+    })
 
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe(
