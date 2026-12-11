@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 
 import type { Model, ViewDetail } from "@/api/types"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { DetailSections } from "@/shell/DetailSections"
 import { modulePath } from "@/shell/module"
@@ -215,9 +216,9 @@ function Strip({
         </Link>
       </div>
       {removeElements.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {removeElements.error.message}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{removeElements.error.message}</AlertDescription>
+        </Alert>
       ) : null}
     </div>
   )

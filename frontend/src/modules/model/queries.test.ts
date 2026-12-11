@@ -16,6 +16,8 @@ describe("what an update sends", () => {
 
   it("sends everything else as it is", () => {
     const body = updateBodyOf({ ...d.web, name: "Storefront" })
-    expect(body).toMatchObject({ name: "Storefront", parent: d.store.id, technology: "React" })
+    expect(body).toMatchObject({ name: "Storefront", parent: d.store.id, technologies: ["tech:react"] })
+    // The names follow the ids, so they are not sent back.
+    expect(body).not.toHaveProperty("technology")
   })
 })

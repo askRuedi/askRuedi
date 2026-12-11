@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
 import type { Element, Model } from "@/api/types"
+import { optionsOf } from "@/test/dom"
 import { PALETTE } from "./c4Colour"
 import { ElementForm } from "./ElementForm"
 import { kindInfo } from "./kinds"
@@ -113,36 +115,41 @@ describe("the icon at the head of the form", () => {
 
 describe("the environment of a new deployment element", () => {
   const { model, live, staging, aws } = deployedBookshop()
-  const fresh = (
+  const form = (
     kind: string,
     defaults?: { environment?: string; parent?: string }
-  ) =>
-    renderToString(
-      <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter>
-          <ElementForm
-            workspace="acme"
-            model={model}
-            info={kindInfo(kind)!}
-            defaults={defaults}
-            onCreated={nothing}
-            onDeleted={nothing}
-            onCancel={nothing}
-          />
-        </MemoryRouter>
-      </QueryClientProvider>
-    )
+  ) => (
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <ElementForm
+          workspace="acme"
+          model={model}
+          info={kindInfo(kind)!}
+          defaults={defaults}
+          onCreated={nothing}
+          onDeleted={nothing}
+          onCancel={nothing}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
+  const fresh = (...args: Parameters<typeof form>) =>
+    renderToString(form(...args))
 
-  it("is chosen in the form when the element was started without one", () => {
+  it("is chosen in the form when the element was started without one", async () => {
     const html = fresh("deployment_node")
     expect(labels(html)).toContain("Environment")
-    expect(html).toContain(`>${live.name}</option>`)
-    expect(html).toContain(`>${staging.name}</option>`)
+    const environments = await optionsOf(
+      form("deployment_node"),
+      /^Environment/
+    )
+    expect(environments).toContain(live.name)
+    expect(environments).toContain(staging.name)
     expect(labels(html).indexOf("Environment")).toBeLessThan(
       labels(html).indexOf("Parent")
     )
     // Until it is chosen there is no node to sit inside, and nothing to save.
-    expect(html).not.toContain(`>${live.name} / ${aws.name}</option>`)
+    expect(html).not.toContain(`${live.name} / ${aws.name}`)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Save</)
   })
 

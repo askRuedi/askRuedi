@@ -4,7 +4,7 @@ import { ArrowUpRightIcon, PlusIcon } from "lucide-react"
 
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { discardUnsaved } from "@/app/unsaved"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +12,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
 import { DeletionNotes } from "@/shell/DeletionNotes"
 import { DetailSections } from "@/shell/DetailSections"
 import { sectionsFor, type PaneProps } from "@/shell/module"
 import { useModules } from "@/shell/ModulesContext"
 import type { Element, Model } from "@/api/types"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
   closesSelection,
   goingWith,
@@ -145,17 +157,26 @@ export function ModelList({ workspace }: PaneProps) {
         />
         {adds.length > 0 ? (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={
-                scope.type === "element" && inScope.length > 0
-                  ? `Add inside ${scope.element.name}`
-                  : "Add to the model"
-              }
-              title="Add"
-              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-            >
-              <PlusIcon />
-            </DropdownMenuTrigger>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <DropdownMenuTrigger
+                    aria-label={
+                      scope.type === "element" && inScope.length > 0
+                        ? `Add inside ${scope.element.name}`
+                        : "Add to the model"
+                    }
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "icon-sm",
+                    })}
+                  />
+                }
+              >
+                <PlusIcon />
+              </TooltipTrigger>
+              <TooltipContent>Add</TooltipContent>
+            </Tooltip>
             <DropdownMenuContent align="end" className="w-56">
               {adds.map((add) => (
                 <DropdownMenuItem key={add.to} onClick={() => navigate(add.to)}>
@@ -166,40 +187,43 @@ export function ModelList({ workspace }: PaneProps) {
           </DropdownMenu>
         ) : null}
       </div>
-      <nav aria-label="Across the workspace" className="border-b p-2">
-        <h2 className="flex h-6 items-center pl-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Model explorer
-        </h2>
-        <ul className="mt-1">
-          {INVENTORIES.map(({ id, title, icon: Icon }) => (
-            <li key={id}>
-              <Link
-                to={inventoryHref(id)}
-                aria-current={inventory === id ? "page" : undefined}
-                className={cn(
-                  "flex h-7 items-center gap-2 rounded-md pr-1 pl-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50",
-                  inventory === id && "bg-muted font-medium"
-                )}
-              >
-                <Icon className="size-4 text-muted-foreground" />
-                {title}
-                {id === "health" ? <HealthCount workspace={workspace} /> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Across the workspace" className="border-b">
+        <SidebarGroup>
+          <SidebarGroupLabel render={<h2 />}>Model explorer</SidebarGroupLabel>
+          <SidebarMenu>
+            {INVENTORIES.map(({ id, title, icon: Icon }) => (
+              <SidebarMenuItem key={id}>
+                <SidebarMenuButton
+                  isActive={inventory === id}
+                  render={
+                    <Link
+                      to={inventoryHref(id)}
+                      aria-current={inventory === id ? "page" : undefined}
+                    />
+                  }
+                >
+                  <Icon />
+                  {title}
+                  {id === "health" ? (
+                    <HealthCount workspace={workspace} />
+                  ) : null}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
       </nav>
       {model ? (
         filtering && sections.every((section) => section.nodes.length === 0) ? (
           <p className="p-4 text-sm text-muted-foreground">
             Nothing in the model matches “{filter.trim()}”.{" "}
-            <button
-              type="button"
-              className="underline underline-offset-3"
+            <Button
+              variant="link"
+              className="h-auto p-0"
               onClick={() => setFilter("")}
             >
               Clear the filter
-            </button>
+            </Button>
           </p>
         ) : (
           <ModelTree
@@ -219,9 +243,11 @@ export function ModelList({ workspace }: PaneProps) {
             }}
           />
         )
+      ) : loading ? (
+        <Skeleton className="m-4 h-40" />
       ) : (
         <p className="p-4 text-sm text-muted-foreground">
-          {loading ? "Loading…" : "The model could not be loaded."}
+          The model could not be loaded.
         </p>
       )}
       {subject ? (
@@ -274,10 +300,12 @@ export function ModelMain({ workspace }: PaneProps) {
         selection={selection}
         finding={finding}
       />
-    ) : (
+    ) : error ? (
       <p className="p-6 text-sm text-muted-foreground">
-        {error ? "The model could not be loaded." : "Loading…"}
+        The model could not be loaded.
       </p>
+    ) : (
+      <Skeleton className="m-6 h-64" />
     )
   }
   if (model && scope.type === "element") {
@@ -495,10 +523,11 @@ export function ModelDetails({ workspace }: PaneProps) {
         />
       )
     }
-    return (
-      <p className="p-4 text-sm text-muted-foreground">
-        {detailsPlaceholder(model, loading, inspected)}
-      </p>
+    const words = detailsPlaceholder(model, loading, inspected)
+    return words ? (
+      <p className="p-4 text-sm text-muted-foreground">{words}</p>
+    ) : (
+      <Skeleton className="m-4 h-40" />
     )
   }
 }
@@ -549,7 +578,7 @@ function OpenLinks({
             <li key={id}>
               <Link
                 to={scopeHref(id)}
-                className="inline-flex items-center gap-1 rounded-sm text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+                className="inline-flex items-center gap-1 rounded-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"
               >
                 Open {element.name}
                 <ArrowUpRightIcon className="size-3.5" />
@@ -562,13 +591,13 @@ function OpenLinks({
   )
 }
 
-/** What the details pane says when it has no form to show. */
+/** What the details pane says when it has no form to show; nothing while it loads, a skeleton stands there. */
 export function detailsPlaceholder(
   model: Model | undefined,
   loading: boolean,
   selection: Selection
-): string {
-  if (loading) return "Loading…"
+): string | null {
+  if (loading) return null
   if (!model) return "The model could not be loaded."
   if (selection.type === "missing") {
     return `This ${selection.what} is not in the workspace. It may have been deleted.`

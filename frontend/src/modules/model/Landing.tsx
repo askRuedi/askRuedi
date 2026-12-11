@@ -2,6 +2,8 @@ import { Link } from "react-router-dom"
 
 import type { Element, Kind, Model } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { internalFirst, kindInfo } from "./kinds"
 import { paletteRowOf, tintOf } from "./c4Colour"
@@ -50,7 +52,7 @@ export function Landing({
               {title}
             </h2>
             {loading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
+              <Skeleton className="h-24" />
             ) : elements.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 None yet. Add one from the list on the left.
@@ -64,33 +66,38 @@ export function Landing({
                       aria-current={
                         element.id === selectedId ? "true" : undefined
                       }
-                      className={cn(
-                        "relative flex h-full min-h-24 flex-col gap-2 overflow-hidden rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-foreground/30",
-                        element.id === selectedId &&
-                          "border-foreground ring-2 ring-foreground/20 hover:border-foreground"
-                      )}
+                      className="block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
-                      <div className="flex items-start gap-2">
-                        <PaletteTile
-                          row={paletteRowOf(model!, element)}
-                          className={tintOf(model!, element)}
-                          icon={info.icon}
-                        />
-                        <span className="min-w-0 font-medium break-words">
-                          {element.name}
-                        </span>
-                      </div>
-                      {element.description ? (
-                        <p className="line-clamp-2 text-xs text-muted-foreground">
-                          {element.description}
-                        </p>
-                      ) : null}
-                      <Badge
-                        variant={!element.external ? "secondary" : "outline"}
-                        className="mt-auto"
+                      <Card
+                        size="sm"
+                        className={cn(
+                          "h-full min-h-24 gap-2 px-4 hover:ring-foreground/30",
+                          element.id === selectedId &&
+                            "ring-2 ring-foreground hover:ring-foreground"
+                        )}
                       >
-                        {element.external ? "external" : "internal"}
-                      </Badge>
+                        <div className="flex items-start gap-2">
+                          <PaletteTile
+                            row={paletteRowOf(model!, element)}
+                            className={tintOf(model!, element)}
+                            icon={info.icon}
+                          />
+                          <span className="min-w-0 font-medium break-words">
+                            {element.name}
+                          </span>
+                        </div>
+                        {element.description ? (
+                          <p className="line-clamp-2 text-xs text-muted-foreground">
+                            {element.description}
+                          </p>
+                        ) : null}
+                        <Badge
+                          variant={!element.external ? "secondary" : "outline"}
+                          className="mt-auto"
+                        >
+                          {element.external ? "external" : "internal"}
+                        </Badge>
+                      </Card>
                     </Link>
                   </li>
                 ))}

@@ -35,6 +35,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SidebarProvider } from "@/components/ui/sidebar"
 import { modulePath } from "./module"
 import { useModules } from "./ModulesContext"
 import { Rail } from "./Rail"
@@ -54,7 +55,8 @@ export function WorkspaceShell() {
   useEffect(() => tintDocument(colour), [colour])
   const narrow = useIsMobile()
   // Each change of address closes the drawers of a narrow screen: what was picked is shown.
-  const { key: visit } = useLocation()
+  const { key: visit, search } = useLocation()
+  const details = active?.hasDetails?.(new URLSearchParams(search)) ?? true
 
   if (workspace.isError) {
     const missing =
@@ -109,7 +111,8 @@ export function WorkspaceShell() {
   }
 
   return (
-    <div className="flex h-svh flex-col">
+    // The provider is what the library's sidebar menus ask for; nothing here folds away.
+    <SidebarProvider className="h-svh flex-col">
       <TopBar>
         <WorkspaceSwitcher
           current={workspace.data}
@@ -127,9 +130,11 @@ export function WorkspaceShell() {
               <Drawer key={`list:${visit}`} side="left" title="Explorer">
                 <active.List key={active.id} workspace={key} />
               </Drawer>
-              <Drawer key={`details:${visit}`} side="right" title="Details">
-                <active.Details key={active.id} workspace={key} />
-              </Drawer>
+              {details ? (
+                <Drawer key={`details:${visit}`} side="right" title="Details">
+                  <active.Details key={active.id} workspace={key} />
+                </Drawer>
+              ) : null}
             </div>
             <main aria-label={active.label} className="min-h-0 flex-1">
               <active.Main key={active.id} workspace={key} />
@@ -149,16 +154,20 @@ export function WorkspaceShell() {
                 <active.Main key={active.id} workspace={key} />
               </main>
             </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel id="details" defaultSize="26%" minSize={260}>
-              <aside aria-label="Details" className="h-full">
-                <active.Details key={active.id} workspace={key} />
-              </aside>
-            </ResizablePanel>
+            {details ? (
+              <>
+                <ResizableHandle />
+                <ResizablePanel id="details" defaultSize="26%" minSize={260}>
+                  <aside aria-label="Details" className="h-full">
+                    <active.Details key={active.id} workspace={key} />
+                  </aside>
+                </ResizablePanel>
+              </>
+            ) : null}
           </ResizablePanelGroup>
         )}
       </div>
-    </div>
+    </SidebarProvider>
   )
 }
 

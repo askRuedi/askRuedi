@@ -5,6 +5,13 @@ import { type ContainerType, type Element, type Model } from "@/api/types"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { DeletionNotes } from "@/shell/DeletionNotes"
 import { Contributed } from "@/shell/DetailSections"
@@ -21,7 +28,8 @@ import {
   type KindInfo,
 } from "./kinds"
 import { useElementMutations } from "./queries"
-import { Select } from "./Select"
+import { SHOWN_ON_CARD } from "../technology/catalogue"
+import { TechnologyPicker } from "../technology/TechnologyPicker"
 import { paletteRowOf, tintOf } from "./c4Colour"
 import { PaletteTile } from "./PaletteTile"
 
@@ -32,6 +40,7 @@ const NEW_ELEMENT: Element = {
   kind: "person",
   name: "",
   description: null,
+  technologies: [],
   technology: null,
   containerType: null,
   external: null,
@@ -44,12 +53,18 @@ const NEW_ELEMENT: Element = {
   updatedAt: "",
   version: 0,
 }
+const CONTAINER_TYPE_ITEMS: { value: ContainerType | ""; label: string }[] = [
+  { value: "", label: "Not specified" },
+  ...CONTAINER_TYPES,
+]
+
 const NO_PROBLEM: FormProblem<Element> = { fields: {} }
 const FIELDS = [
   "name",
   "description",
   "external",
   "technology",
+  "technologies",
   "containerType",
   "parent",
   "group",
@@ -98,7 +113,7 @@ export function ElementForm({
   const [base, setBase] = useState(element)
   const [name, setName] = useState(element?.name ?? "")
   const [description, setDescription] = useState(element?.description ?? "")
-  const [technology, setTechnology] = useState(element?.technology ?? "")
+  const [technologies, setTechnologies] = useState(element?.technologies ?? [])
   const [containerType, setContainerType] = useState<ContainerType | "">(
     element?.containerType ?? ""
   )
@@ -150,7 +165,7 @@ export function ElementForm({
     setBase(record)
     setName(record.name)
     setDescription(record.description ?? "")
-    setTechnology(record.technology ?? "")
+    setTechnologies(record.technologies)
     setContainerType(record.containerType ?? "")
     setExternal(record.external ?? false)
     setParent(record.parent ?? "")
@@ -172,7 +187,7 @@ export function ElementForm({
     !base ||
     name !== base.name ||
     description !== (base.description ?? "") ||
-    technology !== (base.technology ?? "") ||
+    technologies.join() !== base.technologies.join() ||
     (info.fields.containerType &&
       containerType !== (base.containerType ?? "")) ||
     (info.fields.external && external !== (base.external ?? false)) ||
@@ -192,7 +207,7 @@ export function ElementForm({
       // An instance goes by the name of what it is an instance of; what was read goes back unchanged.
       name: isInstance ? (base?.name ?? null) : name,
       description: isInstance ? null : description || null,
-      technology: info.fields.technology ? technology || null : null,
+      technologies,
       containerType: info.fields.containerType ? containerType || null : null,
       external: info.fields.external ? external : null,
       parent: hasParent ? parent || null : null,
@@ -244,6 +259,31 @@ export function ElementForm({
       setSaved(false)
     }
 
+  const instantiableItems = instantiable.map((candidate) => ({
+    value: candidate.id,
+    label: labels.get(candidate.id),
+  }))
+  const environmentItems = model.deploymentEnvironments.map((env) => ({
+    value: env.id,
+    label: env.name,
+  }))
+  const parentItems = [
+    ...(info.parentOptional
+      ? [{ value: "", label: "None: at the top of the environment" }]
+      : []),
+    ...parents.map((candidate) => ({
+      value: candidate.id,
+      label: labels.get(candidate.id),
+    })),
+  ]
+  const groupItems = [
+    { value: "", label: "None" },
+    ...groups.map((candidate) => ({
+      value: candidate.id,
+      label: candidate.name,
+    })),
+  ]
+
   return (
     <DetailsForm
       icon={
@@ -260,7 +300,9 @@ export function ElementForm({
       problem={problem}
       existing={Boolean(base)}
       unsaved={
-        base ? dirty : name !== "" || description !== "" || technology !== ""
+        base
+          ? dirty
+          : name !== "" || description !== "" || technologies.length > 0
       }
       canSave={dirty && complete && !update.isPending && !create.isPending}
       saved={saved}
@@ -305,18 +347,21 @@ export function ElementForm({
         >
           {(props) => (
             <Select
-              {...props}
-              autoFocus={!base}
+              items={instantiableItems}
+              value={instanceOf || null}
+              onValueChange={(id) => edited(setInstanceOf)(id ?? "")}
               disabled={Boolean(base)}
-              value={instanceOf}
-              onChange={(e) => edited(setInstanceOf)(e.target.value)}
             >
-              {instanceOf ? null : <option value="">Choose…</option>}
-              {instantiable.map((candidate) => (
-                <option key={candidate.id} value={candidate.id}>
-                  {labels.get(candidate.id)}
-                </option>
-              ))}
+              <SelectTrigger {...props} autoFocus={!base} className="w-full">
+                <SelectValue placeholder="Choose…" />
+              </SelectTrigger>
+              <SelectContent>
+                {instantiableItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </Field>
@@ -348,41 +393,38 @@ export function ElementForm({
         <Field label="Type" error={problem.fields.containerType}>
           {(props) => (
             <Select
-              {...props}
+              items={CONTAINER_TYPE_ITEMS}
               value={containerType}
-              onChange={(e) =>
-                edited(setContainerType)(e.target.value as ContainerType | "")
-              }
+              onValueChange={(type) => edited(setContainerType)(type ?? "")}
             >
-              <option value="">Not specified</option>
-              {CONTAINER_TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
+              <SelectTrigger {...props} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CONTAINER_TYPE_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </Field>
       ) : null}
-      {info.fields.technology ? (
-        <Field
-          label="Technology"
-          error={problem.fields.technology}
-          hint={
-            info.deployment
-              ? "For example: Kubernetes, Ubuntu 24.04"
-              : "For example: Kotlin, Quarkus"
-          }
-        >
-          {(props) => (
-            <Input
-              {...props}
-              value={technology}
-              onChange={(e) => edited(setTechnology)(e.target.value)}
-            />
-          )}
-        </Field>
-      ) : null}
+      <Field
+        label="Technologies"
+        error={problem.fields.technologies ?? problem.fields.technology}
+      >
+        {(props) => (
+          <TechnologyPicker
+            {...props}
+            workspace={workspace}
+            value={technologies}
+            onChange={edited(setTechnologies)}
+            shown={SHOWN_ON_CARD}
+          />
+        )}
+      </Field>
       {info.fields.instances ? (
         <Field
           label="Instances"
@@ -406,20 +448,24 @@ export function ElementForm({
         >
           {(props) => (
             <Select
-              {...props}
-              value={chosen}
-              onChange={(e) => {
-                edited(setChosen)(e.target.value)
+              items={environmentItems}
+              value={chosen || null}
+              onValueChange={(id) => {
+                edited(setChosen)(id ?? "")
                 // A parent is a node of the environment it was chosen in.
                 setParent("")
               }}
             >
-              {chosen ? null : <option value="">Choose…</option>}
-              {model.deploymentEnvironments.map((env) => (
-                <option key={env.id} value={env.id}>
-                  {env.name}
-                </option>
-              ))}
+              <SelectTrigger {...props} className="w-full">
+                <SelectValue placeholder="Choose…" />
+              </SelectTrigger>
+              <SelectContent>
+                {environmentItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </Field>
@@ -453,24 +499,24 @@ export function ElementForm({
         >
           {(props) => (
             <Select
-              {...props}
-              value={parent}
-              onChange={(e) => {
-                edited(setParent)(e.target.value)
+              items={parentItems}
+              value={info.parentOptional ? parent : parent || null}
+              onValueChange={(id) => {
+                edited(setParent)(id ?? "")
                 // The group belongs to the parent it was chosen under.
                 setGroup("")
               }}
             >
-              {info.parentOptional ? (
-                <option value="">None: at the top of the environment</option>
-              ) : parent ? null : (
-                <option value="">Choose…</option>
-              )}
-              {parents.map((candidate) => (
-                <option key={candidate.id} value={candidate.id}>
-                  {labels.get(candidate.id)}
-                </option>
-              ))}
+              <SelectTrigger {...props} className="w-full">
+                <SelectValue placeholder="Choose…" />
+              </SelectTrigger>
+              <SelectContent>
+                {parentItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </Field>
@@ -507,16 +553,20 @@ export function ElementForm({
         >
           {(props) => (
             <Select
-              {...props}
+              items={groupItems}
               value={group}
-              onChange={(e) => edited(setGroup)(e.target.value)}
+              onValueChange={(id) => edited(setGroup)(id ?? "")}
             >
-              <option value="">None</option>
-              {groups.map((candidate) => (
-                <option key={candidate.id} value={candidate.id}>
-                  {candidate.name}
-                </option>
-              ))}
+              <SelectTrigger {...props} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {groupItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </Field>

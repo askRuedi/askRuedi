@@ -8,7 +8,13 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { DetailsForm } from "../model/DetailsForm"
 import { labelOf } from "../model/kinds"
-import { Select } from "../model/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { modulePath } from "@/shell/module"
 import { defaultName, KIND_LABEL, scopeChoices, viewKindInfo } from "./kinds"
 import { useViewMutations } from "./queries"
@@ -82,19 +88,20 @@ export function ViewFields({
         >
           {(props) => (
             <Select
-              {...props}
-              autoFocus
-              value={scope}
-              onChange={(e) => onScope(e.target.value)}
+              items={choices.map((c) => ({ value: c.id, label: c.label }))}
+              value={scope || null}
+              onValueChange={(scope) => onScope(scope ?? "")}
             >
-              {scope === "" ? (
-                <option value="">{`Choose a ${scopeWord(scopeKind)}`}</option>
-              ) : null}
-              {choices.map((choice) => (
-                <option key={choice.id} value={choice.id}>
-                  {choice.label}
-                </option>
-              ))}
+              <SelectTrigger {...props} autoFocus className="w-full">
+                <SelectValue placeholder={`Choose a ${scopeWord(scopeKind)}`} />
+              </SelectTrigger>
+              <SelectContent>
+                {choices.map((choice) => (
+                  <SelectItem key={choice.id} value={choice.id}>
+                    {choice.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </Field>

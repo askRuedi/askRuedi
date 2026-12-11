@@ -19,10 +19,25 @@ export type RuediModule = {
   Main: ComponentType<PaneProps>
   /** Right pane: details of what is selected. */
   Details: ComponentType<PaneProps>
+  /**
+   * Whether the details pane has something to show at this address. Without it, always.
+   * When it says no, the pane is left out and the main area takes its room.
+   */
+  hasDetails?: (search: URLSearchParams) => boolean
   /** Sections this module adds to the details of things, its own or another module's. */
   detailSections?: DetailSection[]
   /** What this module adds to the confirmation of deleting things, its own or another module's. */
   deletionNotes?: DeletionNote[]
+  /**
+   * Where this module shows one of its own things, named as for `DetailSection`: Model's
+   * "element" and "relationship". Nothing for what is not its own. This is how a module
+   * links to a thing of another without knowing its addresses.
+   */
+  hrefOf?: (
+    workspace: string,
+    subject: string,
+    id: string
+  ) => string | undefined
   /** Finds this module's things for the search in the top bar. */
   search?: (workspace: string, query: string) => Promise<SearchHit[]>
 }

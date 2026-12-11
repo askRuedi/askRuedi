@@ -12,6 +12,8 @@ COPY --chown=ruedi build/quarkus-app/quarkus/ quarkus/
 
 # SQLite is the default database; its file lives on the volume.
 ENV RUEDI_DB_PATH=/data/ruedi.db
+# Uploaded files (technology icons) live on the same volume.
+ENV RUEDI_STORAGE_LOCAL_ROOT=/data/files
 VOLUME /data
 EXPOSE 8844
 USER ruedi

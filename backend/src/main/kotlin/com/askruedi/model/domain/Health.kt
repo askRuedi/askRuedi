@@ -50,6 +50,10 @@ data class Finding(
     val relationship: String? = null,
     /** Id of the view it concerns, if any. */
     val view: String? = null,
+    /** Id of the technology of the catalogue it is about, if it is about one. */
+    val technology: String? = null,
+    /** Ids of the elements and relationships it concerns beside what it is about: those that have [technology]. */
+    val owners: List<String> = emptyList(),
     val subject: String,
     val viewName: String? = null,
     val detail: String,
@@ -76,9 +80,11 @@ fun HealthRule.finding(
     relationship: String? = null,
     view: String? = null,
     viewName: String? = null,
+    technology: String? = null,
+    owners: List<String> = emptyList(),
 ) = Finding(
-    listOfNotNull(id, element ?: relationship, view).joinToString(":"),
-    id, severity, element, relationship, view, subject, viewName, detail,
+    listOfNotNull(id, element ?: relationship ?: technology, view).joinToString(":"),
+    id, severity, element, relationship, view, technology, owners, subject, viewName, detail,
 )
 
 /** The names findings call things by. */

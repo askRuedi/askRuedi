@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { tooltipOf } from "@/test/dom"
 import { PALETTE } from "../model/c4Colour"
 import { element } from "../model/testModel"
 import { ElementCard } from "./ElementCard"
@@ -28,6 +30,28 @@ describe("a card on the canvas", () => {
     expect(html).not.toContain("external")
     expect(html).not.toContain("internal")
     expect(html).toContain(">Where shoppers browse and buy.<")
+  })
+
+  it("shows the first three technologies and counts the rest, all of them in the tooltip", async () => {
+    const many = card({
+      element: element("container", "Order Service", {
+        technology: "Kotlin, Quarkus, Java, Docker",
+      }),
+    })
+    const html = renderToString(<ElementCard data={many} selected={false} />)
+    expect(html).toContain(">Kotlin, Quarkus, Java +1<")
+    expect(
+      await tooltipOf(
+        <ElementCard data={many} selected={false} />,
+        "Kotlin, Quarkus, Java +1"
+      )
+    ).toBe("Kotlin, Quarkus, Java, Docker")
+  })
+
+  it("has no technology line without technologies", () => {
+    const bare = card({ element: element("container", "Bare") })
+    const html = renderToString(<ElementCard data={bare} selected={false} />)
+    expect(html).not.toContain("font-mono")
   })
 
   it("is filled with its palette row's colours, and nothing else colours it", () => {
@@ -74,17 +98,18 @@ describe("a card on the canvas", () => {
     expect(html).not.toContain("dashed")
   })
 
-  it("renders a long name once, cut short, with the full name as its title", () => {
+  it("renders a long name once, cut short, with the full name as its tooltip", async () => {
     const name = "N".repeat(255)
-    const html = renderToString(
+    const long = (
       <ElementCard
         data={card({ element: element("container", name) })}
         selected={false}
       />
     )
+    const html = renderToString(long)
     expect(html.split(`>${name}<`)).toHaveLength(2)
     const holder = html.match(new RegExp(`<div[^>]*>${name}<`))![0]
-    expect(holder).toContain(`title="${name}"`)
+    expect(await tooltipOf(long, name)).toBe(name)
     expect(holder).toMatch(/class="[^"]*\btruncate\b/)
   })
 

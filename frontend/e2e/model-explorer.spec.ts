@@ -1,5 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
+
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
 let API = ""
@@ -122,9 +125,9 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
   await expect(row(/^Order Service/)).toContainText("Service")
 
   // Filters combine, the count follows, and they are cleared in one go.
-  await main.getByLabel("Filter by kind").selectOption("container")
+  await chooseOption(main.getByLabel("Filter by kind"), "Containers")
   await expect(main.getByText("2 of 7 elements")).toBeVisible()
-  await main.getByLabel("Filter by technology").selectOption("Kotlin")
+  await chooseOption(main.getByLabel("Filter by technology"), "Kotlin")
   await expect(main.getByText("1 of 7 elements")).toBeVisible()
   await expect(row(/^Order Service/)).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
@@ -140,9 +143,10 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
   await expect(main.getByText("1 of 7 elements")).toBeVisible()
   await expect(row(/Order Processor/)).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
-  await main
-    .getByLabel("Filter by internal or external")
-    .selectOption("external")
+  await chooseOption(
+    main.getByLabel("Filter by internal or external"),
+    "External"
+  )
   await expect(main.getByText("1 of 7 elements")).toBeVisible()
   await expect(row(/Payment Provider/)).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
@@ -163,16 +167,17 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
   await main.getByRole("button", { name: "Name" }).click()
 
   // A row is inspected in place: the list stays, the shared form opens, an edit shows.
-  await main.getByLabel("Filter by kind").selectOption("container")
+  await chooseOption(main.getByLabel("Filter by kind"), "Containers")
   await main.getByRole("link", { name: "Order Service", exact: true }).click()
   await expect(details.getByLabel("Name")).toHaveValue("Order Service")
   await expect(heading).toHaveText("All elements")
   await expect(page).toHaveURL(new RegExp(`all=elements&element=${ids.orders}`))
   await expect(main.getByText("2 of 7 elements · 1 selected")).toBeVisible()
-  await details.getByLabel("Technology").fill("Kotlin, Quarkus")
+  // It has Kotlin already; Quarkus is new to the catalogue and goes after it.
+  await pickTechnology(details, "Quarkus")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
-  await expect(row(/^Order Service/)).toContainText("Kotlin, Quarkus")
+  await expect(row(/^Order Service/)).toContainText("Quarkus")
 
   // Unsaved changes are protected here as everywhere.
   await details.getByLabel("Name").fill("Order Engine")
@@ -190,7 +195,7 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
   await expect(main.getByRole("tab").first()).toHaveText("Overview")
   await page.goBack()
   await expect(heading).toHaveText("All elements")
-  await expect(main.getByLabel("Filter by kind")).toHaveValue("container")
+  await expect(main.getByLabel("Filter by kind")).toContainText("Containers")
   await expect(main.getByText("2 of 7 elements · 1 selected")).toBeVisible()
   await main.getByRole("link", { name: "Open Audit Log" }).click()
   await expect(heading).toHaveText("Audit Log")
@@ -208,7 +213,7 @@ test("all elements are listed, filtered, inspected, opened and added to", async 
   await expect(page).toHaveURL(/all=elements&new=container/)
   await details.getByLabel("Name").fill("Event Bus")
   await expect(details.getByRole("button", { name: "Save" })).toBeDisabled()
-  await details.getByLabel("Parent").selectOption({ label: "Online Shop" })
+  await chooseOption(details.getByLabel("Parent"), "Online Shop")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(row(/Event Bus/)).toContainText("Online Shop")
   await expect(heading).toHaveText("All elements")
@@ -269,9 +274,9 @@ test("all relationships are listed once, filtered by their ends, edited and adde
   await pick("Filter by target", "payment", "Payment Provider")
   await expect(main.getByText("1 of 3 relationships")).toBeVisible()
   await expect(row(/Takes the payment/)).toBeVisible()
-  await main.getByLabel("Filter by technology").selectOption("JDBC")
+  await chooseOption(main.getByLabel("Filter by technology"), "JDBC")
   await expect(main.getByText("No relationship matches")).toBeVisible()
-  await main.getByLabel("Filter by technology").selectOption("HTTPS")
+  await chooseOption(main.getByLabel("Filter by technology"), "HTTPS")
   await expect(row(/Takes the payment/)).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
   await expect(main.getByText("3 relationships", { exact: true })).toBeVisible()
@@ -458,7 +463,7 @@ test("a deployment element is added from the list, into an environment chosen in
   await add("deployment node")
   await details.getByLabel("Name").fill("Cloud Region")
   await expect(save).toBeDisabled()
-  await details.getByLabel("Environment").selectOption({ label: "Production" })
+  await chooseOption(details.getByLabel("Environment"), "Production")
   await save.click()
   const node = main.getByRole("row", { name: /Cloud Region/ })
   await expect(node).toContainText("Deployment node")
@@ -470,15 +475,18 @@ test("a deployment element is added from the list, into an environment chosen in
   // What sits inside a node is offered the nodes of the chosen environment only.
   await add("infrastructure node")
   await details.getByLabel("Name").fill("Load Balancer")
-  await details.getByLabel("Environment").selectOption({ label: "Staging" })
-  await expect(details.getByLabel("Parent").locator("option")).toHaveText([
-    "Choose…",
-  ])
+  await chooseOption(details.getByLabel("Environment"), "Staging")
+  // Staging has no node yet: the parent has nothing to offer.
+  await expect(details.getByLabel("Parent")).toContainText("Choose…")
+  const parent = details.getByLabel("Parent")
+  await parent.click()
+  await expect(parent).toHaveAttribute("aria-expanded", "true")
+  await expect(page.getByRole("option")).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(parent).toHaveAttribute("aria-expanded", "false")
   await expect(save).toBeDisabled()
-  await details.getByLabel("Environment").selectOption({ label: "Production" })
-  await details
-    .getByLabel("Parent")
-    .selectOption({ label: "Production / Cloud Region" })
+  await chooseOption(details.getByLabel("Environment"), "Production")
+  await chooseOption(details.getByLabel("Parent"), "Production / Cloud Region")
   await save.click()
   await expect(main.getByRole("row", { name: /Load Balancer/ })).toContainText(
     "Production / Cloud Region"

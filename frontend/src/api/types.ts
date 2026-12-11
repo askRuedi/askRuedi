@@ -56,6 +56,22 @@ export type CatchUp = {
   conflicts?: "accept"
 }
 
+/** One entry of a workspace's technology catalogue, with how many elements and relationships have it. */
+export type Technology = Schemas["Technology"]
+export type TechnologyCreate = Schemas["TechnologyCreate"]
+export type TechnologyUpdate = Schemas["TechnologyUpdate"]
+/** An element or a relationship as the catalogue sees it, with the technologies it has directly. */
+export type TechnologyOwner = Schemas["TechnologyOwner"]
+export type TechnologyMergeRequest = Schemas["TechnologyMergeRequest"]
+/** What a merge changes, or with `merged` what it changed. */
+export type TechnologyMerge = Schemas["TechnologyMerge"]
+
+/** A technology Ruedi can suggest: it ships with the application and becomes a technology when added. */
+export type Starter = Schemas["Starter"]
+/** A logo of the icon library. Its `icon` is what a technology takes as its icon. */
+export type LibraryIcon = Schemas["LibraryIcon"]
+export type UploadedIcon = Schemas["UploadedIcon"]
+
 export type Page<T> = { items: T[]; total: number; page: number; size: number }
 
 export type FieldError = { field: string; message: string }

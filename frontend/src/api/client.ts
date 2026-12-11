@@ -18,6 +18,15 @@ import type {
   RelationshipCreate,
   RelationshipUpdate,
   CatchUp,
+  LibraryIcon,
+  Starter,
+  Technology,
+  TechnologyCreate,
+  TechnologyMerge,
+  TechnologyMergeRequest,
+  TechnologyOwner,
+  TechnologyUpdate,
+  UploadedIcon,
   Side,
   View,
   ViewCreate,
@@ -80,7 +89,7 @@ type Query = Record<string, string | number | boolean | undefined | null>
 async function request<T>(
   method: string,
   path: string,
-  options: { query?: Query; body?: unknown } = {}
+  options: { query?: Query; body?: unknown; file?: Blob } = {}
 ): Promise<T> {
   const search = new URLSearchParams()
   for (const [name, value] of Object.entries(options.query ?? {})) {
@@ -96,12 +105,15 @@ async function request<T>(
       method,
       headers: {
         Accept: "application/json",
-        ...(options.body === undefined
-          ? {}
-          : { "Content-Type": "application/json" }),
+        ...(options.file
+          ? { "Content-Type": options.file.type || "application/octet-stream" }
+          : options.body === undefined
+            ? {}
+            : { "Content-Type": "application/json" }),
       },
       body:
-        options.body === undefined ? undefined : JSON.stringify(options.body),
+        options.file ??
+        (options.body === undefined ? undefined : JSON.stringify(options.body)),
     })
   } catch {
     throw new ApiError({
@@ -265,6 +277,44 @@ export const api = {
       workspace,
       "relationships"
     ),
+
+  /** The technology catalogue of a workspace. */
+  technologies: (workspace: string) => {
+    const base = `/workspaces/${enc(workspace)}/technologies`
+    const list = (params: ListParams = {}) =>
+      request<Page<Technology>>("GET", base, { query: listQuery(params) })
+    return {
+      list,
+      listAll: () => listAll(list),
+      get: (id: string) => request<Technology>("GET", `${base}/${enc(id)}`),
+      create: (body: TechnologyCreate) =>
+        request<Technology>("POST", base, { body }),
+      update: (id: string, body: TechnologyUpdate) =>
+        request<Technology>("PUT", `${base}/${enc(id)}`, { body }),
+      /** Refused with `technology_in_use` while anything has it. */
+      remove: (id: string) => request<void>("DELETE", `${base}/${enc(id)}`),
+      /** Every element and relationship with the technologies it has directly. */
+      owners: async () =>
+        (await request<{ owners: TechnologyOwner[] }>("GET", `${base}/usage`))
+          .owners,
+      /** Merges `sources` into the technology `id`; with `dryRun` it only says what would change. */
+      merge: (id: string, body: TechnologyMergeRequest) =>
+        request<TechnologyMerge>("POST", `${base}/${enc(id)}/merge`, { body }),
+      /** The technologies Ruedi can suggest that the catalogue does not have yet. */
+      starters: async () =>
+        (await request<{ items: Starter[] }>("GET", `${base}/starters`)).items,
+      /** Adds a starter as a technology; answers the one the catalogue already has if it does. */
+      addStarter: (key: string) =>
+        request<Technology>("POST", `${base}/starters/${enc(key)}`),
+      /** Uploads a PNG or JPEG picture; its `icon` is then a technology's to take. */
+      uploadIcon: (file: Blob) =>
+        request<UploadedIcon>("POST", `${base}/icons`, { file }),
+    }
+  },
+
+  /** The logos that ship with Ruedi, a page at a time. */
+  icons: (params: { q?: string; page?: number; size?: number } = {}) =>
+    request<Page<LibraryIcon>>("GET", "/technology-icons", { query: params }),
 
   /** The views of a workspace. Every call that changes a view answers with it in full. */
   views: (workspace: string) => {

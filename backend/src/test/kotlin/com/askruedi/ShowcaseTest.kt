@@ -1,6 +1,7 @@
 package com.askruedi
 
 import com.askruedi.core.web.RuediException
+import com.askruedi.showcase.AcmeCorp
 import com.askruedi.showcase.ShowcaseSeeder
 import io.quarkus.test.junit.QuarkusTest
 import io.restassured.RestAssured.given
@@ -89,12 +90,12 @@ class ShowcaseTest {
                 "Online Shop | Shop API | api | Kotlin, Quarkus | Backend",
                 "Online Shop | Order Service | service | Kotlin, Quarkus | Backend",
                 "Online Shop | Recommendation Agent | ai_agent | Python, LLM API | Backend",
-                "Online Shop | Order Database | database | PostgreSQL 16 | Data",
+                "Online Shop | Order Database | database | PostgreSQL | Data",
                 "Online Shop | Event Bus | message_broker | Kafka | Data",
-                "Online Shop | Audit Log | database | PostgreSQL 16 | Data",
+                "Online Shop | Audit Log | database | PostgreSQL | Data",
                 "Warehouse System | Warehouse API | api | Kotlin, Quarkus | -",
                 "Warehouse System | Picking Worker | worker | Kotlin | -",
-                "Warehouse System | Stock Database | database | PostgreSQL 16 | -",
+                "Warehouse System | Stock Database | database | PostgreSQL | -",
             ),
             of("container").map {
                 "${name(it["parent"])} | ${it["name"]} | ${it["containerType"]} | ${it["technology"]} | ${group(it["group"])}"
@@ -106,8 +107,8 @@ class ShowcaseTest {
             setOf(
                 "Order Service | Checkout Controller | REST | -",
                 "Order Service | Order Repository | Exposed | -",
-                "Order Service | Payment Client | HTTP client | Adapters",
-                "Order Service | Shipping Notifier | Kafka producer | Adapters",
+                "Order Service | Payment Client | REST | Adapters",
+                "Order Service | Shipping Notifier | Kafka | Adapters",
             ),
             of("component").map { "${name(it["parent"])} | ${it["name"]} | ${it["technology"]} | ${group(it["group"])}" }.toSet(),
         )
@@ -130,12 +131,12 @@ class ShowcaseTest {
         assertEquals("How Acme runs the Online Shop for its customers.", production["description"])
         assertEquals(
             setOf(
-                "deployment_node | Cloud Region | AWS eu-central-1 | 1 | -",
+                "deployment_node | Cloud Region | AWS | 1 | -",
                 "infrastructure_node | Load Balancer | Application Load Balancer | null | Cloud Region",
-                "deployment_node | Kubernetes Cluster | Amazon EKS | 3 | Cloud Region",
+                "deployment_node | Kubernetes Cluster | Kubernetes, Amazon EKS | 3 | Cloud Region",
                 "container_instance | Shop API | null | null | Kubernetes Cluster",
                 "container_instance | Order Service | null | null | Kubernetes Cluster",
-                "deployment_node | Managed Database | Amazon RDS | 1 | Cloud Region",
+                "deployment_node | Managed Database | Amazon RDS, PostgreSQL | 1 | Cloud Region",
                 "container_instance | Order Database | null | null | Managed Database",
             ),
             elements.filter { it["environment"] != null }
@@ -159,14 +160,14 @@ class ShowcaseTest {
                 "Customer -> Web Shop | Browses and orders | HTTPS",
                 "Customer -> Mobile App | Browses and orders | HTTPS",
                 "Customer -> Support Desk | Asks for help | -",
-                "Web Shop -> Shop API | Loads the catalogue and places orders | JSON/HTTPS",
-                "Mobile App -> Shop API | Loads the catalogue and places orders | JSON/HTTPS",
+                "Web Shop -> Shop API | Loads the catalogue and places orders | JSON, HTTPS",
+                "Mobile App -> Shop API | Loads the catalogue and places orders | JSON, HTTPS",
                 "Shop API -> Order Service | Hands over checkouts | gRPC",
-                "Shop API -> Recommendation Agent | Asks for product suggestions | JSON/HTTPS",
+                "Shop API -> Recommendation Agent | Asks for product suggestions | JSON, HTTPS",
                 "Checkout Controller -> Order Repository | Stores the order | -",
                 "Order Repository -> Order Database | Reads and writes orders | JDBC",
                 "Checkout Controller -> Payment Client | Charges the card | -",
-                "Payment Client -> Payment Provider | Takes the payment | JSON/HTTPS",
+                "Payment Client -> Payment Provider | Takes the payment | JSON, HTTPS",
                 "Checkout Controller -> Shipping Notifier | Announces a paid order | -",
                 "Shipping Notifier -> Event Bus | Publishes paid orders | Kafka",
                 "Order Service -> Email Service | Sends order confirmations | SMTP",
@@ -174,10 +175,10 @@ class ShowcaseTest {
                 "Picking Worker -> Stock Database | Reserves stock | JDBC",
                 "Warehouse API -> Stock Database | Reads stock levels | JDBC",
                 "Warehouse Worker -> Warehouse System | Picks and packs orders | -",
-                "Warehouse API -> Parcel Carrier | Books shipments | JSON/HTTPS",
+                "Warehouse API -> Parcel Carrier | Books shipments | JSON, HTTPS",
                 "Parcel Carrier -> Warehouse API | Reports delivery status | Webhook",
                 "Support Agent -> Support Desk | Handles tickets and returns | -",
-                "Support Desk -> Online Shop | Looks up orders | JSON/HTTPS",
+                "Support Desk -> Online Shop | Looks up orders | JSON, HTTPS",
                 "Load Balancer -> Shop API | Routes requests to | HTTPS",
                 "Order Service -> Audit Log | Records every change to an order | JDBC",
             ),
@@ -241,6 +242,37 @@ class ShowcaseTest {
             assertEquals(emptyList<String>(), detail.getList<String>("pending.remove"))
             assertEquals(emptyList<String>(), detail.getList<String>("pending.conflicts"))
         }
+    }
+
+    @Test
+    fun `its technologies are a catalogue made on purpose, with logos where Ruedi has them`() {
+        seeder.create()
+        val catalogue = read("/api/workspaces/acme/technologies?size=200").getList<Map<String, Any?>>("items")
+
+        // Exactly the starters and Acme's own entries: no text of the model made one by accident.
+        assertEquals(AcmeCorp.starters.size + AcmeCorp.technologies.size, catalogue.size)
+        assertEquals(AcmeCorp.starters.toSet(), catalogue.mapNotNull { it["starter"] }.toSet())
+        assertEquals(
+            setOf("React", "TypeScript", "Kotlin", "Quarkus", "Python", "PostgreSQL", "Kafka", "gRPC", "REST", "HTTPS", "AWS", "Kubernetes"),
+            catalogue.filter { it["starter"] != null }.map { it["name"] }.toSet(),
+        )
+        for (t in catalogue) {
+            assertTrue(t["category"] != null, "${t["name"]} has a category")
+            // Acme has said what it thinks of each, so the radar and the health check have something to show.
+            assertTrue(t["lifecycle"] != "unknown" && t["radar"] != "unclassified", "${t["name"]}")
+            assertTrue((t["elements"] as Int) + (t["relationships"] as Int) > 0, "${t["name"]} is used")
+        }
+        assertEquals("devicon:postgresql", catalogue.single { it["name"] == "PostgreSQL" }["icon"])
+        assertEquals("devicon:json", catalogue.single { it["name"] == "JSON" }["icon"])
+        assertEquals(setOf("adopt", "trial", "assess", "hold"), catalogue.map { it["radar"] }.toSet())
+        // One deprecated technology is still in use, which is the one technology finding of the health check.
+        assertEquals(listOf("JDBC"), catalogue.filter { it["lifecycle"] == "deprecated" }.map { it["name"] })
+        val findings = read("$model/health").getList<Map<String, Any?>>("findings")
+        assertEquals(listOf("JDBC"), findings.filter { it["rule"] == "deprecated_technology_in_use" }.map { it["subject"] })
+        assertEquals(0, findings.count { it["rule"] == "retired_technology_in_use" || it["rule"] == "technology_name_is_alias" })
+
+        // One PostgreSQL for the three databases and the managed service, not a version each.
+        assertEquals(4, catalogue.single { it["name"] == "PostgreSQL" }["elements"])
     }
 
     @Test

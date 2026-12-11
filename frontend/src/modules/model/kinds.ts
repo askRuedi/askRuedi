@@ -79,7 +79,8 @@ function info(
     deployment: false,
     ...more,
     fields: {
-      technology: false,
+      // Every kind can have technologies; C4 expects them on containers and components.
+      technology: true,
       containerType: false,
       external: false,
       group: false,

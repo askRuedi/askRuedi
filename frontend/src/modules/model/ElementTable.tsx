@@ -1,4 +1,12 @@
 import { type ReactNode } from "react"
+
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { technologiesOf } from "../technology/catalogue"
+import { TechnologyNames } from "../technology/TechnologyNames"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowRightIcon } from "lucide-react"
 
@@ -6,6 +14,13 @@ import type { Element, Model } from "@/api/types"
 import { useKept } from "@/app/kept"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Table,
   TableBody,
@@ -28,8 +43,13 @@ import {
   type ElementSortKey,
   type Sort,
 } from "./scope"
-import { Select } from "./Select"
 import { SortableHead } from "./SortableHead"
+
+const EXTERNAL_ITEMS: { value: ElementFilter["external"]; label: string }[] = [
+  { value: "", label: "Internal and external" },
+  { value: "internal", label: "Internal" },
+  { value: "external", label: "External" },
+]
 
 const NOTHING = {
   filter: NO_ELEMENT_FILTER,
@@ -85,13 +105,13 @@ export function ElementTable({
     (e.parent
       ? labels?.get(e.parent)
       : environments.get(e.environment ?? "")) ?? ""
-  const types = [...new Set(elements.map(typeLabelOf))].sort((a, b) => a.localeCompare(b))
+  const types = [...new Set(elements.map(typeLabelOf))].sort((a, b) =>
+    a.localeCompare(b)
+  )
   const kinds = KINDS.filter((k) => elements.some((e) => e.kind === k.kind))
   const parentIds = new Set(elements.map((e) => e.parent))
   const parents = model.elements.filter((e) => parentIds.has(e.id))
-  const technologies = [
-    ...new Set(elements.flatMap((e) => e.technology ?? [])),
-  ].sort((a, b) => a.localeCompare(b))
+  const technologies = technologiesOf(elements)
   // A value no element has any more is not filtered by; one of the other mode neither.
   const kept = (value: string, among: string[], use = true) =>
     use && among.includes(value) ? value : ""
@@ -109,7 +129,11 @@ export function ElementTable({
       inventory
     ),
     external: inventory ? state.filter.external : "",
-    technology: kept(state.filter.technology, technologies, inventory),
+    technology: kept(
+      state.filter.technology,
+      technologies.map((t) => t.id),
+      inventory
+    ),
   }
   const set = (change: Partial<ElementFilter>) =>
     setState({ ...state, filter: { ...filter, ...change } })
@@ -129,6 +153,19 @@ export function ElementTable({
     />
   )
 
+  const kindItems = [
+    { value: "", label: "All kinds" },
+    ...kinds.map((k) => ({ value: k.kind as string, label: k.plural })),
+  ]
+  const technologyItems = [
+    { value: "", label: "All technologies" },
+    ...technologies.map((t) => ({ value: t.id, label: t.name })),
+  ]
+  const typeItems = [
+    { value: "", label: "All types" },
+    ...types.map((label) => ({ value: label, label })),
+  ]
+
   return (
     <div className="grid gap-3">
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background py-3">
@@ -143,17 +180,20 @@ export function ElementTable({
         {inventory ? (
           <>
             <Select
-              aria-label="Filter by kind"
+              items={kindItems}
               value={filter.kind}
-              onChange={(e) => set({ kind: e.target.value })}
-              className="w-40"
+              onValueChange={(kind) => set({ kind: kind ?? "" })}
             >
-              <option value="">All kinds</option>
-              {kinds.map((k) => (
-                <option key={k.kind} value={k.kind}>
-                  {k.plural}
-                </option>
-              ))}
+              <SelectTrigger aria-label="Filter by kind" className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {kindItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {parents.length > 0 ? (
               <ElementPicker
@@ -168,42 +208,64 @@ export function ElementTable({
               />
             ) : null}
             <Select
-              aria-label="Filter by internal or external"
+              items={EXTERNAL_ITEMS}
               value={filter.external}
-              onChange={(e) =>
-                set({ external: e.target.value as ElementFilter["external"] })
-              }
-              className="w-48"
+              onValueChange={(external) => set({ external: external ?? "" })}
             >
-              <option value="">Internal and external</option>
-              <option value="internal">Internal</option>
-              <option value="external">External</option>
+              <SelectTrigger
+                aria-label="Filter by internal or external"
+                className="w-48"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {EXTERNAL_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {technologies.length > 0 ? (
               <Select
-                aria-label="Filter by technology"
+                items={technologyItems}
                 value={filter.technology}
-                onChange={(e) => set({ technology: e.target.value })}
-                className="w-44"
+                onValueChange={(technology) =>
+                  set({ technology: technology ?? "" })
+                }
               >
-                <option value="">All technologies</option>
-                {technologies.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
+                <SelectTrigger
+                  aria-label="Filter by technology"
+                  className="w-44"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {technologyItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             ) : null}
           </>
         ) : types.length > 1 ? (
           <Select
-            aria-label="Filter by type"
+            items={typeItems}
             value={filter.type}
-            onChange={(e) => set({ type: e.target.value })}
-            className="w-44"
+            onValueChange={(type) => set({ type: type ?? "" })}
           >
-            <option value="">All types</option>
-            {types.map((label) => (
-              <option key={label}>{label}</option>
-            ))}
+            <SelectTrigger aria-label="Filter by type" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {typeItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         ) : null}
         {filtering ? (
@@ -218,13 +280,9 @@ export function ElementTable({
       ) : rows.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">
           No {what} match the search and filter.{" "}
-          <button
-            type="button"
-            className="underline underline-offset-3"
-            onClick={clear}
-          >
+          <Button variant="link" className="h-auto p-0" onClick={clear}>
             Show all
-          </button>
+          </Button>
         </p>
       ) : (
         <Table>
@@ -239,16 +297,18 @@ export function ElementTable({
               ) : (
                 <TableHead>Type</TableHead>
               )}
-              {sortable("technology", "Technology")}
+              {sortable("technology", "Technologies")}
               {inventory ? (
                 <TableHead>External</TableHead>
               ) : (
-                <TableHead
-                  className="text-right"
-                  title="Relationships that start or end here"
-                >
-                  Links
-                </TableHead>
+                <Tooltip>
+                  <TooltipTrigger render={<TableHead className="text-right" />}>
+                    Links
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Relationships that start or end here
+                  </TooltipContent>
+                </Tooltip>
               )}
               <TableHead className="w-0">
                 <span className="sr-only">Open</span>
@@ -304,7 +364,7 @@ export function ElementTable({
                   <TableCell
                     className={inventory ? "whitespace-normal" : undefined}
                   >
-                    {element.technology ?? "—"}
+                    <TechnologyNames owner={element} />
                   </TableCell>
                   {inventory ? (
                     <TableCell>
@@ -321,18 +381,24 @@ export function ElementTable({
                     </TableCell>
                   )}
                   <TableCell>
-                    <Link
-                      to={openHref(element)}
-                      aria-label={`Open ${element.name}`}
-                      title="Open"
-                      onClick={(event) => event.stopPropagation()}
-                      className={buttonVariants({
-                        variant: "ghost",
-                        size: "icon-xs",
-                      })}
-                    >
-                      <ArrowRightIcon />
-                    </Link>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            to={openHref(element)}
+                            aria-label={`Open ${element.name}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "icon-xs",
+                            })}
+                          />
+                        }
+                      >
+                        <ArrowRightIcon />
+                      </TooltipTrigger>
+                      <TooltipContent>Open</TooltipContent>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
               )

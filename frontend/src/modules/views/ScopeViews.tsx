@@ -12,7 +12,9 @@ import {
 } from "lucide-react"
 
 import type { View, ViewKind } from "@/api/types"
-import { buttonVariants } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +29,14 @@ import type { DetailSection, DetailSectionProps } from "@/shell/module"
 import { ELEMENT_SUBJECT } from "../model/kinds"
 import { Metric } from "../model/OverviewTab"
 import { useModelData } from "../model/queries"
-import { Select } from "../model/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { KIND_LABEL } from "./kinds"
 import {
   hrefFromElement,
@@ -136,41 +145,45 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
             const Icon = KIND_ICON[view.kind]
             const href = hrefFromElement(workspace, view, subjectId)
             return (
-              <li
-                key={view.id}
-                className="flex items-center gap-4 rounded-lg border bg-card p-4"
-              >
-                <Link
-                  to={href}
-                  tabIndex={-1}
-                  aria-hidden
-                  className="flex size-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                >
-                  <Icon className="size-7" />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold break-words">{view.name}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {KIND_LABEL[view.kind]}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {context(view)}
-                  </p>
-                </div>
-                <Link
-                  to={href}
-                  aria-label={`Open ${view.name}`}
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  Open
-                  <ArrowUpRightIcon />
-                </Link>
+              <li key={view.id}>
+                <Card size="sm" className="flex-row items-center gap-4 px-4">
+                  <Link
+                    to={href}
+                    tabIndex={-1}
+                    aria-hidden
+                    className="flex size-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                  >
+                    <Icon className="size-7" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold break-words">{view.name}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {KIND_LABEL[view.kind]}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {context(view)}
+                    </p>
+                  </div>
+                  <Link
+                    to={href}
+                    aria-label={`Open ${view.name}`}
+                    className={buttonVariants({ variant: "outline" })}
+                  >
+                    Open
+                    <ArrowUpRightIcon />
+                  </Link>
+                </Card>
               </li>
             )
           })}
         </ul>
       </section>
     )
+
+  const kindItems: { value: ViewKind | ""; label: string }[] = [
+    { value: "", label: "All view kinds" },
+    ...kinds.map((k) => ({ value: k, label: KIND_LABEL[k] })),
+  ]
 
   return (
     <div className="grid gap-6">
@@ -185,17 +198,20 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
         />
         {kinds.length > 1 ? (
           <Select
-            aria-label="Filter by view kind"
+            items={kindItems}
             value={kind}
-            onChange={(e) => setKind(e.target.value as ViewKind | "")}
-            className="w-48"
+            onValueChange={(kind) => setKind(kind ?? "")}
           >
-            <option value="">All view kinds</option>
-            {kinds.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABEL[k]}
-              </option>
-            ))}
+            <SelectTrigger aria-label="Filter by view kind" className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {kindItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         ) : null}
         <div className="ml-auto">
@@ -203,11 +219,13 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
         </div>
       </div>
       {views.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <Skeleton className="h-20" />
       ) : views.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          The views could not be loaded: {views.error.message}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            The views could not be loaded: {views.error.message}
+          </AlertDescription>
+        </Alert>
       ) : all.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No view is about {name} or shows it yet.
@@ -215,16 +233,16 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
       ) : scoped.length + containing.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No view matches the search and filter.{" "}
-          <button
-            type="button"
-            className="underline underline-offset-3"
+          <Button
+            variant="link"
+            className="h-auto p-0"
             onClick={() => {
               setQuery("")
               setKind("")
             }}
           >
             Show all
-          </button>
+          </Button>
         </p>
       ) : (
         <>
@@ -264,7 +282,9 @@ function OpenInViews({ workspace, subjectId }: DetailSectionProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         {views.isPending ? (
-          <DropdownMenuItem disabled>Loading…</DropdownMenuItem>
+          <DropdownMenuItem disabled>
+            <Skeleton className="h-4 w-full" />
+          </DropdownMenuItem>
         ) : views.isError ? (
           <DropdownMenuItem disabled>
             The views could not be loaded.

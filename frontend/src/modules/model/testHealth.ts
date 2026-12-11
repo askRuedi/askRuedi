@@ -5,12 +5,13 @@ import type { bookshop } from "./testModel"
 const rule = (
   id: string,
   severity: HealthRule["severity"],
-  title: string
+  title: string,
+  category = "Documentation"
 ): HealthRule => ({
   id,
   severity,
   title,
-  category: "Documentation",
+  category,
   about: `Why ${title} matters.`,
   resolution: `Resolve ${title}.`,
 })
@@ -24,10 +25,16 @@ const RULES = [
   ),
   rule("element_missing_from_view", "warning", "Element missing from view"),
   rule("unconnected_element", "suggestion", "Unconnected element"),
+  rule(
+    "deprecated_technology_in_use",
+    "warning",
+    "Deprecated technology in use",
+    "Technology"
+  ),
 ]
 
 export const finding = (rule: string, more: Partial<Finding>): Finding => ({
-  id: [rule, more.element ?? more.relationship, more.view]
+  id: [rule, more.element ?? more.relationship ?? more.technology, more.view]
     .filter(Boolean)
     .join(":"),
   rule,

@@ -1,4 +1,12 @@
 import { type ReactNode } from "react"
+
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { technologiesOf } from "../technology/catalogue"
+import { TechnologyNames } from "../technology/TechnologyNames"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowRightIcon } from "lucide-react"
 
@@ -6,6 +14,13 @@ import type { Element, Model, Relationship } from "@/api/types"
 import { useKept } from "@/app/kept"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Table,
   TableBody,
@@ -26,7 +41,6 @@ import {
   type RelationshipSortKey,
   type Sort,
 } from "./scope"
-import { Select } from "./Select"
 import { SortableHead } from "./SortableHead"
 
 const NOTHING = {
@@ -86,9 +100,7 @@ export function RelationshipTable({
   }
   const sources = endsOn("source")
   const targets = endsOn("target")
-  const technologies = [
-    ...new Set(all.flatMap((row) => row.relationship.technology ?? [])),
-  ].sort((a, b) => a.localeCompare(b))
+  const technologies = technologiesOf(all.map((row) => row.relationship))
   // A filter whose value no row has any more is not applied.
   const picked = (id: string) => model.elements.some((e) => e.id === id)
   const filter: RelationshipFilter = {
@@ -100,7 +112,7 @@ export function RelationshipTable({
         : "",
     source: global && picked(state.filter.source) ? state.filter.source : "",
     target: global && picked(state.filter.target) ? state.filter.target : "",
-    technology: technologies.includes(state.filter.technology)
+    technology: technologies.some((t) => t.id === state.filter.technology)
       ? state.filter.technology
       : "",
   }
@@ -125,6 +137,14 @@ export function RelationshipTable({
     />
   )
   const selected = rows.some((row) => row.relationship.id === selectedId)
+  const directionItems: { value: Direction | ""; label: string }[] = [
+    { value: "", label: "All directions" },
+    ...directions.map((d) => ({ value: d, label: DIRECTIONS[d] })),
+  ]
+  const technologyItems = [
+    { value: "", label: "All technologies" },
+    ...technologies.map((t) => ({ value: t.id, label: t.name })),
+  ]
 
   /** An end by its name; one that shares its name with another element also says where it sits. */
   const end = (id: string) => {
@@ -156,59 +176,77 @@ export function RelationshipTable({
         {global ? (
           // An element stands for itself and for everything inside it.
           <>
-            <span title="Relationships that start at this element or inside it">
-              <ElementPicker
-                aria-label="Filter by source"
-                labels={labels}
-                candidates={withAncestors(model, sources)}
-                value={filter.source}
-                onChange={(source) => set({ source })}
-                placeholder="Any source"
-                clearLabel="Any source"
-                className="w-44"
-              />
-            </span>
-            <span title="Relationships that end at this element or inside it">
-              <ElementPicker
-                aria-label="Filter by target"
-                labels={labels}
-                candidates={withAncestors(model, targets)}
-                value={filter.target}
-                onChange={(target) => set({ target })}
-                placeholder="Any target"
-                clearLabel="Any target"
-                className="w-44"
-              />
-            </span>
+            <Tooltip>
+              <TooltipTrigger render={<span />}>
+                <ElementPicker
+                  aria-label="Filter by source"
+                  labels={labels}
+                  candidates={withAncestors(model, sources)}
+                  value={filter.source}
+                  onChange={(source) => set({ source })}
+                  placeholder="Any source"
+                  clearLabel="Any source"
+                  className="w-44"
+                />
+              </TooltipTrigger>
+              <TooltipContent>
+                Relationships that start at this element or inside it
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger render={<span />}>
+                <ElementPicker
+                  aria-label="Filter by target"
+                  labels={labels}
+                  candidates={withAncestors(model, targets)}
+                  value={filter.target}
+                  onChange={(target) => set({ target })}
+                  placeholder="Any target"
+                  clearLabel="Any target"
+                  className="w-44"
+                />
+              </TooltipTrigger>
+              <TooltipContent>
+                Relationships that end at this element or inside it
+              </TooltipContent>
+            </Tooltip>
           </>
         ) : (
           <Select
-            aria-label="Filter by direction"
+            items={directionItems}
             value={filter.direction}
-            onChange={(e) =>
-              set({ direction: e.target.value as Direction | "" })
-            }
-            className="w-40"
+            onValueChange={(direction) => set({ direction: direction ?? "" })}
           >
-            <option value="">All directions</option>
-            {directions.map((d) => (
-              <option key={d} value={d}>
-                {DIRECTIONS[d]}
-              </option>
-            ))}
+            <SelectTrigger aria-label="Filter by direction" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {directionItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         )}
         {technologies.length > 0 ? (
           <Select
-            aria-label="Filter by technology"
+            items={technologyItems}
             value={filter.technology}
-            onChange={(e) => set({ technology: e.target.value })}
-            className="w-44"
+            onValueChange={(technology) =>
+              set({ technology: technology ?? "" })
+            }
           >
-            <option value="">All technologies</option>
-            {technologies.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
+            <SelectTrigger aria-label="Filter by technology" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {technologyItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         ) : null}
         {filtering ? (
@@ -226,13 +264,9 @@ export function RelationshipTable({
           ) : (
             <>
               No relationship matches the search and filters.{" "}
-              <button
-                type="button"
-                className="underline underline-offset-3"
-                onClick={clear}
-              >
+              <Button variant="link" className="h-auto p-0" onClick={clear}>
                 Show all
-              </button>
+              </Button>
             </>
           )}
         </p>
@@ -246,7 +280,7 @@ export function RelationshipTable({
               </TableHead>
               {sortable("target", "Target")}
               {sortable("description", "Description")}
-              {sortable("technology", "Technology")}
+              {sortable("technology", "Technologies")}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -269,17 +303,33 @@ export function RelationshipTable({
                       {end(r.source)}
                     </Link>
                   </TableCell>
-                  <TableCell title={d ? DIRECTIONS[d] : undefined}>
-                    <ArrowRightIcon
-                      aria-label={d ? `${DIRECTIONS[d]}: to` : "to"}
-                      className="size-3.5 text-muted-foreground"
-                    />
+                  <TableCell>
+                    {d ? (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <ArrowRightIcon
+                              aria-label={`${DIRECTIONS[d]}: to`}
+                              className="size-3.5 text-muted-foreground"
+                            />
+                          }
+                        />
+                        <TooltipContent>{DIRECTIONS[d]}</TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      <ArrowRightIcon
+                        aria-label="to"
+                        className="size-3.5 text-muted-foreground"
+                      />
+                    )}
                   </TableCell>
                   <TableCell>{end(r.target)}</TableCell>
                   <TableCell className="whitespace-normal">
                     {r.description ?? "—"}
                   </TableCell>
-                  <TableCell>{r.technology ?? "—"}</TableCell>
+                  <TableCell>
+                    <TechnologyNames owner={r} />
+                  </TableCell>
                 </TableRow>
               )
             })}

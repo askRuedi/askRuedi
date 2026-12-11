@@ -11,6 +11,7 @@ import com.askruedi.core.web.Validation
 import com.askruedi.core.workspace.WorkspaceService
 import com.askruedi.model.persistence.ModelElementTable
 import com.askruedi.model.persistence.ModelRelationshipTable
+import com.askruedi.model.persistence.ModelRelationshipTechnologyTable
 import jakarta.enterprise.context.ApplicationScoped
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -33,10 +34,16 @@ import java.util.UUID
 
 /** The one place the rules for relationships live. REST and MCP both go through it. */
 @ApplicationScoped
-class RelationshipService(private val db: Db, private val workspaces: WorkspaceService) {
+class RelationshipService(
+    private val db: Db,
+    private val workspaces: WorkspaceService,
+    private val assignments: TechnologyAssignments,
+) {
+
 
     private val t = ModelRelationshipTable
     private val elements = ModelElementTable
+    private val links = ModelRelationshipTechnologyTable
 
     fun list(workspace: String, filter: RelationshipFilter, request: PageRequest): Page<Relationship> = db.tx {
         val workspaceId = workspaces.idOf(workspace)
@@ -53,18 +60,19 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
             else -> t.descriptionKey
         }
         val order = if (request.descending) SortOrder.DESC else SortOrder.ASC
-        val items = query.orderBy(column to order, t.descriptionKey to SortOrder.ASC, t.id to SortOrder.ASC)
+        val rows = query.orderBy(column to order, t.descriptionKey to SortOrder.ASC, t.id to SortOrder.ASC)
             .limit(request.size).offset(request.offset)
-            .map { toRelationship(it, workspace) }
-        Page(items, total, request.page, request.size)
+            .toList()
+        Page(toRelationships(rows, workspaceId, workspace), total, request.page, request.size)
     }
 
     /** Every relationship of the workspace, ordered by description. */
     fun all(workspace: String): List<Relationship> = db.tx {
         val workspaceId = workspaces.idOf(workspace)
-        t.selectAll().where { t.workspaceId eq workspaceId }
+        val rows = t.selectAll().where { t.workspaceId eq workspaceId }
             .orderBy(t.descriptionKey to SortOrder.ASC, t.id to SortOrder.ASC)
-            .map { toRelationship(it, workspace) }
+            .toList()
+        toRelationships(rows, workspaceId, workspace)
     }
 
     fun get(workspace: String, id: String): Relationship = db.tx {
@@ -74,10 +82,10 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
     fun create(workspace: String, new: NewRelationship): Relationship = db.tx {
         val workspaceId = workspaces.lockForWrite(workspace)
         val description = new.description?.trim()?.ifEmpty { null }
-        val technology = new.technology?.trim()?.ifEmpty { null }
         val v = Validation()
-        validateText(v, description, technology)
+        validateText(v, description)
         validateEnds(v, workspaceId, new.source, new.target)
+        val technologies = assignments.wanted(v, workspaceId, emptyList(), new.technologies, new.technology)
         v.throwIfInvalid()
         requireNew(new.source, new.target, description, exceptId = null)
 
@@ -91,11 +99,11 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
             it[t.description] = description
             it[descriptionKey] = keyOf(description)
             it[descriptionHash] = hashOf(description)
-            it[t.technology] = technology
             it[createdAt] = now
             it[updatedAt] = now
             it[version] = 1
         }
+        assignments.write(links, id, technologies)
         find(workspaceId, workspace, id)!!
     }
 
@@ -105,10 +113,10 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
         val source = change.source ?: current.source
         val target = change.target ?: current.target
         val description = if (change.description == null) current.description else change.description.trim().ifEmpty { null }
-        val technology = if (change.technology == null) current.technology else change.technology.trim().ifEmpty { null }
         val v = Validation()
-        validateText(v, description, technology)
+        validateText(v, description)
         validateEnds(v, workspaceId, source, target)
+        val technologies = assignments.wanted(v, workspaceId, current.technologies, change.technologies, change.technology)
         v.throwIfInvalid()
         requireNew(source, target, description, exceptId = id)
 
@@ -118,13 +126,13 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
             it[t.description] = description
             it[descriptionKey] = keyOf(description)
             it[descriptionHash] = hashOf(description)
-            it[t.technology] = technology
             it[updatedAt] = System.currentTimeMillis()
             it[version] = change.version + 1
         }
         if (changed == 0) {
             throw RuediException.stale("relationship", RuediJson.encodeToJsonElement(Relationship.serializer(), current))
         }
+        if (technologies != current.technologies) assignments.write(links, id, technologies)
         find(workspaceId, workspace, id)!!
     }
 
@@ -136,8 +144,7 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
     }
 
     private fun find(workspaceId: String, workspace: String, id: String): Relationship? =
-        t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }
-            .map { toRelationship(it, workspace) }
+        toRelationships(t.selectAll().where { (t.id eq id) and (t.workspaceId eq workspaceId) }.toList(), workspaceId, workspace)
             .singleOrNull()
 
     /** Both ends exist, are of kinds that may connect, share an environment if deployed, and neither sits inside the other. */
@@ -184,9 +191,8 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
         )
     }
 
-    private fun validateText(v: Validation, description: String?, technology: String?) {
+    private fun validateText(v: Validation, description: String?) {
         v.check((description?.length ?: 0) <= MAX_DESCRIPTION, "description", "must be at most $MAX_DESCRIPTION characters")
-        v.check((technology?.length ?: 0) <= MAX_TECHNOLOGY, "technology", "must be at most $MAX_TECHNOLOGY characters")
     }
 
     private fun keyOf(description: String?): String = nameKey(description.orEmpty())
@@ -196,21 +202,28 @@ class RelationshipService(private val db: Db, private val workspaces: WorkspaceS
 
     private fun notFound(id: String) = RuediException.notFound("relationship", id)
 
-    private fun toRelationship(row: ResultRow, workspace: String) = Relationship(
-        id = row[t.id],
-        workspace = workspace,
-        source = row[t.sourceId],
-        target = row[t.targetId],
-        description = row[t.description],
-        technology = row[t.technology],
-        createdAt = Instant.ofEpochMilli(row[t.createdAt]).toString(),
-        updatedAt = Instant.ofEpochMilli(row[t.updatedAt]).toString(),
-        version = row[t.version],
-    )
+    private fun toRelationships(rows: List<ResultRow>, workspaceId: String, workspace: String): List<Relationship> {
+        val assigned = assignments.of(links, rows.map { it[t.id] })
+        val names = if (assigned.isEmpty()) emptyMap() else assignments.names(workspaceId)
+        return rows.map { row ->
+            val technologies = assigned[row[t.id]].orEmpty()
+            Relationship(
+                id = row[t.id],
+                workspace = workspace,
+                source = row[t.sourceId],
+                target = row[t.targetId],
+                description = row[t.description],
+                technologies = technologies,
+                technology = assignments.text(names, technologies),
+                createdAt = Instant.ofEpochMilli(row[t.createdAt]).toString(),
+                updatedAt = Instant.ofEpochMilli(row[t.updatedAt]).toString(),
+                version = row[t.version],
+            )
+        }
+    }
 
     companion object {
         const val MAX_DESCRIPTION = 2000
-        const val MAX_TECHNOLOGY = 255
         val SORTABLE = setOf("description", "createdAt", "updatedAt")
     }
 }

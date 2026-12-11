@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
 import { ModulesContext } from "@/shell/ModulesContext"
+import { optionsOf } from "@/test/dom"
 import { InventoryWorkspace } from "./Inventory"
 import { bookshop, deployedBookshop } from "./testModel"
 import type { Inventory, Selection } from "./useModel"
@@ -10,11 +12,11 @@ import type { Inventory, Selection } from "./useModel"
 const shop = bookshop()
 const { model, web, basket, payments, buys, pays } = shop
 
-function render(
+function page(
   inventory: Inventory,
   more: { selection?: Selection; model?: typeof model } = {}
 ) {
-  return renderToString(
+  return (
     <ModulesContext value={[]}>
       <MemoryRouter>
         <InventoryWorkspace
@@ -26,9 +28,12 @@ function render(
       </MemoryRouter>
     </ModulesContext>
   )
+}
+
+const render = (...args: Parameters<typeof page>) =>
+  renderToString(page(...args))
     .replaceAll("<!-- -->", "")
     .replaceAll("&amp;", "&")
-}
 
 describe("all elements", () => {
   const html = render("elements")
@@ -41,7 +46,7 @@ describe("all elements", () => {
 
   it("lists every element with its kind, type, parent and technology", () => {
     for (const element of model.elements) expect(html).toContain(element.name)
-    for (const head of ["C4 kind", "Parent", "Technology", "External"]) {
+    for (const head of ["C4 kind", "Parent", "Technologies", "External"]) {
       expect(html).toContain(head)
     }
     // A container's type stands below its kind, not in place of it.
@@ -119,12 +124,14 @@ describe("all relationships", () => {
     expect(html).not.toContain("Filter by direction")
   })
 
-  it("offers the technologies in alphabetical order", () => {
+  it("offers the technologies in alphabetical order", async () => {
     // The bookshop has one relationship over HTTPS and one over JDBC.
-    expect(html.indexOf(">HTTPS</option>")).toBeGreaterThan(-1)
-    expect(html.indexOf(">JDBC</option>")).toBeGreaterThan(
-      html.indexOf(">HTTPS</option>")
+    const offered = await optionsOf(
+      page("relationships"),
+      "Filter by technology"
     )
+    expect(offered.indexOf("HTTPS")).toBeGreaterThan(-1)
+    expect(offered.indexOf("JDBC")).toBeGreaterThan(offered.indexOf("HTTPS"))
   })
 
   it("inspects a row in the list and starts a new one without a source", () => {

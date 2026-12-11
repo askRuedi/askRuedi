@@ -6,6 +6,9 @@ import {
   type Page,
 } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
+
 const WORKSPACE = "full-model"
 
 /** Calls one MCP tool the way an agent's client does: initialize, then tools/call. */
@@ -152,9 +155,9 @@ test("a model is built in the app and read back through REST and MCP", async ({
 
   // A container inside the system and a component inside the container, from the rows' own +.
   await addInside(page, tree, "Online Store", "Container")
-  await expect(details.getByLabel("Parent")).toHaveValue(/.+/)
+  await expect(details.getByLabel("Parent")).toContainText("Online Store")
   await details.getByLabel("Name").fill("Web App")
-  await details.getByLabel("Technology").fill("React")
+  await pickTechnology(details, "React")
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^Web App/ })).toContainText(
     "React"
@@ -170,7 +173,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await details.getByLabel("Name").fill("Storefront")
   await save(page, details)
   await tree.getByRole("link", { name: /^Web App/ }).click()
-  await details.getByLabel("Group").selectOption({ label: "Storefront" })
+  await chooseOption(details.getByLabel("Group"), "Storefront")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
   // The group is a folder inside its system, with the container inside it.
@@ -182,7 +185,9 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await tree.getByRole("link", { name: /^Storefront/ }).click()
   await expect(details.getByRole("link", { name: "Web App" })).toBeVisible()
   // The group is given a colour: its container, and the component inside, are drawn in it.
-  await details.getByRole("radio", { name: "Teal" }).check({ force: true })
+  // The radio itself is not to be seen: its swatch is what is clicked.
+  await details.locator("label").filter({ hasText: "Teal" }).click()
+  await expect(details.getByRole("radio", { name: "Teal" })).toBeChecked()
   await save(page, details)
   for (const name of [/^Web App/, /^Basket/]) {
     await expect(
@@ -210,7 +215,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   ).toContainText("Shopper")
   await choose(page, details, "Target", "Online Store / Web App")
   await details.getByLabel("Description").fill("Buys books")
-  await details.getByLabel("Technology").fill("HTTPS")
+  await pickTechnology(details, "HTTPS")
   await save(page, details)
 
   // It shows at the other end as incoming.
@@ -248,16 +253,17 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await save(page, details)
   await addInside(page, tree, "AWS", "Deployment node")
   await details.getByLabel("Name").fill("EKS")
-  await details.getByLabel("Technology").fill("Kubernetes")
+  await pickTechnology(details, "Kubernetes")
   await details.getByLabel("Instances").fill("3")
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^EKS/ })).toContainText(
     "Kubernetes × 3"
   )
   await addInside(page, tree, "EKS", "Container instance")
-  await details
-    .getByLabel("Instance of")
-    .selectOption({ label: "Online Store / Web App" })
+  await chooseOption(
+    details.getByLabel("Instance of"),
+    "Online Store / Web App"
+  )
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^Web App/ })).toHaveCount(2)
   await addInside(page, tree, "AWS", "Infrastructure node")

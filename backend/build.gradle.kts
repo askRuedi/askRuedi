@@ -81,6 +81,8 @@ tasks.withType<Test> {
     systemProperty("ruedi.db.kind", db)
     // The tests expect an empty install; the showcase's own tests switch it on or call it directly.
     systemProperty("ruedi.showcase.enabled", "false")
+    // Uploaded files of the tests go to the build folder, not to ./ruedi-data.
+    systemProperty("ruedi.storage.local.root", layout.buildDirectory.dir("test-files").get().asFile.absolutePath)
     when (db) {
         "sqlite" -> systemProperty("ruedi.db.path", file.absolutePath)
         "mysql" -> {

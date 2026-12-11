@@ -8,6 +8,11 @@ import {
 import { memo, type MouseEvent, useId } from "react"
 
 import { cn, onEnterOrSpace } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { LINE_OFFSET, type LineEdgeData } from "./graph"
 
 /** A line as the canvas draws it: the graph's data and what the canvas adds about focus. */
@@ -22,7 +27,8 @@ export type LineData = LineEdgeData & {
 
 /**
  * A line for one or more relationships: a smooth-step path with a closed arrowhead and its
- * label in a small box at the middle. A derived line is thinner. The label lies above cards
+ * label in a small box at the middle, with the relationship's first technologies in brackets
+ * after it. A derived line is thinner. The label lies above cards
  * and frames, on a solid background, at most as wide as the room the server keeps for it
  * (`Arranger.LABEL_WIDTH`, 170 pixels) and two lines high; longer text ends in an ellipsis
  * and shows in full as its title.
@@ -81,35 +87,45 @@ function RelationshipLineComponent({
         markerEnd={`url(#${marker})`}
         style={{ stroke: color, strokeWidth: width }}
       />
-      {data?.label ? (
+      {data?.label || data?.technology ? (
         <EdgeLabelRenderer>
-          <div
-            title={data.label}
-            role="button"
-            tabIndex={0}
-            onClick={(event) => {
-              event.stopPropagation()
-              data.onPick()
-            }}
-            onKeyDown={onEnterOrSpace(data.onPick)}
-            onContextMenu={(event) => {
-              event.stopPropagation()
-              data.onMenu(event)
-            }}
-            className={cn(
-              "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium shadow-sm",
-              "line-clamp-2 [overflow-wrap:anywhere]",
-              strong
-                ? "border-foreground/60 text-card-foreground"
-                : "border-border text-edge",
-              selected && "outline-2 outline-offset-1 outline-foreground"
-            )}
-            style={{
-              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
-            }}
-          >
-            {data.label}
-          </div>
+          <Tooltip>
+            <TooltipTrigger
+              delay={600}
+              render={
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    data.onPick()
+                  }}
+                  onKeyDown={onEnterOrSpace(data.onPick)}
+                  onContextMenu={(event) => {
+                    event.stopPropagation()
+                    data.onMenu(event)
+                  }}
+                  className={cn(
+                    "nodrag nopan pointer-events-auto absolute max-w-[170px] cursor-pointer rounded border bg-card px-1.5 py-0.5 text-center text-[10px] leading-[1.3] font-medium shadow-sm",
+                    strong
+                      ? "border-foreground/60 text-card-foreground"
+                      : "border-border text-edge",
+                    selected && "outline-2 outline-offset-1 outline-foreground"
+                  )}
+                  style={{
+                    transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+                  }}
+                />
+              }
+            >
+              <span className="line-clamp-2 [overflow-wrap:anywhere]">
+                {[data.label, data.technology && `[${data.technology}]`]
+                  .filter(Boolean)
+                  .join(" ")}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{data.title}</TooltipContent>
+          </Tooltip>
         </EdgeLabelRenderer>
       ) : null}
     </>

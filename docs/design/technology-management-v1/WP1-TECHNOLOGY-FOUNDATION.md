@@ -1,0 +1,33 @@
+# WP1 — Technology foundation
+
+Read SHARED.md and existing model-module-v2 WP1–WP3 specifications and handovers. Deliver a standalone upgrade: persistence, migration, selector, catalogue, diagrams and all consumers. Do not implement radar visualisation, portfolio analytics or merge in this session. Only expose working Catalogue navigation in WP1; the screenshot shows the final WP2 navigation. Do not create disabled or placeholder workspace links.
+
+## Domain and persistence
+Technology entity: stable ID, canonical name (required, trimmed, case-insensitively unique in catalogue scope), optional description, category, safe icon, website/docs URL, aliases, tags, notes, radar rationale, review date. Lifecycle: Unknown, Planned, Active, Deprecated, Retired. Radar: Unclassified, Adopt, Trial, Assess, Hold. Defaults Unknown/Unclassified; independent dimensions. Category options Language, Framework/library, Platform/runtime, Data/storage, Protocol/integration, Tool, Other; optional/unclassified. No automatic metadata inference. Use current audit/authorization conventions. Alias search must handle ambiguity explicitly. Version-bearing names stay intact; per-assignment versions out of scope.
+
+Every model element (including persons, systems, containers, components) and relationship supports zero to many ordered references. Enforce unique IDs per owner, valid IDs, same scope, atomic order updates and existing concurrency patterns. Array order canonical or equivalent relational position; choose existing persistence conventions. Keep assignments on retirement. Block deletion of referenced technologies; unused delete requires confirmation. Rename maintains ID. Expose canonical technology CRUD/list/search and ordered assignment operations in existing API and MCP conventions.
+
+## Migration (mandatory comma splitting)
+Audit every existing technology field, including relationship fields, imports, fixtures and API/MCP legacy writes. Split EVERY existing nonempty technology string on literal commas; trim each token, discard empty tokens, case-insensitively resolve or create within scope, deduplicate each owner's references preserving first occurrence and original order. `Spring Boot, Java` -> [Spring Boot, Java]; ` Java, , java, Spring Boot ` -> [Java, Spring Boot]; null/empty -> []; `PostgreSQL 16` stays one name. Do not split on slash, spaces or other separators. No heuristic exceptions to comma splitting. Preserve original raw strings in backup/audit for rollback; report potentially unexpected splits if detected, but apply required rule. Use transactional or equivalent safe migration, idempotency/versioning, explicit rollback strategy and mapping/count report. Preserve model/relationship IDs and diagram layouts. Test across workspaces and repeated migration. Do not silently merge semantic variants. Use same normalization for legacy adapters; no dual canonical store. If compatibility required, legacy reads derived from references, legacy writes resolved under current permissions; reject conflicting old/new payloads. Update exports/imports to round-trip identities/metadata/order and handle collisions explicitly.
+
+## Shared picker
+![Ordered selector](assets/technology-picker.png)
+![Inline creation](assets/technology-picker-create.png)
+![Relationship selector](assets/technology-relationship.png)
+Replace all editable technology strings (creation/editing, both Model and Views, all element kinds and relationships). Search name/aliases; show icon, category, lifecycle; selected disabled/hidden. Display ordered rows/chips, remove, drag and keyboard move. Append on selection. Inline create with name only, no module navigation; create option only when no exact canonical/alias match; ambiguous aliases prompt selection. Resolve concurrent duplicate creation safely. On successful create append canonical returned ID; preserve unsaved owner edits. Shared entity creation persists independently even if owner edit is canceled; communicate this behavior. Follow current save semantics. Empty allowed. Full list in inspector, no truncation of editable assignments. Technology names link to catalogue inspector. Show deprecated/retired context without arbitrary assignment bans.
+
+## Catalogue
+![Catalogue](assets/technology-catalogue.png)
+Third primary module alongside Model/Views; default Catalogue. All technologies, including unused, searchable and sortable; filters category/lifecycle/radar/in-use. Columns name/icon and optional description, category, lifecycle, radar, Uses (total and compact E/R breakdown). Header metrics Technologies, In use, Unused. One central filter row and primary create action. Use the inspector for metadata and direct usage drilldown. Right inspector edits all metadata using existing save pattern, shows direct usage list or drilldown (basic list in WP1), supports navigation to owner. No fake counts. CRUD, permissions, referenced delete guard with usage list. Stable deep-link selection where router supports it. Add technology opens name-first editor. WP2 extends this module with remaining screens.
+
+## Existing consumers and diagrams
+![Diagram rendering](assets/technology-diagram.png)
+All tables/search/filter/import/export/API/MCP/Model Health consumers resolve IDs and use actual references. Node: first 3 in order +N, edge: first 2 +N, subject to current text budget; truncate long names visually, count omitted assignments accurately, full list tooltip/inspector. No tech line if empty. Preserve C4 colors, node sizing, descriptions, layouts. Names default, icons optional future diagram style. Rename/reorder updates existing views. Existing missing-technology health rules check empty list only for applicable kinds and follow reachability contract. Do not add new health findings yet; WP3 owns that.
+
+## Acceptance
+- Real pre-upgrade fixtures migrate with comma splitting, order, case dedup, blanks, tenant isolation, rollback plan, no duplicate on rerun.
+- Every owner kind supports 0..many ordered references; duplicate, missing, foreign-scope IDs rejected by supported write paths.
+- Picker works in all editors and create flows, including keyboard, cancellation and concurrent creation. Metadata change propagates everywhere.
+- Catalogue CRUD, search, filters, counts and owner navigation work; referenced delete blocked without dangling IDs.
+- API/MCP/import/export compatibility and round-trip tested; no dual canonical source; existing filters and diagrams use references.
+- Run model-module-v2 WP1–WP3/Views regressions; verify screenshots; record migration report/deployment and rollback in HANDOVER-WP1.md. No WP2/3 feature placeholders.

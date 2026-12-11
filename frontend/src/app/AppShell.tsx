@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Link, NavLink } from "react-router-dom"
 
 import { Logo } from "@/components/Logo"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { McpDialog, useMcpDialog } from "./McpDialog"
 import { ProfileMenu } from "./ProfileMenu"
@@ -19,11 +20,12 @@ export function TopBar({ children }: { children?: ReactNode }) {
       </Link>
       {children}
       <nav className="ml-auto flex items-center gap-1 text-sm">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           aria-haspopup="dialog"
           onClick={() => setMcpOpen(true)}
-          className={cn(barItem, mcpOpen && "text-foreground")}
+          className={cn("text-muted-foreground", mcpOpen && "text-foreground")}
         >
           <span
             aria-hidden
@@ -33,7 +35,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
             )}
           />
           MCP
-        </button>
+        </Button>
         <BarLink to="/admin">Admin</BarLink>
         <ProfileMenu />
       </nav>

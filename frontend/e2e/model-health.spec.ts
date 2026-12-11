@@ -1,5 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
+
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
 let API = ""
@@ -134,10 +137,10 @@ test("findings are counted, narrowed, inspected and go when they are fixed", asy
   await expect(main.getByText(/^5 findings · Checked at/)).toBeVisible()
 
   // Narrowing the table leaves the figures alone, and says how much is shown.
-  await main.getByLabel("Filter by severity").selectOption("suggestion")
+  await chooseOption(main.getByLabel("Filter by severity"), "Suggestions")
   await expect(main.getByText(/^1 of 5 findings shown/)).toBeVisible()
   await expect(result).toHaveText(figures(4, 1))
-  await main.getByLabel("Filter by rule").selectOption("missing_technology")
+  await chooseOption(main.getByLabel("Filter by rule"), "Missing technology")
   await expect(main.getByText("No finding matches")).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
   const search = main.getByRole("searchbox", { name: "Search findings" })
@@ -161,7 +164,7 @@ test("findings are counted, narrowed, inspected and go when they are fixed", asy
   await finding.getByRole("link", { name: "Open element" }).click()
   await expect(page).toHaveURL(new RegExp(`scope=${ids.audit}`))
   await expect(shortcut).toBeVisible()
-  await details.getByLabel("Technology").fill("PostgreSQL")
+  await pickTechnology(details, "PostgreSQL")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
   await expect(shortcut).toContainText("3 warnings")
@@ -325,7 +328,9 @@ test("an empty workspace is checked and has nothing to report", async ({
   )
   await expect(main.getByRole("table")).toHaveCount(0)
   await expect(
-    page.getByRole("link", { name: /Model health/ })
+    page
+      .getByRole("navigation", { name: "Across the workspace" })
+      .getByRole("link", { name: /Model health/ })
   ).not.toContainText("warning")
 
   // An address that names a finding of another workspace finds nothing.

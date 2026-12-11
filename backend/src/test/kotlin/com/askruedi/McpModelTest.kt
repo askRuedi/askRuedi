@@ -303,7 +303,7 @@ class McpModelTest {
 
         val outline = call("model_outline", "workspace" to ws).text
         assertTrue(outline.contains("\n\ndeployment_environment Live id=$env version=1 | Production in AWS"), outline)
-        assertTrue(outline.contains("\n- deployment_node AWS [NO TECHNOLOGY] id=${aws.field("id")} version=1 | NO DESCRIPTION"), outline)
+        assertTrue(outline.contains("\n- deployment_node AWS id=${aws.field("id")} version=1 | NO DESCRIPTION"), outline)
         assertTrue(outline.contains("\n  - deployment_node EKS [Kubernetes] x 3 id=${eks.field("id")} version=1"), outline)
         assertTrue(outline.contains("\n    - container_instance of Online Store / Web App id=${instance.field("id")} version=1"), outline)
         assertTrue(outline.contains("\n  - infrastructure_node Load balancer [ALB] id=${lb.field("id")}"), outline)
@@ -361,7 +361,101 @@ class McpModelTest {
             assertTrue(guide.contains(expected), "guide should mention $expected")
         }
         val rule4 = guide.lines().first { it.startsWith("4. ") }
-        assertTrue(rule4.contains("container, component, deployment_node, infrastructure_node only"), rule4)
+        assertTrue(rule4.contains("on people and software systems only"), rule4)
+        assertTrue(guide.contains("every element and every relationship has a list of technologies"), guide)
+    }
+
+    @Test
+    fun `the catalogue and ordered assignments can be managed over MCP`() {
+        val kotlin = call("technology_create", "workspace" to ws, "name" to "Kotlin", "category" to "language", "radar" to "adopt")
+        assertFalse(kotlin.error, kotlin.text)
+        assertEquals("unknown", kotlin.field("lifecycle"))
+        assertEquals("name_taken", call("technology_create", "workspace" to ws, "name" to "kotlin").field("code"))
+        val quarkus = call("technology_create", "workspace" to ws, "name" to "Quarkus").field("id")
+        val k = kotlin.field("id")
+
+        val sys = create("software_system", "Online Store")
+        val api = create2("container", "API", "parent" to sys, "technologies" to listOf(quarkus, k))
+        assertFalse(api.error, api.text)
+        assertEquals("Quarkus, Kotlin", api.field("technology"))
+        // The whole list in a new order, with one more by name: given as text, the unknown name joins the catalogue.
+        val reordered = call("element_update", "workspace" to ws, "id" to api.field("id"), "version" to 1, "technologies" to listOf(k, quarkus))
+        assertEquals("Kotlin, Quarkus", reordered.field("technology"))
+        val byName = call("element_update", "workspace" to ws, "id" to api.field("id"), "version" to 2, "technology" to "Kotlin, Quarkus, Micrometer")
+        assertEquals(3, byName.json["technologies"]!!.jsonArray.size)
+        assertEquals("validation_failed", call("element_update", "workspace" to ws, "id" to api.field("id"), "version" to 3, "technologies" to listOf(k, k)).field("code"))
+
+        val web = create("container", "Web", "parent" to sys)
+        val line = relate(web, api.field("id"), "technologies" to listOf(k))
+        assertFalse(line.error, line.text)
+        val outline = call("model_outline", "workspace" to ws).text
+        assertTrue(outline.contains("- container API [Kotlin, Quarkus, Micrometer] id="), outline)
+        assertTrue(outline.contains("| NO DESCRIPTION [Kotlin] id=${line.field("id")}"), outline)
+
+        val listed = call("technology_list", "workspace" to ws, "inUse" to true, "q" to "kot")
+        assertEquals(1, listed.json["total"]!!.jsonPrimitive.int)
+        assertEquals(1, call("technology_get", "workspace" to ws, "id" to k).json["relationships"]!!.jsonPrimitive.int)
+        val renamed = call("technology_update", "workspace" to ws, "id" to k, "version" to 1, "name" to "Kotlin 2", "lifecycle" to "deprecated")
+        assertEquals("deprecated", renamed.field("lifecycle"))
+        assertEquals("Kotlin 2, Quarkus, Micrometer", call("element_get", "workspace" to ws, "id" to api.field("id")).field("technology"))
+        assertEquals("technology_in_use", call("technology_delete", "workspace" to ws, "id" to k).field("code"))
+        val spare = call("technology_create", "workspace" to ws, "name" to "Spare").field("id")
+        assertFalse(call("technology_delete", "workspace" to ws, "id" to spare).error)
+        assertTrue(call("modeling_guide").text.contains("technology_in_use"))
+    }
+
+    @Test
+    fun `usage can be read and technologies merged over MCP`() {
+        val target = call("technology_create", "workspace" to ws, "name" to "PostgreSQL", "radar" to "adopt").field("id")
+        val source = call("technology_create", "workspace" to ws, "name" to "Postgres", "radar" to "trial").field("id")
+        val sys = create("software_system", "Online Store")
+        val db = create2("container", "Orders", "parent" to sys, "technologies" to listOf(source)).field("id")
+
+        val usage = call("technology_usage", "workspace" to ws, "technology" to source)
+        assertFalse(usage.error, usage.text)
+        // Only the container: its system does not have the technology.
+        assertEquals(listOf(db), Json.parseToJsonElement(usage.text).jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content })
+        assertEquals("not_found", call("technology_usage", "workspace" to ws, "technology" to "nope").field("code"))
+
+        val preview = call("technology_merge", "workspace" to ws, "target" to target, "sources" to listOf(source), "dryRun" to true)
+        assertEquals("false", preview.field("merged"))
+        assertEquals(1, preview.json["affectedOwners"]!!.jsonPrimitive.int)
+        assertTrue(preview.text.contains("\"field\":\"radar\""), preview.text)
+        assertEquals("Postgres", call("element_get", "workspace" to ws, "id" to db).field("technology"))
+
+        val merged = call("technology_merge", "workspace" to ws, "target" to target, "sources" to listOf(source), "radar" to "trial", "aliases" to true)
+        assertFalse(merged.error, merged.text)
+        assertEquals("PostgreSQL", call("element_get", "workspace" to ws, "id" to db).field("technology"))
+        assertEquals("trial", call("technology_get", "workspace" to ws, "id" to target).field("radar"))
+        assertEquals("not_found", call("technology_get", "workspace" to ws, "id" to source).field("code"))
+        assertEquals("validation_failed", call("technology_merge", "workspace" to ws, "target" to target, "sources" to listOf(target)).field("code"))
+        assertTrue(call("modeling_guide").text.contains("technology_merge"))
+    }
+
+    @Test
+    fun `an agent finds a starter, adds it once, and gives a technology a logo of the library`() {
+        val offered = call("technology_starter_list", "workspace" to ws, "q" to "angu")
+        assertFalse(offered.error, offered.text)
+        assertEquals(listOf("angular", "angularmaterial", "angularjs"), Json.parseToJsonElement(offered.text).jsonArray.map { it.jsonObject["key"]!!.jsonPrimitive.content })
+
+        val added = call("technology_starter_add", "workspace" to ws, "starter" to "angular")
+        assertFalse(added.error, added.text)
+        assertEquals("devicon:angular", added.field("icon"))
+        assertEquals("unknown", added.field("lifecycle"))
+        assertEquals(added.field("id"), call("technology_starter_add", "workspace" to ws, "starter" to "angular").field("id"))
+        assertEquals("not_found", call("technology_starter_add", "workspace" to ws, "starter" to "nope").field("code"))
+        assertFalse(call("technology_starter_list", "workspace" to ws, "q" to "angular").text.contains("\"key\":\"angular\""))
+        val shop = create("software_system", "Shop", "technologies" to listOf(added.field("id")))
+        assertEquals("Angular", call("element_get", "workspace" to ws, "id" to shop).field("technology"))
+
+        val logos = call("technology_icon_list", "q" to "kotlin", "size" to 3)
+        assertEquals("devicon:kotlin", logos.json["items"]!!.jsonArray.first().jsonObject["icon"]!!.jsonPrimitive.content)
+        val kotlin = call("technology_create", "workspace" to ws, "name" to "Kotlin", "icon" to "devicon:kotlin")
+        assertEquals("devicon:kotlin", kotlin.field("icon"))
+        assertEquals("validation_failed", call("technology_update", "workspace" to ws, "id" to kotlin.field("id"), "version" to 1, "icon" to "https://evil.example/x.svg").field("code"))
+        assertEquals("validation_failed", call("technology_update", "workspace" to ws, "id" to kotlin.field("id"), "version" to 1, "icon" to "upload:${UUID.randomUUID()}").field("code"))
+        val guide = call("modeling_guide").text
+        assertTrue(guide.contains("technology_starter_add") && guide.contains("devicon:postgresql"))
     }
 
     @Test

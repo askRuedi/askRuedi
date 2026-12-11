@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +23,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { SidebarGroupLabel } from "@/components/ui/sidebar"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { elementIcon, kindInfo } from "./kinds"
 import { PaletteTile } from "./PaletteTile"
 import {
@@ -165,20 +171,17 @@ export function ModelTree({
           }}
         >
           {node.children.length > 0 ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-xs"
               aria-expanded={open}
               aria-label={`${open ? "Fold" : "Unfold"} ${node.label}`}
               disabled={filtering}
               onClick={() => toggle(node.key)}
-              className="flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+              className="size-5 text-muted-foreground"
             >
-              {open ? (
-                <ChevronDownIcon className="size-3.5" />
-              ) : (
-                <ChevronRightIcon className="size-3.5" />
-              )}
-            </button>
+              {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
+            </Button>
           ) : (
             <span className="size-5 shrink-0" />
           )}
@@ -208,45 +211,63 @@ export function ModelTree({
           </Link>
           <div className="hidden shrink-0 items-center group-focus-within/row:flex group-hover/row:flex group-has-data-popup-open/row:flex">
             <Add adds={node.adds} where={node.label} />
-            <button
-              type="button"
-              aria-label={`Copy a reference to ${node.label}`}
-              title={
-                copied?.key === node.key && !copied.ok
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Copy a reference to ${node.label}`}
+                    onClick={() => copy(node)}
+                  />
+                }
+              >
+                {copied?.key !== node.key ? (
+                  <CopyIcon />
+                ) : copied.ok ? (
+                  <CheckIcon />
+                ) : (
+                  <XIcon />
+                )}
+              </TooltipTrigger>
+              <TooltipContent>
+                {copied?.key === node.key && !copied.ok
                   ? "Could not copy: the browser refused the clipboard"
-                  : "Copy a reference for an agent"
-              }
-              onClick={() => copy(node)}
-              className={actionButton}
-            >
-              {copied?.key !== node.key ? (
-                <CopyIcon />
-              ) : copied.ok ? (
-                <CheckIcon />
-              ) : (
-                <XIcon />
-              )}
-            </button>
-            <button
-              type="button"
-              aria-label={`Delete ${node.label}`}
-              title="Delete"
-              onClick={() => onDelete(node)}
-              className={actionButton}
-            >
-              <Trash2Icon />
-            </button>
+                  : "Copy a reference for an agent"}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Delete ${node.label}`}
+                    onClick={() => onDelete(node)}
+                  />
+                }
+              >
+                <Trash2Icon />
+              </TooltipTrigger>
+              <TooltipContent>Delete</TooltipContent>
+            </Tooltip>
             <DropdownMenu
               open={menu === node.key}
               onOpenChange={(open) => setMenu(open ? node.key : null)}
             >
-              <DropdownMenuTrigger
-                aria-label={`More actions for ${node.label}`}
-                title="More actions"
-                className={actionButton}
-              >
-                <EllipsisIcon />
-              </DropdownMenuTrigger>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <DropdownMenuTrigger
+                      aria-label={`More actions for ${node.label}`}
+                      className={actionButton}
+                    />
+                  }
+                >
+                  <EllipsisIcon />
+                </TooltipTrigger>
+                <TooltipContent>More actions</TooltipContent>
+              </Tooltip>
               <DropdownMenuContent align="start" className="w-56">
                 <DropdownMenuItem onClick={() => navigate(node.to)}>
                   Open
@@ -311,13 +332,13 @@ export function ModelTree({
     >
       {sections.map((section) => (
         <section key={section.id} className="mb-4">
-          <div className="flex h-6 items-center justify-between pr-1 pl-2">
-            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <div className="flex items-center justify-between pr-1">
+            <SidebarGroupLabel render={<h2 />}>
               {section.title}
-            </h2>
+            </SidebarGroupLabel>
             <Add adds={section.adds} section={section.title} />
           </div>
-          <ul className="mt-1">{section.nodes.map((node) => row(node, 0))}</ul>
+          <ul>{section.nodes.map((node) => row(node, 0))}</ul>
           {section.nodes.length === 0 ? (
             <p className="px-2 py-1 text-sm text-muted-foreground">
               {filtering ? "No match" : "None yet"}
@@ -354,25 +375,33 @@ function Add({
     const what = adds[0].label.toLowerCase()
     const label = where ? `Add ${what} to ${where}` : `Add ${what}`
     return (
-      <Link
-        to={adds[0].to}
-        aria-label={label}
-        title={label}
-        className={actionButton}
-      >
-        <PlusIcon />
-      </Link>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Link to={adds[0].to} aria-label={label} className={actionButton} />
+          }
+        >
+          <PlusIcon />
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
     )
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Add to ${where ?? section}`}
-        title="Add"
-        className={actionButton}
-      >
-        <PlusIcon />
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              aria-label={`Add to ${where ?? section}`}
+              className={actionButton}
+            />
+          }
+        >
+          <PlusIcon />
+        </TooltipTrigger>
+        <TooltipContent>Add</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent align="start" className="w-56">
         {adds.map((add) => (
           <DropdownMenuItem key={add.to} onClick={() => navigate(add.to)}>

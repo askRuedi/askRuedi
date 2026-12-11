@@ -5,6 +5,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test"
+import { chooseOption } from "./select.ts"
 
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
@@ -189,7 +190,7 @@ test("a container view is made, arranged by hand and drawn on in the app, and re
   await page
     .getByRole("menuitem", { name: "Container diagram for…", exact: true })
     .click()
-  await details.getByLabel("Scope").selectOption({ label: "Online Store" })
+  await chooseOption(details.getByLabel("Scope"), "Online Store")
   await details.getByRole("button", { name: "Create view" }).click()
   await expect(page).toHaveURL(/[?&]view=/)
   const viewId = new URL(page.url()).searchParams.get("view")!

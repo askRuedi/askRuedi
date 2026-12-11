@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { CheckIcon, CopyIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
 
 import type { View } from "@/api/types"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { SidebarGroupLabel } from "@/components/ui/sidebar"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { VIEW_KINDS } from "./kinds"
 
 const actionButton = buttonVariants({ variant: "ghost", size: "icon-xs" })
@@ -91,13 +97,19 @@ export function ViewList({
           onChange={(e) => onFilter(e.target.value)}
         />
         <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="New view"
-            title="New view"
-            className={actionButton}
-          >
-            <PlusIcon />
-          </DropdownMenuTrigger>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <DropdownMenuTrigger
+                  aria-label="New view"
+                  className={actionButton}
+                />
+              }
+            >
+              <PlusIcon />
+            </TooltipTrigger>
+            <TooltipContent>New view</TooltipContent>
+          </Tooltip>
           <DropdownMenuContent align="end" className="w-56">
             {newViewOptions().map((option) => (
               <DropdownMenuItem
@@ -113,12 +125,10 @@ export function ViewList({
       <nav aria-label="Views" className="min-h-0 flex-1 overflow-y-auto p-2">
         {sectionsOf(views, filter).map((section) => (
           <section key={section.kind} className="mb-4">
-            <div className="flex h-6 items-center pl-2">
-              <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                {section.section}
-              </h2>
-            </div>
-            <ul className="mt-1">
+            <SidebarGroupLabel render={<h2 />}>
+              {section.section}
+            </SidebarGroupLabel>
+            <ul>
               {section.views.map((view) => {
                 const selected = view.id === selectedId
                 return (
@@ -138,34 +148,46 @@ export function ViewList({
                         <span className="min-w-0 truncate">{view.name}</span>
                       </Link>
                       <div className="hidden shrink-0 items-center group-focus-within/row:flex group-hover/row:flex">
-                        <button
-                          type="button"
-                          aria-label={`Copy a reference to ${view.name}`}
-                          title={
-                            copied?.id === view.id && !copied.ok
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Copy a reference to ${view.name}`}
+                                onClick={() => copy(view)}
+                              />
+                            }
+                          >
+                            {copied?.id !== view.id ? (
+                              <CopyIcon />
+                            ) : copied.ok ? (
+                              <CheckIcon />
+                            ) : (
+                              <XIcon />
+                            )}
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {copied?.id === view.id && !copied.ok
                               ? "Could not copy: the browser refused the clipboard"
-                              : "Copy a reference for an agent"
-                          }
-                          onClick={() => copy(view)}
-                          className={actionButton}
-                        >
-                          {copied?.id !== view.id ? (
-                            <CopyIcon />
-                          ) : copied.ok ? (
-                            <CheckIcon />
-                          ) : (
-                            <XIcon />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${view.name}`}
-                          title="Delete"
-                          onClick={() => onDelete(view)}
-                          className={actionButton}
-                        >
-                          <Trash2Icon />
-                        </button>
+                              : "Copy a reference for an agent"}
+                          </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Delete ${view.name}`}
+                                onClick={() => onDelete(view)}
+                              />
+                            }
+                          >
+                            <Trash2Icon />
+                          </TooltipTrigger>
+                          <TooltipContent>Delete</TooltipContent>
+                        </Tooltip>
                       </div>
                     </div>
                   </li>

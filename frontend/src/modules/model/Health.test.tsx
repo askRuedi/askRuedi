@@ -1,14 +1,17 @@
+// @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
-import type { Finding, HealthReport, Model } from "@/api/types"
+import type { Finding, HealthReport, Model, Technology } from "@/api/types"
+import { optionsOf } from "@/test/dom"
 import { ModulesContext } from "@/shell/ModulesContext"
 import type { RuediModule } from "@/shell/module"
 import { FindingDetails, HealthCount, HealthPanel } from "./Health"
 import { FINDING_VIEW_SUBJECT } from "./kinds"
-import { report as reportOf } from "./testHealth"
+import { technology } from "../technology/testData"
+import { finding, report as reportOf } from "./testHealth"
 import { bookshop } from "./testModel"
 
 const shop = bookshop()
@@ -34,9 +37,14 @@ const views = {
   ],
 } as unknown as RuediModule
 
-type Check = { data?: HealthReport; failed?: boolean; model?: Model }
+type Check = {
+  data?: HealthReport
+  failed?: boolean
+  model?: Model
+  technologies?: Technology[]
+}
 
-function render(
+function page(
   check: Check,
   what: "panel" | "details" | "count",
   search = "?all=health"
@@ -47,12 +55,18 @@ function render(
   })
   client.setQueryData(["workspaces", "acme", "model"], check.model ?? model)
   if (check.data) client.setQueryData(KEY, check.data)
+  if (check.technologies) {
+    client.setQueryData(
+      ["workspaces", "acme", "technologies"],
+      check.technologies
+    )
+  }
   if (check.failed) {
     const query = client.getQueryCache().build(client, { queryKey: KEY })
     query.setState({ status: "error", error: new Error("Server is down") })
   }
   const selectedId = new URLSearchParams(search).get("finding")
-  return renderToString(
+  return (
     <QueryClientProvider client={client}>
       <ModulesContext value={[views]}>
         <MemoryRouter initialEntries={[`/w/acme/model${search}`]}>
@@ -71,9 +85,12 @@ function render(
       </ModulesContext>
     </QueryClientProvider>
   )
+}
+
+const render = (...args: Parameters<typeof page>) =>
+  renderToString(page(...args))
     .replaceAll("<!-- -->", "")
     .replaceAll("&amp;", "&")
-}
 
 const figures = (html: string) =>
   [...html.matchAll(/<dt[^>]*>([^<]+)<\/dt><dd[^>]*>([^<]+)<\/dd>/g)].map(
@@ -84,6 +101,7 @@ describe("the health page", () => {
   it("shows the figures of the check and a row per finding, warnings first", () => {
     const html = render({ data: report() }, "panel")
     expect(figures(html)).toEqual([
+      "Errors 0",
       "Warnings 3",
       "Suggestions 1",
       `Elements checked ${model.elements.length}`,
@@ -113,7 +131,7 @@ describe("the health page", () => {
     const html = render({ data: report([]) }, "panel")
     expect(html).toContain("No findings")
     expect(html).not.toContain("<table")
-    expect(figures(html)[0]).toBe("Warnings 0")
+    expect(figures(html).slice(0, 2)).toEqual(["Errors 0", "Warnings 0"])
   })
 
   it("is not healthy while the first check is under way", () => {
@@ -121,6 +139,7 @@ describe("the health page", () => {
     expect(html).toContain("Checking the model…")
     expect(html).not.toContain("No findings")
     expect(figures(html)).toEqual([
+      "Errors —",
       "Warnings —",
       "Suggestions —",
       "Elements checked —",
@@ -129,11 +148,13 @@ describe("the health page", () => {
 
   it("is not healthy when the check failed", () => {
     const html = render({ failed: true }, "panel")
-    expect(html).toMatch(/role="alert"[^>]*>The model could not be checked/)
+    expect(html).toMatch(
+      /role="alert"[^>]*><div[^>]*>The model could not be checked/
+    )
     expect(html).toContain("Server is down")
     expect(html).toContain("Nothing is known about its health")
     expect(html).not.toContain("No findings")
-    expect(figures(html)[0]).toBe("Warnings —")
+    expect(figures(html).slice(0, 2)).toEqual(["Errors —", "Warnings —"])
   })
 
   it("says that an earlier result is not the current one when a recheck failed", () => {
@@ -231,6 +252,74 @@ describe("the details of a finding", () => {
     expect(html).toContain("no longer in the model")
     expect(html).toContain("Recheck model")
     expect(html).not.toContain("Open element")
+  })
+
+  describe("about a technology", () => {
+    const jdbc = technology("JDBC", { lifecycle: "deprecated", radar: "hold" })
+    const { stores, pays } = shop
+    const deprecated = finding("deprecated_technology_in_use", {
+      technology: jdbc.id,
+      owners: [web.id, stores.id, pays.id],
+      subject: "JDBC",
+    })
+    const data = report([deprecated])
+
+    it("names the technology as the catalogue has it and every owner, each a link", () => {
+      const html = render(
+        { data, technologies: [jdbc] },
+        "details",
+        at(deprecated.id)
+      )
+      expect(html).toContain("Deprecated technology in use")
+      expect(html).toContain("Affected technology")
+      expect(html).toContain("Deprecated · Hold")
+      expect(html).toContain(`href="/w/acme/technologies?technology=jdbc"`)
+      expect(html).toContain("Affected elements (1)")
+      expect(html).toContain(`href="/w/acme/model?scope=${web.id}"`)
+      expect(html).toContain("Affected relationships (2)")
+      expect(html).toContain("Web App → Orders DB")
+      expect(html).toContain("Reads and writes")
+      expect(html).toContain(`all=relationships&relationship=${pays.id}`)
+      expect(html).toContain("Open technology")
+      expect(html).toContain("technology=jdbc&tab=usage")
+      expect(html).not.toContain("<input")
+    })
+
+    it("leaves out an owner deleted since the check", () => {
+      const without = {
+        ...model,
+        relationships: model.relationships.filter((r) => r.id !== pays.id),
+      }
+      const html = render(
+        { data, technologies: [jdbc], model: without },
+        "details",
+        at(deprecated.id)
+      )
+      expect(html).toContain("Affected relationships (1)")
+      expect(html).not.toContain(pays.id)
+    })
+
+    it("is stale once the catalogue no longer has the technology", () => {
+      const html = render(
+        { data, technologies: [] },
+        "details",
+        at(deprecated.id)
+      )
+      expect(html).toContain("no longer in the model")
+      expect(html).not.toContain("Open technology")
+    })
+
+    it("can be narrowed to by its category", async () => {
+      const both = report([
+        deprecated,
+        finding("missing_technology", { element: web.id }),
+      ])
+      const check = { data: both, technologies: [jdbc] }
+      expect(render(check, "panel")).toContain("All categories")
+      expect(
+        await optionsOf(page(check, "panel"), "Filter by category")
+      ).toContain("Technology")
+    })
   })
 
   it("does not show an old finding as current when the check failed", () => {

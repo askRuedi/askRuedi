@@ -8,7 +8,9 @@ import io.quarkus.runtime.Startup
 import jakarta.annotation.PostConstruct
 import jakarta.annotation.PreDestroy
 import jakarta.enterprise.context.ApplicationScoped
+import jakarta.enterprise.inject.Instance
 import org.flywaydb.core.Flyway
+import org.flywaydb.core.api.migration.JavaMigration
 import org.jboss.logging.Logger
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -22,7 +24,7 @@ import java.nio.file.Path
  */
 @Startup
 @ApplicationScoped
-class Db(private val config: RuediConfig) {
+class Db(private val config: RuediConfig, private val migrations: Instance<JavaMigration>) {
 
     private val log = Logger.getLogger(Db::class.java)
     private lateinit var pool: HikariDataSource
@@ -62,6 +64,8 @@ class Db(private val config: RuediConfig) {
             .dataSource(pool)
             .locations("classpath:db/migration/${db.kind().folder}")
             .table("ruedi_schema_history")
+            // Migrations that need code, each a bean of the module whose data it changes; the same on every database.
+            .javaMigrations(*migrations.toList().toTypedArray())
             .load()
             .migrate()
         new = result.initialSchemaVersion == null

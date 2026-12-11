@@ -40,6 +40,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/technology-icons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number | null;
+                    q?: string | null;
+                    size?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageLibraryIcon"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/technology-icons/devicon/{key}.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Svg */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/svg+xml": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces": {
         parameters: {
             query?: never;
@@ -2251,6 +2329,437 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace}/technologies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: {
+            parameters: {
+                query?: {
+                    category?: string | null;
+                    ids?: string | null;
+                    inUse?: string | null;
+                    lifecycle?: string | null;
+                    page?: number | null;
+                    q?: string | null;
+                    radar?: string | null;
+                    size?: number | null;
+                    sort?: string | null;
+                };
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageTechnology"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TechnologyCreate"];
+                };
+            };
+            responses: {
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/icons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Icon */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "*/*": string;
+                };
+            };
+            responses: {
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UploadedIcon"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/icons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Icon */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/starters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Starters */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string | null;
+                };
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Starters"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/starters/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Starter */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    key: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TechnologyOwners"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+            };
+        };
+        /** Update */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TechnologyUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Technology"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Delete */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace}/technologies/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TechnologyMergeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TechnologyMerge"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace}/views": {
         parameters: {
             query?: never;
@@ -2649,6 +3158,8 @@ export interface components {
         /** @enum {string} */
         BaseColour: "blue" | "violet" | "magenta" | "red" | "amber" | "yellow" | "green" | "teal" | "white" | "black";
         /** @enum {string} */
+        Category: "language" | "framework_library" | "platform_runtime" | "data_storage" | "protocol_integration" | "tool" | "other";
+        /** @enum {string} */
         ContainerType: "web_app" | "mobile_app" | "desktop_app" | "command_line_app" | "api" | "service" | "worker" | "serverless_function" | "ai_agent" | "ai_function" | "database" | "message_broker" | "object_store" | "cache";
         /** @enum {string} */
         Decision: "accept" | "dismiss";
@@ -2668,6 +3179,7 @@ export interface components {
             kind: components["schemas"]["Kind"];
             name: string;
             description: string | null;
+            technologies: string[];
             technology: string | null;
             containerType: components["schemas"]["ContainerType"] | null;
             external: boolean | null;
@@ -2685,6 +3197,7 @@ export interface components {
             name?: string | null;
             description?: string | null;
             external?: boolean | null;
+            technologies?: string[] | null;
             technology?: string | null;
             containerType?: components["schemas"]["ContainerType"] | null;
             parent?: string | null;
@@ -2697,6 +3210,7 @@ export interface components {
             name?: string | null;
             description?: string | null;
             external?: boolean | null;
+            technologies?: string[] | null;
             technology?: string | null;
             containerType?: components["schemas"]["ContainerType"] | null;
             parent?: string | null;
@@ -2733,6 +3247,8 @@ export interface components {
             element?: string | null;
             relationship?: string | null;
             view?: string | null;
+            technology?: string | null;
+            owners?: string[];
             subject: string;
             viewName?: string | null;
             detail: string;
@@ -2791,15 +3307,36 @@ export interface components {
         };
         /** @enum {string} */
         Kind: "person" | "software_system" | "container" | "component" | "deployment_node" | "infrastructure_node" | "software_system_instance" | "container_instance";
+        LibraryIcon: {
+            icon: string;
+            name: string;
+            terms: string[];
+        };
+        /** @enum {string} */
+        Lifecycle: "unknown" | "planned" | "active" | "deprecated" | "retired";
         McpInfo: {
             enabled: boolean;
             path: string;
+        };
+        MergeConflict: {
+            field: string;
+            target: string | null;
+            sources: components["schemas"]["MergeValue"][];
+        };
+        MergeValue: {
+            id: string;
+            name: string;
+            value: string;
         };
         Model: {
             elements: components["schemas"]["Element"][];
             relationships: components["schemas"]["Relationship"][];
             groups: components["schemas"]["Group"][];
             deploymentEnvironments: components["schemas"]["DeploymentEnvironment"][];
+        };
+        OwnerSystem: {
+            id: string;
+            name: string;
         };
         PageDeploymentEnvironment: {
             items: components["schemas"]["DeploymentEnvironment"][];
@@ -2828,8 +3365,26 @@ export interface components {
             /** Format: int32 */
             size: number;
         };
+        PageLibraryIcon: {
+            items: components["schemas"]["LibraryIcon"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
         PageRelationship: {
             items: components["schemas"]["Relationship"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        PageTechnology: {
+            items: components["schemas"]["Technology"][];
             /** Format: int64 */
             total: number;
             /** Format: int32 */
@@ -2860,12 +3415,15 @@ export interface components {
             remove?: string[];
             conflicts?: string[];
         };
+        /** @enum {string} */
+        Radar: "unclassified" | "adopt" | "trial" | "assess" | "hold";
         Relationship: {
             id: string;
             workspace: string;
             source: string;
             target: string;
             description: string | null;
+            technologies: string[];
             technology: string | null;
             createdAt: string;
             updatedAt: string;
@@ -2876,12 +3434,14 @@ export interface components {
             source: string;
             target: string;
             description?: string | null;
+            technologies?: string[] | null;
             technology?: string | null;
         };
         RelationshipUpdate: {
             source: string;
             target: string;
             description?: string | null;
+            technologies?: string[] | null;
             technology?: string | null;
             /** Format: int32 */
             version: number;
@@ -2894,6 +3454,140 @@ export interface components {
         Severity: "warning" | "suggestion";
         /** @enum {string} */
         Side: "top" | "right" | "bottom" | "left";
+        Starter: {
+            key: string;
+            name: string;
+            category: components["schemas"]["Category"];
+            icon: string | null;
+            aliases?: string[];
+            keywords?: string[];
+            description?: string | null;
+            website?: string | null;
+        };
+        Starters: {
+            items: components["schemas"]["Starter"][];
+        };
+        Technology: {
+            id: string;
+            workspace: string;
+            name: string;
+            description: string | null;
+            category: components["schemas"]["Category"] | null;
+            lifecycle: components["schemas"]["Lifecycle"];
+            radar: components["schemas"]["Radar"];
+            icon: string | null;
+            starter?: string | null;
+            website: string | null;
+            aliases: string[];
+            tags: string[];
+            notes: string | null;
+            radarRationale: string | null;
+            reviewDate: string | null;
+            /** Format: int32 */
+            elements: number;
+            /** Format: int32 */
+            relationships: number;
+            createdAt: string;
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        TechnologyCreate: {
+            name: string;
+            description?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            lifecycle?: components["schemas"]["Lifecycle"] | null;
+            radar?: components["schemas"]["Radar"] | null;
+            icon?: string | null;
+            website?: string | null;
+            aliases?: string[] | null;
+            tags?: string[] | null;
+            notes?: string | null;
+            radarRationale?: string | null;
+            reviewDate?: string | null;
+        };
+        TechnologyMerge: {
+            target: components["schemas"]["Technology"];
+            sources: components["schemas"]["Technology"][];
+            /** Format: int32 */
+            sourceAssignments: number;
+            /** Format: int32 */
+            affectedOwners: number;
+            /** Format: int32 */
+            duplicatesRemoved: number;
+            /** Format: int32 */
+            targetAssignments: number;
+            conflicts: components["schemas"]["MergeConflict"][];
+            merged: boolean;
+        };
+        TechnologyMergeFields: {
+            name?: string | null;
+            description?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            lifecycle?: components["schemas"]["Lifecycle"] | null;
+            radar?: components["schemas"]["Radar"] | null;
+            icon?: string | null;
+            website?: string | null;
+            notes?: string | null;
+            radarRationale?: string | null;
+            reviewDate?: string | null;
+        };
+        TechnologyMergeRequest: {
+            sources: string[];
+            /** Format: int32 */
+            version?: number | null;
+            fields?: components["schemas"]["TechnologyMergeFields"] | null;
+            aliases?: boolean;
+            dryRun?: boolean;
+        };
+        TechnologyOwner: {
+            id: string;
+            type: string;
+            kind: string;
+            name: string;
+            path: string | null;
+            systems: components["schemas"]["OwnerSystem"][];
+            technologies: string[];
+        };
+        TechnologyOwners: {
+            owners: components["schemas"]["TechnologyOwner"][];
+        };
+        TechnologyUpdate: {
+            name: string;
+            description?: string | null;
+            category?: components["schemas"]["Category"] | null;
+            lifecycle?: components["schemas"]["Lifecycle"] | null;
+            radar?: components["schemas"]["Radar"] | null;
+            icon?: string | null;
+            website?: string | null;
+            aliases?: string[] | null;
+            tags?: string[] | null;
+            notes?: string | null;
+            radarRationale?: string | null;
+            reviewDate?: string | null;
+            /** Format: int32 */
+            version: number;
+            starter?: string | null;
+            id?: string | null;
+            workspace?: string | null;
+            /** Format: int32 */
+            elements?: number | null;
+            /** Format: int32 */
+            relationships?: number | null;
+            createdAt?: string | null;
+            updatedAt?: string | null;
+        };
+        UploadedIcon: {
+            id: string;
+            icon: string;
+            mediaType: string;
+            /** Format: int64 */
+            size: number;
+            /** Format: int32 */
+            width: number;
+            /** Format: int32 */
+            height: number;
+        };
         View: {
             id: string;
             workspace: string;

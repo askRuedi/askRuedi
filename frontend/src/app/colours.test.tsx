@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { tooltipOf } from "@/test/dom"
 import { BASE_COLOURS, ColourField, tintClass, tintDocument } from "./colours"
 
 const nothing = () => {}
@@ -34,7 +36,7 @@ describe("the base colours", () => {
 })
 
 describe("the colour field", () => {
-  it("offers every colour as a named radio, the chosen one checked, each swatch in its colour", () => {
+  it("offers every colour as a named radio, the chosen one checked, each swatch in its colour", async () => {
     const html = renderToString(
       <ColourField value="violet" onChange={nothing} hint="Pick one." />
     )
@@ -44,9 +46,16 @@ describe("the colour field", () => {
     expect(radios(html).filter((r) => r.includes("checked"))).toHaveLength(1)
     expect(radios(html)[1]).toContain("checked")
     for (const { value, label } of BASE_COLOURS) {
-      expect(html).toContain(`title="${label}"`)
+      expect(html).toContain(`>${label}</span>`)
       expect(html).toContain(`c4-tint-${value}`)
     }
+    // A swatch has no words to see: the pointer over it says its name.
+    expect(
+      await tooltipOf(
+        <ColourField value="violet" onChange={nothing} hint="Pick one." />,
+        "Blue"
+      )
+    ).toBe("Blue")
   })
 
   it("has one more choice in front for no colour of one's own, when it is named", () => {

@@ -33,6 +33,9 @@ data class ElementCreate(
     val name: String? = null,
     val description: String? = null,
     val external: Boolean? = null,
+    /** Ids of technologies of the workspace, in order. */
+    val technologies: List<String>? = null,
+    /** Their names with commas between: the older way to say it. A name the catalogue does not have is added to it. */
     val technology: String? = null,
     val containerType: ContainerType? = null,
     val parent: String? = null,
@@ -48,6 +51,9 @@ data class ElementUpdate(
     val name: String? = null,
     val description: String? = null,
     val external: Boolean? = null,
+    /** Ids of technologies of the workspace, in order. */
+    val technologies: List<String>? = null,
+    /** Their names with commas between: the older way to say it. A name the catalogue does not have is added to it. */
     val technology: String? = null,
     val containerType: ContainerType? = null,
     val parent: String? = null,
@@ -109,7 +115,7 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
                     workspace,
                     NewElement(
                         kind, body.name, body.description, body.external, body.technology, body.parent, body.group,
-                        body.environment, body.instances, body.instanceOf, body.containerType?.wire,
+                        body.environment, body.instances, body.instanceOf, body.containerType?.wire, body.technologies,
                     ),
                 ),
             )
@@ -134,7 +140,9 @@ internal abstract class ElementResource(private val kind: Kind, private val serv
             name = body.name,
             description = body.description ?: "",
             external = body.external,
-            technology = body.technology ?: "",
+            // Without the list, the text is the whole answer and its absence clears; beside the list it may be what was read.
+            technology = if (body.technologies == null) body.technology ?: "" else body.technology,
+            technologies = body.technologies,
             parent = body.parent ?: "",
             group = body.group ?: "",
             instances = body.instances ?: "",

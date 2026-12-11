@@ -41,7 +41,9 @@ const nothing = () => {}
 
 /** The checked radio's label, from the picker. */
 const chosen = (html: string) =>
-  html.match(/<label title="([^"]+)"><input[^>]*checked/)?.[1]
+  html.match(
+    /<input[^>]*checked[^>]*>(?:<span[^>]*>(?:<svg.*?<\/svg>)?<\/span>)<span class="sr-only">([^<]+)</
+  )?.[1]
 
 describe("the new workspace dialog", () => {
   it("has blue, the brand's C4 blue, chosen", () => {

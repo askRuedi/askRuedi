@@ -1,0 +1,6002 @@
+{
+ "provider": "devicon",
+ "version": "2.18.0",
+ "icons": [
+  {
+   "key": "aarch64",
+   "variant": "original",
+   "terms": [
+    "arm64",
+    "architecture",
+    "programming",
+    "language",
+    "ARM"
+   ]
+  },
+  {
+   "key": "adonisjs",
+   "variant": "original",
+   "terms": [
+    "adonis",
+    "nodejs",
+    "framework"
+   ]
+  },
+  {
+   "key": "aerospike",
+   "variant": "original",
+   "terms": [
+    "data",
+    "database",
+    "nosql"
+   ]
+  },
+  {
+   "key": "aframe",
+   "variant": "original",
+   "terms": [
+    "a-frame",
+    "framework",
+    "html",
+    "javascript",
+    "js",
+    "web"
+   ]
+  },
+  {
+   "key": "aftereffects",
+   "variant": "original",
+   "terms": [
+    "adobeaftereffects",
+    "ae",
+    "video",
+    "editor"
+   ]
+  },
+  {
+   "key": "aiassistant",
+   "variant": "original",
+   "terms": [
+    "AI Assistant",
+    "ai",
+    "assistant"
+   ]
+  },
+  {
+   "key": "akka",
+   "variant": "original",
+   "terms": [
+    "akka-framework",
+    "framework",
+    "java",
+    "scala",
+    "open-source"
+   ]
+  },
+  {
+   "key": "algolia",
+   "variant": "original",
+   "terms": [
+    "algorithms",
+    "api",
+    "documentation",
+    "tool"
+   ]
+  },
+  {
+   "key": "almalinux",
+   "variant": "original",
+   "terms": [
+    "AlmaLinux OS",
+    "linux",
+    "os",
+    "open-source"
+   ]
+  },
+  {
+   "key": "alpinejs",
+   "variant": "original",
+   "terms": [
+    "Alpine",
+    "framework",
+    "javascript"
+   ]
+  },
+  {
+   "key": "amazonwebservices",
+   "variant": "original",
+   "terms": [
+    "aws",
+    "cloud",
+    "hosting",
+    "server"
+   ]
+  },
+  {
+   "key": "anaconda",
+   "variant": "original",
+   "terms": [
+    "python",
+    "data-science"
+   ]
+  },
+  {
+   "key": "android",
+   "variant": "original",
+   "terms": [
+    "os",
+    "mobile"
+   ]
+  },
+  {
+   "key": "androidstudio",
+   "variant": "original",
+   "terms": [
+    "application",
+    "editor",
+    "jetbrains",
+    "ide",
+    "android",
+    "mobile"
+   ]
+  },
+  {
+   "key": "angular",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "javascript"
+   ]
+  },
+  {
+   "key": "angularjs",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "javascript"
+   ]
+  },
+  {
+   "key": "angularmaterial",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "javascript"
+   ]
+  },
+  {
+   "key": "ansible",
+   "variant": "original",
+   "terms": [
+    "automation",
+    "provisioning",
+    "deployment",
+    "continuous-delivery"
+   ]
+  },
+  {
+   "key": "ansys",
+   "variant": "original",
+   "terms": [
+    "simulation"
+   ]
+  },
+  {
+   "key": "antdesign",
+   "variant": "original",
+   "terms": [
+    "reactjs",
+    "design",
+    "language"
+   ]
+  },
+  {
+   "key": "antigravity",
+   "variant": "original",
+   "terms": [
+    "antigravityide",
+    "antigravity-agent",
+    "ide",
+    "ai",
+    "coding-agent",
+    "tool",
+    "code",
+    "assistant"
+   ]
+  },
+  {
+   "key": "apache",
+   "variant": "original",
+   "terms": [
+    "The Apache Software Foundation",
+    "php"
+   ]
+  },
+  {
+   "key": "apacheairflow",
+   "variant": "original",
+   "terms": [
+    "Airflow",
+    "platform",
+    "pipeline",
+    "orchestrator",
+    "open-source"
+   ]
+  },
+  {
+   "key": "apacheignite",
+   "variant": "original",
+   "terms": [
+    "Ignite",
+    "distributed",
+    "database"
+   ]
+  },
+  {
+   "key": "apachekafka",
+   "variant": "original",
+   "terms": [
+    "streaming",
+    "open-source"
+   ]
+  },
+  {
+   "key": "apachespark",
+   "variant": "original",
+   "terms": [
+    "data-processing",
+    "data-science",
+    "machine-learning"
+   ]
+  },
+  {
+   "key": "apex",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "apify",
+   "variant": "original",
+   "terms": [
+    "web",
+    "scraping",
+    "platform"
+   ]
+  },
+  {
+   "key": "apl",
+   "variant": "original",
+   "terms": [
+    "A Programming Language",
+    "programming",
+    "language",
+    "open-source",
+    "cross-platform"
+   ]
+  },
+  {
+   "key": "apollographql",
+   "variant": "original",
+   "terms": [
+    "Apollo",
+    "platform",
+    "graphql",
+    "api"
+   ]
+  },
+  {
+   "key": "appcelerator",
+   "variant": "original",
+   "terms": [
+    "app",
+    "mobile"
+   ]
+  },
+  {
+   "key": "apple",
+   "variant": "original",
+   "terms": [
+    "brand",
+    "mobile"
+   ]
+  },
+  {
+   "key": "appwrite",
+   "variant": "original",
+   "terms": [
+    "cloud",
+    "platform",
+    "server"
+   ]
+  },
+  {
+   "key": "archlinux",
+   "variant": "original",
+   "terms": [
+    "linux",
+    "distribution",
+    "desktop"
+   ]
+  },
+  {
+   "key": "arduino",
+   "variant": "original",
+   "terms": [
+    "microcontroller",
+    "hardware"
+   ]
+  },
+  {
+   "key": "argocd",
+   "variant": "original",
+   "terms": [
+    "gitops",
+    "continuous-delivery"
+   ]
+  },
+  {
+   "key": "artixlinux",
+   "variant": "original",
+   "terms": [
+    "artix",
+    "linux",
+    "os",
+    "distribution",
+    "desktop"
+   ]
+  },
+  {
+   "key": "aspire",
+   "variant": "original",
+   "terms": [
+    "tool",
+    "development",
+    "orchestrator"
+   ]
+  },
+  {
+   "key": "astro",
+   "variant": "original",
+   "terms": [
+    "static site generator",
+    "framework",
+    "web-development"
+   ]
+  },
+  {
+   "key": "atom",
+   "variant": "original",
+   "terms": [
+    "editor"
+   ]
+  },
+  {
+   "key": "awk",
+   "variant": "original",
+   "terms": [
+    "the awk programming language",
+    "programming",
+    "language",
+    "unix"
+   ]
+  },
+  {
+   "key": "axios",
+   "variant": "plain",
+   "terms": [
+    "http",
+    "promise",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "azure",
+   "variant": "original",
+   "terms": [
+    "microsoftazure",
+    "cloud",
+    "devops"
+   ]
+  },
+  {
+   "key": "azuredatafactory",
+   "variant": "original",
+   "terms": [
+    "azure data factory",
+    "azure",
+    "ETL",
+    "cloud",
+    "big data",
+    "data-processing",
+    "data science",
+    "data-transfer"
+   ]
+  },
+  {
+   "key": "azuredevops",
+   "variant": "original",
+   "terms": [
+    "azure-devops",
+    "azure",
+    "devops",
+    "cloud",
+    "version control",
+    "vcs"
+   ]
+  },
+  {
+   "key": "azuresqldatabase",
+   "variant": "original",
+   "terms": [
+    "azure-sql-database",
+    "azure",
+    "database",
+    "tool",
+    "sql"
+   ]
+  },
+  {
+   "key": "babel",
+   "variant": "original",
+   "terms": [
+    "babeljs",
+    "javascript",
+    "transpiler"
+   ]
+  },
+  {
+   "key": "babylonjs",
+   "variant": "original",
+   "terms": [
+    "babylon.js",
+    "3d",
+    "javascript",
+    "library",
+    "web"
+   ]
+  },
+  {
+   "key": "backbonejs",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "framework"
+   ]
+  },
+  {
+   "key": "ballerina",
+   "variant": "original",
+   "terms": [
+    "bal",
+    "java",
+    "cloud",
+    "server",
+    "networking"
+   ]
+  },
+  {
+   "key": "bamboo",
+   "variant": "original",
+   "terms": [
+    "atlassianbamboo",
+    "platform",
+    "integration",
+    "server"
+   ]
+  },
+  {
+   "key": "bash",
+   "variant": "original",
+   "terms": [
+    "bourneagainshell",
+    "shell",
+    "command",
+    "scripting"
+   ]
+  },
+  {
+   "key": "bazel",
+   "variant": "original",
+   "terms": [
+    "buildtoolbazel",
+    "build",
+    "automation",
+    "open-source"
+   ]
+  },
+  {
+   "key": "beats",
+   "variant": "original",
+   "terms": [
+    "elastic",
+    "data-transfer"
+   ]
+  },
+  {
+   "key": "behance",
+   "variant": "original",
+   "terms": [
+    "social",
+    "website"
+   ]
+  },
+  {
+   "key": "bevyengine",
+   "variant": "original",
+   "terms": [
+    "bevy engine",
+    "bevy",
+    "game-engine",
+    "game",
+    "rust",
+    "open-source"
+   ]
+  },
+  {
+   "key": "biome",
+   "variant": "original",
+   "terms": [
+    "biomejs",
+    "linter",
+    "javascript",
+    "typescript",
+    "code-quality",
+    "coding-style",
+    "format",
+    "tool"
+   ]
+  },
+  {
+   "key": "bitbucket",
+   "variant": "original",
+   "terms": [
+    "atlassianbitbucket",
+    "version-control"
+   ]
+  },
+  {
+   "key": "blazor",
+   "variant": "original",
+   "terms": [
+    "dotnet",
+    ".net",
+    "framework",
+    "design",
+    "ui"
+   ]
+  },
+  {
+   "key": "blender",
+   "variant": "original",
+   "terms": [
+    "modelling",
+    "python",
+    "3d",
+    "animation"
+   ]
+  },
+  {
+   "key": "bootstrap",
+   "variant": "original",
+   "terms": [
+    "css",
+    "framework",
+    "html",
+    "javascript",
+    "library"
+   ]
+  },
+  {
+   "key": "bower",
+   "variant": "original",
+   "terms": [
+    "package",
+    "manager"
+   ]
+  },
+  {
+   "key": "browserstack",
+   "variant": "original",
+   "terms": [
+    "website",
+    "app",
+    "testing",
+    "tool"
+   ]
+  },
+  {
+   "key": "bruno",
+   "variant": "original",
+   "terms": [
+    "api",
+    "tool",
+    "testing"
+   ]
+  },
+  {
+   "key": "bulma",
+   "variant": "plain",
+   "terms": [
+    "bulmacss",
+    "css",
+    "framework"
+   ]
+  },
+  {
+   "key": "bun",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "zig",
+    "language"
+   ]
+  },
+  {
+   "key": "burpsuite",
+   "variant": "original",
+   "terms": [
+    "burp suite",
+    "application",
+    "security",
+    "testing"
+   ]
+  },
+  {
+   "key": "c",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "cachyos",
+   "variant": "original",
+   "terms": [
+    "Cachy OS",
+    "arch",
+    "os",
+    "open-source",
+    "linux"
+   ]
+  },
+  {
+   "key": "cairo",
+   "variant": "original",
+   "terms": [
+    "cairographics",
+    "graphic",
+    "library",
+    "c",
+    "open-source"
+   ]
+  },
+  {
+   "key": "cake",
+   "variant": "original",
+   "terms": [
+    "cakebuild",
+    "programming",
+    "C#",
+    "c-sharp",
+    "automation",
+    "build"
+   ]
+  },
+  {
+   "key": "cakephp",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "canva",
+   "variant": "original",
+   "terms": [
+    "design"
+   ]
+  },
+  {
+   "key": "capacitor",
+   "variant": "original",
+   "terms": [
+    "capacitorjs",
+    "javascript",
+    "js",
+    "ionic",
+    "framework",
+    "universal"
+   ]
+  },
+  {
+   "key": "carbon",
+   "variant": "original",
+   "terms": [
+    "Carbon Language",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "cassandra",
+   "variant": "original",
+   "terms": [
+    "Apache Cassandra",
+    "nosql",
+    "database",
+    "open-source"
+   ]
+  },
+  {
+   "key": "centos",
+   "variant": "original",
+   "terms": [
+    "server",
+    "linux"
+   ]
+  },
+  {
+   "key": "ceph",
+   "variant": "original",
+   "terms": [
+    "distributed",
+    "storage",
+    "resilience"
+   ]
+  },
+  {
+   "key": "ceylon",
+   "variant": "original",
+   "terms": [
+    "eclipseceylon",
+    "ceylonlang",
+    "language"
+   ]
+  },
+  {
+   "key": "chakraui",
+   "variant": "original",
+   "terms": [
+    "chakra ui",
+    "ui",
+    "library"
+   ]
+  },
+  {
+   "key": "chartjs",
+   "variant": "original",
+   "terms": [
+    "chart.js",
+    "javascript",
+    "chart",
+    "framework"
+   ]
+  },
+  {
+   "key": "chrome",
+   "variant": "original",
+   "terms": [
+    "googlechrome",
+    "browser"
+   ]
+  },
+  {
+   "key": "circleci",
+   "variant": "plain",
+   "terms": [
+    "integration",
+    "platform"
+   ]
+  },
+  {
+   "key": "clarity",
+   "variant": "original",
+   "terms": [
+    "clarity-lang",
+    "programming",
+    "language",
+    "blockchain"
+   ]
+  },
+  {
+   "key": "claude",
+   "variant": "original",
+   "terms": [
+    "ai",
+    "assistant",
+    "language-model",
+    "llm"
+   ]
+  },
+  {
+   "key": "claudecode",
+   "variant": "original",
+   "terms": [
+    "ai",
+    "coding",
+    "assistant"
+   ]
+  },
+  {
+   "key": "clickhouse",
+   "variant": "original",
+   "terms": [
+    "cloud",
+    "column-oriented",
+    "database",
+    "warehouse"
+   ]
+  },
+  {
+   "key": "clion",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "editor",
+    "c",
+    "c++",
+    "cpp",
+    "cplusplus"
+   ]
+  },
+  {
+   "key": "clojure",
+   "variant": "original",
+   "terms": [
+    "language",
+    "jvm"
+   ]
+  },
+  {
+   "key": "clojurescript",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "cloudflare",
+   "variant": "original",
+   "terms": [
+    "web",
+    "cdn",
+    "dns",
+    "proxy",
+    "security"
+   ]
+  },
+  {
+   "key": "cloudflareworkers",
+   "variant": "original",
+   "terms": [
+    "Cloudflare Workers",
+    "platform",
+    "serverless",
+    "deploy",
+    "performance",
+    "javascript"
+   ]
+  },
+  {
+   "key": "cloudrun",
+   "variant": "original",
+   "terms": [
+    "Cloud Run",
+    "platform",
+    "serverless",
+    "deploy",
+    "cloud-computing-platform"
+   ]
+  },
+  {
+   "key": "cmake",
+   "variant": "original",
+   "terms": [
+    "build"
+   ]
+  },
+  {
+   "key": "cobol",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "codeac",
+   "variant": "original",
+   "terms": [
+    "codeacio",
+    "platform",
+    "integration"
+   ]
+  },
+  {
+   "key": "codeberg",
+   "variant": "original",
+   "terms": [
+    "non-profit",
+    "git",
+    "hosting",
+    "forgejo"
+   ]
+  },
+  {
+   "key": "codecov",
+   "variant": "plain",
+   "terms": [
+    "platform",
+    "integration"
+   ]
+  },
+  {
+   "key": "codeigniter",
+   "variant": "plain",
+   "terms": [
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "codepen",
+   "variant": "original",
+   "terms": [
+    "social",
+    "website",
+    "editor"
+   ]
+  },
+  {
+   "key": "codex",
+   "variant": "original",
+   "terms": [
+    "openaicodex",
+    "ai",
+    "agent",
+    "cli",
+    "assistant",
+    "code"
+   ]
+  },
+  {
+   "key": "coffeescript",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "transpiler",
+    "language"
+   ]
+  },
+  {
+   "key": "composer",
+   "variant": "original",
+   "terms": [
+    "package",
+    "manager",
+    "php"
+   ]
+  },
+  {
+   "key": "confluence",
+   "variant": "original",
+   "terms": [
+    "atlassianconfluence",
+    "collaboration",
+    "documentation",
+    "wiki"
+   ]
+  },
+  {
+   "key": "consul",
+   "variant": "original",
+   "terms": [
+    "HashiCorp Consul",
+    "networking",
+    "infrastructure",
+    "security",
+    "tool"
+   ]
+  },
+  {
+   "key": "contao",
+   "variant": "original",
+   "terms": [
+    "cms"
+   ]
+  },
+  {
+   "key": "cordova",
+   "variant": "original",
+   "terms": [
+    "apache cordova",
+    "mobile",
+    "framework"
+   ]
+  },
+  {
+   "key": "corejs",
+   "variant": "original",
+   "terms": [
+    "core-js",
+    "core.js",
+    "javascript",
+    "library",
+    "polyfill",
+    "tool"
+   ]
+  },
+  {
+   "key": "cosmosdb",
+   "variant": "original",
+   "terms": [
+    "azurecosmosdb",
+    "database",
+    "nosql",
+    "cloud",
+    "azure"
+   ]
+  },
+  {
+   "key": "couchbase",
+   "variant": "original",
+   "terms": [
+    "database",
+    "nosql",
+    "cloud"
+   ]
+  },
+  {
+   "key": "couchdb",
+   "variant": "original",
+   "terms": [
+    "apachecouchdb",
+    "database"
+   ]
+  },
+  {
+   "key": "cpanel",
+   "variant": "original",
+   "terms": [
+    "hosting",
+    "web hosting",
+    "server",
+    "control panel"
+   ]
+  },
+  {
+   "key": "cplusplus",
+   "variant": "original",
+   "terms": [
+    "c++",
+    "cpp",
+    "language"
+   ]
+  },
+  {
+   "key": "crystal",
+   "variant": "original",
+   "terms": [
+    "crystallang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "csharp",
+   "variant": "original",
+   "terms": [
+    "c#",
+    "language"
+   ]
+  },
+  {
+   "key": "css",
+   "variant": "original",
+   "terms": [
+    "cascadingstylesheets",
+    "language",
+    "programming"
+   ]
+  },
+  {
+   "key": "css3",
+   "variant": "original",
+   "terms": [
+    "cascadingstylesheets3",
+    "language",
+    "programming"
+   ]
+  },
+  {
+   "key": "cucumber",
+   "variant": "plain",
+   "terms": [
+    "cucumberjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "cursor",
+   "variant": "original",
+   "terms": [
+    "cursorai",
+    "ide",
+    "ai",
+    "code",
+    "editor"
+   ]
+  },
+  {
+   "key": "cypressio",
+   "variant": "original",
+   "terms": [
+    "cypress",
+    "testing",
+    "framework"
+   ]
+  },
+  {
+   "key": "d3js",
+   "variant": "original",
+   "terms": []
+  },
+  {
+   "key": "dart",
+   "variant": "original",
+   "terms": [
+    "googledart",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "datadog",
+   "variant": "original",
+   "terms": [
+    "monitoring",
+    "platform",
+    "integration"
+   ]
+  },
+  {
+   "key": "datagrip",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "ide",
+    "sql",
+    "database"
+   ]
+  },
+  {
+   "key": "dataspell",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "ide",
+    "jupyter notebook",
+    "data science"
+   ]
+  },
+  {
+   "key": "dbeaver",
+   "variant": "original",
+   "terms": [
+    "tool",
+    "database"
+   ]
+  },
+  {
+   "key": "debian",
+   "variant": "original",
+   "terms": [
+    "os",
+    "server"
+   ]
+  },
+  {
+   "key": "delphi",
+   "variant": "original",
+   "terms": [
+    "embarcadero",
+    "language"
+   ]
+  },
+  {
+   "key": "denojs",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "rust",
+    "runtime"
+   ]
+  },
+  {
+   "key": "detaspace",
+   "variant": "original",
+   "terms": [
+    "Deta",
+    "Deta Space",
+    "cloud",
+    "hosting",
+    "server"
+   ]
+  },
+  {
+   "key": "devicon",
+   "variant": "original",
+   "terms": [
+    "iconset"
+   ]
+  },
+  {
+   "key": "digitalocean",
+   "variant": "original",
+   "terms": [
+    "cloud",
+    "hosting",
+    "database",
+    "storage"
+   ]
+  },
+  {
+   "key": "discloud",
+   "variant": "original",
+   "terms": [
+    "cloud",
+    "hosting",
+    "database",
+    "storage"
+   ]
+  },
+  {
+   "key": "discordjs",
+   "variant": "original",
+   "terms": [
+    "wrapper",
+    "api_wrapper",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "django",
+   "variant": "plain",
+   "terms": []
+  },
+  {
+   "key": "djangorest",
+   "variant": "original",
+   "terms": [
+    "Django REST framework",
+    "framework",
+    "rest",
+    "api",
+    "python",
+    "web"
+   ]
+  },
+  {
+   "key": "docker",
+   "variant": "original",
+   "terms": [
+    "platform",
+    "deploy"
+   ]
+  },
+  {
+   "key": "doctrine",
+   "variant": "original",
+   "terms": []
+  },
+  {
+   "key": "dot-net",
+   "variant": "original",
+   "terms": [
+    "dotnet",
+    ".net",
+    "framework"
+   ]
+  },
+  {
+   "key": "dotnetcore",
+   "variant": "original",
+   "terms": [
+    ".netcore",
+    "framework"
+   ]
+  },
+  {
+   "key": "dovecot",
+   "variant": "original",
+   "terms": [
+    "imap",
+    "pop3",
+    "e-mail"
+   ]
+  },
+  {
+   "key": "dreamweaver",
+   "variant": "original",
+   "terms": [
+    "Adobe Dreamweaver",
+    "web-development",
+    "editor",
+    "software",
+    "tool"
+   ]
+  },
+  {
+   "key": "dropwizard",
+   "variant": "original",
+   "terms": [
+    "java",
+    "framework"
+   ]
+  },
+  {
+   "key": "drupal",
+   "variant": "original",
+   "terms": [
+    "cms"
+   ]
+  },
+  {
+   "key": "duckdb",
+   "variant": "original",
+   "terms": [
+    "database",
+    "sql"
+   ]
+  },
+  {
+   "key": "dyalog",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "dynamodb",
+   "variant": "original",
+   "terms": [
+    "key-value",
+    "database",
+    "java"
+   ]
+  },
+  {
+   "key": "dynatrace",
+   "variant": "original",
+   "terms": [
+    "monitoring",
+    "performance",
+    "cloud"
+   ]
+  },
+  {
+   "key": "eclipse",
+   "variant": "original",
+   "terms": [
+    "Eclipse IDE",
+    "editor",
+    "IDE"
+   ]
+  },
+  {
+   "key": "ecto",
+   "variant": "original",
+   "terms": [
+    "data",
+    "elixir",
+    "integration",
+    "query"
+   ]
+  },
+  {
+   "key": "elasticsearch",
+   "variant": "original",
+   "terms": [
+    "elastic",
+    "data",
+    "logs"
+   ]
+  },
+  {
+   "key": "electron",
+   "variant": "original",
+   "terms": [
+    "electronjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "eleventy",
+   "variant": "original",
+   "terms": [
+    "11ty",
+    "ssg",
+    "static site generator"
+   ]
+  },
+  {
+   "key": "elixir",
+   "variant": "original",
+   "terms": [
+    "elexirlang",
+    "language"
+   ]
+  },
+  {
+   "key": "elm",
+   "variant": "original",
+   "terms": [
+    "elmlang",
+    "framework"
+   ]
+  },
+  {
+   "key": "emacs",
+   "variant": "original",
+   "terms": [
+    "editingmacros",
+    "editor"
+   ]
+  },
+  {
+   "key": "emailjs",
+   "variant": "original",
+   "terms": [
+    "javascript"
+   ]
+  },
+  {
+   "key": "embeddedc",
+   "variant": "original",
+   "terms": [
+    "language",
+    "programming"
+   ]
+  },
+  {
+   "key": "ember",
+   "variant": "original",
+   "terms": [
+    "ember.js",
+    "emberjs",
+    "framework",
+    "javascript",
+    "web-development",
+    "build"
+   ]
+  },
+  {
+   "key": "entityframeworkcore",
+   "variant": "original",
+   "terms": [
+    "ef core",
+    "entity framework core",
+    "dotnet",
+    ".net",
+    "framework",
+    "database"
+   ]
+  },
+  {
+   "key": "envoy",
+   "variant": "original",
+   "terms": [
+    "envoyproxy",
+    "proxy",
+    "cloud"
+   ]
+  },
+  {
+   "key": "erlang",
+   "variant": "original",
+   "terms": []
+  },
+  {
+   "key": "eslint",
+   "variant": "original",
+   "terms": [
+    "linter",
+    "javascript",
+    "code-quality",
+    "coding-style"
+   ]
+  },
+  {
+   "key": "expo",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "react",
+    "react-native"
+   ]
+  },
+  {
+   "key": "express",
+   "variant": "original",
+   "terms": [
+    "expressjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "facebook",
+   "variant": "original",
+   "terms": [
+    "auth"
+   ]
+  },
+  {
+   "key": "fastapi",
+   "variant": "original",
+   "terms": [
+    "python",
+    "framework"
+   ]
+  },
+  {
+   "key": "fastify",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "web",
+    "node.js",
+    "javascript",
+    "performance"
+   ]
+  },
+  {
+   "key": "faunadb",
+   "variant": "original",
+   "terms": [
+    "fauna",
+    "database"
+   ]
+  },
+  {
+   "key": "feathersjs",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "rest"
+   ]
+  },
+  {
+   "key": "fedora",
+   "variant": "original",
+   "terms": [
+    "linux",
+    "distribution",
+    "desktop"
+   ]
+  },
+  {
+   "key": "fiber",
+   "variant": "original",
+   "terms": [
+    "GoFiber",
+    "framework",
+    "go",
+    "web"
+   ]
+  },
+  {
+   "key": "figma",
+   "variant": "original",
+   "terms": [
+    "design"
+   ]
+  },
+  {
+   "key": "filamentphp",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "laravel"
+   ]
+  },
+  {
+   "key": "filezilla",
+   "variant": "original",
+   "terms": [
+    "ftp"
+   ]
+  },
+  {
+   "key": "firebase",
+   "variant": "original",
+   "terms": [
+    "auth",
+    "hosting",
+    "storage",
+    "cloud"
+   ]
+  },
+  {
+   "key": "firebird",
+   "variant": "original",
+   "terms": [
+    "database"
+   ]
+  },
+  {
+   "key": "firefox",
+   "variant": "original",
+   "terms": [
+    "mozillafirefox",
+    "browser"
+   ]
+  },
+  {
+   "key": "fish",
+   "variant": "original",
+   "terms": [
+    "shell",
+    "programming",
+    "language",
+    "unix"
+   ]
+  },
+  {
+   "key": "flask",
+   "variant": "original",
+   "terms": [
+    "python",
+    "framework"
+   ]
+  },
+  {
+   "key": "flutter",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "sdk"
+   ]
+  },
+  {
+   "key": "flyway",
+   "variant": "original",
+   "terms": [
+    "java",
+    "migration",
+    "database"
+   ]
+  },
+  {
+   "key": "forgejo",
+   "variant": "original",
+   "terms": [
+    "software",
+    "git",
+    "version-control"
+   ]
+  },
+  {
+   "key": "fortran",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "foundation",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "css"
+   ]
+  },
+  {
+   "key": "framework7",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "cross-platform",
+    "development",
+    "mobile",
+    "android",
+    "ios",
+    "open-source"
+   ]
+  },
+  {
+   "key": "frankenphp",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language",
+    "php"
+   ]
+  },
+  {
+   "key": "fsharp",
+   "variant": "original",
+   "terms": [
+    "f#",
+    "language"
+   ]
+  },
+  {
+   "key": "fusion",
+   "variant": "original",
+   "terms": [
+    "Autodesk Fusion",
+    "Autodesk Fusion 360",
+    "design"
+   ]
+  },
+  {
+   "key": "gardener",
+   "variant": "original",
+   "terms": [
+    "kubernetes",
+    "cloud"
+   ]
+  },
+  {
+   "key": "gatling",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "testing"
+   ]
+  },
+  {
+   "key": "gatsby",
+   "variant": "original",
+   "terms": [
+    "gatsbyjs",
+    "reactjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "gazebo",
+   "variant": "original",
+   "terms": [
+    "robotics",
+    "3d"
+   ]
+  },
+  {
+   "key": "gcc",
+   "variant": "original",
+   "terms": [
+    "gnucompilercollection",
+    "compiler",
+    "linux"
+   ]
+  },
+  {
+   "key": "gentoo",
+   "variant": "original",
+   "terms": [
+    "linux",
+    "distribution",
+    "desktop"
+   ]
+  },
+  {
+   "key": "ghidra",
+   "variant": "original",
+   "terms": [
+    "binary-analysis",
+    "reverse-engineering"
+   ]
+  },
+  {
+   "key": "ghost",
+   "variant": "original",
+   "terms": [
+    "cms"
+   ]
+  },
+  {
+   "key": "gimp",
+   "variant": "original",
+   "terms": [
+    "graphic"
+   ]
+  },
+  {
+   "key": "git",
+   "variant": "original",
+   "terms": [
+    "version-control"
+   ]
+  },
+  {
+   "key": "gitbook",
+   "variant": "original",
+   "terms": [
+    "documentation",
+    "pages",
+    "git",
+    "markup"
+   ]
+  },
+  {
+   "key": "gitea",
+   "variant": "original",
+   "terms": [
+    "version-control",
+    "git"
+   ]
+  },
+  {
+   "key": "github",
+   "variant": "original",
+   "terms": [
+    "version-control"
+   ]
+  },
+  {
+   "key": "githubactions",
+   "variant": "original",
+   "terms": [
+    "GitHub Actions",
+    "devops",
+    "integration"
+   ]
+  },
+  {
+   "key": "githubcodespaces",
+   "variant": "original",
+   "terms": [
+    "GitHub Codespaces",
+    "development",
+    "remote-development",
+    "editor",
+    "browser",
+    "cloud"
+   ]
+  },
+  {
+   "key": "githubcopilot",
+   "variant": "plain",
+   "terms": [
+    "github copilot",
+    "automation",
+    "AI",
+    "code-completion"
+   ]
+  },
+  {
+   "key": "gitkraken",
+   "variant": "original",
+   "terms": [
+    "git",
+    "version-control"
+   ]
+  },
+  {
+   "key": "gitlab",
+   "variant": "original",
+   "terms": [
+    "version-control"
+   ]
+  },
+  {
+   "key": "gitpod",
+   "variant": "original",
+   "terms": [
+    "gitpod-io",
+    "open-source",
+    "remote-development",
+    "cloud",
+    "IDE"
+   ]
+  },
+  {
+   "key": "gitter",
+   "variant": "plain",
+   "terms": [
+    "social",
+    "chat"
+   ]
+  },
+  {
+   "key": "gleam",
+   "variant": "original",
+   "terms": [
+    "language",
+    "programming"
+   ]
+  },
+  {
+   "key": "glitch",
+   "variant": "original",
+   "terms": [
+    "web-apps",
+    "online-platform",
+    "programming-environment",
+    "collaborative-environment"
+   ]
+  },
+  {
+   "key": "gnuradio",
+   "variant": "original",
+   "terms": [
+    "gnu radio",
+    "open-source",
+    "software-radio",
+    "signal-processing"
+   ]
+  },
+  {
+   "key": "go",
+   "variant": "original",
+   "terms": [
+    "golang",
+    "language"
+   ]
+  },
+  {
+   "key": "godot",
+   "variant": "original",
+   "terms": [
+    "game-engine",
+    "open-source"
+   ]
+  },
+  {
+   "key": "goland",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "ide",
+    "go"
+   ]
+  },
+  {
+   "key": "google",
+   "variant": "original",
+   "terms": [
+    "auth"
+   ]
+  },
+  {
+   "key": "googleappscript",
+   "variant": "original",
+   "terms": [
+    "Apps Script",
+    "google",
+    "javascript",
+    "automation",
+    "cloud"
+   ]
+  },
+  {
+   "key": "googlecloud",
+   "variant": "original",
+   "terms": [
+    "google",
+    "cloud"
+   ]
+  },
+  {
+   "key": "googlecolab",
+   "variant": "original",
+   "terms": [
+    "googlecolaboratory",
+    "cloud-computing-platform",
+    "data science",
+    "google",
+    "machine-learning",
+    "python",
+    "virtual machine"
+   ]
+  },
+  {
+   "key": "gradle",
+   "variant": "original",
+   "terms": [
+    "apachegradle",
+    "gradlebuildtool",
+    "open-source",
+    "task-runner"
+   ]
+  },
+  {
+   "key": "grafana",
+   "variant": "original",
+   "terms": [
+    "monitoring",
+    "analytics",
+    "metrics",
+    "logs",
+    "visualization",
+    "web-application"
+   ]
+  },
+  {
+   "key": "grafanaloki",
+   "variant": "original",
+   "terms": [
+    "loki",
+    "logging",
+    "monitoring",
+    "grafana"
+   ]
+  },
+  {
+   "key": "grails",
+   "variant": "original",
+   "terms": [
+    "Grails Framework",
+    "framework",
+    "groovy",
+    "web-development",
+    "jvm",
+    "build"
+   ]
+  },
+  {
+   "key": "graphql",
+   "variant": "plain",
+   "terms": [
+    "language",
+    "data",
+    "query"
+   ]
+  },
+  {
+   "key": "groovy",
+   "variant": "original",
+   "terms": [
+    "groovylang",
+    "apachegroovy",
+    "programming",
+    "language",
+    "jvm"
+   ]
+  },
+  {
+   "key": "grpc",
+   "variant": "plain",
+   "terms": [
+    "grpcio",
+    "Google Remote Procedure Call",
+    "programming",
+    "c++",
+    "java",
+    "python",
+    "go",
+    "library"
+   ]
+  },
+  {
+   "key": "grunt",
+   "variant": "original",
+   "terms": [
+    "gruntjs",
+    "task-runner",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "gulp",
+   "variant": "plain",
+   "terms": [
+    "gulpjs",
+    "task-runner",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "hadoop",
+   "variant": "original",
+   "terms": [
+    "Apache Hadoop",
+    "framework",
+    "big data",
+    "open-source",
+    "software",
+    "library",
+    "java"
+   ]
+  },
+  {
+   "key": "handlebars",
+   "variant": "original",
+   "terms": [
+    "handlebarsjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "haproxy",
+   "variant": "original",
+   "terms": [
+    "proxy",
+    "loadbalancer"
+   ]
+  },
+  {
+   "key": "harbor",
+   "variant": "original",
+   "terms": [
+    "docker",
+    "artifact",
+    "oci",
+    "registry"
+   ]
+  },
+  {
+   "key": "hardhat",
+   "variant": "original",
+   "terms": [
+    "ethereum",
+    "development",
+    "solidity",
+    "javascript",
+    "typescript"
+   ]
+  },
+  {
+   "key": "harvester",
+   "variant": "original",
+   "terms": [
+    "harvesterhci",
+    "kubernetes",
+    "operating-system",
+    "hypervisor",
+    "rancher"
+   ]
+  },
+  {
+   "key": "haskell",
+   "variant": "original",
+   "terms": [
+    "language",
+    "functional"
+   ]
+  },
+  {
+   "key": "haxe",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "helix",
+   "variant": "original",
+   "terms": [
+    "text editor",
+    "editor",
+    "ide",
+    "IDE",
+    "open-source"
+   ]
+  },
+  {
+   "key": "helm",
+   "variant": "original",
+   "terms": [
+    "package",
+    "manager",
+    "kubernetes"
+   ]
+  },
+  {
+   "key": "heroku",
+   "variant": "original",
+   "terms": [
+    "cloud"
+   ]
+  },
+  {
+   "key": "hibernate",
+   "variant": "original",
+   "terms": [
+    "database",
+    "framework",
+    "java"
+   ]
+  },
+  {
+   "key": "homebrew",
+   "variant": "original",
+   "terms": [
+    "package",
+    "manager",
+    "linux",
+    "apple",
+    "os"
+   ]
+  },
+  {
+   "key": "hoppscotch",
+   "variant": "original",
+   "terms": [
+    "rest",
+    "testing",
+    "api"
+   ]
+  },
+  {
+   "key": "html5",
+   "variant": "original",
+   "terms": [
+    "hypertextmarkdownlanguage5",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "htmx",
+   "variant": "original",
+   "terms": [
+    "html ui framework",
+    "framework",
+    "web",
+    "html",
+    "ui"
+   ]
+  },
+  {
+   "key": "huggingface",
+   "variant": "original",
+   "terms": [
+    "machinelearning",
+    "ML",
+    "AI"
+   ]
+  },
+  {
+   "key": "hugo",
+   "variant": "original",
+   "terms": [
+    "gohugo",
+    "framework",
+    "ssg",
+    "static-site-generator",
+    "go",
+    "html",
+    "css"
+   ]
+  },
+  {
+   "key": "hyperv",
+   "variant": "original",
+   "terms": [
+    "hyper-v",
+    "hypervisor",
+    "operating-system"
+   ]
+  },
+  {
+   "key": "hyprland",
+   "variant": "original",
+   "terms": [
+    "tiling",
+    "window manager",
+    "wayland"
+   ]
+  },
+  {
+   "key": "idris",
+   "variant": "original",
+   "terms": [
+    "idris2",
+    "language",
+    "functional"
+   ]
+  },
+  {
+   "key": "ie10",
+   "variant": "original",
+   "terms": [
+    "internetexplorer10",
+    "browser"
+   ]
+  },
+  {
+   "key": "ifttt",
+   "variant": "original",
+   "terms": [
+    "ifthisthenthat",
+    "automation",
+    "applets",
+    "programming"
+   ]
+  },
+  {
+   "key": "illustrator",
+   "variant": "original",
+   "terms": [
+    "adobeillustrator",
+    "editor",
+    "vector"
+   ]
+  },
+  {
+   "key": "inertiajs",
+   "variant": "original",
+   "terms": [
+    "inertia.js",
+    "javascript",
+    "js",
+    "library"
+   ]
+  },
+  {
+   "key": "influxdb",
+   "variant": "original",
+   "terms": [
+    "database",
+    "monitoring",
+    "open-source",
+    "api"
+   ]
+  },
+  {
+   "key": "inkscape",
+   "variant": "original",
+   "terms": [
+    "editor",
+    "vector"
+   ]
+  },
+  {
+   "key": "insomnia",
+   "variant": "original",
+   "terms": [
+    "Insomnia Rest Client",
+    "open-source",
+    "Rest API",
+    "Soap API",
+    "JSON-XML"
+   ]
+  },
+  {
+   "key": "intellij",
+   "variant": "original",
+   "terms": [
+    "intellijidea",
+    "jetbrains",
+    "editor",
+    "java"
+   ]
+  },
+  {
+   "key": "ionic",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "istio",
+   "variant": "original",
+   "terms": [
+    "service-mesh",
+    "cloud-native",
+    "kubernetes"
+   ]
+  },
+  {
+   "key": "jaegertracing",
+   "variant": "original",
+   "terms": [
+    "jaeger",
+    "monitoring",
+    "tracing"
+   ]
+  },
+  {
+   "key": "jamstack",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "markup"
+   ]
+  },
+  {
+   "key": "jasmine",
+   "variant": "original",
+   "terms": [
+    "jasminejs",
+    "testing"
+   ]
+  },
+  {
+   "key": "java",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language",
+    "jvm"
+   ]
+  },
+  {
+   "key": "javascript",
+   "variant": "original",
+   "terms": [
+    "js",
+    "ecmascript",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "jeet",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "css"
+   ]
+  },
+  {
+   "key": "jekyll",
+   "variant": "original",
+   "terms": [
+    "jestjs",
+    "ruby",
+    "blog"
+   ]
+  },
+  {
+   "key": "jenkins",
+   "variant": "original",
+   "terms": [
+    "hudson",
+    "platform",
+    "integration",
+    "server"
+   ]
+  },
+  {
+   "key": "jest",
+   "variant": "plain",
+   "terms": [
+    "jestjs",
+    "testing",
+    "javascript"
+   ]
+  },
+  {
+   "key": "jetbrains",
+   "variant": "original",
+   "terms": [
+    "intellijsoftware",
+    "ide"
+   ]
+  },
+  {
+   "key": "jetpackcompose",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "language",
+    "kotlin",
+    "android"
+   ]
+  },
+  {
+   "key": "jhipster",
+   "variant": "original",
+   "terms": [
+    "development",
+    "framework",
+    "java",
+    "platform",
+    "web",
+    "web-application",
+    "web-development"
+   ]
+  },
+  {
+   "key": "jira",
+   "variant": "original",
+   "terms": [
+    "atlassianjira",
+    "platform",
+    "organize"
+   ]
+  },
+  {
+   "key": "jiraalign",
+   "variant": "original",
+   "terms": [
+    "Jira Align",
+    "development",
+    "integration",
+    "software"
+   ]
+  },
+  {
+   "key": "jquery",
+   "variant": "original",
+   "terms": [
+    "jqueryjs",
+    "library",
+    "javascript"
+   ]
+  },
+  {
+   "key": "json",
+   "variant": "original",
+   "terms": [
+    "JavaScript Object Notation",
+    "format",
+    "standard",
+    "file-format",
+    "object-notation"
+   ]
+  },
+  {
+   "key": "jule",
+   "variant": "original",
+   "terms": [
+    "julelang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "julia",
+   "variant": "original",
+   "terms": [
+    "julialang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "junie",
+   "variant": "original",
+   "terms": [
+    "ai",
+    "coding",
+    "agent"
+   ]
+  },
+  {
+   "key": "junit",
+   "variant": "original",
+   "terms": [
+    "testing",
+    "framework",
+    "java"
+   ]
+  },
+  {
+   "key": "jupyter",
+   "variant": "original",
+   "terms": [
+    "jupyternotebook",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "jwt",
+   "variant": "original",
+   "terms": [
+    "jwt.io",
+    "security",
+    "authentication",
+    "token"
+   ]
+  },
+  {
+   "key": "k3os",
+   "variant": "original",
+   "terms": [
+    "kubernetes",
+    "operating-system",
+    "k3s",
+    "rancher"
+   ]
+  },
+  {
+   "key": "k3s",
+   "variant": "original",
+   "terms": [
+    "kubernetes",
+    "container",
+    "platform"
+   ]
+  },
+  {
+   "key": "k6",
+   "variant": "original",
+   "terms": [
+    "testing",
+    "performance",
+    "load"
+   ]
+  },
+  {
+   "key": "kaggle",
+   "variant": "original",
+   "terms": [
+    "platform",
+    "auth",
+    "machine-learning"
+   ]
+  },
+  {
+   "key": "kaldi",
+   "variant": "original",
+   "terms": [
+    "audio",
+    "open-source",
+    "library"
+   ]
+  },
+  {
+   "key": "kalilinux",
+   "variant": "original",
+   "terms": [
+    "kali",
+    "linux",
+    "operating-system",
+    "security"
+   ]
+  },
+  {
+   "key": "karatelabs",
+   "variant": "original",
+   "terms": [
+    "karate",
+    "framework",
+    "testing"
+   ]
+  },
+  {
+   "key": "karma",
+   "variant": "original",
+   "terms": [
+    "karmarunner",
+    "karmajs",
+    "testing",
+    "test-runner"
+   ]
+  },
+  {
+   "key": "kdeneon",
+   "variant": "original",
+   "terms": [
+    "linux",
+    "operating system",
+    "open-source"
+   ]
+  },
+  {
+   "key": "keras",
+   "variant": "original",
+   "terms": [
+    "machine-learning",
+    "python",
+    "library"
+   ]
+  },
+  {
+   "key": "kibana",
+   "variant": "original",
+   "terms": [
+    "elastic",
+    "dashboard"
+   ]
+  },
+  {
+   "key": "knexjs",
+   "variant": "original",
+   "terms": [
+    "database",
+    "query",
+    "sql",
+    "javascript",
+    "library"
+   ]
+  },
+  {
+   "key": "kotlin",
+   "variant": "original",
+   "terms": [
+    "kotlinlang",
+    "language",
+    "jetbrains",
+    "jvm"
+   ]
+  },
+  {
+   "key": "krakenjs",
+   "variant": "original",
+   "terms": [
+    "kraken",
+    "nodejs",
+    "framework"
+   ]
+  },
+  {
+   "key": "ktor",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "kotlin",
+    "framework"
+   ]
+  },
+  {
+   "key": "kubeflow",
+   "variant": "original",
+   "terms": [
+    "kubernetes",
+    "deployment",
+    "machine-learning"
+   ]
+  },
+  {
+   "key": "kubernetes",
+   "variant": "original",
+   "terms": [
+    "container",
+    "deployment"
+   ]
+  },
+  {
+   "key": "labview",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "laminas",
+   "variant": "original",
+   "terms": [
+    "Laminas Project",
+    "Zend Framework",
+    "php",
+    "framework",
+    "web",
+    "mvc",
+    "middleware"
+   ]
+  },
+  {
+   "key": "laravel",
+   "variant": "original",
+   "terms": [
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "laraveljetstream",
+   "variant": "original",
+   "terms": [
+    "jetstream",
+    "Laravel Jetstream",
+    "php",
+    "laravel",
+    "tailwind",
+    "scaffolding"
+   ]
+  },
+  {
+   "key": "latex",
+   "variant": "original",
+   "terms": [
+    "latex3",
+    "latex2e",
+    "markup",
+    "tex",
+    "typesetting-system"
+   ]
+  },
+  {
+   "key": "leetcode",
+   "variant": "original",
+   "terms": [
+    "online-platform",
+    "coding-platform",
+    "platform",
+    "coding",
+    "dsa",
+    "interview-preparation"
+   ]
+  },
+  {
+   "key": "libgdx",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "java",
+    "game-development",
+    "cross-platform",
+    "open-source"
+   ]
+  },
+  {
+   "key": "linear",
+   "variant": "plain",
+   "terms": [
+    "project-management"
+   ]
+  },
+  {
+   "key": "linkedin",
+   "variant": "original",
+   "terms": [
+    "social",
+    "auth"
+   ]
+  },
+  {
+   "key": "linux",
+   "variant": "original",
+   "terms": [
+    "os"
+   ]
+  },
+  {
+   "key": "linuxmint",
+   "variant": "original",
+   "terms": [
+    "os",
+    "linux"
+   ]
+  },
+  {
+   "key": "liquibase",
+   "variant": "original",
+   "terms": [
+    "tool",
+    "database"
+   ]
+  },
+  {
+   "key": "livewire",
+   "variant": "original",
+   "terms": [
+    "laravel-livewire",
+    "framework",
+    "laravel",
+    "php",
+    "open-source"
+   ]
+  },
+  {
+   "key": "llvm",
+   "variant": "original",
+   "terms": [
+    "Low Level Virtual Machine",
+    "compiler",
+    "framework",
+    "c++",
+    "open-source"
+   ]
+  },
+  {
+   "key": "lodash",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "framework"
+   ]
+  },
+  {
+   "key": "logstash",
+   "variant": "original",
+   "terms": [
+    "logs",
+    "elastic"
+   ]
+  },
+  {
+   "key": "lovable",
+   "variant": "original",
+   "terms": [
+    "ai"
+   ]
+  },
+  {
+   "key": "love2d",
+   "variant": "original",
+   "terms": [
+    "löve",
+    "programming",
+    "game-engine"
+   ]
+  },
+  {
+   "key": "lua",
+   "variant": "original",
+   "terms": [
+    "lualang",
+    "programming",
+    "language",
+    "object-oriented",
+    "scripting",
+    "procedural",
+    "prototype-based",
+    "functional"
+   ]
+  },
+  {
+   "key": "luau",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language",
+    "object-oriented",
+    "scripting",
+    "procedural",
+    "prototype-based",
+    "functional"
+   ]
+  },
+  {
+   "key": "lumen",
+   "variant": "original",
+   "terms": [
+    "Laravel Lumen",
+    "Lumen Laravel",
+    "Laravel Lumen Framework",
+    "laravel.lumen",
+    "laravel",
+    "php",
+    "framework",
+    "micro-framework"
+   ]
+  },
+  {
+   "key": "magento",
+   "variant": "original",
+   "terms": [
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "mapbox",
+   "variant": "original",
+   "terms": [
+    "map",
+    "navigation",
+    "data"
+   ]
+  },
+  {
+   "key": "mariadb",
+   "variant": "original",
+   "terms": [
+    "database",
+    "sql",
+    "open-source"
+   ]
+  },
+  {
+   "key": "markdown",
+   "variant": "original",
+   "terms": [
+    "md",
+    "markup",
+    "language"
+   ]
+  },
+  {
+   "key": "materializecss",
+   "variant": "original",
+   "terms": [
+    "materialize",
+    "materialize-css",
+    "materialize css",
+    "framework",
+    "css",
+    "design",
+    "material-design"
+   ]
+  },
+  {
+   "key": "materialui",
+   "variant": "original",
+   "terms": [
+    "mui",
+    "framework",
+    "design",
+    "ui"
+   ]
+  },
+  {
+   "key": "matlab",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "matplotlib",
+   "variant": "original",
+   "terms": [
+    "plotting",
+    "library",
+    "math",
+    "visualization",
+    "python",
+    "api"
+   ]
+  },
+  {
+   "key": "mattermost",
+   "variant": "original",
+   "terms": [
+    "app",
+    "chat",
+    "collaboration",
+    "open-source",
+    "platform"
+   ]
+  },
+  {
+   "key": "maven",
+   "variant": "original",
+   "terms": [
+    "apachemaven",
+    "mvn",
+    "build"
+   ]
+  },
+  {
+   "key": "maya",
+   "variant": "original",
+   "terms": [
+    "mel",
+    "pymel",
+    "python",
+    "3d",
+    "programming",
+    "vfx",
+    "graphic",
+    "graphics",
+    "game",
+    "animation"
+   ]
+  },
+  {
+   "key": "memcached",
+   "variant": "original",
+   "terms": [
+    "data",
+    "database",
+    "nosql"
+   ]
+  },
+  {
+   "key": "mercurial",
+   "variant": "original",
+   "terms": [
+    "version-control"
+   ]
+  },
+  {
+   "key": "metabase",
+   "variant": "original",
+   "terms": [
+    "dashboard",
+    "data",
+    "analytics"
+   ]
+  },
+  {
+   "key": "meteor",
+   "variant": "original",
+   "terms": [
+    "meteorjs",
+    "javascript",
+    "framework"
+   ]
+  },
+  {
+   "key": "microsoftsqlserver",
+   "variant": "original",
+   "terms": [
+    "msql",
+    "mssql",
+    "Microsoft SQL Server",
+    "database",
+    "sql",
+    "db"
+   ]
+  },
+  {
+   "key": "minitab",
+   "variant": "original",
+   "terms": [
+    "package",
+    "statistics"
+   ]
+  },
+  {
+   "key": "mithril",
+   "variant": "original",
+   "terms": [
+    "mithril.js",
+    "javascript",
+    "framework",
+    "frontend",
+    "js"
+   ]
+  },
+  {
+   "key": "mobx",
+   "variant": "original",
+   "terms": [
+    "mobxjs",
+    "state-management",
+    "testing",
+    "reactjs",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "mocha",
+   "variant": "original",
+   "terms": [
+    "testing"
+   ]
+  },
+  {
+   "key": "modx",
+   "variant": "original",
+   "terms": [
+    "cms",
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "moleculer",
+   "variant": "original",
+   "terms": [
+    "moleculerjs",
+    "moleculer.js",
+    "nodejs",
+    "javascript",
+    "js",
+    "microservices",
+    "micro-services",
+    "framework"
+   ]
+  },
+  {
+   "key": "mongock",
+   "variant": "original",
+   "terms": [
+    "database",
+    "migration",
+    "nosql"
+   ]
+  },
+  {
+   "key": "mongodb",
+   "variant": "original",
+   "terms": [
+    "database"
+   ]
+  },
+  {
+   "key": "mongoose",
+   "variant": "original",
+   "terms": [
+    "mongoosejs",
+    "data-model",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "monogame",
+   "variant": "original",
+   "terms": [
+    "engine",
+    "game-engine",
+    "C#",
+    "c-sharp",
+    "csharp"
+   ]
+  },
+  {
+   "key": "moodle",
+   "variant": "original",
+   "terms": [
+    "platform"
+   ]
+  },
+  {
+   "key": "motion",
+   "variant": "original",
+   "terms": [
+    "framer-motion",
+    "framer",
+    "framermotion",
+    "library",
+    "open-source",
+    "reactjs",
+    "vuejs",
+    "js",
+    "animation"
+   ]
+  },
+  {
+   "key": "msbuild",
+   "variant": "original",
+   "terms": [
+    "build",
+    "dotnet"
+   ]
+  },
+  {
+   "key": "msdos",
+   "variant": "original",
+   "terms": [
+    "microsoftdiskoperatingsystem",
+    "os"
+   ]
+  },
+  {
+   "key": "mysql",
+   "variant": "original",
+   "terms": [
+    "mystructuredquerylanguage",
+    "database",
+    "language"
+   ]
+  },
+  {
+   "key": "n8n",
+   "variant": "original",
+   "terms": [
+    "ai"
+   ]
+  },
+  {
+   "key": "nano",
+   "variant": "original",
+   "terms": [
+    "gnu-nano",
+    "GNU nano",
+    "text editor",
+    "editor",
+    "GNU",
+    "terminal"
+   ]
+  },
+  {
+   "key": "nasm",
+   "variant": "original",
+   "terms": [
+    "netwideassembler",
+    "net wide assembler",
+    "assembler",
+    "language",
+    "programming"
+   ]
+  },
+  {
+   "key": "nats",
+   "variant": "original",
+   "terms": [
+    "nats-io",
+    "nats.io",
+    "NATS-io",
+    "NATS.io",
+    "streaming",
+    "open-source",
+    "go"
+   ]
+  },
+  {
+   "key": "neo4j",
+   "variant": "original",
+   "terms": [
+    "database"
+   ]
+  },
+  {
+   "key": "neovim",
+   "variant": "original",
+   "terms": [
+    "text editor",
+    "editor",
+    "ide",
+    "IDE",
+    "open-source"
+   ]
+  },
+  {
+   "key": "nestjs",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "netbeans",
+   "variant": "original",
+   "terms": [
+    "ide",
+    "java",
+    "open-source"
+   ]
+  },
+  {
+   "key": "netbox",
+   "variant": "original",
+   "terms": [
+    "network",
+    "automation",
+    "infrastructure",
+    "open-source"
+   ]
+  },
+  {
+   "key": "netlify",
+   "variant": "original",
+   "terms": [
+    "cloud hosting",
+    "serverless",
+    "dynamic websites",
+    "web applications",
+    "open-source"
+   ]
+  },
+  {
+   "key": "networkx",
+   "variant": "original",
+   "terms": [
+    "graph",
+    "library",
+    "python"
+   ]
+  },
+  {
+   "key": "newrelic",
+   "variant": "original",
+   "terms": [
+    "monitoring",
+    "observability",
+    "analysis"
+   ]
+  },
+  {
+   "key": "nextjs",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "nginx",
+   "variant": "original",
+   "terms": [
+    "server"
+   ]
+  },
+  {
+   "key": "ngrok",
+   "variant": "original",
+   "terms": [
+    "networking",
+    "server"
+   ]
+  },
+  {
+   "key": "ngrx",
+   "variant": "original",
+   "terms": [
+    "state-management",
+    "angular",
+    "redux",
+    "store",
+    "javascript"
+   ]
+  },
+  {
+   "key": "nhibernate",
+   "variant": "original",
+   "terms": [
+    "library",
+    "dotnet",
+    ".net",
+    "object-relational mapper",
+    "orm",
+    "C#",
+    "c-sharp"
+   ]
+  },
+  {
+   "key": "nim",
+   "variant": "original",
+   "terms": [
+    "nimlang",
+    "programming",
+    "functional",
+    "object-oriented",
+    "procedural"
+   ]
+  },
+  {
+   "key": "nimble",
+   "variant": "original",
+   "terms": [
+    "package-manager"
+   ]
+  },
+  {
+   "key": "nixos",
+   "variant": "original",
+   "terms": [
+    "os"
+   ]
+  },
+  {
+   "key": "nodejs",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "language"
+   ]
+  },
+  {
+   "key": "nodemon",
+   "variant": "original",
+   "terms": [
+    "nodemonjs",
+    "nodejs",
+    "tool",
+    "javascript"
+   ]
+  },
+  {
+   "key": "nodered",
+   "variant": "original",
+   "terms": [
+    "node-red",
+    "programming",
+    "tool"
+   ]
+  },
+  {
+   "key": "nodewebkit",
+   "variant": "original",
+   "terms": [
+    "nwjs"
+   ]
+  },
+  {
+   "key": "nomad",
+   "variant": "original",
+   "terms": [
+    "HashiCorp Nomad",
+    "container",
+    "virtual machine",
+    "deployment"
+   ]
+  },
+  {
+   "key": "norg",
+   "variant": "original",
+   "terms": [
+    "neorg",
+    "note-taking",
+    "organization"
+   ]
+  },
+  {
+   "key": "notion",
+   "variant": "original",
+   "terms": [
+    "project-management"
+   ]
+  },
+  {
+   "key": "novelwriter",
+   "variant": "original",
+   "terms": [
+    "editor",
+    "text editor"
+   ]
+  },
+  {
+   "key": "npm",
+   "variant": "original",
+   "terms": [
+    "npmjs",
+    "nodepackagemanager",
+    "package",
+    "manager"
+   ]
+  },
+  {
+   "key": "npss",
+   "variant": "original",
+   "terms": []
+  },
+  {
+   "key": "nuget",
+   "variant": "original",
+   "terms": [
+    "package",
+    "manager"
+   ]
+  },
+  {
+   "key": "numpy",
+   "variant": "original",
+   "terms": [
+    "library",
+    "python"
+   ]
+  },
+  {
+   "key": "nuxt",
+   "variant": "original",
+   "terms": [
+    "js",
+    "javascript",
+    "framework",
+    "fullstack",
+    "vuejs"
+   ]
+  },
+  {
+   "key": "nuxtjs",
+   "variant": "original",
+   "terms": [
+    "js",
+    "javascript",
+    "framework",
+    "frontend",
+    "vuejs"
+   ]
+  },
+  {
+   "key": "oauth",
+   "variant": "original",
+   "terms": [
+    "authentication",
+    "security"
+   ]
+  },
+  {
+   "key": "objectivec",
+   "variant": "plain",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "ocaml",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "odin",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "ohmyzsh",
+   "variant": "original",
+   "terms": [
+    "omz",
+    "ohmyz.sh",
+    "Oh My Zsh",
+    "shell",
+    "script",
+    "scripting",
+    "language",
+    "command"
+   ]
+  },
+  {
+   "key": "okta",
+   "variant": "original",
+   "terms": [
+    "okta developer",
+    "auth",
+    "security"
+   ]
+  },
+  {
+   "key": "ollama",
+   "variant": "original",
+   "terms": [
+    "llm",
+    "server"
+   ]
+  },
+  {
+   "key": "openal",
+   "variant": "original",
+   "terms": [
+    "library",
+    "audio",
+    "game",
+    "3d"
+   ]
+  },
+  {
+   "key": "openapi",
+   "variant": "original",
+   "terms": [
+    "specification",
+    "api",
+    "open-source"
+   ]
+  },
+  {
+   "key": "opencl",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "language",
+    "heterogeneous-computing",
+    "cpp",
+    "api",
+    "khronos",
+    "programming"
+   ]
+  },
+  {
+   "key": "opencv",
+   "variant": "original",
+   "terms": [
+    "library",
+    "c/c++",
+    "computer-vision"
+   ]
+  },
+  {
+   "key": "opengl",
+   "variant": "original",
+   "terms": [
+    "opengraphicslibrary",
+    "library",
+    "graphics",
+    "game",
+    "3d"
+   ]
+  },
+  {
+   "key": "openstack",
+   "variant": "original",
+   "terms": [
+    "infrastructure-as-a-service",
+    "cloud-computing-platform"
+   ]
+  },
+  {
+   "key": "opensuse",
+   "variant": "original",
+   "terms": [
+    "linux",
+    "distribution",
+    "desktop"
+   ]
+  },
+  {
+   "key": "opentelemetry",
+   "variant": "original",
+   "terms": [
+    "telemetry"
+   ]
+  },
+  {
+   "key": "opera",
+   "variant": "original",
+   "terms": [
+    "browser"
+   ]
+  },
+  {
+   "key": "opnsense",
+   "variant": "original",
+   "terms": [
+    "FreeBSD",
+    "firewall"
+   ]
+  },
+  {
+   "key": "oracle",
+   "variant": "original",
+   "terms": [
+    "oracledatabase",
+    "database"
+   ]
+  },
+  {
+   "key": "ory",
+   "variant": "original",
+   "terms": [
+    "library",
+    "open-source",
+    "security"
+   ]
+  },
+  {
+   "key": "p5js",
+   "variant": "original",
+   "terms": [
+    "p5.js",
+    "javascript",
+    "js",
+    "library"
+   ]
+  },
+  {
+   "key": "packer",
+   "variant": "original",
+   "terms": [
+    "infrastructure",
+    "infrastructure-as-code",
+    "continuous-delivery"
+   ]
+  },
+  {
+   "key": "pandas",
+   "variant": "original",
+   "terms": [
+    "library",
+    "python"
+   ]
+  },
+  {
+   "key": "passport",
+   "variant": "original",
+   "terms": [
+    "passportjs",
+    "authentication",
+    "security"
+   ]
+  },
+  {
+   "key": "payloadcms",
+   "variant": "original",
+   "terms": [
+    "payload",
+    "cms",
+    "headless-cms"
+   ]
+  },
+  {
+   "key": "perl",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "pfsense",
+   "variant": "original",
+   "terms": [
+    "pfSense",
+    "cloud",
+    "network",
+    "open-source",
+    "security",
+    "software"
+   ]
+  },
+  {
+   "key": "phalcon",
+   "variant": "original",
+   "terms": [
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "phoenix",
+   "variant": "original",
+   "terms": [
+    "Phoenix Framework",
+    "framework",
+    "build",
+    "web",
+    "web-development",
+    "development",
+    "elixir"
+   ]
+  },
+  {
+   "key": "photonengine",
+   "variant": "original",
+   "terms": [
+    "photon",
+    "game",
+    "game-engine"
+   ]
+  },
+  {
+   "key": "photoshop",
+   "variant": "original",
+   "terms": [
+    "adobephotoshop",
+    "editor",
+    "graphic"
+   ]
+  },
+  {
+   "key": "php",
+   "variant": "original",
+   "terms": [
+    "PHP Hypertext Preprocessor",
+    "Personal Home Page",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "phpstorm",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "editor",
+    "php",
+    "web",
+    "html"
+   ]
+  },
+  {
+   "key": "pixijs",
+   "variant": "original",
+   "terms": [
+    "animation",
+    "graphics",
+    "html",
+    "javascript",
+    "library",
+    "visualization",
+    "ui"
+   ]
+  },
+  {
+   "key": "playwright",
+   "variant": "original",
+   "terms": [
+    "testing",
+    "framework"
+   ]
+  },
+  {
+   "key": "plotly",
+   "variant": "original",
+   "terms": [
+    "frontend",
+    "machine-learning",
+    "dashboard"
+   ]
+  },
+  {
+   "key": "pm2",
+   "variant": "original",
+   "terms": [
+    "nodejs",
+    "javascript",
+    "js",
+    "manager",
+    "monitoring"
+   ]
+  },
+  {
+   "key": "pnpm",
+   "variant": "original",
+   "terms": [
+    "performant npm",
+    "package",
+    "manager"
+   ]
+  },
+  {
+   "key": "podman",
+   "variant": "original",
+   "terms": [
+    "container",
+    "pods",
+    "docker"
+   ]
+  },
+  {
+   "key": "poetry",
+   "variant": "original",
+   "terms": [
+    "python-poetry",
+    "package-manager",
+    "python"
+   ]
+  },
+  {
+   "key": "polygon",
+   "variant": "original",
+   "terms": [
+    "ethereum",
+    "erc20",
+    "blockchain"
+   ]
+  },
+  {
+   "key": "portainer",
+   "variant": "original",
+   "terms": [
+    "docker",
+    "kubernetes",
+    "orchestrator"
+   ]
+  },
+  {
+   "key": "positron",
+   "variant": "original",
+   "terms": [
+    "ide",
+    "data science",
+    "python",
+    "r"
+   ]
+  },
+  {
+   "key": "postcss",
+   "variant": "original",
+   "terms": [
+    "pre-processor",
+    "css",
+    "framework"
+   ]
+  },
+  {
+   "key": "postgresql",
+   "variant": "original",
+   "terms": [
+    "database"
+   ]
+  },
+  {
+   "key": "postman",
+   "variant": "original",
+   "terms": [
+    "tool",
+    "testing"
+   ]
+  },
+  {
+   "key": "powershell",
+   "variant": "original",
+   "terms": [
+    "ps",
+    "command-line",
+    "shell",
+    "terminal",
+    "cli",
+    "windows",
+    "cmdlets"
+   ]
+  },
+  {
+   "key": "premierepro",
+   "variant": "original",
+   "terms": [
+    "adobepremierepro",
+    "editor",
+    "video"
+   ]
+  },
+  {
+   "key": "prestashop",
+   "variant": "original",
+   "terms": [
+    "ecommerce",
+    "cms",
+    "php"
+   ]
+  },
+  {
+   "key": "primeng",
+   "variant": "original",
+   "terms": [
+    "angular",
+    "ui",
+    "component",
+    "library",
+    "framework"
+   ]
+  },
+  {
+   "key": "prisma",
+   "variant": "original",
+   "terms": [
+    "orm",
+    "nodejs",
+    "typescript"
+   ]
+  },
+  {
+   "key": "processing",
+   "variant": "original",
+   "terms": [
+    "processingpy",
+    "java",
+    "python",
+    "android",
+    "application",
+    "ide",
+    "framework"
+   ]
+  },
+  {
+   "key": "processwire",
+   "variant": "original",
+   "terms": [
+    "cms",
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "prolog",
+   "variant": "original",
+   "terms": [
+    "swi-prolog",
+    "programming",
+    "logic",
+    "language",
+    "open-source"
+   ]
+  },
+  {
+   "key": "prometheus",
+   "variant": "original",
+   "terms": [
+    "monitoring",
+    "observability",
+    "analysis"
+   ]
+  },
+  {
+   "key": "protractor",
+   "variant": "original",
+   "terms": [
+    "protractorjs",
+    "protractortest",
+    "framework",
+    "javascript"
+   ]
+  },
+  {
+   "key": "proxmox",
+   "variant": "original",
+   "terms": [
+    "container",
+    "lxc",
+    "virtual machine"
+   ]
+  },
+  {
+   "key": "pug",
+   "variant": "original",
+   "terms": [
+    "pugjs",
+    "framework",
+    "javascript",
+    "nodejs"
+   ]
+  },
+  {
+   "key": "pulsar",
+   "variant": "original",
+   "terms": [
+    "Pulsar Edit",
+    "open-source",
+    "cross-platform",
+    "editor"
+   ]
+  },
+  {
+   "key": "pulumi",
+   "variant": "original",
+   "terms": [
+    "infrastructure-as-code",
+    "cloud"
+   ]
+  },
+  {
+   "key": "puppeteer",
+   "variant": "original",
+   "terms": [
+    "open-source",
+    "devtools protocol",
+    "testing",
+    "extension"
+   ]
+  },
+  {
+   "key": "purescript",
+   "variant": "original",
+   "terms": [
+    "functional",
+    "programming",
+    "javascript"
+   ]
+  },
+  {
+   "key": "putty",
+   "variant": "original",
+   "terms": [
+    "ssh",
+    "server"
+   ]
+  },
+  {
+   "key": "pycharm",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "editor"
+   ]
+  },
+  {
+   "key": "pypi",
+   "variant": "original",
+   "terms": [
+    "Python Package Index",
+    "python",
+    "package",
+    "programming"
+   ]
+  },
+  {
+   "key": "pytest",
+   "variant": "original",
+   "terms": [
+    "python",
+    "framework",
+    "testing"
+   ]
+  },
+  {
+   "key": "python",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "pytorch",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "framework",
+    "machine-learning",
+    "python"
+   ]
+  },
+  {
+   "key": "qiskit",
+   "variant": "original",
+   "terms": [
+    "programming"
+   ]
+  },
+  {
+   "key": "qodana",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "code quality",
+    "security"
+   ]
+  },
+  {
+   "key": "qt",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "qtest",
+   "variant": "original",
+   "terms": [
+    "testing"
+   ]
+  },
+  {
+   "key": "quarkus",
+   "variant": "original",
+   "terms": [
+    "java",
+    "framework"
+   ]
+  },
+  {
+   "key": "quasar",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "javascript"
+   ]
+  },
+  {
+   "key": "qwik",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "open-source"
+   ]
+  },
+  {
+   "key": "r",
+   "variant": "original",
+   "terms": [
+    "rlang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "rabbitmq",
+   "variant": "original",
+   "terms": [
+    "message-broker",
+    "open-source"
+   ]
+  },
+  {
+   "key": "racket",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "radstudio",
+   "variant": "original",
+   "terms": [
+    "RAD Studio",
+    "editor",
+    "IDE"
+   ]
+  },
+  {
+   "key": "rails",
+   "variant": "plain",
+   "terms": [
+    "rubyonrails",
+    "framework"
+   ]
+  },
+  {
+   "key": "rancher",
+   "variant": "original",
+   "terms": [
+    "kubernetes",
+    "orchestrator"
+   ]
+  },
+  {
+   "key": "raspberrypi",
+   "variant": "original",
+   "terms": [
+    "rpi",
+    "arm",
+    "computer"
+   ]
+  },
+  {
+   "key": "ravendb",
+   "variant": "original",
+   "terms": [
+    "database",
+    "nosql"
+   ]
+  },
+  {
+   "key": "reach",
+   "variant": "original",
+   "terms": [
+    "Reach Lang",
+    "web3",
+    "blockchain",
+    "development"
+   ]
+  },
+  {
+   "key": "react",
+   "variant": "original",
+   "terms": [
+    "reactjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "reactbootstrap",
+   "variant": "original",
+   "terms": [
+    "React-Bootstrap",
+    "react bootstrap",
+    "framework",
+    "library",
+    "frontend",
+    "reactjs",
+    "javascript"
+   ]
+  },
+  {
+   "key": "reactnative",
+   "variant": "original",
+   "terms": [
+    "react-native",
+    "framework"
+   ]
+  },
+  {
+   "key": "reactnavigation",
+   "variant": "original",
+   "terms": [
+    "routing",
+    "navigation",
+    "react native",
+    "app",
+    "open-source"
+   ]
+  },
+  {
+   "key": "reactrouter",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "react"
+   ]
+  },
+  {
+   "key": "readthedocs",
+   "variant": "original",
+   "terms": [
+    "Read The Docs",
+    "documentation",
+    "python",
+    "open-source"
+   ]
+  },
+  {
+   "key": "realm",
+   "variant": "original",
+   "terms": [
+    "sql",
+    "database",
+    "cloud"
+   ]
+  },
+  {
+   "key": "rect",
+   "variant": "original",
+   "terms": [
+    "rectlang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "redhat",
+   "variant": "original",
+   "terms": [
+    "server",
+    "linux"
+   ]
+  },
+  {
+   "key": "redis",
+   "variant": "original",
+   "terms": [
+    "remotedictionaryserver",
+    "server"
+   ]
+  },
+  {
+   "key": "redux",
+   "variant": "original",
+   "terms": [
+    "reduxjs",
+    "framework"
+   ]
+  },
+  {
+   "key": "reflex",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "python",
+    "web"
+   ]
+  },
+  {
+   "key": "remix",
+   "variant": "original",
+   "terms": [
+    "remix.run",
+    "framework",
+    "fullstack",
+    "web"
+   ]
+  },
+  {
+   "key": "renpy",
+   "variant": "original",
+   "terms": [
+    "Ren'Py",
+    "programming",
+    "game-engine",
+    "engine",
+    "python"
+   ]
+  },
+  {
+   "key": "replit",
+   "variant": "original",
+   "terms": [
+    "software"
+   ]
+  },
+  {
+   "key": "rexx",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "rider",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "ide",
+    "editor",
+    "dotnet"
+   ]
+  },
+  {
+   "key": "rocksdb",
+   "variant": "original",
+   "terms": [
+    "database"
+   ]
+  },
+  {
+   "key": "rockylinux",
+   "variant": "original",
+   "terms": [
+    "rocky",
+    "os",
+    "open-source",
+    "linux"
+   ]
+  },
+  {
+   "key": "rollup",
+   "variant": "original",
+   "terms": [
+    "rollupjs",
+    "rollup.js",
+    "bundler",
+    "build",
+    "javascript"
+   ]
+  },
+  {
+   "key": "ros",
+   "variant": "original",
+   "terms": [
+    "robotoperatingsystem",
+    "robotics"
+   ]
+  },
+  {
+   "key": "rspec",
+   "variant": "original",
+   "terms": [
+    "ruby",
+    "framework",
+    "testing"
+   ]
+  },
+  {
+   "key": "rstudio",
+   "variant": "original",
+   "terms": [
+    "editor",
+    "package",
+    "statistics"
+   ]
+  },
+  {
+   "key": "ruby",
+   "variant": "original",
+   "terms": [
+    "rubylang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "rubymine",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "editor",
+    "IDE"
+   ]
+  },
+  {
+   "key": "rust",
+   "variant": "original",
+   "terms": [
+    "rustlang",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "rxjs",
+   "variant": "original",
+   "terms": [
+    "Reactive Extensions for JavaScript",
+    "javascript",
+    "library",
+    "observability"
+   ]
+  },
+  {
+   "key": "safari",
+   "variant": "original",
+   "terms": [
+    "applesafari",
+    "browser"
+   ]
+  },
+  {
+   "key": "salesforce",
+   "variant": "original",
+   "terms": [
+    "platform",
+    "ecommerce"
+   ]
+  },
+  {
+   "key": "sanity",
+   "variant": "original",
+   "terms": [
+    "CMS"
+   ]
+  },
+  {
+   "key": "sass",
+   "variant": "original",
+   "terms": [
+    "scss",
+    "pre-processor",
+    "css"
+   ]
+  },
+  {
+   "key": "scala",
+   "variant": "original",
+   "terms": [
+    "scalalang",
+    "programming",
+    "language",
+    "jvm"
+   ]
+  },
+  {
+   "key": "scaleway",
+   "variant": "original",
+   "terms": [
+    "scw",
+    "cloud",
+    "hosting",
+    "server"
+   ]
+  },
+  {
+   "key": "scalingo",
+   "variant": "original",
+   "terms": [
+    "cloud",
+    "platform",
+    "hosting"
+   ]
+  },
+  {
+   "key": "scikitlearn",
+   "variant": "original",
+   "terms": [
+    "scikit-learn",
+    "scikit",
+    "sklearn",
+    "machine-learning",
+    "python",
+    "tool",
+    "library"
+   ]
+  },
+  {
+   "key": "sdl",
+   "variant": "original",
+   "terms": [
+    "simpledirectmedialayer",
+    "library",
+    "cross-platform",
+    "multimedia",
+    "game"
+   ]
+  },
+  {
+   "key": "seaborn",
+   "variant": "original",
+   "terms": [
+    "python",
+    "library",
+    "visualization"
+   ]
+  },
+  {
+   "key": "selenium",
+   "variant": "original",
+   "terms": [
+    "webdrive",
+    "automation"
+   ]
+  },
+  {
+   "key": "sema",
+   "variant": "original",
+   "terms": [
+    "Sema Software",
+    "software",
+    "development",
+    "company",
+    "code-review",
+    "open-source"
+   ]
+  },
+  {
+   "key": "sentry",
+   "variant": "original",
+   "terms": [
+    "monitoring",
+    "analytics",
+    "metrics"
+   ]
+  },
+  {
+   "key": "sequelize",
+   "variant": "original",
+   "terms": [
+    "sequelizejs",
+    "database",
+    "language"
+   ]
+  },
+  {
+   "key": "sfml",
+   "variant": "original",
+   "terms": [
+    "Simple and Fast Multimedia",
+    "Simple and Fast Multimedia Library",
+    "graphics",
+    "game",
+    "development",
+    "c++"
+   ]
+  },
+  {
+   "key": "shadcn",
+   "variant": "original",
+   "terms": [
+    "ui",
+    "components",
+    "reactjs",
+    "library"
+   ]
+  },
+  {
+   "key": "shopware",
+   "variant": "original",
+   "terms": [
+    "cloud",
+    "platform"
+   ]
+  },
+  {
+   "key": "shotgrid",
+   "variant": "original",
+   "terms": [
+    "web-application",
+    "autodesk",
+    "project-management",
+    "pipeline",
+    "production-tool",
+    "production-tracking"
+   ]
+  },
+  {
+   "key": "sketch",
+   "variant": "original",
+   "terms": [
+    "application"
+   ]
+  },
+  {
+   "key": "slack",
+   "variant": "original",
+   "terms": [
+    "chat"
+   ]
+  },
+  {
+   "key": "socketio",
+   "variant": "original",
+   "terms": [
+    "library",
+    "networking",
+    "websockets"
+   ]
+  },
+  {
+   "key": "solidity",
+   "variant": "original",
+   "terms": [
+    "soliditylang",
+    "programming",
+    "language",
+    "blockchain"
+   ]
+  },
+  {
+   "key": "solidjs",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "framework",
+    "frontend"
+   ]
+  },
+  {
+   "key": "sonarqube",
+   "variant": "original",
+   "terms": [
+    "sonar",
+    "tool",
+    "security"
+   ]
+  },
+  {
+   "key": "sourceengine",
+   "variant": "original",
+   "terms": [
+    "source engine",
+    "game-engine",
+    "valve",
+    "javascript"
+   ]
+  },
+  {
+   "key": "sourcetree",
+   "variant": "original",
+   "terms": [
+    "version-control"
+   ]
+  },
+  {
+   "key": "spack",
+   "variant": "original",
+   "terms": [
+    "package-manager",
+    "package",
+    "manager",
+    "python",
+    "open-source"
+   ]
+  },
+  {
+   "key": "spicedb",
+   "variant": "original",
+   "terms": [
+    "database",
+    "authorization",
+    "access-control",
+    "Zanzibar"
+   ]
+  },
+  {
+   "key": "spring",
+   "variant": "original",
+   "terms": [
+    "springframework",
+    "framework"
+   ]
+  },
+  {
+   "key": "spss",
+   "variant": "original",
+   "terms": [
+    "ibmspss",
+    "package",
+    "statistics"
+   ]
+  },
+  {
+   "key": "spyder",
+   "variant": "original",
+   "terms": [
+    "python",
+    "ide",
+    "editor",
+    "data-science"
+   ]
+  },
+  {
+   "key": "sqlalchemy",
+   "variant": "original",
+   "terms": [
+    "python",
+    "orm"
+   ]
+  },
+  {
+   "key": "sqldeveloper",
+   "variant": "original",
+   "terms": [
+    "tool",
+    "database"
+   ]
+  },
+  {
+   "key": "sqlite",
+   "variant": "original",
+   "terms": [
+    "sql",
+    "database",
+    "db"
+   ]
+  },
+  {
+   "key": "ssh",
+   "variant": "original",
+   "terms": [
+    "secureshell",
+    "security"
+   ]
+  },
+  {
+   "key": "stackblitz",
+   "variant": "original",
+   "terms": [
+    "IDE",
+    "editor",
+    "remote-development"
+   ]
+  },
+  {
+   "key": "stackoverflow",
+   "variant": "original",
+   "terms": [
+    "Stack Overflow",
+    "website",
+    "development",
+    "community"
+   ]
+  },
+  {
+   "key": "starship",
+   "variant": "original",
+   "terms": [
+    "shell",
+    "terminal",
+    "tool"
+   ]
+  },
+  {
+   "key": "stenciljs",
+   "variant": "plain",
+   "terms": [
+    "stencil",
+    "framework",
+    "ui"
+   ]
+  },
+  {
+   "key": "stimulus",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "javascript",
+    "js",
+    "library"
+   ]
+  },
+  {
+   "key": "storybook",
+   "variant": "original",
+   "terms": [
+    "storybookjs",
+    "framework",
+    "documentation",
+    "ui"
+   ]
+  },
+  {
+   "key": "streamlit",
+   "variant": "original",
+   "terms": [
+    "python",
+    "machine-learning",
+    "data-science"
+   ]
+  },
+  {
+   "key": "styledcomponents",
+   "variant": "original",
+   "terms": [
+    "Styled Components",
+    "styled-components",
+    "css",
+    "javascript",
+    "js",
+    "library",
+    "nodejs",
+    "web"
+   ]
+  },
+  {
+   "key": "stylus",
+   "variant": "original",
+   "terms": [
+    "styluslang",
+    "css",
+    "pre-processor"
+   ]
+  },
+  {
+   "key": "subversion",
+   "variant": "original",
+   "terms": [
+    "apachesubversion",
+    "svn",
+    "version"
+   ]
+  },
+  {
+   "key": "sulu",
+   "variant": "original",
+   "terms": [
+    "cms",
+    "platform"
+   ]
+  },
+  {
+   "key": "supabase",
+   "variant": "original",
+   "terms": [
+    "authentication",
+    "cloud-computing-platform",
+    "database",
+    "storage"
+   ]
+  },
+  {
+   "key": "surrealdb",
+   "variant": "original",
+   "terms": [
+    "db",
+    "database",
+    "storage"
+   ]
+  },
+  {
+   "key": "svelte",
+   "variant": "original",
+   "terms": [
+    "sveltejs",
+    "javascript",
+    "framework",
+    "compiler"
+   ]
+  },
+  {
+   "key": "svgo",
+   "variant": "original",
+   "terms": [
+    "svg",
+    "optimization",
+    "tool",
+    "javascript",
+    "library",
+    "node.js"
+   ]
+  },
+  {
+   "key": "swagger",
+   "variant": "original",
+   "terms": [
+    "Swagger",
+    "development",
+    "software",
+    "tool"
+   ]
+  },
+  {
+   "key": "swift",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "swiper",
+   "variant": "original",
+   "terms": [
+    "library",
+    "javascript",
+    "open-source"
+   ]
+  },
+  {
+   "key": "symfony",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "php"
+   ]
+  },
+  {
+   "key": "systemverilog",
+   "variant": "original",
+   "terms": [
+    "system verilog",
+    "sv",
+    "programming",
+    "language",
+    "hardware",
+    "fpga"
+   ]
+  },
+  {
+   "key": "tailwindcss",
+   "variant": "original",
+   "terms": [
+    "css",
+    "framework"
+   ]
+  },
+  {
+   "key": "talos",
+   "variant": "original",
+   "terms": [
+    "container",
+    "linux",
+    "distribution"
+   ]
+  },
+  {
+   "key": "tauri",
+   "variant": "original",
+   "terms": [
+    "nodejs",
+    "rust",
+    "desktop",
+    "framework",
+    "programming"
+   ]
+  },
+  {
+   "key": "teamcity",
+   "variant": "original",
+   "terms": [
+    "cicd",
+    "build",
+    "pipelines",
+    "testing"
+   ]
+  },
+  {
+   "key": "teleport",
+   "variant": "original",
+   "terms": [
+    "ssh",
+    "security",
+    "auth",
+    "authentication",
+    "infrastructure"
+   ]
+  },
+  {
+   "key": "tensorflow",
+   "variant": "original",
+   "terms": [
+    "library",
+    "machine-learning",
+    "deep-learning"
+   ]
+  },
+  {
+   "key": "tenzir",
+   "variant": "original",
+   "terms": [
+    "security",
+    "logs",
+    "monitoring",
+    "pipeline"
+   ]
+  },
+  {
+   "key": "terraform",
+   "variant": "original",
+   "terms": [
+    "deployment",
+    "architecture",
+    "automation"
+   ]
+  },
+  {
+   "key": "testrail",
+   "variant": "original",
+   "terms": [
+    "testing",
+    "tool"
+   ]
+  },
+  {
+   "key": "tex",
+   "variant": "original",
+   "terms": [
+    "typesetting-system",
+    "markup",
+    "tex"
+   ]
+  },
+  {
+   "key": "thealgorithms",
+   "variant": "original",
+   "terms": [
+    "organization",
+    "algorithms"
+   ]
+  },
+  {
+   "key": "threedsmax",
+   "variant": "original",
+   "terms": [
+    "Autodesk 3ds Max",
+    "3dsmax",
+    "3d",
+    "programming",
+    "vfx",
+    "graphic",
+    "graphics",
+    "game",
+    "animation"
+   ]
+  },
+  {
+   "key": "threejs",
+   "variant": "original",
+   "terms": [
+    "javascript",
+    "framework"
+   ]
+  },
+  {
+   "key": "thymeleaf",
+   "variant": "original",
+   "terms": [
+    "engine",
+    "html",
+    "java",
+    "server"
+   ]
+  },
+  {
+   "key": "tigerbeetle",
+   "variant": "original",
+   "terms": [
+    "database",
+    "performance",
+    "zig"
+   ]
+  },
+  {
+   "key": "tinygo",
+   "variant": "original",
+   "terms": [
+    "golang",
+    "compiler",
+    "microcontroller",
+    "hardware"
+   ]
+  },
+  {
+   "key": "titaniumsdk",
+   "variant": "original",
+   "terms": [
+    "app",
+    "mobile",
+    "javascript",
+    "cross-platform",
+    "sdk"
+   ]
+  },
+  {
+   "key": "tmux",
+   "variant": "original",
+   "terms": [
+    "cli",
+    "terminal",
+    "multiplexer"
+   ]
+  },
+  {
+   "key": "tomcat",
+   "variant": "original",
+   "terms": [
+    "server"
+   ]
+  },
+  {
+   "key": "toml",
+   "variant": "original",
+   "terms": [
+    "language"
+   ]
+  },
+  {
+   "key": "tortoisegit",
+   "variant": "original",
+   "terms": [
+    "git"
+   ]
+  },
+  {
+   "key": "towergit",
+   "variant": "original",
+   "terms": [
+    "towergitclient",
+    "git"
+   ]
+  },
+  {
+   "key": "traefikmesh",
+   "variant": "original",
+   "terms": [
+    "mesh",
+    "kubernetes"
+   ]
+  },
+  {
+   "key": "traefikproxy",
+   "variant": "original",
+   "terms": [
+    "proxy",
+    "router"
+   ]
+  },
+  {
+   "key": "travis",
+   "variant": "original",
+   "terms": [
+    "travisci",
+    "platform",
+    "integration"
+   ]
+  },
+  {
+   "key": "trello",
+   "variant": "original",
+   "terms": [
+    "atlassiantrello",
+    "platform",
+    "organize"
+   ]
+  },
+  {
+   "key": "trpc",
+   "variant": "original",
+   "terms": [
+    "Typescript Remote Procedure Call",
+    "typescript",
+    "javascript",
+    "typesafe",
+    "api"
+   ]
+  },
+  {
+   "key": "turbo",
+   "variant": "original",
+   "terms": [
+    "spa",
+    "js"
+   ]
+  },
+  {
+   "key": "twilio",
+   "variant": "original",
+   "terms": [
+    "api",
+    "automation",
+    "platform"
+   ]
+  },
+  {
+   "key": "twitter",
+   "variant": "original",
+   "terms": [
+    "x",
+    "auth"
+   ]
+  },
+  {
+   "key": "typeorm",
+   "variant": "original",
+   "terms": [
+    "database",
+    "orm",
+    "typescript",
+    "javascript"
+   ]
+  },
+  {
+   "key": "typer",
+   "variant": "original",
+   "terms": [
+    "fastapi",
+    "cli"
+   ]
+  },
+  {
+   "key": "typescript",
+   "variant": "original",
+   "terms": [
+    "ts",
+    "programming",
+    "transpiler",
+    "javascript",
+    "language"
+   ]
+  },
+  {
+   "key": "typo3",
+   "variant": "original",
+   "terms": [
+    "cms",
+    "php"
+   ]
+  },
+  {
+   "key": "ubuntu",
+   "variant": "original",
+   "terms": [
+    "os",
+    "open-source",
+    "linux"
+   ]
+  },
+  {
+   "key": "unifiedmodelinglanguage",
+   "variant": "original",
+   "terms": [
+    "uml",
+    "unified modeling language",
+    "modeling",
+    "design",
+    "language"
+   ]
+  },
+  {
+   "key": "unity",
+   "variant": "original",
+   "terms": [
+    "C#",
+    "c-sharp",
+    "csharp",
+    "engine",
+    "game-engine"
+   ]
+  },
+  {
+   "key": "unix",
+   "variant": "original",
+   "terms": [
+    "os"
+   ]
+  },
+  {
+   "key": "unrealengine",
+   "variant": "original",
+   "terms": [
+    "c++",
+    "engine",
+    "game-engine"
+   ]
+  },
+  {
+   "key": "uv",
+   "variant": "original",
+   "terms": [
+    "python",
+    "environment",
+    "package",
+    "manager"
+   ]
+  },
+  {
+   "key": "uwsgi",
+   "variant": "original",
+   "terms": [
+    "uwebservergatewayinterface",
+    "hosting"
+   ]
+  },
+  {
+   "key": "v8",
+   "variant": "original",
+   "terms": [
+    "v8 engine",
+    "javascript-runtime",
+    "framework",
+    "javascript",
+    "web",
+    "cpp"
+   ]
+  },
+  {
+   "key": "vaadin",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "java",
+    "web"
+   ]
+  },
+  {
+   "key": "vagrant",
+   "variant": "original",
+   "terms": [
+    "platform"
+   ]
+  },
+  {
+   "key": "vala",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "vapor",
+   "variant": "original",
+   "terms": [
+    "programming",
+    "server",
+    "backend",
+    "swift"
+   ]
+  },
+  {
+   "key": "vault",
+   "variant": "original",
+   "terms": [
+    "HashiCorp Vault",
+    "tool",
+    "security",
+    "infrastructure"
+   ]
+  },
+  {
+   "key": "veevalidate",
+   "variant": "original",
+   "terms": [
+    "vuejs",
+    "vuejs-library",
+    "package"
+   ]
+  },
+  {
+   "key": "vercel",
+   "variant": "original",
+   "terms": [
+    "hosting",
+    "platform",
+    "deployment",
+    "git"
+   ]
+  },
+  {
+   "key": "verilog",
+   "variant": "original",
+   "terms": [
+    "verilog hdl",
+    "programming",
+    "language",
+    "hardware",
+    "fpga"
+   ]
+  },
+  {
+   "key": "vertx",
+   "variant": "original",
+   "terms": [
+    "eclipsevertx",
+    "sdk",
+    "java",
+    "framework"
+   ]
+  },
+  {
+   "key": "vim",
+   "variant": "original",
+   "terms": [
+    "viimproved",
+    "editor"
+   ]
+  },
+  {
+   "key": "visualbasic",
+   "variant": "original",
+   "terms": [
+    "vb",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "visualstudio",
+   "variant": "original",
+   "terms": [
+    "vs",
+    "editor"
+   ]
+  },
+  {
+   "key": "vite",
+   "variant": "original",
+   "terms": [
+    "web3",
+    "blockchain",
+    "DAG"
+   ]
+  },
+  {
+   "key": "vitejs",
+   "variant": "original",
+   "terms": [
+    "vite.js",
+    "Vite",
+    "javascript",
+    "build",
+    "compiler",
+    "esbuild"
+   ]
+  },
+  {
+   "key": "vitess",
+   "variant": "original",
+   "terms": [
+    "sharding",
+    "database",
+    "mysql"
+   ]
+  },
+  {
+   "key": "vitest",
+   "variant": "original",
+   "terms": [
+    "framework",
+    "open-source",
+    "testing",
+    "vite"
+   ]
+  },
+  {
+   "key": "vlang",
+   "variant": "original",
+   "terms": [
+    "v",
+    "programming",
+    "language"
+   ]
+  },
+  {
+   "key": "vscode",
+   "variant": "original",
+   "terms": [
+    "visualstudiocode",
+    "editor",
+    "ide"
+   ]
+  },
+  {
+   "key": "vscodium",
+   "variant": "original",
+   "terms": [
+    "editor",
+    "ide",
+    "open-source"
+   ]
+  },
+  {
+   "key": "vsphere",
+   "variant": "original",
+   "terms": [
+    "vmwarevsphere",
+    "hypervisor",
+    "operating-system",
+    "vmware"
+   ]
+  },
+  {
+   "key": "vuejs",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "vuestorefront",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  },
+  {
+   "key": "vuetify",
+   "variant": "original",
+   "terms": [
+    "css",
+    "framework",
+    "vuejs-library",
+    "material-design"
+   ]
+  },
+  {
+   "key": "vulkan",
+   "variant": "original",
+   "terms": [
+    "api",
+    "3d",
+    "library",
+    "graphics",
+    "game"
+   ]
+  },
+  {
+   "key": "vyper",
+   "variant": "original",
+   "terms": [
+    "vyperlang",
+    "blockchain",
+    "ethereum",
+    "language",
+    "programming",
+    "python"
+   ]
+  },
+  {
+   "key": "waku",
+   "variant": "original",
+   "terms": [
+    "react",
+    "javascript",
+    "framework",
+    "web"
+   ]
+  },
+  {
+   "key": "wasm",
+   "variant": "original",
+   "terms": [
+    "WebAssembly",
+    "binary",
+    "programming",
+    "virtual machine",
+    "web",
+    "language"
+   ]
+  },
+  {
+   "key": "wasp",
+   "variant": "original",
+   "terms": [
+    "Wasp-lang",
+    "framework",
+    "fullstack",
+    "web",
+    "react",
+    "nodejs",
+    "prisma",
+    "dsl"
+   ]
+  },
+  {
+   "key": "web2py",
+   "variant": "original",
+   "terms": [
+    "python",
+    "programming",
+    "framework",
+    "web"
+   ]
+  },
+  {
+   "key": "web3js",
+   "variant": "original",
+   "terms": [
+    "web3.js",
+    "blockchain",
+    "ecommerce"
+   ]
+  },
+  {
+   "key": "webflow",
+   "variant": "original",
+   "terms": [
+    "cms",
+    "ecommerce"
+   ]
+  },
+  {
+   "key": "webgl",
+   "variant": "original",
+   "terms": [
+    "graphics",
+    "web",
+    "3d"
+   ]
+  },
+  {
+   "key": "webgpu",
+   "variant": "original",
+   "terms": [
+    "graphics",
+    "framework",
+    "web"
+   ]
+  },
+  {
+   "key": "weblate",
+   "variant": "original",
+   "terms": [
+    "localization"
+   ]
+  },
+  {
+   "key": "webpack",
+   "variant": "original",
+   "terms": [
+    "webpackjs",
+    "package",
+    "manager"
+   ]
+  },
+  {
+   "key": "webstorm",
+   "variant": "original",
+   "terms": [
+    "jetbrains",
+    "editor"
+   ]
+  },
+  {
+   "key": "windows11",
+   "variant": "original",
+   "terms": [
+    "os"
+   ]
+  },
+  {
+   "key": "windows8",
+   "variant": "original",
+   "terms": [
+    "os"
+   ]
+  },
+  {
+   "key": "wireguard",
+   "variant": "original",
+   "terms": [
+    "linux",
+    "vpn"
+   ]
+  },
+  {
+   "key": "wolfram",
+   "variant": "original",
+   "terms": [
+    "wolframlanguage",
+    "data-science",
+    "functional",
+    "programming"
+   ]
+  },
+  {
+   "key": "woocommerce",
+   "variant": "original",
+   "terms": [
+    "ecommerce"
+   ]
+  },
+  {
+   "key": "wordpress",
+   "variant": "original",
+   "terms": [
+    "cms"
+   ]
+  },
+  {
+   "key": "xamarin",
+   "variant": "original",
+   "terms": [
+    "application",
+    "programming",
+    "editor",
+    "ide",
+    "ios",
+    "mobile",
+    "apple",
+    "android",
+    "windows"
+   ]
+  },
+  {
+   "key": "xcode",
+   "variant": "original",
+   "terms": [
+    "application",
+    "editor",
+    "ide",
+    "ios",
+    "iphone",
+    "mobile",
+    "apple"
+   ]
+  },
+  {
+   "key": "xd",
+   "variant": "original",
+   "terms": [
+    "adobexd",
+    "design",
+    "editor",
+    "ui"
+   ]
+  },
+  {
+   "key": "xml",
+   "variant": "original",
+   "terms": [
+    "extensiblemarkuplanguage",
+    "markup",
+    "language"
+   ]
+  },
+  {
+   "key": "yaml",
+   "variant": "original",
+   "terms": [
+    "YAML Ain't Markup Language",
+    "data",
+    "language"
+   ]
+  },
+  {
+   "key": "yarn",
+   "variant": "original",
+   "terms": [
+    "package",
+    "manager",
+    "javascript",
+    "js"
+   ]
+  },
+  {
+   "key": "yii",
+   "variant": "original",
+   "terms": [
+    "yesitis",
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "youtrack",
+   "variant": "original",
+   "terms": [
+    "planning",
+    "project",
+    "management",
+    "team"
+   ]
+  },
+  {
+   "key": "yugabytedb",
+   "variant": "original",
+   "terms": [
+    "database",
+    "relational",
+    "sql",
+    "scale",
+    "open-source"
+   ]
+  },
+  {
+   "key": "yunohost",
+   "variant": "original",
+   "terms": [
+    "os"
+   ]
+  },
+  {
+   "key": "zed",
+   "variant": "original",
+   "terms": [
+    "editor",
+    "IDE"
+   ]
+  },
+  {
+   "key": "zend",
+   "variant": "original",
+   "terms": [
+    "php",
+    "framework"
+   ]
+  },
+  {
+   "key": "zig",
+   "variant": "original",
+   "terms": [
+    "ziglang",
+    "language"
+   ]
+  },
+  {
+   "key": "zsh",
+   "variant": "original",
+   "terms": [
+    "shell",
+    "script",
+    "scripting",
+    "language",
+    "command"
+   ]
+  },
+  {
+   "key": "zustand",
+   "variant": "original",
+   "terms": [
+    "framework"
+   ]
+  }
+ ]
+}

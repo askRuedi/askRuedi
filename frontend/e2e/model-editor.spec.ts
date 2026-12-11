@@ -1,5 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
+import { pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
+
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
 let API = ""
@@ -99,17 +102,18 @@ test("a system is edited through its scope, tabs and details", async ({
   await expect(main.getByRole("row", { name: /Order Service/ })).toHaveCount(0)
   await main.getByRole("searchbox", { name: "Search containers" }).fill("zzz")
   await main.getByRole("button", { name: "Show all" }).click()
-  await main.getByLabel("Filter by type").selectOption("Database")
+  await chooseOption(main.getByLabel("Filter by type"), "Database")
   await expect(main.getByRole("row", { name: /Audit Log/ })).toBeVisible()
   await expect(main.getByRole("row", { name: /Order Service/ })).toHaveCount(0)
-  await main.getByLabel("Filter by type").selectOption("")
+  await chooseOption(main.getByLabel("Filter by type"), "All types")
 
   // An edit is saved and shows in the table; the view keeps every card where it was.
-  await details.getByLabel("Technology").fill("Kotlin, Quarkus")
+  // It has Kotlin already; Quarkus is new to the catalogue and goes after it.
+  await pickTechnology(details, "Quarkus")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
   await expect(main.getByRole("row", { name: /Order Service/ })).toContainText(
-    "Kotlin, Quarkus"
+    "Quarkus"
   )
   expect(await cards()).toEqual(placed)
 
@@ -177,7 +181,7 @@ test("relationships are made, found from both ends and deleted", async ({
   await expect(page.locator("[cmdk-item]")).toHaveCount(1)
   await page.getByRole("option", { name: "Online Shop / Audit Log" }).click()
   await details.getByLabel("Description").fill("Records every change")
-  await details.getByLabel("Technology").fill("JDBC")
+  await pickTechnology(details, "JDBC")
   await details.getByRole("button", { name: "Save" }).click()
   const row = main.getByRole("row", { name: /Records every change/ })
   await expect(row).toContainText("JDBC")
@@ -200,13 +204,16 @@ test("relationships are made, found from both ends and deleted", async ({
     .click()
 
   // Filters: by direction and by technology, together with the search.
-  await main.getByLabel("Filter by direction").selectOption("incoming")
+  await chooseOption(main.getByLabel("Filter by direction"), "Incoming")
   await expect(row).toHaveCount(0)
   await expect(main.getByRole("row", { name: /Places orders/ })).toBeVisible()
-  await main.getByLabel("Filter by direction").selectOption("")
-  await main.getByLabel("Filter by technology").selectOption("JDBC")
+  await chooseOption(main.getByLabel("Filter by direction"), "All directions")
+  await chooseOption(main.getByLabel("Filter by technology"), "JDBC")
   await expect(main.getByRole("row", { name: /Places orders/ })).toHaveCount(0)
-  await main.getByLabel("Filter by technology").selectOption("")
+  await chooseOption(
+    main.getByLabel("Filter by technology"),
+    "All technologies"
+  )
 
   // The other end has it as incoming; its details lead back to both ends.
   await row.click()
@@ -224,7 +231,7 @@ test("relationships are made, found from both ends and deleted", async ({
   ).toBeVisible()
   await expect(row).toHaveCount(1)
   await expect(main.getByText("2 relationships")).toBeVisible()
-  await main.getByLabel("Filter by direction").selectOption("internal")
+  await chooseOption(main.getByLabel("Filter by direction"), "Internal")
   await expect(row).toBeVisible()
   await expect(main.getByRole("row", { name: /Places orders/ })).toHaveCount(0)
 
@@ -312,7 +319,7 @@ test("Model and Views lead to each other, and moves and deletes say what they do
   })
   await page.getByRole("menuitem", { name: "Move…" }).click()
   await expect(details.getByLabel("Parent")).toBeFocused()
-  await details.getByLabel("Parent").selectOption({ label: "Support Desk" })
+  await chooseOption(details.getByLabel("Parent"), "Support Desk")
   await expect(details.getByText("Saving moves it there")).toBeVisible()
   await expect(details.getByText("The view that show it")).toBeVisible()
   await details.getByRole("button", { name: "Save" }).click()
@@ -330,7 +337,7 @@ test("Model and Views lead to each other, and moves and deletes say what they do
     description: "Feeds",
   })
   await page.goto(`/w/${WORKSPACE}/model?element=${ids.audit}`)
-  await details.getByLabel("Parent").selectOption({ label: "Support Desk" })
+  await chooseOption(details.getByLabel("Parent"), "Support Desk")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("alert").first()).toContainText(
     "has a relationship with"

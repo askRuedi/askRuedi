@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 
 import type { Element, Model } from "@/api/types"
+import { Card } from "@/components/ui/card"
 import { Contributed } from "@/shell/DetailSections"
 import { ELEMENT_SUBJECT, kindInfo, labelOf } from "./kinds"
 import {
@@ -15,10 +16,10 @@ import { scopeHref } from "./useModel"
 /** One figure of an overview. Other modules use it for the figures they add. */
 export function Metric({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <Card size="sm" className="gap-1 px-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
-    </div>
+      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+    </Card>
   )
 }
 
@@ -40,7 +41,12 @@ export function propertiesOf(
       "Scope",
       info?.fields.external && (element.external ? "External" : "Internal"),
     ],
-    ["Technology", info?.fields.technology && (element.technology ?? "—")],
+    [
+      "Technologies",
+      element.technology ??
+        // C4 expects one on these two; elsewhere an empty list is not worth a line.
+        ((element.kind === "container" || element.kind === "component") && "—"),
+    ],
     ["Instances", info?.fields.instances && element.instances],
     ["Instance of", element.instanceOf && labelOf(model, element.instanceOf)],
     ["Description", info?.instantiates ? null : (element.description ?? "—")],
@@ -107,7 +113,7 @@ export function OverviewTab({
           <Link
             to={scopeHref(element.id, "overview")}
             state={{ focus: "Name" }}
-            className="text-sm text-primary underline-offset-3 hover:underline"
+            className="text-sm text-link underline-offset-3 hover:underline"
           >
             Edit in details →
           </Link>

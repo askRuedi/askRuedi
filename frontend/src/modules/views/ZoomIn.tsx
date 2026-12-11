@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { ZoomInIcon } from "lucide-react"
 
 import type { Element, View } from "@/api/types"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,14 +52,14 @@ export function ZoomButton({ element }: { element: Element }) {
 
   // The classes keep the card from being dragged or panned by a press on the button.
   const className =
-    "nodrag nopan absolute right-2 -bottom-3 z-10 flex items-center gap-1 rounded border bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-card-foreground opacity-0 shadow-sm group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring data-popup-open:opacity-100"
-  const icon = <ZoomInIcon aria-hidden className="size-3" />
+    "nodrag nopan absolute right-2 -bottom-3 z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
+  const icon = <ZoomInIcon aria-hidden />
 
   if (deeper.length > 1) {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
-          className={className}
+          render={<Button variant="outline" size="xs" className={className} />}
           aria-label={label}
           onClick={(event) => event.stopPropagation()}
         >
@@ -84,8 +85,9 @@ export function ZoomButton({ element }: { element: Element }) {
     )
   }
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
+      size="xs"
       className={className}
       aria-label={label}
       onClick={(event) => {
@@ -95,6 +97,6 @@ export function ZoomButton({ element }: { element: Element }) {
     >
       {icon}
       {label}
-    </button>
+    </Button>
   )
 }

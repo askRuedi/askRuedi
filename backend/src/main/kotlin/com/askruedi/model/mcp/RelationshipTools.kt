@@ -14,7 +14,8 @@ import io.quarkiverse.mcp.server.ToolArg
 import io.quarkiverse.mcp.server.ToolResponse
 
 private const val DESCRIPTION = "What the source does with the target, read in the direction of the arrow: 'Places orders using'. Avoid a bare 'Uses'."
-private const val TECHNOLOGY = "How they talk, for example 'JSON/HTTPS' or 'JDBC'. Expected between containers."
+private const val TECHNOLOGIES = "How they talk: ids of technologies of the workspace's catalogue, in order. Expected between containers."
+private const val TECHNOLOGY = "Instead of `technologies`: their names with commas between, for example 'JSON/HTTPS' or 'gRPC, HTTP/2'. A name the catalogue does not have is added to it."
 
 internal class RelationshipTools(private val service: RelationshipService) {
 
@@ -42,8 +43,9 @@ internal class RelationshipTools(private val service: RelationshipService) {
         @ToolArg(description = "Id of the element it starts at") source: String,
         @ToolArg(description = "Id of the element it points at") target: String,
         @ToolArg(description = DESCRIPTION, required = false) description: String?,
+        @ToolArg(description = TECHNOLOGIES, required = false) technologies: List<String>?,
         @ToolArg(description = TECHNOLOGY, required = false) technology: String?,
-    ): ToolResponse = tool { json(service.create(workspace, NewRelationship(source, target, description, technology))) }
+    ): ToolResponse = tool { json(service.create(workspace, NewRelationship(source, target, description, technology, technologies))) }
 
     @Tool(name = "relationship_update", description = "Changes a relationship. Only the fields given change; an empty description or technology clears it.")
     fun update(
@@ -53,8 +55,11 @@ internal class RelationshipTools(private val service: RelationshipService) {
         @ToolArg(description = "Id of the element it starts at", required = false) source: String?,
         @ToolArg(description = "Id of the element it points at", required = false) target: String?,
         @ToolArg(description = DESCRIPTION, required = false) description: String?,
-        @ToolArg(description = TECHNOLOGY, required = false) technology: String?,
-    ): ToolResponse = tool { json(service.update(workspace, id, RelationshipChange(version, source, target, description, technology))) }
+        @ToolArg(description = "$TECHNOLOGIES The whole list in its new order; an empty list clears it.", required = false) technologies: List<String>?,
+        @ToolArg(description = "$TECHNOLOGY Empty clears it.", required = false) technology: String?,
+    ): ToolResponse = tool {
+        json(service.update(workspace, id, RelationshipChange(version, source, target, description, technology, technologies)))
+    }
 
     @Tool(
         name = "relationship_delete",

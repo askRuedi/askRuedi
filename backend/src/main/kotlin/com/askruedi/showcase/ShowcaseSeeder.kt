@@ -13,6 +13,8 @@ import com.askruedi.model.domain.NewEnvironment
 import com.askruedi.model.domain.NewGroup
 import com.askruedi.model.domain.NewRelationship
 import com.askruedi.model.domain.RelationshipService
+import com.askruedi.technology.domain.TechnologyFields
+import com.askruedi.technology.domain.TechnologyService
 import com.askruedi.views.domain.NewView
 import com.askruedi.views.domain.ViewService
 import jakarta.enterprise.context.ApplicationScoped
@@ -31,6 +33,7 @@ class ShowcaseSeeder(
     private val groups: GroupService,
     private val environments: EnvironmentService,
     private val views: ViewService,
+    private val technologies: TechnologyService,
 ) {
 
     fun create(): Workspace = db.tx {
@@ -51,6 +54,17 @@ class ShowcaseSeeder(
         private val groupIds = mutableMapOf<Pair<String, String>, String>()
 
         fun run() {
+            // The catalogue first: the technology texts of the model then name its entries.
+            AcmeCorp.starters.forEach { technologies.addStarter(ws, it) }
+            for (t in AcmeCorp.technologies) {
+                technologies.create(ws, TechnologyFields(t.name, t.description, t.category.wire, icon = t.icon))
+            }
+            val catalogue = technologies.all(ws).associateBy { it.name }
+            for (o in AcmeCorp.opinions) {
+                val technology = catalogue.getValue(o.technology)
+                val opinion = TechnologyFields(lifecycle = o.lifecycle.wire, radar = o.radar.wire, radarRationale = o.rationale)
+                technologies.update(ws, technology.id, technology.version, opinion)
+            }
             AcmeCorp.groups.forEach { group(owner = null, it) }
             for (p in AcmeCorp.people) {
                 element(p.name, NewElement(Kind.PERSON, p.name, p.description, external = p.external, group = groupOf(null, p.group)))

@@ -11,6 +11,7 @@ interface RuediConfig {
     fun mcp(): Mcp
     fun http(): Http
     fun showcase(): Showcase
+    fun storage(): Storage
 
     interface Db {
         @WithDefault("sqlite")
@@ -43,6 +44,19 @@ interface RuediConfig {
         /** Whether a new install starts with the Acme Corp workspace. Only a new database gets it. */
         @WithDefault("true")
         fun enabled(): Boolean
+    }
+
+    interface Storage {
+        /** Where uploaded files are kept. Only `local`: a directory of the server. */
+        @WithDefault("local")
+        fun provider(): String
+        fun local(): Local
+
+        interface Local {
+            /** A relative path starts where the server process was started. */
+            @WithDefault("./ruedi-data")
+            fun root(): String
+        }
     }
 
     interface Http {
