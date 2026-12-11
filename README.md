@@ -83,6 +83,9 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 ### Agents
 
 Everything above is available over MCP at `/mcp` and REST at `/api`.
+Ask your agent anything and it uses Ruedi to work from architectural facts instead of
+assumptions. The same connection keeps the model up to date, or creates relationships from a
+scan of a repository.
 
 ![Claude Code answering a question about Acme Corp's technologies over MCP](docs/screenshot-agents.png)
 
