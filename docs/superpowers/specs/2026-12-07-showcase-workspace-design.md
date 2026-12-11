@@ -32,7 +32,7 @@ fictional company called Acme Corp, "automatically available in every new instal
 
 - Bringing the showcase to installs that already exist, or back after it was deleted.
 - A button or tool that creates it on demand.
-- Several showcases, or a choice of content.
+- Several showcases, or a choice of content. (Changed later: see the addendum at the end.)
 - Keeping the showcase up to date in installs that already have it.
 
 ## Anti-goals
@@ -232,3 +232,21 @@ Claude decided these.
 - How the content is written down in code, provided it reads as the tables above.
 - Whether the whole showcase is one transaction or several, provided a failure leaves no
   half-made workspace.
+
+## Addendum, 2026-12-11: a second showcase, askRuedi
+
+Status: draft, asked for by the product owner.
+
+- A second showcase, **askRuedi** (key `askruedi`), models Ruedi itself: the Solution
+  Architect, Software Engineer and Product Owner; the AI Assistant and Coding Agent as
+  external software systems, since a C4 person is a human; a Wiki that reads Ruedi over
+  REST; the containers Ruedi Server, Database and File Storage; the components of the
+  Ruedi Server; and a production deployment. It has a context, a container and a
+  component view, and no landscape, which would repeat the context view.
+- `ruedi.showcase.workspaces` (default `acme`) names the showcases a new install starts
+  with, in order. A key that names no showcase is logged and skipped.
+- Both showcases are written down the same way (`Showcase`), and the seeder makes either.
+- A showcase view may place its cards and pin the sides its lines attach to. The router
+  does not steer round cards, so askRuedi's views say where everything goes; Acme's views
+  are still arranged automatically.
+
