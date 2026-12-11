@@ -83,8 +83,15 @@ or `-Pdb=postgres` after `backend/scripts/test-databases.sh up` to run the same 
   SVG is never accepted by the server.
 - An uploaded file is removed only after the change that let go of it is stored, and never
   while a technology still has it (`TechnologyIcons`).
-- A view stores which elements are on it, where they are and which side of a card a line
-  attaches to. It never stores which relationships exist: that is Model's to say.
+- A view stores which elements are on it, where they are, which point of a card a line
+  attaches to (one of sixteen: a side and a percentage along it, `anchors.ts`) and how that
+  one line is routed. It never stores which relationships exist: that is Model's to say.
+- A view opens to be read (View mode); changing it is Edit mode. Every change of a layout is
+  stored when it is made; undo, redo and JSON import put a whole layout back through
+  `ViewService.restore` (`PUT /views/{id}/layout`, `view_set_layout`).
+- How lines look is fixed and the same for all: no setting for line style or for the arcs
+  at crossings. `routes.ts` routes every line, finds the crossings and places the labels,
+  for the canvas and for the SVG and PNG export alike.
 - Views changes the model only through Model's services.
 - The showcase is created through the services, never by SQL, and only on a new database:
   one that had no schema history before this start.

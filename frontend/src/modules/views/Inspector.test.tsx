@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { useState } from "react"
 import { MemoryRouter } from "react-router-dom"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -15,6 +16,12 @@ afterEach(cleanup)
 
 const { model, detail, web, orders, r2 } = containerView()
 
+/** The panel with the state its owner keeps for it: which model form is open. */
+function Open(props: Omit<Parameters<typeof Inspector>[0], "form" | "onForm">) {
+  const [form, setForm] = useState<string | null>(null)
+  return <Inspector {...props} form={form} onForm={setForm} />
+}
+
 function inspect(on: OnView, editing: boolean) {
   const select = vi.fn()
   const onClose = vi.fn()
@@ -23,7 +30,7 @@ function inspect(on: OnView, editing: boolean) {
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
         <ModulesContext value={[modelModule]}>
-          <Inspector
+          <Open
             workspace="acme"
             view={detail}
             model={model}

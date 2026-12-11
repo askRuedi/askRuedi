@@ -277,6 +277,11 @@ test("Model and Views lead to each other, and moves and deletes say what they do
   await page.goto(
     `/w/${WORKSPACE}/views?view=${ids.view}&element=${ids.orders}`
   )
+  // The selected card's details are a panel that opens when asked for.
+  await page
+    .getByRole("toolbar", { name: "Selected: Order Service" })
+    .getByRole("button", { name: "Details" })
+    .click()
   await details.getByRole("link", { name: "Open in Model" }).click()
   await expect(heading).toHaveText("Online Shop")
   await expect(details.getByLabel("Name")).toHaveValue("Order Service")

@@ -209,7 +209,8 @@ test("an element a view does not show is advice: adding it or dismissing it reso
   const details = page.getByRole("complementary", { name: "Details" })
   const finding = details.getByRole("article", { name: "Validation finding" })
   const missing = main.getByRole("link", { name: "Element missing from view" })
-  const notice = page.getByLabel("Notice")
+  const notice = page.getByRole("status", { name: "Notice" })
+  const picker = page.getByRole("complementary", { name: "Add element" })
 
   await page.goto(`/w/${WORKSPACE}/model?all=health`)
   await expect(
@@ -226,8 +227,12 @@ test("an element a view does not show is advice: adding it or dismissing it reso
   // The action opens the view, whose own notice adds the element.
   await finding.getByRole("link", { name: "Open affected view" }).click()
   await expect(page).toHaveURL(new RegExp(`/views\\?view=${ids.view}`))
-  await expect(notice).toContainText("Mail")
-  await notice.getByRole("button", { name: "Add" }).click()
+  // The view opens to be read: the notice, which could change it, shows once it is edited.
+  await expect(notice).toHaveCount(0)
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
+  await expect(notice).toContainText("1 element not shown")
+  await notice.getByRole("button", { name: "Review" }).click()
+  await picker.getByRole("button", { name: "Add Mail" }).click()
   await expect(notice).toHaveCount(0)
   await page.goBack()
   await expect(details).toContainText("no longer reported")
@@ -239,7 +244,10 @@ test("an element a view does not show is advice: adding it or dismissing it reso
   await missing.click()
   await expect(finding).toContainText("Parcel Carrier")
   await finding.getByRole("link", { name: "Open affected view" }).click()
-  await notice.getByRole("button", { name: "Dismiss" }).click()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
+  await notice.getByRole("button", { name: "Review" }).click()
+  await expect(picker).toContainText("Parcel Carrier")
+  await picker.getByRole("button", { name: "Don’t suggest again" }).click()
   await expect(notice).toHaveCount(0)
   await page.goBack()
   await expect(missing).toHaveCount(0)

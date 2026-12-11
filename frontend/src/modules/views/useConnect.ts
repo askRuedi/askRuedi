@@ -28,6 +28,7 @@ export function useConnect({
   onRefused,
   onStart,
   onChanged,
+  onDrawn,
 }: {
   workspace: string
   view: ViewDetail
@@ -37,6 +38,8 @@ export function useConnect({
   onRefused: (error: unknown) => void
   /** Something is being drawn: an earlier refusal is no longer news. */
   onStart: () => void
+  /** A relationship was drawn and is in the model: it still wants its description. */
+  onDrawn: (relationship: string) => void
   /** The layout of the view was changed and stored: a step that can be undone. */
   onChanged: (label: string, before: ViewDetail, after: ViewDetail) => void
 }) {
@@ -76,7 +79,10 @@ export function useConnect({
       },
       ends
     )
-      .then((created) => select({ type: "relationship", id: created.id }))
+      .then((created) => {
+        select({ type: "relationship", id: created.id })
+        onDrawn(created.id)
+      })
       .catch(onRefused)
       // The canvas is drawn again from the view as the server has it now.
       .finally(() => void reread(view.id))

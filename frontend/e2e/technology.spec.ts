@@ -363,8 +363,15 @@ test("a person and a new relationship take technologies; a diagram shows the fir
     page.locator(".react-flow__node").filter({ hasText: "Shop API" })
   ).toContainText("Kotlin, Quarkus")
 
-  // The line's relationship is edited in the view with the same picker: the order changes what shows.
+  // The line's relationship is edited from the view with the same picker, once the view is
+  // being edited and Model's form is asked for: the order changes what shows.
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   await line.click()
+  await page
+    .getByRole("toolbar", { name: /^Selected/ })
+    .getByRole("button", { name: "Details" })
+    .click()
+  await details.getByRole("button", { name: "Edit in the model…" }).click()
   await expect
     .poll(() => pickedTechnologies(details))
     .toEqual(["gRPC", "HTTP/2", "TLS"])

@@ -1,11 +1,12 @@
 import { ArrowLeftIcon, ExternalLinkIcon, PencilIcon } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import type { Element, Model, Relationship, ViewDetail } from "@/api/types"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DetailSections } from "@/shell/DetailSections"
+import { modulePath } from "@/shell/module"
 import { useHrefOf } from "@/shell/ModulesContext"
 import { c4TypeName, PALETTE, paletteRowOf } from "../model/c4Colour"
 import { ElementForm } from "../model/ElementForm"
@@ -24,6 +25,13 @@ function onViewOf(target: SelectionTarget): OnView {
     return { type: "relationship", id: target.relationship }
   }
   return { type: "newRelationship", source: target.newRelationshipFrom }
+}
+
+/** What names a selection for the model form that is open on it; another selection shows its details again. */
+export function formKey(on: OnView): string {
+  return on.type === "nothing"
+    ? ""
+    : `${on.type}:${"id" in on ? on.id : on.source}`
 }
 
 /** A fact of the selected thing: what it is called and what it is. */
@@ -81,6 +89,8 @@ export function Inspector({
   on,
   select,
   editing,
+  form,
+  onForm,
   onClose,
   elementActions,
   relationshipActions,
@@ -91,6 +101,9 @@ export function Inspector({
   on: OnView
   select: (on: OnView) => void
   editing: boolean
+  /** The selection whose model form is open, as `formKey` names it; null for the details. */
+  form: string | null
+  onForm: (key: string | null) => void
   onClose: () => void
   /** What the view offers for a selected element, below its details. */
   elementActions?: (element: Element) => ReactNode
@@ -98,10 +111,8 @@ export function Inspector({
   relationshipActions?: (relationship: Relationship) => ReactNode
 }) {
   const hrefOf = useHrefOf(workspace)
-  // The selection whose model form is open; another selection shows its details again.
-  const [form, setForm] = useState<string | null>(null)
-  const key =
-    on.type === "nothing" ? "" : `${on.type}:${"id" in on ? on.id : on.source}`
+  const setForm = onForm
+  const key = formKey(on)
   const inForm = editing && form === key
   const clear = () => select({ type: "nothing" })
 
@@ -195,7 +206,10 @@ export function Inspector({
               ) : null}
             </dl>
             <div className="grid gap-2">
-              <OpenInModel href={hrefOf(ELEMENT_SUBJECT, element.id)} />
+              {/* The element where it sits in the model, with its details beside it. */}
+              <OpenInModel
+                href={`${modulePath(workspace, "model")}?element=${encodeURIComponent(element.id)}`}
+              />
               {editInModel}
             </div>
             {elementActions?.(element)}

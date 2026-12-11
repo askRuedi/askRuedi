@@ -193,6 +193,25 @@ describe("the lines of a view as they are drawn", () => {
     expect(drawn.get("a")).toMatchObject({ labelX: 200, labelY: 0 })
   })
 
+  it("say how much room each line and its label take", () => {
+    const drawn = drawLines(
+      [
+        {
+          id: "a",
+          source: { x: 100, y: 0, side: "left" },
+          target: { x: 100, y: 300, side: "left" },
+          label: "reads",
+        },
+      ],
+      []
+    )
+    const { extent } = drawn.get("a")!
+    // The line runs out to the left of both ends, and its label hangs further out still.
+    expect(extent.x).toBeLessThan(100 - 24)
+    expect(extent.y).toBe(0)
+    expect(extent.height).toBe(300)
+  })
+
   it("move a label off a card, off a crossing and off another label", () => {
     const lines = [
       {

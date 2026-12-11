@@ -77,7 +77,7 @@ import {
 import { lineLayoutOf, useHistory } from "./history"
 import { RoutingMenu, RoutingSection } from "./Routing"
 import { drawLines } from "./routes"
-import { Inspector } from "./Inspector"
+import { formKey, Inspector } from "./Inspector"
 import { Legend } from "./Legend"
 import { SelectionBar } from "./SelectionBar"
 import { useViewMutations } from "./queries"
@@ -88,6 +88,9 @@ import { useCardDrag } from "./useCardDrag"
 import { useConnect } from "./useConnect"
 import type { OnView } from "./useViews"
 import { removableFromView } from "./removable"
+import { svgOf } from "./svg"
+import { type ExportFormat, ImportDialog, TransferMenu } from "./Transfer"
+import { download, fileNameOf, pngOf, viewFile } from "./viewFile"
 import { ViewSettings } from "./ViewSettings"
 import { IconAction, ViewHeader } from "./ViewHeader"
 import { ElementInView } from "./ElementInView"
@@ -123,6 +126,13 @@ type LineEdge = Edge<LineData, "line">
 
 /** The keys that take the selected cards off the view, or delete the selected relationship. */
 const DELETE_KEYS = ["Delete", "Backspace"]
+/** A line whose card is not on the canvas yet. */
+const NOT_DRAWN = {
+  path: "",
+  labelX: 0,
+  labelY: 0,
+  extent: { id: "", x: 0, y: 0, width: 0, height: 0 },
+}
 /** A line with nothing of its own: the default route between automatic points. */
 const AUTOMATIC: LineLayout = {
   sourceSide: null,
@@ -178,6 +188,16 @@ export function Canvas({
   // The panel beside the canvas: none until one is asked for.
   const [panel, setPanel] = useState<"details" | "add" | null>(null)
   const [legend, setLegend] = useState(true)
+  // The selection whose form of the model is open in the details panel, if one is.
+  const [modelForm, setModelForm] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+  // What an export or an import just did, said for a moment at the foot of the canvas.
+  const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 5000)
+    return () => clearTimeout(timer)
+  }, [notice])
   const mutations = useViewMutations(workspace)
   const relationships = useRelationshipMutations(workspace)
   const navigate = useNavigate()
@@ -230,6 +250,11 @@ export function Canvas({
     onRefused: refused,
     onStart: () => setRefusal(null),
     onChanged: history.record,
+    // A line just drawn opens Model's form for it, ready for its description.
+    onDrawn: (relationship) => {
+      setPanel("details")
+      setModelForm(formKey({ type: "relationship", id: relationship }))
+    },
   })
 
   // A right-click on a line for one relationship selects it and opens its menu.
@@ -287,7 +312,7 @@ export function Canvas({
           zIndex: selected ? LINE_LAYER + 1 : LINE_LAYER,
           data: {
             ...data,
-            ...(drawn.get(edge.id) ?? { path: "", labelX: 0, labelY: 0 }),
+            ...(drawn.get(edge.id) ?? NOT_DRAWN),
             touching:
               focus !== null &&
               (edge.source === focus || edge.target === focus),
@@ -455,6 +480,31 @@ export function Canvas({
       { id: view.id, body },
       step(body.add === "accept" ? "Add elements" : "Remove from view")
     )
+  }
+
+  // An export is made of the view as it is stored and handed to the browser: nothing changes.
+  const exportAs = async (format: ExportFormat) => {
+    setRefusal(null)
+    const name = fileNameOf(view, format)
+    try {
+      if (format === "json") {
+        const text = JSON.stringify(viewFile(view, model), null, 2)
+        download(name, new Blob([text], { type: "application/json" }))
+      } else {
+        const svg = svgOf(view, model)
+        download(
+          name,
+          format === "svg"
+            ? new Blob([svg], { type: "image/svg+xml" })
+            : await pngOf(svg)
+        )
+      }
+      setNotice(`Exported ${name}`)
+    } catch (error) {
+      setRefusal(
+        `The ${format.toUpperCase()} export failed. ${error instanceof Error ? error.message : ""}`
+      )
+    }
   }
 
   // Leaving Edit: every change is stored already, so nothing is lost; the steps are forgotten.
@@ -689,6 +739,13 @@ export function Canvas({
             Done
           </Button>
         ) : null}
+        <TransferMenu
+          onImport={() => {
+            mutations.restore.reset()
+            setImporting(true)
+          }}
+          onExport={(format) => void exportAs(format)}
+        />
         <IconAction
           label="View settings"
           aria-haspopup="dialog"
@@ -765,6 +822,15 @@ export function Canvas({
             />
           ) : null}
           {selectionBar}
+          {notice ? (
+            <div
+              role="status"
+              className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm text-card-foreground shadow-md"
+            >
+              <CheckIcon aria-hidden className="size-4 text-emerald-600" />
+              {notice}
+            </div>
+          ) : null}
           {connectingFrom ? (
             <div
               role="status"
@@ -871,6 +937,8 @@ export function Canvas({
             on={on}
             select={select}
             editing={editing}
+            form={modelForm}
+            onForm={setModelForm}
             onClose={() => setPanel(null)}
             relationshipActions={() =>
               editing && routing ? (
@@ -894,6 +962,30 @@ export function Canvas({
           />
         ) : null}
       </div>
+      {importing ? (
+        <ImportDialog
+          view={view}
+          pending={mutations.restore.isPending}
+          error={mutations.restore.error?.message}
+          onClose={() => setImporting(false)}
+          onImport={(plan, fileName) =>
+            mutations.restore.mutate(
+              { id: view.id, layout: plan.layout },
+              {
+                onSuccess: (after) => {
+                  // While editing, an import is a step like any other.
+                  if (editing) history.record("Import", view, after)
+                  drag.release()
+                  setImporting(false)
+                  setNotice(`Imported the layout from ${fileName}`)
+                  fitAfter.current = after
+                  setFitAsked((n) => n + 1)
+                },
+              }
+            )
+          }
+        />
+      ) : null}
       {settings ? (
         <ViewSettings
           workspace={workspace}

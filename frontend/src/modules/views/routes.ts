@@ -267,8 +267,16 @@ export type LineToRoute = {
   label: string
 }
 
-/** A line as it is drawn: its path, and where its label sits. */
-export type Drawn = { path: string; labelX: number; labelY: number }
+/**
+ * A line as it is drawn: its path, where its label sits, and the box that holds the line
+ * and its label, for whoever needs to know how much room the drawing takes.
+ */
+export type Drawn = {
+  path: string
+  labelX: number
+  labelY: number
+  extent: Box
+}
 
 /** The room a label takes, estimated from its text: it is at most 170 wide and two lines high. */
 export function labelSize(text: string): { width: number; height: number } {
@@ -305,7 +313,11 @@ export function drawLines(
   })
   const placed: Box[] = []
   const drawn = new Map<string, Drawn>()
-  lines.forEach((line, i) => {
+  // The shortest lines first: they have the least room to move their label along.
+  const lengths = routes.map((r) => distances(r.points).at(-1) ?? 0)
+  const order = lines.map((_, i) => i).sort((a, b) => lengths[a] - lengths[b])
+  for (const i of order) {
+    const line = lines[i]
     const route = routes[i]
     const along = distances(route.points)
     const total = along[along.length - 1]
@@ -318,29 +330,49 @@ export function drawLines(
         y: p.y - size.height / 2,
         ...size,
       })
-      const free = LABEL_AT.map((f) => pointAt(route.points, along, total * f))
-        .map(boxAt)
-        .find(
-          (box) =>
-            !cards.some((card) => overlaps(box, card, 2)) &&
-            !placed.some((other) => overlaps(box, other, 2)) &&
-            !crossings.some((c) =>
-              overlaps(
-                box,
-                { id: "", x: c.x, y: c.y, width: 0, height: 0 },
-                JUMP
-              )
-            )
+      const tried = LABEL_AT.map((f) =>
+        boxAt(pointAt(route.points, along, total * f))
+      )
+      const offCards = (box: Box) =>
+        !cards.some((card) => overlaps(box, card, 2))
+      const offLabels = (box: Box) =>
+        !placed.some((other) => overlaps(box, other, 2))
+      const offCrossings = (box: Box) =>
+        !crossings.some((c) =>
+          overlaps(box, { id: "", x: c.x, y: c.y, width: 0, height: 0 }, JUMP)
         )
+      // Where nothing is free, another label is the worst to cover, then a card.
+      const free =
+        tried.find((b) => offLabels(b) && offCards(b) && offCrossings(b)) ??
+        tried.find((b) => offLabels(b) && offCards(b)) ??
+        tried.find(offLabels)
       const box = free ?? boxAt(at)
       placed.push(box)
       at = { x: box.x + size.width / 2, y: box.y + size.height / 2 }
     }
+    const size = line.label ? labelSize(line.label) : { width: 0, height: 0 }
+    const xs = [
+      ...route.points.map((p) => p.x),
+      at.x - size.width / 2,
+      at.x + size.width / 2,
+    ]
+    const ys = [
+      ...route.points.map((p) => p.y),
+      at.y - size.height / 2,
+      at.y + size.height / 2,
+    ]
     drawn.set(line.id, {
       path: pathOf(route, jumps[i]),
       labelX: at.x,
       labelY: at.y,
+      extent: {
+        id: line.id,
+        x: Math.min(...xs),
+        y: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+      },
     })
-  })
+  }
   return drawn
 }
