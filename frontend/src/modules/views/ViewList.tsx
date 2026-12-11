@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { SidebarGroupLabel } from "@/components/ui/sidebar"
 import {
   Tooltip,
   TooltipContent,
@@ -124,12 +125,10 @@ export function ViewList({
       <nav aria-label="Views" className="min-h-0 flex-1 overflow-y-auto p-2">
         {sectionsOf(views, filter).map((section) => (
           <section key={section.kind} className="mb-4">
-            <div className="flex h-6 items-center pl-2">
-              <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                {section.section}
-              </h2>
-            </div>
-            <ul className="mt-1">
+            <SidebarGroupLabel render={<h2 />}>
+              {section.section}
+            </SidebarGroupLabel>
+            <ul>
               {section.views.map((view) => {
                 const selected = view.id === selectedId
                 return (

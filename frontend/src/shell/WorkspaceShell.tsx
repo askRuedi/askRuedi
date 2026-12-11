@@ -35,6 +35,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SidebarProvider } from "@/components/ui/sidebar"
 import { modulePath } from "./module"
 import { useModules } from "./ModulesContext"
 import { Rail } from "./Rail"
@@ -110,7 +111,8 @@ export function WorkspaceShell() {
   }
 
   return (
-    <div className="flex h-svh flex-col">
+    // The provider is what the library's sidebar menus ask for; nothing here folds away.
+    <SidebarProvider className="h-svh flex-col">
       <TopBar>
         <WorkspaceSwitcher
           current={workspace.data}
@@ -165,7 +167,7 @@ export function WorkspaceShell() {
           </ResizablePanelGroup>
         )}
       </div>
-    </div>
+    </SidebarProvider>
   )
 }
 

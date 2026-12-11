@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom"
 import { BoxesIcon, LayoutDashboardIcon } from "lucide-react"
 import { describe, expect, it } from "vitest"
 
+import { SidebarProvider } from "@/components/ui/sidebar"
 import { DeletionNotes } from "./DeletionNotes"
 import { DetailSections } from "./DetailSections"
 import { modulePath, sectionsFor, type RuediModule } from "./module"
@@ -50,7 +51,9 @@ describe("the rail", () => {
   it("has one entry per module, each leading to that module in the workspace", () => {
     const html = renderToString(
       <MemoryRouter initialEntries={["/w/acme/model"]}>
-        <Rail workspace="acme" modules={[model, views]} />
+        <SidebarProvider>
+          <Rail workspace="acme" modules={[model, views]} />
+        </SidebarProvider>
       </MemoryRouter>
     )
     expect(html).toContain('href="/w/acme/model"')
@@ -62,7 +65,9 @@ describe("the rail", () => {
   it("marks the module the address names as the current one", () => {
     const html = renderToString(
       <MemoryRouter initialEntries={["/w/acme/views"]}>
-        <Rail workspace="acme" modules={[model, views]} />
+        <SidebarProvider>
+          <Rail workspace="acme" modules={[model, views]} />
+        </SidebarProvider>
       </MemoryRouter>
     )
     expect(html).toMatch(/aria-current="page"[^>]*href="\/w\/acme\/views"/)

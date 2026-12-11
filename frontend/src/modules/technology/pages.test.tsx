@@ -7,6 +7,7 @@ import { MergeDialog, MergeImpact } from "./MergeDialog"
 import { TechnologyDetails, TechnologyList, TechnologyMain } from "./panes"
 import { TechnologyForm } from "./TechnologyForm"
 import { TechnologyPicker } from "./TechnologyPicker"
+import { SidebarProvider } from "@/components/ui/sidebar"
 import { htmlAfterClick, optionsOf } from "@/test/dom"
 import { inPage, page, shop, technology } from "./testData"
 
@@ -17,7 +18,13 @@ const empty = { owners: [], technologies: [] }
 
 describe("the pages of the module", () => {
   it("are four, in order, and the address says which one is shown", () => {
-    const nav = (at: string) => page(<TechnologyList />, { at })
+    const nav = (at: string) =>
+      page(
+        <SidebarProvider>
+          <TechnologyList />
+        </SidebarProvider>,
+        { at }
+      )
     const names = [
       ...nav("").matchAll(/<a[^>]*>(?:<svg.*?<\/svg>)?([^<]+)<\/a>/g),
     ]

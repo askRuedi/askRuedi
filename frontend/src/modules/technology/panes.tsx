@@ -29,6 +29,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -38,7 +45,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { cn, onEnterOrSpace } from "@/lib/utils"
+import { onEnterOrSpace } from "@/lib/utils"
 import type { PaneProps } from "@/shell/module"
 import {
   Tooltip,
@@ -127,27 +134,31 @@ export function TechnologyList() {
   const [search] = useSearchParams()
   const current = pageOf(search)
   return (
-    <nav aria-label="Technologies" className="flex h-full flex-col p-3">
-      <h2 className="px-2 pt-1 text-lg font-semibold tracking-tight">
+    <nav aria-label="Technologies" className="flex h-full flex-col p-1">
+      <h2 className="px-4 pt-3 text-lg font-semibold tracking-tight">
         Technologies
       </h2>
-      <h3 className="px-2 pt-4 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        Workspaces
-      </h3>
-      {PAGES.map(({ page, label, icon: Icon }) => (
-        <Link
-          key={page}
-          to={page === "catalogue" ? "?" : `?page=${page}`}
-          aria-current={page === current ? "page" : undefined}
-          className={cn(
-            "flex items-center gap-2.5 rounded-md px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50",
-            page === current && "bg-primary/10 font-semibold text-link"
-          )}
-        >
-          <Icon className="size-4" />
-          {label}
-        </Link>
-      ))}
+      <SidebarGroup>
+        <SidebarGroupLabel render={<h3 />}>Workspaces</SidebarGroupLabel>
+        <SidebarMenu>
+          {PAGES.map(({ page, label, icon: Icon }) => (
+            <SidebarMenuItem key={page}>
+              <SidebarMenuButton
+                isActive={page === current}
+                render={
+                  <Link
+                    to={page === "catalogue" ? "?" : `?page=${page}`}
+                    aria-current={page === current ? "page" : undefined}
+                  />
+                }
+              >
+                <Icon />
+                {label}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
     </nav>
   )
 }

@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { SidebarGroupLabel } from "@/components/ui/sidebar"
 import {
   Tooltip,
   TooltipContent,
@@ -331,13 +332,13 @@ export function ModelTree({
     >
       {sections.map((section) => (
         <section key={section.id} className="mb-4">
-          <div className="flex h-6 items-center justify-between pr-1 pl-2">
-            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <div className="flex items-center justify-between pr-1">
+            <SidebarGroupLabel render={<h2 />}>
               {section.title}
-            </h2>
+            </SidebarGroupLabel>
             <Add adds={section.adds} section={section.title} />
           </div>
-          <ul className="mt-1">{section.nodes.map((node) => row(node, 0))}</ul>
+          <ul>{section.nodes.map((node) => row(node, 0))}</ul>
           {section.nodes.length === 0 ? (
             <p className="px-2 py-1 text-sm text-muted-foreground">
               {filtering ? "No match" : "None yet"}

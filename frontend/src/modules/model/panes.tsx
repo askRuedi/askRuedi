@@ -12,8 +12,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
-import { cn } from "@/lib/utils"
 import { DeletionNotes } from "@/shell/DeletionNotes"
 import { DetailSections } from "@/shell/DetailSections"
 import { sectionsFor, type PaneProps } from "@/shell/module"
@@ -181,28 +187,31 @@ export function ModelList({ workspace }: PaneProps) {
           </DropdownMenu>
         ) : null}
       </div>
-      <nav aria-label="Across the workspace" className="border-b p-2">
-        <h2 className="flex h-6 items-center pl-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Model explorer
-        </h2>
-        <ul className="mt-1">
-          {INVENTORIES.map(({ id, title, icon: Icon }) => (
-            <li key={id}>
-              <Link
-                to={inventoryHref(id)}
-                aria-current={inventory === id ? "page" : undefined}
-                className={cn(
-                  "flex h-7 items-center gap-2 rounded-md pr-1 pl-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50",
-                  inventory === id && "bg-muted font-medium"
-                )}
-              >
-                <Icon className="size-4 text-muted-foreground" />
-                {title}
-                {id === "health" ? <HealthCount workspace={workspace} /> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Across the workspace" className="border-b">
+        <SidebarGroup>
+          <SidebarGroupLabel render={<h2 />}>Model explorer</SidebarGroupLabel>
+          <SidebarMenu>
+            {INVENTORIES.map(({ id, title, icon: Icon }) => (
+              <SidebarMenuItem key={id}>
+                <SidebarMenuButton
+                  isActive={inventory === id}
+                  render={
+                    <Link
+                      to={inventoryHref(id)}
+                      aria-current={inventory === id ? "page" : undefined}
+                    />
+                  }
+                >
+                  <Icon />
+                  {title}
+                  {id === "health" ? (
+                    <HealthCount workspace={workspace} />
+                  ) : null}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
       </nav>
       {model ? (
         filtering && sections.every((section) => section.nodes.length === 0) ? (
