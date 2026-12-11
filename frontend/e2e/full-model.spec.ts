@@ -155,7 +155,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
 
   // A container inside the system and a component inside the container, from the rows' own +.
   await addInside(page, tree, "Online Store", "Container")
-  await expect(details.getByLabel("Parent")).toHaveText("Online Store")
+  await expect(details.getByLabel("Parent")).toContainText("Online Store")
   await details.getByLabel("Name").fill("Web App")
   await pickTechnology(details, "React")
   await save(page, details)

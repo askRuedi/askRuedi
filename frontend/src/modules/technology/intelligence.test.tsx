@@ -6,7 +6,7 @@ import { renderToString } from "react-dom/server"
 import { TechnologyMain } from "./panes"
 import { radarConfig } from "./Radar"
 import { TechnologyNames } from "./TechnologyNames"
-import { optionsOf } from "@/test/dom"
+import { htmlAfterClick, optionsOf } from "@/test/dom"
 import { inPage, page, shop } from "./testData"
 import { radarEntries } from "./usage"
 
@@ -122,14 +122,25 @@ describe("a technology's own page", () => {
     expect(redis).toContain("It may be planned.")
   })
 
-  it("lists its usage: elements and relationships apart, with position and a way to the owner", () => {
+  it("lists its usage: elements and relationships apart, with position and a way to the owner", async () => {
     const html = detail("kotlin", "usage")
     const words = text(html)
     expect(words).toContain("Orders Shop Container 1 of 3")
     expect(html).toContain('href="/w/acme/model?element=orders"')
     expect(html).toContain("Open Orders in the model")
-    // What another module knows of the element: here, its views.
-    expect(words).toContain("views of orders")
+    // What another module knows of the element, once its fold is opened: here, its views.
+    expect(
+      text(
+        await htmlAfterClick(
+          inPage(<TechnologyMain workspace="acme" />, {
+            at: "?technology=kotlin&tab=usage",
+            modules: undefined,
+          }),
+          "button",
+          "Show"
+        )
+      )
+    ).toContain("views of orders")
     expect(words).toContain("API → Orders Hands over 2 of 2")
     expect(html).toContain('href="/w/acme/model?relationship=API → Orders"')
     const jdbc = text(detail("jdbc", "usage"))

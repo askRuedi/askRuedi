@@ -22,3 +22,22 @@ export async function optionsOf(ui: ReactElement, name?: string | RegExp) {
   cleanup()
   return texts
 }
+
+/**
+ * The page's HTML after a click on every control of this role and name: what a fold or a
+ * popup holds is only there once it is open.
+ */
+export async function htmlAfterClick(
+  ui: ReactElement,
+  role: string,
+  name: string | RegExp
+) {
+  cleanup()
+  render(ui)
+  for (const control of screen.getAllByRole(role, { name })) {
+    await userEvent.click(control)
+  }
+  const html = document.body.innerHTML
+  cleanup()
+  return html
+}

@@ -145,7 +145,10 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   // Its metadata is saved; a new name shows wherever it is assigned.
   await details.getByLabel("Name").fill("Kotlin 2")
   await details.getByText("Metadata", { exact: true }).click()
-  await chooseOption(details.getByLabel("Category"), "Language")
+  await chooseOption(
+    details.getByLabel("Category", { exact: true }),
+    "Language"
+  )
   await chooseOption(details.getByLabel("Lifecycle"), "Deprecated")
   await chooseOption(details.getByLabel("Radar recommendation"), "Hold")
   await details.getByLabel("Website").fill("javascript:x")

@@ -153,7 +153,13 @@ export function HealthPanel({
   const found = report?.rules.filter((rule) =>
     report.findings.some((finding) => finding.rule === rule.id)
   )
-  const categories = [...new Set(found?.map((rule) => rule.category))]
+  // The chosen one stays on offer when a recheck no longer finds it: the table is still narrowed to it.
+  const categories = [
+    ...new Set([
+      ...(found ?? []).map((rule) => rule.category),
+      ...(filter.category ? [filter.category] : []),
+    ]),
+  ]
   const selected = rows.some((finding) => finding.id === selectedId)
   const severityItems = [
     { value: "", label: "All severities" },

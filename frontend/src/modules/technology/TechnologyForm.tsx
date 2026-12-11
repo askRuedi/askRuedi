@@ -1,12 +1,18 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { ChevronDownIcon, ChevronRightIcon, Link2Icon } from "lucide-react"
+import { Link2Icon } from "lucide-react"
 
 import { api } from "@/api/client"
 import type { Technology } from "@/api/types"
 import { DetailsForm } from "@/app/DetailsForm"
 import { Field, problemOf, type FormProblem } from "@/app/form"
 import { leaving } from "@/app/unsaved"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -389,110 +395,110 @@ export function TechnologyForm({
           />
         )}
       </Field>
-      <details
-        open={more || folded}
-        onToggle={(e) => setMore(e.currentTarget.open)}
-        className="group border-y py-3"
+      <Accordion
+        value={more || folded ? ["metadata"] : []}
+        onValueChange={(open) => setMore(open.includes("metadata"))}
+        className="border-y"
       >
-        <summary className="flex cursor-pointer list-none items-start justify-between gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-          <span>
-            <span className="block text-sm font-semibold">Metadata</span>
-            <span className="block text-xs text-muted-foreground">
-              Category, aliases, tags, notes, rationale, review date
+        <AccordionItem value="metadata">
+          <AccordionTrigger>
+            <span>
+              <span className="block font-semibold">Metadata</span>
+              <span className="block text-xs font-normal text-muted-foreground">
+                Category, aliases, tags, notes, rationale, review date
+              </span>
             </span>
-          </span>
-          <ChevronDownIcon
-            aria-hidden
-            className="mt-1 size-4 text-muted-foreground transition-transform group-open:rotate-180"
-          />
-        </summary>
-        <div className="grid gap-4 pt-4">
-          <Field label="Category" error={problem.fields.category}>
-            {(props) => (
-              <Select
-                items={CATEGORY_ITEMS}
-                value={values.category}
-                onValueChange={(category) => set({ category: category ?? "" })}
-              >
-                <SelectTrigger {...props} className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORY_ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-          <Field
-            label="Aliases"
-            error={problem.fields.aliases}
-            hint="Other names it is found by, with commas between them."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.aliases}
-                onChange={(e) => set({ aliases: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field
-            label="Tags"
-            error={problem.fields.tags}
-            hint="With commas between them."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.tags}
-                onChange={(e) => set({ tags: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label="Notes" error={problem.fields.notes}>
-            {(props) => (
-              <Textarea
-                {...props}
-                rows={3}
-                value={values.notes}
-                onChange={(e) => set({ notes: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field
-            label="Radar rationale"
-            error={problem.fields.radarRationale}
-            hint="Why it has this recommendation."
-          >
-            {(props) => (
-              <Textarea
-                {...props}
-                rows={2}
-                value={values.radarRationale}
-                onChange={(e) => set({ radarRationale: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field
-            label="Review date"
-            error={problem.fields.reviewDate}
-            hint="When to look at it again."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                type="date"
-                value={values.reviewDate}
-                onChange={(e) => set({ reviewDate: e.target.value })}
-              />
-            )}
-          </Field>
-        </div>
-      </details>
+          </AccordionTrigger>
+          <AccordionContent className="grid gap-4">
+            <Field label="Category" error={problem.fields.category}>
+              {(props) => (
+                <Select
+                  items={CATEGORY_ITEMS}
+                  value={values.category}
+                  onValueChange={(category) =>
+                    set({ category: category ?? "" })
+                  }
+                >
+                  <SelectTrigger {...props} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORY_ITEMS.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+            <Field
+              label="Aliases"
+              error={problem.fields.aliases}
+              hint="Other names it is found by, with commas between them."
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  value={values.aliases}
+                  onChange={(e) => set({ aliases: e.target.value })}
+                />
+              )}
+            </Field>
+            <Field
+              label="Tags"
+              error={problem.fields.tags}
+              hint="With commas between them."
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  value={values.tags}
+                  onChange={(e) => set({ tags: e.target.value })}
+                />
+              )}
+            </Field>
+            <Field label="Notes" error={problem.fields.notes}>
+              {(props) => (
+                <Textarea
+                  {...props}
+                  rows={3}
+                  value={values.notes}
+                  onChange={(e) => set({ notes: e.target.value })}
+                />
+              )}
+            </Field>
+            <Field
+              label="Radar rationale"
+              error={problem.fields.radarRationale}
+              hint="Why it has this recommendation."
+            >
+              {(props) => (
+                <Textarea
+                  {...props}
+                  rows={2}
+                  value={values.radarRationale}
+                  onChange={(e) => set({ radarRationale: e.target.value })}
+                />
+              )}
+            </Field>
+            <Field
+              label="Review date"
+              error={problem.fields.reviewDate}
+              hint="When to look at it again."
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  type="date"
+                  value={values.reviewDate}
+                  onChange={(e) => set({ reviewDate: e.target.value })}
+                />
+              )}
+            </Field>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
       {/* Before the buttons, as the last thing one reads of it. */}
       {base && technology && usage ? (
         <section aria-label="Usage" className="grid gap-3">
@@ -507,32 +513,32 @@ export function TechnologyForm({
               place="metrics"
             />
           </dl>
-          <details className="group rounded-md border">
-            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50">
-              <Link2Icon aria-hidden className="size-4 text-muted-foreground" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">
-                  View assignments
+          <Accordion className="border-y">
+            <AccordionItem value="assignments">
+              <AccordionTrigger>
+                <span className="flex items-center gap-3">
+                  <Link2Icon aria-hidden className="text-muted-foreground" />
+                  <span>
+                    <span className="block font-semibold">
+                      View assignments
+                    </span>
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {used === 0
+                        ? "Nothing has it yet"
+                        : `${used} direct assignment${used === 1 ? "" : "s"}`}
+                    </span>
+                  </span>
                 </span>
-                <span className="block text-xs text-muted-foreground">
-                  {used === 0
-                    ? "Nothing has it yet"
-                    : `${used} direct assignment${used === 1 ? "" : "s"}`}
-                </span>
-              </span>
-              <ChevronRightIcon
-                aria-hidden
-                className="size-4 text-muted-foreground transition-transform group-open:rotate-90"
-              />
-            </summary>
-            <div className="border-t p-3">
-              <DetailSections
-                workspace={workspace}
-                subject={TECHNOLOGY_SUBJECT}
-                subjectId={technology.id}
-              />
-            </div>
-          </details>
+              </AccordionTrigger>
+              <AccordionContent>
+                <DetailSections
+                  workspace={workspace}
+                  subject={TECHNOLOGY_SUBJECT}
+                  subjectId={technology.id}
+                />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
           <Link
             to={usage}
             className="text-sm text-link hover:underline focus-visible:underline focus-visible:outline-none"

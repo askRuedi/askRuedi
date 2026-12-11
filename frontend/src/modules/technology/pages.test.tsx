@@ -7,7 +7,7 @@ import { MergeDialog, MergeImpact } from "./MergeDialog"
 import { TechnologyDetails, TechnologyList, TechnologyMain } from "./panes"
 import { TechnologyForm } from "./TechnologyForm"
 import { TechnologyPicker } from "./TechnologyPicker"
-import { optionsOf } from "@/test/dom"
+import { htmlAfterClick, optionsOf } from "@/test/dom"
 import { inPage, page, shop, technology } from "./testData"
 
 const nothing = () => {}
@@ -131,7 +131,7 @@ describe("the inspector", () => {
     expect(details("?technology=kotlin", null)).toContain("Loading…")
   })
 
-  it("shows every field of a technology that has them all", () => {
+  it("shows every field of a technology that has them all", async () => {
     const full = technology("Kafka", {
       category: "protocol_integration",
       lifecycle: "deprecated",
@@ -143,15 +143,20 @@ describe("the inspector", () => {
       radarRationale: "Too much to run",
       reviewDate: "2027-06-30",
     })
-    const html = page(
-      <TechnologyForm
-        workspace="acme"
-        technology={full}
-        usage="/usage"
-        onCreated={nothing}
-        onDeleted={nothing}
-        onCancel={nothing}
-      />
+    // The rarer fields are in the fold.
+    const html = await htmlAfterClick(
+      inPage(
+        <TechnologyForm
+          workspace="acme"
+          technology={full}
+          usage="/usage"
+          onCreated={nothing}
+          onDeleted={nothing}
+          onCancel={nothing}
+        />
+      ),
+      "button",
+      /^Metadata/
     )
     expect(html).toContain('value="Apache Kafka, kafka-streams"')
     expect(html).toContain('value="messaging"')

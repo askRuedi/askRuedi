@@ -9,6 +9,12 @@ import {
 } from "lucide-react"
 
 import type { Technology } from "@/api/types"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -116,18 +122,18 @@ export function TechnologyDetail({
                       </TableCell>
                       <TableCell className="whitespace-normal">
                         {/* What the Views module knows of the element: the views that show it. None is made here. */}
-                        <details>
-                          <summary className="cursor-pointer rounded-sm text-sm text-link outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                            Show
-                          </summary>
-                          <div className="mt-2 max-w-64">
-                            <DetailSections
-                              workspace={workspace}
-                              subject="element"
-                              subjectId={owner.id}
-                            />
-                          </div>
-                        </details>
+                        <Accordion className="max-w-64">
+                          <AccordionItem value="views">
+                            <AccordionTrigger>Show</AccordionTrigger>
+                            <AccordionContent>
+                              <DetailSections
+                                workspace={workspace}
+                                subject="element"
+                                subjectId={owner.id}
+                              />
+                            </AccordionContent>
+                          </AccordionItem>
+                        </Accordion>
                       </TableCell>
                       <TableCell>{ownerLink(owner)}</TableCell>
                     </TableRow>

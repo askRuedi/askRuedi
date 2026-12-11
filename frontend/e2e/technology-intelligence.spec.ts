@@ -307,7 +307,7 @@ test("the radar plots recommendations, follows edits and leaves the unclassified
   await chooseOption(details.getByLabel("Radar recommendation"), "Adopt")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
-  await expect(details.getByLabel("Lifecycle")).toHaveText("Active")
+  await expect(details.getByLabel("Lifecycle")).toContainText("Active")
   await page.keyboard.press("Escape")
   await expect(details).toHaveCount(0)
   expect((await place("Kafka")).r).toBeLessThan(130)
