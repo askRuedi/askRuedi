@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
 import { pickedTechnologies, pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
 
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
@@ -109,9 +110,9 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   await expect(main.getByText("1 of 8 technologies shown")).toBeVisible()
   await expect(row(/^Rust/)).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
-  await main.getByLabel("Filter by usage").selectOption("unused")
+  await chooseOption(main.getByLabel("Filter by usage"), "Unused")
   await expect(main.getByRole("row")).toHaveCount(2)
-  await main.getByLabel("Filter by lifecycle").selectOption("active")
+  await chooseOption(main.getByLabel("Filter by lifecycle"), "Active")
   await expect(main.getByText("No technology matches.")).toBeVisible()
   await main.getByRole("button", { name: "Show all" }).click()
   await main.getByRole("button", { name: "Uses" }).click()
@@ -144,9 +145,9 @@ test("the catalogue lists, finds, edits and guards technologies", async ({
   // Its metadata is saved; a new name shows wherever it is assigned.
   await details.getByLabel("Name").fill("Kotlin 2")
   await details.getByText("Metadata", { exact: true }).click()
-  await details.getByLabel("Category").selectOption("language")
-  await details.getByLabel("Lifecycle").selectOption("deprecated")
-  await details.getByLabel("Radar recommendation").selectOption("hold")
+  await chooseOption(details.getByLabel("Category"), "Language")
+  await chooseOption(details.getByLabel("Lifecycle"), "Deprecated")
+  await chooseOption(details.getByLabel("Radar recommendation"), "Hold")
   await details.getByLabel("Website").fill("javascript:x")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("alert")).toContainText("Website must be")
@@ -312,7 +313,7 @@ test("the picker orders, creates and removes, by pointer and by keyboard", async
 
   // The table filters by one technology of the list.
   await page.goto(`/w/${WORKSPACE}/model?all=elements`)
-  await main.getByLabel("Filter by technology").selectOption("Redis")
+  await chooseOption(main.getByLabel("Filter by technology"), "Redis")
   await expect(main.getByText("1 of 3 elements")).toBeVisible()
 })
 

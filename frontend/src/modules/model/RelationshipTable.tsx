@@ -10,6 +10,13 @@ import { useKept } from "@/app/kept"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Table,
   TableBody,
   TableCell,
@@ -29,7 +36,6 @@ import {
   type RelationshipSortKey,
   type Sort,
 } from "./scope"
-import { Select } from "./Select"
 import { SortableHead } from "./SortableHead"
 
 const NOTHING = {
@@ -126,6 +132,14 @@ export function RelationshipTable({
     />
   )
   const selected = rows.some((row) => row.relationship.id === selectedId)
+  const directionItems: { value: Direction | ""; label: string }[] = [
+    { value: "", label: "All directions" },
+    ...directions.map((d) => ({ value: d, label: DIRECTIONS[d] })),
+  ]
+  const technologyItems = [
+    { value: "", label: "All technologies" },
+    ...technologies.map((t) => ({ value: t.id, label: t.name })),
+  ]
 
   /** An end by its name; one that shares its name with another element also says where it sits. */
   const end = (id: string) => {
@@ -183,36 +197,24 @@ export function RelationshipTable({
             </span>
           </>
         ) : (
-          <Select
-            aria-label="Filter by direction"
-            value={filter.direction}
-            onChange={(e) =>
-              set({ direction: e.target.value as Direction | "" })
-            }
-            className="w-40"
-          >
-            <option value="">All directions</option>
-            {directions.map((d) => (
-              <option key={d} value={d}>
-                {DIRECTIONS[d]}
-              </option>
-            ))}
-          </Select>
+<Select items={directionItems} value={filter.direction} onValueChange={(direction) => set({ direction: direction ?? "" })}>
+<SelectTrigger aria-label="Filter by direction" className="w-40"><SelectValue /></SelectTrigger>
+<SelectContent>
+{directionItems.map((item) => (
+<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+))}
+</SelectContent>
+</Select>
         )}
         {technologies.length > 0 ? (
-          <Select
-            aria-label="Filter by technology"
-            value={filter.technology}
-            onChange={(e) => set({ technology: e.target.value })}
-            className="w-44"
-          >
-            <option value="">All technologies</option>
-            {technologies.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-          </Select>
+<Select items={technologyItems} value={filter.technology} onValueChange={(technology) => set({ technology: technology ?? "" })}>
+<SelectTrigger aria-label="Filter by technology" className="w-44"><SelectValue /></SelectTrigger>
+<SelectContent>
+{technologyItems.map((item) => (
+<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+))}
+</SelectContent>
+</Select>
         ) : null}
         {filtering ? (
           <Button variant="ghost" onClick={clear}>

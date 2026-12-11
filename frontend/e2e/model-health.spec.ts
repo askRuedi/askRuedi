@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
 import { pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
 
 // A workspace of its own for each run: the test runs again and again on one server.
 let WORKSPACE = ""
@@ -136,10 +137,10 @@ test("findings are counted, narrowed, inspected and go when they are fixed", asy
   await expect(main.getByText(/^5 findings · Checked at/)).toBeVisible()
 
   // Narrowing the table leaves the figures alone, and says how much is shown.
-  await main.getByLabel("Filter by severity").selectOption("suggestion")
+  await chooseOption(main.getByLabel("Filter by severity"), "Suggestions")
   await expect(main.getByText(/^1 of 5 findings shown/)).toBeVisible()
   await expect(result).toHaveText(figures(4, 1))
-  await main.getByLabel("Filter by rule").selectOption("missing_technology")
+  await chooseOption(main.getByLabel("Filter by rule"), "Missing technology")
   await expect(main.getByText("No finding matches")).toBeVisible()
   await main.getByRole("button", { name: "Clear filters" }).click()
   const search = main.getByRole("searchbox", { name: "Search findings" })

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
@@ -5,44 +6,44 @@ import { describe, expect, it } from "vitest"
 
 import { ApiError } from "@/api/client"
 import { problemOf } from "@/app/form"
+import { optionsOf } from "@/test/dom"
 import { ViewFields, ViewForm, VIEW_FIELDS } from "./ViewForm"
 import { containerView } from "./testViews"
 
 const nothing = () => {}
 const { model, store, orders, detail } = containerView()
 
-function render(props: Partial<Parameters<typeof ViewForm>[0]>) {
-  return renderToString(
-    <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
-        <ViewForm
-          workspace="acme"
-          model={model}
-          onCreated={nothing}
-          onDeleted={nothing}
-          onCancel={nothing}
-          {...props}
-        />
-      </MemoryRouter>
-    </QueryClientProvider>
-  )
-}
+type Props = Partial<Parameters<typeof ViewForm>[0]>
+
+const form = (props: Props) => (
+  <QueryClientProvider client={new QueryClient()}>
+    <MemoryRouter>
+      <ViewForm
+        workspace="acme"
+        model={model}
+        onCreated={nothing}
+        onDeleted={nothing}
+        onCancel={nothing}
+        {...props}
+      />
+    </MemoryRouter>
+  </QueryClientProvider>
+)
+
+const render = (props: Props) => renderToString(form(props))
 
 /** The labels of the form's fields, in order. */
 const labels = (html: string) =>
   [...html.matchAll(/<label[^>]*for="[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1])
 
 /** The texts of the options of the form's one select. */
-const options = (html: string) =>
-  [...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map((m) => m[1])
+const options = (props: Props) => optionsOf(form(props))
 
 describe("the form for a new view", () => {
-  it("offers only software systems as the scope of a container diagram", () => {
-    const html = render({
-      defaults: { kind: "container", scope: store.id },
-    })
-    expect(labels(html)).toEqual(["Scope", "Name", "Description"])
-    expect(options(html)).toEqual([
+  it("offers only software systems as the scope of a container diagram", async () => {
+    const props: Props = { defaults: { kind: "container", scope: store.id } }
+    expect(labels(render(props))).toEqual(["Scope", "Name", "Description"])
+    expect(await options(props)).toEqual([
       "Back Office",
       "Mail Service",
       "Online Store",
@@ -52,16 +53,16 @@ describe("the form for a new view", () => {
 
   it("asks for a scope while none is chosen", () => {
     const html = render({ defaults: { kind: "container" } })
-    expect(options(html)[0]).toBe("Choose a software system")
+    expect(html).toContain("Choose a software system")
     expect(html).toContain('value=""')
   })
 
-  it("offers the containers, by their full names, for a component diagram", () => {
-    const html = render({ defaults: { kind: "component" } })
-    expect(options(html)).toContain("Online Store / Order Service")
-    expect(options(html)).toContain("Back Office / Admin UI")
-    expect(options(html)).not.toContain("Online Store")
-    expect(options(html)).not.toContain("Checkout Controller")
+  it("offers the containers, by their full names, for a component diagram", async () => {
+    const offered = await options({ defaults: { kind: "component" } })
+    expect(offered).toContain("Online Store / Order Service")
+    expect(offered).toContain("Back Office / Admin UI")
+    expect(offered).not.toContain("Online Store")
+    expect(offered).not.toContain("Checkout Controller")
   })
 
   it("starts the name as the default for the chosen scope", () => {

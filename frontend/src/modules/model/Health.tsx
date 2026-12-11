@@ -12,6 +12,13 @@ import { useKept } from "@/app/kept"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Table,
   TableBody,
   TableCell,
@@ -40,7 +47,6 @@ import { useTechnologies } from "../technology/queries"
 import { TechnologyIcon } from "../technology/TechnologyIcon"
 import { FINDING_VIEW_SUBJECT } from "./kinds"
 import { useHealth, useRefresh } from "./queries"
-import { Select } from "./Select"
 import { inventoryHref, scopeHref, useModel } from "./useModel"
 
 /** A severity is said in words and by an icon; the colour only repeats it. */
@@ -149,6 +155,18 @@ export function HealthPanel({
   )
   const categories = [...new Set(found?.map((rule) => rule.category))]
   const selected = rows.some((finding) => finding.id === selectedId)
+  const severityItems = [
+    { value: "", label: "All severities" },
+    ...SEVERITIES.map((s) => ({ value: s.id as string, label: s.plural })),
+  ]
+  const categoryItems = [
+    { value: "", label: "All categories" },
+    ...categories.map((category) => ({ value: category, label: category })),
+  ]
+  const ruleItems = [
+    { value: "", label: "All rules" },
+    ...(found ?? []).map((rule) => ({ value: rule.id, label: rule.title })),
+  ]
 
   return (
     <div className="grid gap-3 pt-4">
@@ -182,43 +200,52 @@ export function HealthPanel({
           className="w-48"
         />
         <Select
-          aria-label="Filter by severity"
+          items={severityItems}
           value={filter.severity}
-          onChange={(e) => set({ severity: e.target.value })}
-          className="w-36"
+          onValueChange={(severity) => set({ severity: severity ?? "" })}
         >
-          <option value="">All severities</option>
-          {SEVERITIES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.plural}
-            </option>
-          ))}
+          <SelectTrigger aria-label="Filter by severity" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {severityItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
         <Select
-          aria-label="Filter by category"
+          items={categoryItems}
           value={filter.category ?? ""}
-          onChange={(e) => set({ category: e.target.value })}
-          className="w-40"
+          onValueChange={(category) => set({ category: category ?? "" })}
         >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
+          <SelectTrigger aria-label="Filter by category" className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {categoryItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
         <Select
-          aria-label="Filter by rule"
+          items={ruleItems}
           value={filter.rule}
-          onChange={(e) => set({ rule: e.target.value })}
-          className="w-44"
+          onValueChange={(rule) => set({ rule: rule ?? "" })}
         >
-          <option value="">All rules</option>
-          {found?.map((rule) => (
-            <option key={rule.id} value={rule.id}>
-              {rule.title}
-            </option>
-          ))}
+          <SelectTrigger aria-label="Filter by rule" className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ruleItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
         {filtering ? (
           <Button variant="ghost" onClick={clear}>

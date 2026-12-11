@@ -3,7 +3,13 @@ import { Link } from "react-router-dom"
 import { BoxIcon, CheckIcon, ChevronDownIcon, Link2Icon } from "lucide-react"
 
 import { useKept } from "@/app/kept"
-import { Select } from "@/app/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -111,27 +117,36 @@ export function UsageAnalysis({ workspace }: PaneProps) {
     key: "system" | "kind" | "category" | "lifecycle" | "radar",
     options: { value: string; label: string }[],
     width: string
-  ) => (
-    <Select
-      aria-label={`Filter by ${label.toLowerCase()}`}
-      value={filter[key]}
-      onChange={(e) =>
-        // Other technologies are offered then: the chosen columns start again.
-        set({
-          [key]: e.target.value,
-          ...(key === "system" || key === "kind" ? {} : { columns: null }),
-        } as Partial<MatrixFilter>)
-      }
-      className={width}
-    >
-      <option value="">{label}: All</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
-  )
+  ) => {
+    const items = [{ value: "", label: `${label}: All` }, ...options]
+    return (
+      <Select
+        items={items}
+        value={filter[key]}
+        onValueChange={(value) =>
+          // Other technologies are offered then: the chosen columns start again.
+          set({
+            [key]: value ?? "",
+            ...(key === "system" || key === "kind" ? {} : { columns: null }),
+          } as Partial<MatrixFilter>)
+        }
+      >
+        <SelectTrigger
+          aria-label={`Filter by ${label.toLowerCase()}`}
+          className={width}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    )
+  }
   const lines = assignments(m.rows, m.columns)
   const groupName = (group: (typeof m.groups)[number]) =>
     group.system?.name ?? "In no software system"

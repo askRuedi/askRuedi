@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest"
 
 import type { TechnologyMerge } from "@/api/types"
@@ -6,7 +7,8 @@ import { MergeDialog, MergeImpact } from "./MergeDialog"
 import { TechnologyDetails, TechnologyList, TechnologyMain } from "./panes"
 import { TechnologyForm } from "./TechnologyForm"
 import { TechnologyPicker } from "./TechnologyPicker"
-import { page, shop, technology } from "./testData"
+import { optionsOf } from "@/test/dom"
+import { inPage, page, shop, technology } from "./testData"
 
 const nothing = () => {}
 const main = (at = "", data?: ReturnType<typeof shop> | null) =>
@@ -220,30 +222,31 @@ describe("merging", () => {
     radar: "adopt",
     category: "data_storage",
   })
-  const impact = (
+  const impactOf = (
     preview: Partial<TechnologyMerge>,
     take: Record<string, string> = {}
-  ) =>
-    page(
-      <MergeImpact
-        target={target}
-        preview={{
-          target,
-          sources: [technology("Postgres"), technology("PostgreSQL 16")],
-          sourceAssignments: 3,
-          affectedOwners: 2,
-          duplicatesRemoved: 1,
-          targetAssignments: 3,
-          conflicts: [],
-          merged: false,
-          ...preview,
-        }}
-        take={take}
-        onTake={nothing}
-        aliases={false}
-        onAliases={nothing}
-      />
-    ).replaceAll(/<[^>]+>/g, " ")
+  ) => (
+    <MergeImpact
+      target={target}
+      preview={{
+        target,
+        sources: [technology("Postgres"), technology("PostgreSQL 16")],
+        sourceAssignments: 3,
+        affectedOwners: 2,
+        duplicatesRemoved: 1,
+        targetAssignments: 3,
+        conflicts: [],
+        merged: false,
+        ...preview,
+      }}
+      take={take}
+      onTake={nothing}
+      aliases={false}
+      onAliases={nothing}
+    />
+  )
+  const impact = (...args: Parameters<typeof impactOf>) =>
+    page(impactOf(...args)).replaceAll(/<[^>]+>/g, " ")
 
   it("says what the merge will change, in the server's figures", () => {
     const words = impact({}).replaceAll(/\s+/g, " ")
@@ -268,8 +271,8 @@ describe("merging", () => {
     )
   })
 
-  it("offers, per field in conflict, the target's value or a source's, in words", () => {
-    const words = impact({
+  it("offers, per field in conflict, the target's value or a source's, in words", async () => {
+    const conflicts = {
       conflicts: [
         {
           field: "radar",
@@ -298,14 +301,27 @@ describe("merging", () => {
           sources: [{ id: "pg", name: "Postgres", value: "b" }],
         },
       ],
-    }).replaceAll(/\s+/g, " ")
+    }
+    const words = impact(conflicts).replaceAll(/\s+/g, " ")
+    /** What the select of a field offers, once opened. */
+    const offered = (field: string) =>
+      optionsOf(
+        inPage(impactOf(conflicts)),
+        `${field} of PostgreSQL after the merge`
+      )
     expect(words).toContain("4 Metadata conflicts")
     expect(words).toContain("Radar: keep target Adopt")
-    expect(words).toContain("Radar: use Trial (from PostgreSQL 16)")
+    expect(await offered("Radar")).toContain(
+      "Radar: use Trial (from PostgreSQL 16)"
+    )
     expect(words).toContain("Category: keep target none")
-    expect(words).toContain("Category: use Data / storage (from Postgres)")
-    expect(words).toContain("Lifecycle: use Deprecated (from Postgres)")
-    expect(words).toContain(
+    expect(await offered("Category")).toContain(
+      "Category: use Data / storage (from Postgres)"
+    )
+    expect(await offered("Lifecycle")).toContain(
+      "Lifecycle: use Deprecated (from Postgres)"
+    )
+    expect(await offered("Description")).toContain(
       `Description: use ${"x".repeat(40)}… (from Postgres)`
     )
     expect(words).not.toContain("unheard")

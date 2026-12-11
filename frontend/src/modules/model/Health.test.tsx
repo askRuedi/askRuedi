@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
 import type { Finding, HealthReport, Model, Technology } from "@/api/types"
+import { optionsOf } from "@/test/dom"
 import { ModulesContext } from "@/shell/ModulesContext"
 import type { RuediModule } from "@/shell/module"
 import { FindingDetails, HealthCount, HealthPanel } from "./Health"
@@ -42,7 +44,7 @@ type Check = {
   technologies?: Technology[]
 }
 
-function render(
+function page(
   check: Check,
   what: "panel" | "details" | "count",
   search = "?all=health"
@@ -64,7 +66,7 @@ function render(
     query.setState({ status: "error", error: new Error("Server is down") })
   }
   const selectedId = new URLSearchParams(search).get("finding")
-  return renderToString(
+  return (
     <QueryClientProvider client={client}>
       <ModulesContext value={[views]}>
         <MemoryRouter initialEntries={[`/w/acme/model${search}`]}>
@@ -83,9 +85,12 @@ function render(
       </ModulesContext>
     </QueryClientProvider>
   )
+}
+
+const render = (...args: Parameters<typeof page>) =>
+  renderToString(page(...args))
     .replaceAll("<!-- -->", "")
     .replaceAll("&amp;", "&")
-}
 
 const figures = (html: string) =>
   [...html.matchAll(/<dt[^>]*>([^<]+)<\/dt><dd[^>]*>([^<]+)<\/dd>/g)].map(
@@ -302,14 +307,16 @@ describe("the details of a finding", () => {
       expect(html).not.toContain("Open technology")
     })
 
-    it("can be narrowed to by its category", () => {
+    it("can be narrowed to by its category", async () => {
       const both = report([
         deprecated,
         finding("missing_technology", { element: web.id }),
       ])
-      const html = render({ data: both, technologies: [jdbc] }, "panel")
-      expect(html).toContain("All categories")
-      expect(html).toMatch(/<option value="Technology">Technology<\/option>/)
+      const check = { data: both, technologies: [jdbc] }
+      expect(render(check, "panel")).toContain("All categories")
+      expect(
+        await optionsOf(page(check, "panel"), "Filter by category")
+      ).toContain("Technology")
     })
   })
 

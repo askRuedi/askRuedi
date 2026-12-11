@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest"
 
 import { renderToString } from "react-dom/server"
@@ -5,7 +6,8 @@ import { renderToString } from "react-dom/server"
 import { TechnologyMain } from "./panes"
 import { radarConfig } from "./Radar"
 import { TechnologyNames } from "./TechnologyNames"
-import { page, shop } from "./testData"
+import { optionsOf } from "@/test/dom"
+import { inPage, page, shop } from "./testData"
 import { radarEntries } from "./usage"
 
 const main = (at: string, data?: ReturnType<typeof shop>) =>
@@ -172,8 +174,15 @@ describe("the radar page", () => {
     expect(html).toContain('aria-label="Technology radar"')
     expect(words).toContain("Unclassified (1)")
     expect(html).toMatch(/<button[^>]*>Redis<\/button>/)
-    // The systems to filter by are those the owners are in.
-    expect(html).toMatch(/<option value="bank">Bank<\/option>/)
+  })
+
+  it("filters by the systems the owners are in", async () => {
+    expect(
+      await optionsOf(
+        inPage(<TechnologyMain workspace="acme" />, { at: "?page=radar" }),
+        "Filter by system"
+      )
+    ).toContain("Bank")
   })
 
   it("says so without technologies, and when none has a recommendation", () => {

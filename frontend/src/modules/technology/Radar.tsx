@@ -2,7 +2,13 @@ import { useEffect, useId, useRef, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import { useKept } from "@/app/kept"
-import { Select } from "@/app/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -207,21 +213,29 @@ export function Radar({ workspace }: PaneProps) {
     key: keyof Filter,
     options: { value: string; label: string }[],
     width: string
-  ) => (
-    <Select
-      aria-label={`Filter by ${name}`}
-      value={filter[key]}
-      onChange={(e) => set({ [key]: e.target.value } as Partial<Filter>)}
-      className={width}
-    >
-      <option value="">{label}: All</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
-  )
+  ) => {
+    const items = [{ value: "", label: `${label}: All` }, ...options]
+    return (
+      <Select
+        items={items}
+        value={filter[key]}
+        onValueChange={(value) =>
+          set({ [key]: value ?? "" } as Partial<Filter>)
+        }
+      >
+        <SelectTrigger aria-label={`Filter by ${name}`} className={width}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    )
+  }
 
   return (
     <div className="flex h-full flex-col">

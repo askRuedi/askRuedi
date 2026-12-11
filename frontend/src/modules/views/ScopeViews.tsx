@@ -27,7 +27,13 @@ import type { DetailSection, DetailSectionProps } from "@/shell/module"
 import { ELEMENT_SUBJECT } from "../model/kinds"
 import { Metric } from "../model/OverviewTab"
 import { useModelData } from "../model/queries"
-import { Select } from "../model/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { KIND_LABEL } from "./kinds"
 import {
   hrefFromElement,
@@ -172,6 +178,11 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
       </section>
     )
 
+  const kindItems: { value: ViewKind | ""; label: string }[] = [
+    { value: "", label: "All view kinds" },
+    ...kinds.map((k) => ({ value: k, label: KIND_LABEL[k] })),
+  ]
+
   return (
     <div className="grid gap-6">
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background py-3">
@@ -185,17 +196,20 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
         />
         {kinds.length > 1 ? (
           <Select
-            aria-label="Filter by view kind"
+            items={kindItems}
             value={kind}
-            onChange={(e) => setKind(e.target.value as ViewKind | "")}
-            className="w-48"
+            onValueChange={(kind) => setKind(kind ?? "")}
           >
-            <option value="">All view kinds</option>
-            {kinds.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABEL[k]}
-              </option>
-            ))}
+            <SelectTrigger aria-label="Filter by view kind" className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {kindItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         ) : null}
         <div className="ml-auto">

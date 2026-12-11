@@ -10,6 +10,13 @@ import { useKept } from "@/app/kept"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Table,
   TableBody,
   TableCell,
@@ -31,8 +38,14 @@ import {
   type ElementSortKey,
   type Sort,
 } from "./scope"
-import { Select } from "./Select"
 import { SortableHead } from "./SortableHead"
+
+const EXTERNAL_ITEMS: { value: ElementFilter["external"]; label: string }[] =
+  [
+    { value: "", label: "Internal and external" },
+    { value: "internal", label: "Internal" },
+    { value: "external", label: "External" },
+  ]
 
 const NOTHING = {
   filter: NO_ELEMENT_FILTER,
@@ -134,6 +147,19 @@ export function ElementTable({
     />
   )
 
+  const kindItems = [
+    { value: "", label: "All kinds" },
+    ...kinds.map((k) => ({ value: k.kind as string, label: k.plural })),
+  ]
+  const technologyItems = [
+    { value: "", label: "All technologies" },
+    ...technologies.map((t) => ({ value: t.id, label: t.name })),
+  ]
+  const typeItems = [
+    { value: "", label: "All types" },
+    ...types.map((label) => ({ value: label, label })),
+  ]
+
   return (
     <div className="grid gap-3">
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background py-3">
@@ -148,17 +174,20 @@ export function ElementTable({
         {inventory ? (
           <>
             <Select
-              aria-label="Filter by kind"
+              items={kindItems}
               value={filter.kind}
-              onChange={(e) => set({ kind: e.target.value })}
-              className="w-40"
+              onValueChange={(kind) => set({ kind: kind ?? "" })}
             >
-              <option value="">All kinds</option>
-              {kinds.map((k) => (
-                <option key={k.kind} value={k.kind}>
-                  {k.plural}
-                </option>
-              ))}
+              <SelectTrigger aria-label="Filter by kind" className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {kindItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {parents.length > 0 ? (
               <ElementPicker
@@ -173,44 +202,64 @@ export function ElementTable({
               />
             ) : null}
             <Select
-              aria-label="Filter by internal or external"
+              items={EXTERNAL_ITEMS}
               value={filter.external}
-              onChange={(e) =>
-                set({ external: e.target.value as ElementFilter["external"] })
-              }
-              className="w-48"
+              onValueChange={(external) => set({ external: external ?? "" })}
             >
-              <option value="">Internal and external</option>
-              <option value="internal">Internal</option>
-              <option value="external">External</option>
+              <SelectTrigger
+                aria-label="Filter by internal or external"
+                className="w-48"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {EXTERNAL_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {technologies.length > 0 ? (
               <Select
-                aria-label="Filter by technology"
+                items={technologyItems}
                 value={filter.technology}
-                onChange={(e) => set({ technology: e.target.value })}
-                className="w-44"
+                onValueChange={(technology) =>
+                  set({ technology: technology ?? "" })
+                }
               >
-                <option value="">All technologies</option>
-                {technologies.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
+                <SelectTrigger
+                  aria-label="Filter by technology"
+                  className="w-44"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {technologyItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             ) : null}
           </>
         ) : types.length > 1 ? (
           <Select
-            aria-label="Filter by type"
+            items={typeItems}
             value={filter.type}
-            onChange={(e) => set({ type: e.target.value })}
-            className="w-44"
+            onValueChange={(type) => set({ type: type ?? "" })}
           >
-            <option value="">All types</option>
-            {types.map((label) => (
-              <option key={label}>{label}</option>
-            ))}
+            <SelectTrigger aria-label="Filter by type" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {typeItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         ) : null}
         {filtering ? (

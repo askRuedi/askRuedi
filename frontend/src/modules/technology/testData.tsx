@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactElement, ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { BoxesIcon } from "lucide-react"
 import { renderToString } from "react-dom/server"
@@ -133,7 +133,7 @@ const model: RuediModule = {
  * `kept` is what the browser tab remembers of a page (its filters, its form), by the page's
  * key: a page starts from it, which is how a test shows a page as someone left it.
  */
-export function page(
+export function inPage(
   ui: ReactNode,
   {
     at = "",
@@ -150,13 +150,18 @@ export function page(
     /** The other modules of the installation; none when Technology is on its own. */
     modules?: RuediModule[]
   } = {}
-): string {
+): ReactElement {
   const client = new QueryClient()
   // Set for this one rendering; the next call sets its own.
-  globalThis.sessionStorage = {
-    getItem: (key: string) => (key in kept ? JSON.stringify(kept[key]) : null),
-    setItem: () => {},
-  } as unknown as Storage
+  // Defined, not assigned: a test that runs in jsdom has a session storage of its own.
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) =>
+        key in kept ? JSON.stringify(kept[key]) : null,
+      setItem: () => {},
+    },
+  })
   if (starters) {
     client.setQueryData(
       ["workspaces", "acme", "technologies", "starters"],
@@ -174,15 +179,20 @@ export function page(
     )
   }
   return (
-    renderToString(
-      <QueryClientProvider client={client}>
-        <ModulesContext value={modules}>
-          <MemoryRouter initialEntries={[`/w/acme/technologies${at}`]}>
-            {ui}
-          </MemoryRouter>
-        </ModulesContext>
-      </QueryClientProvider>
-    )
+    <QueryClientProvider client={client}>
+      <ModulesContext value={modules}>
+        <MemoryRouter initialEntries={[`/w/acme/technologies${at}`]}>
+          {ui}
+        </MemoryRouter>
+      </ModulesContext>
+    </QueryClientProvider>
+  )
+}
+
+/** `inPage`, as the HTML it renders to. */
+export function page(...args: Parameters<typeof inPage>): string {
+  return (
+    renderToString(inPage(...args))
       .replaceAll("<!-- -->", "")
       // The ampersand last: unescaped first, "&amp;#x27;" would turn into a quote it never was.
       .replaceAll("&#x27;", "'")

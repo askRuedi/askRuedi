@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { expect, test, type Page } from "@playwright/test"
 
 import { seedExample } from "./technology-example.ts"
+import { chooseOption } from "./select.ts"
 
 // A workspace of its own for each test: the tests run again and again on one server.
 let WORKSPACE = ""
@@ -53,7 +54,7 @@ test("technology findings name their owners, lead to the catalogue and go when t
     `Errors0Warnings${report.warnings}Suggestions${report.suggestions}`
   )
   // Nothing is reported about Hold in use (Kafka) or an unclassified radar (LLM API).
-  await main.getByLabel("Filter by category").selectOption("Technology")
+  await chooseOption(main.getByLabel("Filter by category"), "Technology")
   await expect(rows).toHaveCount(3)
   await expect(rows.nth(1)).toContainText("Deprecated technology in use")
   await expect(rows.nth(1)).toContainText("JDBC")
@@ -92,7 +93,7 @@ test("technology findings name their owners, lead to the catalogue and go when t
   await finding.getByRole("link", { name: "Open technology" }).click()
   await expect(page).toHaveURL(/technologies\?technology=/)
   await expect(details.getByLabel("Name")).toHaveValue("JDBC")
-  await details.getByLabel("Lifecycle").selectOption("retired")
+  await chooseOption(details.getByLabel("Lifecycle"), "Retired")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
   await page.goBack()
@@ -103,11 +104,11 @@ test("technology findings name their owners, lead to the catalogue and go when t
   await page.goto(
     `/w/${WORKSPACE}/technologies?technology=${technologies.JDBC}`
   )
-  await details.getByLabel("Lifecycle").selectOption("active")
+  await chooseOption(details.getByLabel("Lifecycle"), "Active")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
   await page.goto(`/w/${WORKSPACE}/model?all=health`)
-  await main.getByLabel("Filter by category").selectOption("Technology")
+  await chooseOption(main.getByLabel("Filter by category"), "Technology")
   await expect(rows).toHaveCount(2)
 
   // The duplicate goes with a merge, here by an agent's call: a recheck shows it.

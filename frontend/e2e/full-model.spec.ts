@@ -7,6 +7,7 @@ import {
 } from "@playwright/test"
 
 import { pickTechnology } from "./technology.ts"
+import { chooseOption } from "./select.ts"
 
 const WORKSPACE = "full-model"
 
@@ -154,7 +155,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
 
   // A container inside the system and a component inside the container, from the rows' own +.
   await addInside(page, tree, "Online Store", "Container")
-  await expect(details.getByLabel("Parent")).toHaveValue(/.+/)
+  await expect(details.getByLabel("Parent")).toHaveText("Online Store")
   await details.getByLabel("Name").fill("Web App")
   await pickTechnology(details, "React")
   await save(page, details)
@@ -172,7 +173,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await details.getByLabel("Name").fill("Storefront")
   await save(page, details)
   await tree.getByRole("link", { name: /^Web App/ }).click()
-  await details.getByLabel("Group").selectOption({ label: "Storefront" })
+  await chooseOption(details.getByLabel("Group"), "Storefront")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
   // The group is a folder inside its system, with the container inside it.
@@ -257,9 +258,10 @@ test("a model is built in the app and read back through REST and MCP", async ({
     "Kubernetes × 3"
   )
   await addInside(page, tree, "EKS", "Container instance")
-  await details
-    .getByLabel("Instance of")
-    .selectOption({ label: "Online Store / Web App" })
+  await chooseOption(
+    details.getByLabel("Instance of"),
+    "Online Store / Web App"
+  )
   await save(page, details)
   await expect(tree.getByRole("link", { name: /^Web App/ })).toHaveCount(2)
   await addInside(page, tree, "AWS", "Infrastructure node")

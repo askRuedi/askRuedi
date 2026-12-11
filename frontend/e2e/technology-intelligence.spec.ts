@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { expect, test, type Page } from "@playwright/test"
 
 import { seedExample } from "./technology-example.ts"
+import { chooseOption } from "./select.ts"
 
 // A workspace of its own for each test: the tests run again and again on one server.
 let WORKSPACE = ""
@@ -171,10 +172,8 @@ test("the overview, a technology's page and the usage analysis count direct assi
   // The matrix: rows are owners, also those without technologies; totals say what they count.
   await open(page, "?page=usage")
   await expect(details).toHaveCount(0)
-  await main
-    .getByLabel("Filter by system")
-    .selectOption({ label: "Online Shop" })
-  await main.getByLabel("Filter by kind").selectOption({ label: "Container" })
+  await chooseOption(main.getByLabel("Filter by system"), "Online Shop")
+  await chooseOption(main.getByLabel("Filter by kind"), "Container")
   const matrix = main.getByRole("table", { name: /Which element has which/ })
   await expect(matrix.locator("tbody tr")).toHaveCount(8)
   await expect(
@@ -305,17 +304,17 @@ test("the radar plots recommendations, follows edits and leaves the unclassified
   await shot(page, "07-radar-selected")
 
   // A new recommendation moves the blip to its ring. The lifecycle stays what it was.
-  await details.getByLabel("Radar recommendation").selectOption("adopt")
+  await chooseOption(details.getByLabel("Radar recommendation"), "Adopt")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
-  await expect(details.getByLabel("Lifecycle")).toHaveValue("active")
+  await expect(details.getByLabel("Lifecycle")).toHaveText("Active")
   await page.keyboard.press("Escape")
   await expect(details).toHaveCount(0)
   expect((await place("Kafka")).r).toBeLessThan(130)
 
   // Classifying one puts it on the radar; nothing does that on its own.
   await unclassified.getByRole("button", { name: "LLM API" }).click()
-  await details.getByLabel("Radar recommendation").selectOption("assess")
+  await chooseOption(details.getByLabel("Radar recommendation"), "Assess")
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByText("Saved", { exact: true })).toBeVisible()
   await page.keyboard.press("Escape")
@@ -329,16 +328,14 @@ test("the radar plots recommendations, follows edits and leaves the unclassified
   await page.keyboard.press("Escape")
 
   // The filters narrow what is drawn.
-  await main.getByLabel("Filter by category").selectOption("language")
+  await chooseOption(main.getByLabel("Filter by category"), "Language")
   await expect(radar.locator(".blip")).toHaveCount(4)
   await main.getByRole("button", { name: "Clear filters" }).click()
   // A system has the technologies its elements and its relationships' ends have.
-  await main
-    .getByLabel("Filter by system")
-    .selectOption({ label: "Warehouse System" })
+  await chooseOption(main.getByLabel("Filter by system"), "Warehouse System")
   await expect(radar.locator(".blip")).toHaveCount(1)
   expect(await blipOf("Kafka")).toBe(0)
-  await main.getByLabel("Filter by usage").selectOption("unused")
+  await chooseOption(main.getByLabel("Filter by usage"), "Unused")
   await expect(
     main.getByText("No technology with a recommendation matches the filters.")
   ).toBeVisible()
@@ -379,10 +376,12 @@ test("a merge shows what it will change, then changes all of it", async ({
     "3 assignments of PostgreSQL after the merge · 2 source entries removed"
   )
   const radar = dialog.getByLabel("Radar of PostgreSQL after the merge")
-  await expect(radar.locator("option")).toHaveText([
+  await radar.click()
+  await expect(page.getByRole("option")).toHaveText([
     "Radar: keep target Adopt",
     "Radar: use Trial (from PostgreSQL 16)",
   ])
+  await page.keyboard.press("Escape")
   await shot(page, "08-merge")
 
   // Nothing has changed yet.

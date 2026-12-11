@@ -13,7 +13,13 @@ import {
 
 import type { Technology } from "@/api/types"
 import { useKept } from "@/app/kept"
-import { Select } from "@/app/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { SortableHead, type Sort } from "@/app/SortableHead"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -171,6 +177,15 @@ export type Filter = {
   radar: string
   usage: "" | "used" | "unused"
 }
+const CATEGORY_ITEMS = [{ value: "", label: "Category: All" }, ...CATEGORIES]
+const LIFECYCLE_ITEMS = [{ value: "", label: "Lifecycle: All" }, ...LIFECYCLES]
+const RADAR_ITEMS = [{ value: "", label: "Radar: All" }, ...RADARS]
+const USAGE_ITEMS: { value: Filter["usage"]; label: string }[] = [
+  { value: "", label: "Usage: All" },
+  { value: "used", label: "In use" },
+  { value: "unused", label: "Unused" },
+]
+
 const NO_FILTER: Filter = {
   query: "",
   category: "",
@@ -316,53 +331,71 @@ function Catalogue({ workspace }: PaneProps) {
             className="w-56"
           />
           <Select
-            aria-label="Filter by category"
+            items={CATEGORY_ITEMS}
             value={filter.category}
-            onChange={(e) => set({ category: e.target.value })}
-            className="w-44"
+            onValueChange={(category) => set({ category: category ?? "" })}
           >
-            <option value="">Category: All</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
+            <SelectTrigger aria-label="Filter by category" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CATEGORY_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
           <Select
-            aria-label="Filter by lifecycle"
+            items={LIFECYCLE_ITEMS}
             value={filter.lifecycle}
-            onChange={(e) => set({ lifecycle: e.target.value })}
-            className="w-36"
+            onValueChange={(lifecycle) => set({ lifecycle: lifecycle ?? "" })}
           >
-            <option value="">Lifecycle: All</option>
-            {LIFECYCLES.map((l) => (
-              <option key={l.value} value={l.value}>
-                {l.label}
-              </option>
-            ))}
+            <SelectTrigger aria-label="Filter by lifecycle" className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LIFECYCLE_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
           <Select
-            aria-label="Filter by radar recommendation"
+            items={RADAR_ITEMS}
             value={filter.radar}
-            onChange={(e) => set({ radar: e.target.value })}
-            className="w-36"
+            onValueChange={(radar) => set({ radar: radar ?? "" })}
           >
-            <option value="">Radar: All</option>
-            {RADARS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
+            <SelectTrigger
+              aria-label="Filter by radar recommendation"
+              className="w-36"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {RADAR_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
           <Select
-            aria-label="Filter by usage"
+            items={USAGE_ITEMS}
             value={filter.usage}
-            onChange={(e) => set({ usage: e.target.value as Filter["usage"] })}
-            className="w-32"
+            onValueChange={(usage) => set({ usage: usage ?? "" })}
           >
-            <option value="">Usage: All</option>
-            <option value="used">In use</option>
-            <option value="unused">Unused</option>
+            <SelectTrigger aria-label="Filter by usage" className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {USAGE_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
           {filtering ? (
             <Button variant="ghost" onClick={clear}>

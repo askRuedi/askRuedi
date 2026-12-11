@@ -7,7 +7,13 @@ import type {
   TechnologyMerge,
   TechnologyMergeRequest,
 } from "@/api/types"
-import { Select } from "@/app/Select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -302,19 +308,34 @@ export function MergeImpact({
           {conflicts.map((c) => (
             <Select
               key={c.field}
-              aria-label={`${FIELD_LABEL[c.field]} of ${target.name} after the merge`}
               value={take[c.field] ?? ""}
-              onChange={(e) => onTake(taken(take, c.field, e.target.value))}
+              onValueChange={(value) =>
+                onTake(taken(take, c.field, value ?? ""))
+              }
             >
-              <option value="">
-                {FIELD_LABEL[c.field]}: keep target {shown(c.field, c.target)}
-              </option>
-              {c.sources.map((s) => (
-                <option key={s.id} value={s.value}>
-                  {FIELD_LABEL[c.field]}: use {shown(c.field, s.value)} (from{" "}
-                  {s.name})
-                </option>
-              ))}
+              <SelectTrigger
+                aria-label={`${FIELD_LABEL[c.field]} of ${target.name} after the merge`}
+                className="w-full"
+              >
+                <SelectValue>
+                  {(value: string) =>
+                    value === ""
+                      ? `${FIELD_LABEL[c.field]}: keep target ${shown(c.field, c.target)}`
+                      : `${FIELD_LABEL[c.field]}: use ${shown(c.field, value)} (from ${c.sources.find((s) => s.value === value)?.name})`
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">
+                  {FIELD_LABEL[c.field]}: keep target {shown(c.field, c.target)}
+                </SelectItem>
+                {c.sources.map((s) => (
+                  <SelectItem key={s.id} value={s.value}>
+                    {FIELD_LABEL[c.field]}: use {shown(c.field, s.value)} (from{" "}
+                    {s.name})
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           ))}
         </div>
