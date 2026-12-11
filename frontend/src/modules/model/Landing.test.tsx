@@ -60,14 +60,14 @@ describe("the overview", () => {
     for (const selected of [shopper, payments]) {
       const html = render(selected.id, model)
       const card = cardOf(html, selected.name)
-      expect(card).toContain("border-foreground")
-      expect(card).toContain("ring-foreground/20")
+      expect(card).toMatch(/(?<![:\w-])ring-2\b/)
+      expect(card).toMatch(/\bring-foreground\b(?!\/)/)
       expect(card).not.toContain("primary")
       // The card's own border is neutral; only the icon's tile has the palette's border.
       const own = card.match(/<a[^>]*>/)![0]
       expect(own).not.toContain("--c4-")
       // Only the selected card is outlined.
-      expect(cardOf(html, "Online Store")).not.toContain("ring-foreground")
+      expect(cardOf(html, "Online Store")).not.toMatch(/(?<![:\w-])ring-2\b/)
     }
   })
 })

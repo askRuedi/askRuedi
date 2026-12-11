@@ -11,6 +11,7 @@ import type { Model, Severity } from "@/api/types"
 import { useKept } from "@/app/kept"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -121,12 +122,12 @@ function Count({
   title?: string
 }) {
   const figure = (
-    <div className="rounded-lg border bg-card p-4">
+    <Card size="sm" className="gap-1 px-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-1 text-2xl font-semibold tabular-nums", colour)}>
+      <dd className={cn("text-2xl font-semibold tabular-nums", colour)}>
         {value ?? "—"}
       </dd>
-    </div>
+    </Card>
   )
   return title ? (
     <Tooltip>

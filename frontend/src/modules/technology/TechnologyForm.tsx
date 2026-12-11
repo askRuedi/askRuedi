@@ -14,6 +14,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -554,9 +555,9 @@ export function TechnologyForm({
 /** One usage figure of a technology. Other modules add theirs in the same shape. */
 export function Figure({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-md border px-3 py-2">
+    <Card size="sm" className="gap-0 px-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-    </div>
+    </Card>
   )
 }

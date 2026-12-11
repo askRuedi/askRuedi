@@ -4,6 +4,13 @@ import { BoxIcon, CheckIcon, ChevronDownIcon, Link2Icon } from "lucide-react"
 
 import { useKept } from "@/app/kept"
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -43,7 +50,7 @@ import {
   RADARS,
   toggled,
 } from "./catalogue"
-import { byId, Card, Count, PageHeader, useUsageData } from "./parts"
+import { byId, Count, PageHeader, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
 import {
   assignments,
@@ -478,56 +485,71 @@ export function UsageAnalysis({ workspace }: PaneProps) {
         ) : null}
 
         <div className="mt-6 grid gap-4 xl:grid-cols-2">
-          <Card
-            title="Top co-assigned pairs"
-            hint="Two technologies on the same element or relationship, in the whole workspace. Side by side; not a dependency."
-          >
-            {top.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nothing has two technologies yet.
-              </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Pair</TableHead>
-                    <TableHead>Shared owners</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {top.map((pair) => (
-                    <TableRow key={`${pair.a} ${pair.b}`}>
-                      <TableCell>
-                        {[pair.a, pair.b]
-                          .map((id) => known.get(id)?.name ?? "?")
-                          .sort((a, b) => a.localeCompare(b))
-                          .join(" + ")}
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {pair.shared}
-                      </TableCell>
+          <Card role="region" aria-label="Top co-assigned pairs">
+            <CardHeader>
+              <CardTitle>
+                <h2>Top co-assigned pairs</h2>
+              </CardTitle>
+              <CardDescription>
+                Two technologies on the same element or relationship, in the
+                whole workspace. Side by side; not a dependency.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {top.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Nothing has two technologies yet.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Pair</TableHead>
+                      <TableHead>Shared owners</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+                  </TableHeader>
+                  <TableBody>
+                    {top.map((pair) => (
+                      <TableRow key={`${pair.a} ${pair.b}`}>
+                        <TableCell>
+                          {[pair.a, pair.b]
+                            .map((id) => known.get(id)?.name ?? "?")
+                            .sort((a, b) => a.localeCompare(b))
+                            .join(" + ")}
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          {pair.shared}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
           </Card>
-          <Card
-            title="Direct assignment totals"
-            hint="The whole workspace, whatever the filters above"
-          >
-            <dl className="grid grid-cols-2 gap-3">
-              <Count
-                label="On elements"
-                value={totals.elementAssignments}
-                icon={BoxIcon}
-              />
-              <Count
-                label="On relationships"
-                value={totals.relationshipAssignments}
-                icon={Link2Icon}
-              />
-            </dl>
+          <Card role="region" aria-label="Direct assignment totals">
+            <CardHeader>
+              <CardTitle>
+                <h2>Direct assignment totals</h2>
+              </CardTitle>
+              <CardDescription>
+                The whole workspace, whatever the filters above
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-2 gap-3">
+                <Count
+                  label="On elements"
+                  value={totals.elementAssignments}
+                  icon={BoxIcon}
+                />
+                <Count
+                  label="On relationships"
+                  value={totals.relationshipAssignments}
+                  icon={Link2Icon}
+                />
+              </dl>
+            </CardContent>
           </Card>
         </div>
       </div>

@@ -4,8 +4,8 @@ import { ChevronRightIcon, type LucideIcon } from "lucide-react"
 
 import type { Technology } from "@/api/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { cn } from "@/lib/utils"
 import { useOwners, useTechnologies } from "./queries"
 
 /** The heading of a page of the module, with what to do there on its right. */
@@ -57,45 +57,20 @@ export function Count({
       </div>
     </>
   )
-  const frame = "flex items-center gap-3 rounded-lg border bg-card p-4"
+  const card = (
+    <Card size="sm" className="flex-row items-center gap-3 px-4">
+      {body}
+    </Card>
+  )
   return to ? (
     <Link
       to={to}
-      className={cn(
-        frame,
-        "outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
-      )}
+      className="rounded-xl outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring/50"
     >
-      {body}
+      {card}
     </Link>
   ) : (
-    <div className={frame}>{body}</div>
-  )
-}
-
-/** A titled box of a page. */
-export function Card({
-  title,
-  hint,
-  className,
-  children,
-}: {
-  title: string
-  hint?: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <section
-      aria-label={title}
-      className={cn("rounded-lg border bg-card p-5", className)}
-    >
-      <h2 className="text-base font-semibold">{title}</h2>
-      {hint ? (
-        <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
-      ) : null}
-      <div className="mt-3">{children}</div>
-    </section>
+    card
   )
 }
 

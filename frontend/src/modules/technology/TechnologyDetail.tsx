@@ -10,6 +10,13 @@ import {
 
 import type { Technology } from "@/api/types"
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -36,7 +43,7 @@ import {
   type DetailTab,
 } from "./catalogue"
 import { MergeDialog } from "./MergeDialog"
-import { byId, Card, Count, RowLink, useUsageData } from "./parts"
+import { byId, Count, RowLink, useUsageData } from "./parts"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
 import {
@@ -87,98 +94,116 @@ export function TechnologyDetail({
     if (tab === "usage") {
       return (
         <div className="grid gap-4">
-          <Card
-            title="Element assignments"
-            hint="Elements that have it directly. A system does not have what its containers have."
-          >
-            {elements.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No direct element assignments.
-              </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Owner</TableHead>
-                    <TableHead>Kind</TableHead>
-                    <TableHead>Position</TableHead>
-                    <TableHead>Views</TableHead>
-                    <TableHead className="sr-only">Open</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {elements.map((owner) => (
-                    <TableRow key={owner.id}>
-                      <TableCell className="whitespace-normal">
-                        <span className="block font-medium">{owner.name}</span>
-                        {owner.path ? (
-                          <span className="block text-xs text-muted-foreground">
-                            {owner.path}
+          <Card role="region" aria-label="Element assignments">
+            <CardHeader>
+              <CardTitle>
+                <h2>Element assignments</h2>
+              </CardTitle>
+              <CardDescription>
+                Elements that have it directly. A system does not have what its
+                containers have.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {elements.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No direct element assignments.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Owner</TableHead>
+                      <TableHead>Kind</TableHead>
+                      <TableHead>Position</TableHead>
+                      <TableHead>Views</TableHead>
+                      <TableHead className="sr-only">Open</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {elements.map((owner) => (
+                      <TableRow key={owner.id}>
+                        <TableCell className="whitespace-normal">
+                          <span className="block font-medium">
+                            {owner.name}
                           </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>{kindLabel(owner.kind)}</TableCell>
-                      <TableCell className="tabular-nums">
-                        {positionIn(owner, id)} of {owner.technologies.length}
-                      </TableCell>
-                      <TableCell className="whitespace-normal">
-                        {/* What the Views module knows of the element: the views that show it. None is made here. */}
-                        <Accordion className="max-w-64">
-                          <AccordionItem value="views">
-                            <AccordionTrigger>Show</AccordionTrigger>
-                            <AccordionContent>
-                              <DetailSections
-                                workspace={workspace}
-                                subject="element"
-                                subjectId={owner.id}
-                              />
-                            </AccordionContent>
-                          </AccordionItem>
-                        </Accordion>
-                      </TableCell>
-                      <TableCell>{ownerLink(owner)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+                          {owner.path ? (
+                            <span className="block text-xs text-muted-foreground">
+                              {owner.path}
+                            </span>
+                          ) : null}
+                        </TableCell>
+                        <TableCell>{kindLabel(owner.kind)}</TableCell>
+                        <TableCell className="tabular-nums">
+                          {positionIn(owner, id)} of {owner.technologies.length}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          {/* What the Views module knows of the element: the views that show it. None is made here. */}
+                          <Accordion className="max-w-64">
+                            <AccordionItem value="views">
+                              <AccordionTrigger>Show</AccordionTrigger>
+                              <AccordionContent>
+                                <DetailSections
+                                  workspace={workspace}
+                                  subject="element"
+                                  subjectId={owner.id}
+                                />
+                              </AccordionContent>
+                            </AccordionItem>
+                          </Accordion>
+                        </TableCell>
+                        <TableCell>{ownerLink(owner)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
           </Card>
-          <Card
-            title="Relationship assignments"
-            hint="Relationships that have it themselves. Nothing is taken from what their ends have."
-          >
-            {relationships.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No direct relationship assignments.
-              </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Source → target</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Position</TableHead>
-                    <TableHead className="sr-only">Open</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {relationships.map((owner) => (
-                    <TableRow key={owner.id}>
-                      <TableCell className="font-medium whitespace-normal">
-                        {owner.name}
-                      </TableCell>
-                      <TableCell className="whitespace-normal">
-                        {owner.path ?? "—"}
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {positionIn(owner, id)} of {owner.technologies.length}
-                      </TableCell>
-                      <TableCell>{ownerLink(owner)}</TableCell>
+          <Card role="region" aria-label="Relationship assignments">
+            <CardHeader>
+              <CardTitle>
+                <h2>Relationship assignments</h2>
+              </CardTitle>
+              <CardDescription>
+                Relationships that have it themselves. Nothing is taken from
+                what their ends have.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {relationships.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No direct relationship assignments.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Source → target</TableHead>
+                      <TableHead>Description</TableHead>
+                      <TableHead>Position</TableHead>
+                      <TableHead className="sr-only">Open</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+                  </TableHeader>
+                  <TableBody>
+                    {relationships.map((owner) => (
+                      <TableRow key={owner.id}>
+                        <TableCell className="font-medium whitespace-normal">
+                          {owner.name}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          {owner.path ?? "—"}
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          {positionIn(owner, id)} of {owner.technologies.length}
+                        </TableCell>
+                        <TableCell>{ownerLink(owner)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
           </Card>
         </div>
       )
@@ -187,43 +212,49 @@ export function TechnologyDetail({
       const known = byId(data.technologies)
       const related = relatedTo(data.owners, id)
       return (
-        <Card
-          title="Co-assigned technologies"
-          hint={`Elements and relationships that have ${technology.name} and the other technology, each once. Assigned side by side; not a dependency.`}
-        >
-          {related.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nothing that has {technology.name} has another technology as well.
-            </p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Technology</TableHead>
-                  <TableHead>Shared owners</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {related.map(({ id: other, shared }) => {
-                  const t = known.get(other)
-                  return t ? (
-                    <TableRow key={other}>
-                      <TableCell>
-                        <Link
-                          to={detailHref(workspace, other, "related")}
-                          className="flex items-center gap-2.5 rounded-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
-                        >
-                          <TechnologyIcon technology={t} />
-                          {t.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="tabular-nums">{shared}</TableCell>
-                    </TableRow>
-                  ) : null
-                })}
-              </TableBody>
-            </Table>
-          )}
+        <Card role="region" aria-label="Co-assigned technologies">
+          <CardHeader>
+            <CardTitle>
+              <h2>Co-assigned technologies</h2>
+            </CardTitle>
+            <CardDescription>{`Elements and relationships that have ${technology.name} and the other technology, each once. Assigned side by side; not a dependency.`}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {related.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nothing that has {technology.name} has another technology as
+                well.
+              </p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Technology</TableHead>
+                    <TableHead>Shared owners</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {related.map(({ id: other, shared }) => {
+                    const t = known.get(other)
+                    return t ? (
+                      <TableRow key={other}>
+                        <TableCell>
+                          <Link
+                            to={detailHref(workspace, other, "related")}
+                            className="flex items-center gap-2.5 rounded-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                          >
+                            <TechnologyIcon technology={t} />
+                            {t.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="tabular-nums">{shared}</TableCell>
+                      </TableRow>
+                    ) : null
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
         </Card>
       )
     }
@@ -238,53 +269,69 @@ export function TechnologyDetail({
           />
           <Count label="Systems" value={systems.length} icon={LayersIcon} />
         </dl>
-        <Card
-          title="Associated systems"
-          hint="Software systems that are or hold an element with it, or an end of a relationship with it. External systems count; a relationship between two systems counts in both."
-        >
-          {systems.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No software system has it.
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {systems.map(({ system, elements: e, relationships: r }) => (
-                <li key={system.id}>
-                  <RowLink
-                    to={hrefOf("element", system.id)}
-                    icon={LayersIcon}
-                    title={system.name}
-                    hint={`Software system · ${plural(e, "direct element assignment")}, ${plural(r, "relationship assignment")}`}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+        <Card role="region" aria-label="Associated systems">
+          <CardHeader>
+            <CardTitle>
+              <h2>Associated systems</h2>
+            </CardTitle>
+            <CardDescription>
+              Software systems that are or hold an element with it, or an end of
+              a relationship with it. External systems count; a relationship
+              between two systems counts in both.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {systems.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No software system has it.
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {systems.map(({ system, elements: e, relationships: r }) => (
+                  <li key={system.id}>
+                    <RowLink
+                      to={hrefOf("element", system.id)}
+                      icon={LayersIcon}
+                      title={system.name}
+                      hint={`Software system · ${plural(e, "direct element assignment")}, ${plural(r, "relationship assignment")}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
         </Card>
-        <Card title="Direct element assignments">
-          {elements.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No element has it.{" "}
-              {relationships.length > 0
-                ? "The Usage tab lists the relationships that do."
-                : "It may be planned."}
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {elements.map((owner) => (
-                <li key={owner.id}>
-                  <RowLink
-                    to={hrefOf(owner.type, owner.id)}
-                    icon={BoxIcon}
-                    title={owner.name}
-                    hint={[owner.path, kindLabel(owner.kind)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+        <Card role="region" aria-label="Direct element assignments">
+          <CardHeader>
+            <CardTitle>
+              <h2>Direct element assignments</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {elements.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No element has it.{" "}
+                {relationships.length > 0
+                  ? "The Usage tab lists the relationships that do."
+                  : "It may be planned."}
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {elements.map((owner) => (
+                  <li key={owner.id}>
+                    <RowLink
+                      to={hrefOf(owner.type, owner.id)}
+                      icon={BoxIcon}
+                      title={owner.name}
+                      hint={[owner.path, kindLabel(owner.kind)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
         </Card>
       </div>
     )

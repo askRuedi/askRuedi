@@ -9,12 +9,19 @@ import {
 
 import type { PaneProps } from "@/shell/module"
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { detailHref, labelIn, LIFECYCLES, technologiesHref } from "./catalogue"
-import { Card, Count, PageHeader, RowLink, useUsageData } from "./parts"
+import { Count, PageHeader, RowLink, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
 import { portfolio, usesOf } from "./usage"
 
@@ -110,186 +117,211 @@ export function Overview({ workspace }: PaneProps) {
         ) : (
           <>
             <div className="mt-4 grid gap-4 xl:grid-cols-2">
-              <Card
-                title="Most used technologies"
-                hint="Elements and relationships that have it directly, each once"
-              >
-                {p.mostUsed.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No technology is assigned to anything yet.
-                  </p>
-                ) : (
-                  <ul className="grid gap-1">
-                    {p.mostUsed.map((t) => (
-                      <li key={t.id}>
-                        <Link
-                          to={detailHref(workspace, t.id, "usage")}
-                          className="flex items-center gap-3 rounded-sm py-1.5 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
-                        >
-                          <TechnologyIcon technology={t} />
-                          <span className="w-32 shrink-0 truncate font-semibold">
-                            {t.name}
-                          </span>
-                          <span
-                            aria-hidden
-                            className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
+              <Card role="region" aria-label="Most used technologies">
+                <CardHeader>
+                  <CardTitle>
+                    <h2>Most used technologies</h2>
+                  </CardTitle>
+                  <CardDescription>
+                    Elements and relationships that have it directly, each once
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {p.mostUsed.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No technology is assigned to anything yet.
+                    </p>
+                  ) : (
+                    <ul className="grid gap-1">
+                      {p.mostUsed.map((t) => (
+                        <li key={t.id}>
+                          <Link
+                            to={detailHref(workspace, t.id, "usage")}
+                            className="flex items-center gap-3 rounded-sm py-1.5 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
                           >
+                            <TechnologyIcon technology={t} />
+                            <span className="w-32 shrink-0 truncate font-semibold">
+                              {t.name}
+                            </span>
                             <span
-                              className="block h-full rounded-full bg-sky-600"
-                              style={{ width: `${(usesOf(t) / most) * 100}%` }}
-                            />
-                          </span>
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <span className="w-6 text-right tabular-nums" />
-                              }
+                              aria-hidden
+                              className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
                             >
-                              {usesOf(t)}
-                            </TooltipTrigger>
-                            <TooltipContent>{`${t.elements} elements, ${t.relationships} relationships`}</TooltipContent>
-                          </Tooltip>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                              <span
+                                className="block h-full rounded-full bg-sky-600"
+                                style={{
+                                  width: `${(usesOf(t) / most) * 100}%`,
+                                }}
+                              />
+                            </span>
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <span className="w-6 text-right tabular-nums" />
+                                }
+                              >
+                                {usesOf(t)}
+                              </TooltipTrigger>
+                              <TooltipContent>{`${t.elements} elements, ${t.relationships} relationships`}</TooltipContent>
+                            </Tooltip>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
               </Card>
 
-              <Card
-                title="Technologies by category"
-                hint="All catalogue entries"
-              >
-                <div className="flex flex-wrap items-center gap-6">
-                  <svg
-                    viewBox="0 0 100 100"
-                    role="img"
-                    aria-label={`${p.total} technologies by category: ${p.categories.map((c) => `${c.label} ${c.count}`).join(", ")}`}
-                    className="size-40 shrink-0 -rotate-90"
-                  >
-                    {arcs.map((arc) => (
-                      <circle
-                        key={arc.label}
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        fill="none"
-                        stroke={arc.colour}
-                        strokeWidth="17"
-                        strokeDasharray={`${arc.length} ${round}`}
-                        strokeDashoffset={arc.offset}
-                      />
-                    ))}
-                    <g
-                      className="rotate-90"
-                      style={{ transformOrigin: "50px 50px" }}
+              <Card role="region" aria-label="Technologies by category">
+                <CardHeader>
+                  <CardTitle>
+                    <h2>Technologies by category</h2>
+                  </CardTitle>
+                  <CardDescription>All catalogue entries</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap items-center gap-6">
+                    <svg
+                      viewBox="0 0 100 100"
+                      role="img"
+                      aria-label={`${p.total} technologies by category: ${p.categories.map((c) => `${c.label} ${c.count}`).join(", ")}`}
+                      className="size-40 shrink-0 -rotate-90"
                     >
-                      <text
-                        x="50"
-                        y="50"
-                        textAnchor="middle"
-                        className="fill-foreground text-[16px] font-semibold"
+                      {arcs.map((arc) => (
+                        <circle
+                          key={arc.label}
+                          cx="50"
+                          cy="50"
+                          r="40"
+                          fill="none"
+                          stroke={arc.colour}
+                          strokeWidth="17"
+                          strokeDasharray={`${arc.length} ${round}`}
+                          strokeDashoffset={arc.offset}
+                        />
+                      ))}
+                      <g
+                        className="rotate-90"
+                        style={{ transformOrigin: "50px 50px" }}
                       >
-                        {p.total}
-                      </text>
-                      <text
-                        x="50"
-                        y="61"
-                        textAnchor="middle"
-                        className="fill-muted-foreground text-[7px]"
-                      >
-                        technologies
-                      </text>
-                    </g>
-                  </svg>
-                  <ul className="min-w-48 flex-1 divide-y text-sm">
-                    {arcs.map((arc) => {
-                      const row = (
-                        <>
-                          <span
-                            aria-hidden
-                            className="size-2.5 rounded-full"
-                            style={{ background: arc.colour }}
-                          />
-                          <span className="flex-1">{arc.label}</span>
-                          <span className="font-semibold tabular-nums">
-                            {arc.count}
-                          </span>
-                        </>
-                      )
-                      return (
-                        <li key={arc.label}>
-                          {arc.value ? (
-                            <Link
-                              to={href({ category: arc.value })}
-                              className="flex items-center gap-2 py-1.5 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
-                            >
-                              {row}
-                            </Link>
-                          ) : (
-                            <span className="flex items-center gap-2 py-1.5">
-                              {row}
+                        <text
+                          x="50"
+                          y="50"
+                          textAnchor="middle"
+                          className="fill-foreground text-[16px] font-semibold"
+                        >
+                          {p.total}
+                        </text>
+                        <text
+                          x="50"
+                          y="61"
+                          textAnchor="middle"
+                          className="fill-muted-foreground text-[7px]"
+                        >
+                          technologies
+                        </text>
+                      </g>
+                    </svg>
+                    <ul className="min-w-48 flex-1 divide-y text-sm">
+                      {arcs.map((arc) => {
+                        const row = (
+                          <>
+                            <span
+                              aria-hidden
+                              className="size-2.5 rounded-full"
+                              style={{ background: arc.colour }}
+                            />
+                            <span className="flex-1">{arc.label}</span>
+                            <span className="font-semibold tabular-nums">
+                              {arc.count}
                             </span>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
+                          </>
+                        )
+                        return (
+                          <li key={arc.label}>
+                            {arc.value ? (
+                              <Link
+                                to={href({ category: arc.value })}
+                                className="flex items-center gap-2 py-1.5 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
+                              >
+                                {row}
+                              </Link>
+                            ) : (
+                              <span className="flex items-center gap-2 py-1.5">
+                                {row}
+                              </span>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                </CardContent>
               </Card>
             </div>
 
             <Card
-              title="Requires attention"
-              hint="Not errors: each is a fact about the catalogue that someone may want to act on."
+              role="region"
+              aria-label="Requires attention"
               className="mt-4"
             >
-              <ul className="divide-y">
-                {p.ending.map((t) => (
-                  <li key={t.id}>
-                    <RowLink
-                      to={detailHref(workspace, t.id, "usage")}
-                      icon={TriangleAlertIcon}
-                      title={`${t.name} — ${labelIn(LIFECYCLES, t.lifecycle)?.toLowerCase()} and in use`}
-                      hint={`${plural(t.elements, "element assignment")}, ${plural(t.relationships, "relationship assignment")} · Review usage`}
-                    />
-                  </li>
-                ))}
-                {p.unclassified.length > 0 ? (
-                  <li>
-                    <RowLink
-                      to={href({ radar: "unclassified" })}
-                      icon={RadarIcon}
-                      title={
-                        p.unclassified.length === 1
-                          ? `${p.unclassified[0].name} — no radar recommendation`
-                          : `${p.unclassified.length} technologies without a radar recommendation`
-                      }
-                      hint={`${plural(p.unclassified.length, "technology", "technologies")} · Review classification`}
-                    />
-                  </li>
-                ) : null}
-                {p.unused.length > 0 ? (
-                  <li>
-                    <RowLink
-                      to={href({ usage: "unused" })}
-                      icon={InfoIcon}
-                      title={plural(
-                        p.unused.length,
-                        "unused technology",
-                        "unused technologies"
-                      )}
-                      hint={`Nothing has ${p.unused.length === 1 ? "it" : "them"} yet; ${p.unused.length === 1 ? "it" : "they"} may be planned · Browse catalogue`}
-                    />
-                  </li>
-                ) : null}
-                {p.ending.length + p.unclassified.length + p.unused.length ===
-                0 ? (
-                  <li className="py-2 text-sm text-muted-foreground">
-                    Nothing stands out.
-                  </li>
-                ) : null}
-              </ul>
+              <CardHeader>
+                <CardTitle>
+                  <h2>Requires attention</h2>
+                </CardTitle>
+                <CardDescription>
+                  Not errors: each is a fact about the catalogue that someone
+                  may want to act on.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y">
+                  {p.ending.map((t) => (
+                    <li key={t.id}>
+                      <RowLink
+                        to={detailHref(workspace, t.id, "usage")}
+                        icon={TriangleAlertIcon}
+                        title={`${t.name} — ${labelIn(LIFECYCLES, t.lifecycle)?.toLowerCase()} and in use`}
+                        hint={`${plural(t.elements, "element assignment")}, ${plural(t.relationships, "relationship assignment")} · Review usage`}
+                      />
+                    </li>
+                  ))}
+                  {p.unclassified.length > 0 ? (
+                    <li>
+                      <RowLink
+                        to={href({ radar: "unclassified" })}
+                        icon={RadarIcon}
+                        title={
+                          p.unclassified.length === 1
+                            ? `${p.unclassified[0].name} — no radar recommendation`
+                            : `${p.unclassified.length} technologies without a radar recommendation`
+                        }
+                        hint={`${plural(p.unclassified.length, "technology", "technologies")} · Review classification`}
+                      />
+                    </li>
+                  ) : null}
+                  {p.unused.length > 0 ? (
+                    <li>
+                      <RowLink
+                        to={href({ usage: "unused" })}
+                        icon={InfoIcon}
+                        title={plural(
+                          p.unused.length,
+                          "unused technology",
+                          "unused technologies"
+                        )}
+                        hint={`Nothing has ${p.unused.length === 1 ? "it" : "them"} yet; ${p.unused.length === 1 ? "it" : "they"} may be planned · Browse catalogue`}
+                      />
+                    </li>
+                  ) : null}
+                  {p.ending.length + p.unclassified.length + p.unused.length ===
+                  0 ? (
+                    <li className="py-2 text-sm text-muted-foreground">
+                      Nothing stands out.
+                    </li>
+                  ) : null}
+                </ul>
+              </CardContent>
             </Card>
 
             <Link

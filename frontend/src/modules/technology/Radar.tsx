@@ -3,6 +3,13 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import { useKept } from "@/app/kept"
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -297,32 +304,38 @@ export function Radar({ workspace }: PaneProps) {
             ) : (
               <ZalandoRadar entries={entries} onPick={select} />
             )}
-            <section
+            <Card
+              size="sm"
+              role="region"
               aria-label="Unclassified technologies"
-              className="mt-4 rounded-lg border bg-card p-4"
+              className="mt-4"
             >
-              <h2 className="text-sm font-semibold">
-                Unclassified ({unclassified.length})
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Without a recommendation, so on no ring. Pick one to give it
-                one.
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {unclassified.map((t) => (
-                  <li key={t.id}>
-                    <button
-                      type="button"
-                      aria-pressed={t.id === selectedId}
-                      onClick={() => select(t.id)}
-                      className="rounded-md border px-2 py-0.5 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-primary/10"
-                    >
-                      {t.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <CardHeader>
+                <CardTitle>
+                  <h2>Unclassified ({unclassified.length})</h2>
+                </CardTitle>
+                <CardDescription>
+                  Without a recommendation, so on no ring. Pick one to give it
+                  one.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-wrap gap-1.5">
+                  {unclassified.map((t) => (
+                    <li key={t.id}>
+                      <button
+                        type="button"
+                        aria-pressed={t.id === selectedId}
+                        onClick={() => select(t.id)}
+                        className="rounded-md border px-2 py-0.5 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-primary/10"
+                      >
+                        {t.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
             <p className="mt-3 text-sm text-muted-foreground">
               Drawn by the{" "}
               <a

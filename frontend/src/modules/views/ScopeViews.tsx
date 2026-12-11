@@ -14,6 +14,7 @@ import {
 import type { View, ViewKind } from "@/api/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -144,35 +145,34 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
             const Icon = KIND_ICON[view.kind]
             const href = hrefFromElement(workspace, view, subjectId)
             return (
-              <li
-                key={view.id}
-                className="flex items-center gap-4 rounded-lg border bg-card p-4"
-              >
-                <Link
-                  to={href}
-                  tabIndex={-1}
-                  aria-hidden
-                  className="flex size-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                >
-                  <Icon className="size-7" />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold break-words">{view.name}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {KIND_LABEL[view.kind]}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {context(view)}
-                  </p>
-                </div>
-                <Link
-                  to={href}
-                  aria-label={`Open ${view.name}`}
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  Open
-                  <ArrowUpRightIcon />
-                </Link>
+              <li key={view.id}>
+                <Card size="sm" className="flex-row items-center gap-4 px-4">
+                  <Link
+                    to={href}
+                    tabIndex={-1}
+                    aria-hidden
+                    className="flex size-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                  >
+                    <Icon className="size-7" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold break-words">{view.name}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {KIND_LABEL[view.kind]}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {context(view)}
+                    </p>
+                  </div>
+                  <Link
+                    to={href}
+                    aria-label={`Open ${view.name}`}
+                    className={buttonVariants({ variant: "outline" })}
+                  >
+                    Open
+                    <ArrowUpRightIcon />
+                  </Link>
+                </Card>
               </li>
             )
           })}
