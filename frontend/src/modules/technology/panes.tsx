@@ -248,7 +248,7 @@ function Catalogue({ workspace }: PaneProps) {
   const filter = preset ? { ...NO_FILTER, ...preset } : state.filter
   const keep = (next: Filter) => {
     setState({ ...state, filter: next })
-    if (preset) navigate(selection, { replace: true })
+    if (preset) void navigate(selection, { replace: true })
   }
   const set = (change: Partial<Filter>) => keep({ ...filter, ...change })
   const filtering = Object.values(filter).some((value) => value.trim() !== "")

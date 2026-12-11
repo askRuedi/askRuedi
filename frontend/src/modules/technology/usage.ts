@@ -88,7 +88,7 @@ export function pairs(
 ): { a: string; b: string; shared: number }[] {
   const found = new Map<string, { a: string; b: string; shared: number }>()
   for (const owner of owners) {
-    const ids = [...owner.technologies].sort()
+    const ids = [...owner.technologies].sort((a, b) => a.localeCompare(b))
     ids.forEach((a, at) => {
       for (const b of ids.slice(at + 1)) {
         const key = `${a} ${b}`

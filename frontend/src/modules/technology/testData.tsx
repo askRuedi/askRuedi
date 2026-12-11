@@ -164,16 +164,19 @@ export function page(
       data.owners
     )
   }
-  return renderToString(
-    <QueryClientProvider client={client}>
-      <ModulesContext value={modules}>
-        <MemoryRouter initialEntries={[`/w/acme/technologies${at}`]}>
-          {ui}
-        </MemoryRouter>
-      </ModulesContext>
-    </QueryClientProvider>
+  return (
+    renderToString(
+      <QueryClientProvider client={client}>
+        <ModulesContext value={modules}>
+          <MemoryRouter initialEntries={[`/w/acme/technologies${at}`]}>
+            {ui}
+          </MemoryRouter>
+        </ModulesContext>
+      </QueryClientProvider>
+    )
+      .replaceAll("<!-- -->", "")
+      // The ampersand last: unescaped first, "&amp;#x27;" would turn into a quote it never was.
+      .replaceAll("&#x27;", "'")
+      .replaceAll("&amp;", "&")
   )
-    .replaceAll("<!-- -->", "")
-    .replaceAll("&amp;", "&")
-    .replaceAll("&#x27;", "'")
 }
