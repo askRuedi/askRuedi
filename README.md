@@ -41,7 +41,7 @@ docker run -d --name ruedi \
   ghcr.io/askruedi/askruedi:latest
 ```
 
-Open <http://localhost:8844>. You start with a showcase workspace, Acme Corp, to explore.
+Open <http://localhost:8844>. You start with two showcase workspaces to explore: askRuedi, which models Ruedi itself, and Acme Corp.
 
 Connect an agent, for example Claude Code:
 
