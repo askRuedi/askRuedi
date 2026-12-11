@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import {
   Link,
   Navigate,
@@ -14,6 +14,7 @@ import { Page, TopBar } from "@/app/AppShell"
 import { tintDocument } from "@/app/colours"
 import { useWorkspace, useWorkspaces } from "@/app/queries"
 import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +37,7 @@ import {
 } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { ShellLayoutContext } from "./layout"
 import { modulePath } from "./module"
 import { useModules } from "./ModulesContext"
 import { Rail } from "./Rail"
@@ -57,6 +59,21 @@ export function WorkspaceShell() {
   // Each change of address closes the drawers of a narrow screen: what was picked is shown.
   const { key: visit, search } = useLocation()
   const details = active?.hasDetails?.(new URLSearchParams(search)) ?? true
+  // What the module has folded away; another module starts with everything shown.
+  const [folded, setFolded] = useState({ module: "", list: true, focus: false })
+  const { list, focus } =
+    folded.module === moduleId ? folded : { list: true, focus: false }
+  const layout = useMemo(
+    () => ({
+      list,
+      focus,
+      setList: (shown: boolean) =>
+        setFolded({ module: moduleId, list: shown, focus }),
+      setFocus: (on: boolean) =>
+        setFolded({ module: moduleId, list, focus: on }),
+    }),
+    [moduleId, list, focus]
+  )
 
   if (workspace.isError) {
     const missing =
@@ -113,60 +130,73 @@ export function WorkspaceShell() {
   return (
     // The provider is what the library's sidebar menus ask for; nothing here folds away.
     <SidebarProvider className="h-svh flex-col">
-      <TopBar>
-        <WorkspaceSwitcher
-          current={workspace.data}
-          currentKey={key}
-          moduleId={active.id}
-        />
-        <Search workspace={key} />
-      </TopBar>
-      <div className="flex min-h-0 flex-1">
-        <Rail workspace={key} modules={modules} />
-        {narrow ? (
-          // Three panes do not fit a narrow screen: the middle one stays, the others are drawers.
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex shrink-0 justify-between border-b p-1">
-              <Drawer key={`list:${visit}`} side="left" title="Explorer">
-                <active.List key={active.id} workspace={key} />
-              </Drawer>
-              {details ? (
-                <Drawer key={`details:${visit}`} side="right" title="Details">
-                  <active.Details key={active.id} workspace={key} />
+      <ShellLayoutContext value={layout}>
+        {focus ? null : (
+          <TopBar>
+            <WorkspaceSwitcher
+              current={workspace.data}
+              currentKey={key}
+              moduleId={active.id}
+            />
+            <Search workspace={key} />
+          </TopBar>
+        )}
+        <div className="flex min-h-0 flex-1">
+          {focus ? null : <Rail workspace={key} modules={modules} />}
+          {narrow ? (
+            // Three panes do not fit a narrow screen: the middle one stays, the others are drawers.
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <div
+                className={cn(
+                  "flex shrink-0 justify-between border-b p-1",
+                  focus && "hidden"
+                )}
+              >
+                <Drawer key={`list:${visit}`} side="left" title="Explorer">
+                  <active.List key={active.id} workspace={key} />
                 </Drawer>
-              ) : null}
-            </div>
-            <main aria-label={active.label} className="min-h-0 flex-1">
-              <active.Main key={active.id} workspace={key} />
-            </main>
-          </div>
-        ) : (
-          <ResizablePanelGroup
-            orientation="horizontal"
-            className="min-h-0 flex-1"
-          >
-            <ResizablePanel id="list" defaultSize="20%" minSize={200}>
-              <active.List key={active.id} workspace={key} />
-            </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel id="main" minSize={280}>
-              <main aria-label={active.label} className="h-full">
+                {details ? (
+                  <Drawer key={`details:${visit}`} side="right" title="Details">
+                    <active.Details key={active.id} workspace={key} />
+                  </Drawer>
+                ) : null}
+              </div>
+              <main aria-label={active.label} className="min-h-0 flex-1">
                 <active.Main key={active.id} workspace={key} />
               </main>
-            </ResizablePanel>
-            {details ? (
-              <>
-                <ResizableHandle />
-                <ResizablePanel id="details" defaultSize="26%" minSize={260}>
-                  <aside aria-label="Details" className="h-full">
-                    <active.Details key={active.id} workspace={key} />
-                  </aside>
-                </ResizablePanel>
-              </>
-            ) : null}
-          </ResizablePanelGroup>
-        )}
-      </div>
+            </div>
+          ) : (
+            <ResizablePanelGroup
+              orientation="horizontal"
+              className="min-h-0 flex-1"
+            >
+              {list && !focus ? (
+                <>
+                  <ResizablePanel id="list" defaultSize="20%" minSize={200}>
+                    <active.List key={active.id} workspace={key} />
+                  </ResizablePanel>
+                  <ResizableHandle />
+                </>
+              ) : null}
+              <ResizablePanel id="main" minSize={280}>
+                <main aria-label={active.label} className="h-full">
+                  <active.Main key={active.id} workspace={key} />
+                </main>
+              </ResizablePanel>
+              {details ? (
+                <>
+                  <ResizableHandle />
+                  <ResizablePanel id="details" defaultSize="26%" minSize={260}>
+                    <aside aria-label="Details" className="h-full">
+                      <active.Details key={active.id} workspace={key} />
+                    </aside>
+                  </ResizablePanel>
+                </>
+              ) : null}
+            </ResizablePanelGroup>
+          )}
+        </div>
+      </ShellLayoutContext>
     </SidebarProvider>
   )
 }

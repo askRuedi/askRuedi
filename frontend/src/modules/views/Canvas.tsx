@@ -2,7 +2,6 @@ import {
   Background,
   BackgroundVariant,
   ConnectionMode,
-  Controls,
   type Edge,
   type EdgeMouseHandler,
   MiniMap,
@@ -11,7 +10,7 @@ import {
   ReactFlow,
   type ReactFlowInstance,
 } from "@xyflow/react"
-import { XIcon } from "lucide-react"
+import { MaximizeIcon, MinimizeIcon, SettingsIcon, XIcon } from "lucide-react"
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -28,6 +27,7 @@ import type { Model, Relationship, View, ViewDetail } from "@/api/types"
 import { ConfirmDelete } from "@/app/ConfirmDelete"
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { useShellLayout } from "@/shell/layout"
 import { modulePath } from "@/shell/module"
 import { PALETTE } from "../model/c4Colour"
 import { labelOf } from "../model/kinds"
@@ -57,27 +57,31 @@ import { ZoomContext, useZoomIn } from "./ZoomIn"
 import { useCardDrag } from "./useCardDrag"
 import { useConnect } from "./useConnect"
 import type { OnView } from "./useViews"
-import { removableFromView } from "./ViewDetails"
+import { removableFromView, ViewDetails } from "./ViewDetails"
+import { ViewForm } from "./ViewForm"
+import { IconAction, ViewHeader } from "./ViewHeader"
+import { SidePanel } from "./SidePanel"
+import { ZoomControls } from "./ZoomControls"
 
 const nodeTypes = { card: CardNode, frame: FrameNode }
 const edgeTypes = { line: RelationshipLine }
 /** The minimap's size, and the margin React Flow gives it and the zoom buttons. */
-const MINIMAP = { width: 200, height: 150 }
+const MINIMAP = { width: 132, height: 92 }
 const PANEL_MARGIN = 15
-/** The zoom buttons' width, with their border. */
-const CONTROLS_WIDTH = 28
+/** The height of the zoom buttons, with their border. */
+const CONTROLS_HEIGHT = 34
 /** Room between the view and the edge of the canvas, or the minimap and the buttons. */
-const ROOM = 32
+const ROOM = 24
 /**
- * A fit keeps the strips the minimap (bottom right) and the zoom buttons (bottom left) lie
- * on free, so no card is under either once a view is fitted.
+ * A fit keeps free the strip the minimap lies on (bottom right) and the row of the zoom
+ * buttons (bottom left), so no card is under either once a view is fitted.
  */
 const FIT = {
   padding: {
     top: ROOM,
-    bottom: ROOM,
-    left: PANEL_MARGIN + CONTROLS_WIDTH + ROOM,
-    right: PANEL_MARGIN + MINIMAP.width + ROOM,
+    bottom: PANEL_MARGIN + CONTROLS_HEIGHT + ROOM / 2,
+    left: ROOM,
+    right: PANEL_MARGIN + MINIMAP.width + ROOM / 2,
   },
   maxZoom: 1,
 }
@@ -99,17 +103,25 @@ const TYPING = "input, textarea, select, [contenteditable], .nokey"
  */
 export function Canvas({
   workspace,
+  workspaceName,
   view,
   model,
   on,
   select,
+  onDeleted,
 }: {
   workspace: string
+  /** The workspace by name: what a landscape is about. */
+  workspaceName: string
   view: ViewDetail
   model: Model
   on: OnView
   select: (on: OnView) => void
+  /** The view was deleted: there is nothing left to show here. */
+  onDeleted: () => void
 }) {
+  const shell = useShellLayout()
+  const [settings, setSettings] = useState(false)
   const mutations = useViewMutations(workspace)
   const relationships = useRelationshipMutations(workspace)
   const navigate = useNavigate()
@@ -333,6 +345,25 @@ export function Canvas({
 
   return (
     <div className="flex h-full w-full flex-col">
+      <ViewHeader view={view} model={model} workspaceName={workspaceName}>
+        <IconAction
+          label="View settings"
+          aria-pressed={settings}
+          onClick={() => {
+            select({ type: "nothing" })
+            setSettings((open) => !open)
+          }}
+        >
+          <SettingsIcon />
+        </IconAction>
+        <IconAction
+          label={shell.focus ? "Leave focus" : "Focus on the diagram"}
+          aria-pressed={shell.focus}
+          onClick={() => shell.setFocus(!shell.focus)}
+        >
+          {shell.focus ? <MinimizeIcon /> : <MaximizeIcon />}
+        </IconAction>
+      </ViewHeader>
       <CanvasToolbar
         onView={graph.nodes.map((n) => n.data.paletteRow)}
         addable={addable}
@@ -381,82 +412,110 @@ export function Canvas({
           </Alert>
         </div>
       ) : null}
-      <div
-        className="relative min-h-0 flex-1 outline-none"
-        role="application"
-        aria-label="Diagram"
-        // Focusable, so that a click on the pane moves the focus here from elsewhere.
-        tabIndex={-1}
-        onKeyDown={onCanvasKeyDown}
-      >
-        {connectingFrom ? (
-          <div
-            role="status"
-            className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded border bg-card px-2.5 py-1 text-xs text-card-foreground shadow-sm"
+      <div className="flex min-h-0 flex-1">
+        <div
+          className="relative min-h-0 min-w-0 flex-1 outline-none"
+          role="application"
+          aria-label="Diagram"
+          // Focusable, so that a click on the pane moves the focus here from elsewhere.
+          tabIndex={-1}
+          onKeyDown={onCanvasKeyDown}
+        >
+          {connectingFrom ? (
+            <div
+              role="status"
+              className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded border bg-card px-2.5 py-1 text-xs text-card-foreground shadow-sm"
+            >
+              Connect: {connectingFrom.name}. Click the target.
+            </div>
+          ) : null}
+          <ZoomContext value={zoom}>
+            <ReactFlow<CanvasNode, LineEdge>
+              className={lines.connecting ? "connecting" : undefined}
+              nodes={drag.nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              onInit={setFlow}
+              onNodesChange={drag.onNodesChange}
+              onNodeDragStart={drag.onDragStart}
+              onNodeDragStop={(_, __, dropped) => drag.onDragStop(dropped)}
+              onSelectionDragStart={drag.onDragStart}
+              onSelectionDragStop={(_, dropped) => drag.onDragStop(dropped)}
+              onBeforeDelete={onBeforeDelete}
+              deleteKeyCode={null}
+              // Arrow keys would move cards without a drop to save them.
+              disableKeyboardA11y
+              connectionMode={ConnectionMode.Loose}
+              isValidConnection={lines.isValidConnection}
+              onConnect={lines.onConnect}
+              onConnectStart={lines.onConnectStart}
+              onConnectEnd={lines.onConnectEnd}
+              onReconnect={lines.onReconnect}
+              onReconnectStart={lines.onReconnectStart}
+              onReconnectEnd={lines.onReconnectEnd}
+              reconnectRadius={14}
+              zIndexMode="manual"
+              onNodeClick={onNodeClick}
+              onEdgeClick={(_, edge) => {
+                if (!lines.from) edge.data?.onPick()
+              }}
+              onNodeContextMenu={onNodeContextMenu}
+              onEdgeContextMenu={onEdgeContextMenu}
+              onPaneClick={() => {
+                lines.cancel()
+                select({ type: "nothing" })
+              }}
+              fitView
+              fitViewOptions={FIT}
+              minZoom={0.15}
+              maxZoom={2.5}
+            >
+              <Background
+                variant={BackgroundVariant.Dots}
+                gap={18}
+                size={1}
+                color="var(--canvas-dot)"
+              />
+              <ZoomControls fit={FIT} />
+              <MiniMap<CanvasNode>
+                pannable
+                zoomable
+                position="bottom-right"
+                style={MINIMAP}
+                nodeColor={minimapColor}
+                nodeStrokeColor={minimapBorder}
+                nodeClassName={minimapTint}
+              />
+            </ReactFlow>
+          </ZoomContext>
+        </div>
+        {on.type !== "nothing" ? (
+          <SidePanel
+            title="Details"
+            onClose={() => select({ type: "nothing" })}
           >
-            Connect: {connectingFrom.name}. Click the target.
-          </div>
+            <ViewDetails
+              workspace={workspace}
+              view={view}
+              model={model}
+              on={on}
+              select={select}
+            />
+          </SidePanel>
+        ) : settings ? (
+          <SidePanel title="View settings" onClose={() => setSettings(false)}>
+            <ViewForm
+              key={view.id}
+              workspace={workspace}
+              model={model}
+              view={view}
+              onCreated={() => {}}
+              onDeleted={onDeleted}
+              onCancel={() => setSettings(false)}
+            />
+          </SidePanel>
         ) : null}
-        <ZoomContext value={zoom}>
-          <ReactFlow<CanvasNode, LineEdge>
-            className={lines.connecting ? "connecting" : undefined}
-            nodes={drag.nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            onInit={setFlow}
-            onNodesChange={drag.onNodesChange}
-            onNodeDragStart={drag.onDragStart}
-            onNodeDragStop={(_, __, dropped) => drag.onDragStop(dropped)}
-            onSelectionDragStart={drag.onDragStart}
-            onSelectionDragStop={(_, dropped) => drag.onDragStop(dropped)}
-            onBeforeDelete={onBeforeDelete}
-            deleteKeyCode={null}
-            // Arrow keys would move cards without a drop to save them.
-            disableKeyboardA11y
-            connectionMode={ConnectionMode.Loose}
-            isValidConnection={lines.isValidConnection}
-            onConnect={lines.onConnect}
-            onConnectStart={lines.onConnectStart}
-            onConnectEnd={lines.onConnectEnd}
-            onReconnect={lines.onReconnect}
-            onReconnectStart={lines.onReconnectStart}
-            onReconnectEnd={lines.onReconnectEnd}
-            reconnectRadius={14}
-            zIndexMode="manual"
-            onNodeClick={onNodeClick}
-            onEdgeClick={(_, edge) => {
-              if (!lines.from) edge.data?.onPick()
-            }}
-            onNodeContextMenu={onNodeContextMenu}
-            onEdgeContextMenu={onEdgeContextMenu}
-            onPaneClick={() => {
-              lines.cancel()
-              select({ type: "nothing" })
-            }}
-            fitView
-            fitViewOptions={FIT}
-            minZoom={0.15}
-            maxZoom={2.5}
-          >
-            <Background
-              variant={BackgroundVariant.Dots}
-              gap={18}
-              size={1}
-              color="var(--canvas-dot)"
-            />
-            <Controls showInteractive={false} position="bottom-left" />
-            <MiniMap<CanvasNode>
-              pannable
-              zoomable
-              position="bottom-right"
-              style={MINIMAP}
-              nodeColor={minimapColor}
-              nodeStrokeColor={minimapBorder}
-              nodeClassName={minimapTint}
-            />
-          </ReactFlow>
-        </ZoomContext>
       </div>
       {menu ? (
         <CardMenu

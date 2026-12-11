@@ -1,8 +1,4 @@
-import {
-  namesOf,
-  SHOWN_ON_LINE,
-  shortList,
-} from "../technology/catalogue"
+import { namesOf, SHOWN_ON_LINE, shortList } from "../technology/catalogue"
 import {
   type Edge,
   getSmoothStepPath,

@@ -36,6 +36,19 @@ function paramsOf(viewId: string, on: OnView): URLSearchParams {
 }
 
 /**
+ * The view being created, wherever the address says `new=<kind>`: over the library, or over
+ * the open view, which stays open behind the dialog.
+ */
+export function creatingOf(
+  search: URLSearchParams
+): { kind: ViewKind; scope?: string } | null {
+  const kind = viewKindInfo(search.get("new"))?.kind
+  if (!kind) return null
+  const scope = search.get("scope") ?? undefined
+  return scope ? { kind, scope } : { kind }
+}
+
+/**
  * `?view=<id>` opens a view, with `&element=<id>`, `&relationship=<id>` or `&line=<id>`
  * selecting something on it, or `&new=relationship&source=<id>` starting a relationship.
  * `?new=<kind>` starts a new view, with `&scope=<id>`. An open view wins over a new one.
@@ -101,6 +114,10 @@ export function useViews(workspace: string): {
   missing: boolean
   loading: boolean
   selection: ViewsSelection
+  /** The view being created, in its dialog; null when none is. */
+  creating: { kind: ViewKind; scope?: string } | null
+  /** Closes the dialog of a new view and leaves everything else as it is. */
+  cancelNew: () => void
   open: (viewId: string) => void
   select: (on: OnView) => void
   startNew: (kind: ViewKind, scope?: string) => void
@@ -129,9 +146,21 @@ export function useViews(workspace: string): {
       detail.error.code === "not_found",
     loading: list.isPending || (openId !== null && detail.isPending),
     selection,
+    creating: creatingOf(search),
+    cancelNew: () => {
+      const next = new URLSearchParams(search)
+      next.delete("new")
+      next.delete("scope")
+      setSearch(next)
+    },
     open: (viewId) => setSearch(paramsOf(viewId, { type: "nothing" })),
     select,
-    startNew: (kind, scope) => setSearch(newParams(kind, scope)),
+    // An open view stays open behind the dialog.
+    startNew: (kind, scope) => {
+      const next = newParams(kind, scope)
+      if (openId !== null) next.set("view", openId)
+      setSearch(next)
+    },
     clear: () => setSearch({}),
   }
 }

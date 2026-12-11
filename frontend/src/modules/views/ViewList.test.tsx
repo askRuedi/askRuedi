@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 
-import { newViewOptions, referenceOfView, ViewList } from "./ViewList"
+import { referenceOfView, ViewList } from "./ViewList"
 import { shop, view } from "./testViews"
 
 const { store, orders } = shop()
@@ -24,6 +24,8 @@ function render(props: Partial<Parameters<typeof ViewList>[0]> = {}) {
         onFilter={nothing}
         onDelete={nothing}
         onCopy={() => Promise.resolve()}
+        onNew={nothing}
+        onCollapse={nothing}
         {...props}
       />
     </MemoryRouter>
@@ -39,8 +41,8 @@ describe("the list of views", () => {
     expect(headings).toEqual([
       "System landscape",
       "System context",
-      "Containers",
-      "Components",
+      "Container diagram",
+      "Component diagram",
     ])
     for (const v of views) {
       expect(html).toContain(`href="/?view=${v.id}"`)
@@ -76,8 +78,16 @@ describe("the list of views", () => {
     expect(render({ views: [] })).toContain("None yet")
   })
 
-  it("offers to create a view, to copy a reference and to delete on each row", () => {
+  it("leads to the library, and marks it while no view is open", () => {
+    expect(render()).toMatch(/aria-current="page"[^>]*>.*All views/s)
+    expect(render({ selectedId: containers.id })).not.toContain(
+      'aria-current="page"'
+    )
+  })
+
+  it("offers to fold the list away, to create a view, to copy a reference and to delete on each row", () => {
     const html = render()
+    expect(html).toContain('aria-label="Hide the list of views"')
     expect(html).toContain('aria-label="New view"')
     expect(html).toContain('aria-label="Copy a reference to Acme landscape"')
     expect(html).toContain('aria-label="Delete Acme landscape"')
@@ -85,17 +95,6 @@ describe("the list of views", () => {
 
   it("shows what the filter box is for", () => {
     expect(render()).toContain('aria-label="Filter views"')
-  })
-})
-
-describe("the + menu", () => {
-  it("has an entry per kind, each leading to the form for a new view of it", () => {
-    expect(newViewOptions()).toEqual([
-      { label: "System landscape", to: "?new=system_landscape" },
-      { label: "System context for…", to: "?new=system_context" },
-      { label: "Container diagram for…", to: "?new=container" },
-      { label: "Component diagram for…", to: "?new=component" },
-    ])
   })
 })
 

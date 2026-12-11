@@ -12,18 +12,18 @@ describe("the kinds of view", () => {
     ])
   })
 
-  it("name their section and their menu entry", () => {
+  it("name their section and their level where a new view chooses one", () => {
     expect(VIEW_KINDS.map((k) => k.section)).toEqual([
       "System landscape",
       "System context",
       "Containers",
       "Components",
     ])
-    expect(VIEW_KINDS.map((k) => k.menu)).toEqual([
+    expect(VIEW_KINDS.map((k) => k.title)).toEqual([
       "System landscape",
-      "System context for…",
-      "Container diagram for…",
-      "Component diagram for…",
+      "System context",
+      "Container diagram",
+      "Component diagram",
     ])
   })
 
