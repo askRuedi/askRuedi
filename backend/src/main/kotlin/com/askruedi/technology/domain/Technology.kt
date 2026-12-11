@@ -151,7 +151,10 @@ interface TechnologyUsers {
     /** By technology id; a technology nobody has may be missing. */
     fun usage(workspaceId: String): Map<String, Usage>
 
-    /** Everything of the workspace that may have technologies, in a stable order. */
+    /**
+     * Everything of the workspace that may have technologies, in a stable order. People and external
+     * software systems are left out unless one has a technology.
+     */
     fun owners(workspaceId: String): List<TechnologyOwner>
 
     /**

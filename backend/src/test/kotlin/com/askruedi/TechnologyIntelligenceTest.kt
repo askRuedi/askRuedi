@@ -55,7 +55,8 @@ class TechnologyIntelligenceTest {
         fun owner(id: String) = owners.getMap<String, Any?>("owners.find { it.id == '$id' }")
 
         // Everything that may have technologies is there, also what has none; nothing is rolled up to the system.
-        assertEquals(setOf(shop, api, db, bank, customer, handler, pays, asks), owners.getList<String>("owners.id").toSet())
+        // A person and an external system have none, so they are no rows of their own.
+        assertEquals(setOf(shop, api, db, handler, pays, asks), owners.getList<String>("owners.id").toSet())
         assertEquals(emptyList<String>(), owner(shop)["technologies"])
         assertEquals(listOf(kotlin), owner(api)["technologies"])
         assertEquals("container", owner(api)["kind"])
@@ -70,7 +71,6 @@ class TechnologyIntelligenceTest {
         assertEquals("Pays", owner(pays)["path"])
         assertEquals(listOf(shop, bank), (owner(pays)["systems"] as List<*>).map { (it as Map<*, *>)["id"] })
         assertEquals(listOf(shop), (owner(asks)["systems"] as List<*>).map { (it as Map<*, *>)["id"] })
-        assertEquals(emptyList<Any>(), owner(customer)["systems"])
 
         // The catalogue's figures are the same owners, counted.
         get("$techs/$kotlin").then().body("elements", equalTo(2)).body("relationships", equalTo(0))

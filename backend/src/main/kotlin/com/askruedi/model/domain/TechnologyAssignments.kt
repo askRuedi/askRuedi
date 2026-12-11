@@ -107,7 +107,9 @@ class TechnologyAssignments(private val technologies: TechnologyService) : Techn
         val ofElements = of(ModelElementTechnologyTable, elements.map { it[e.id] })
         val relationships = r.selectAll().where { r.workspaceId eq workspaceId }.orderBy(r.createdAt to SortOrder.ASC, r.id to SortOrder.ASC).toList()
         val ofRelationships = of(ModelRelationshipTechnologyTable, relationships.map { it[r.id] })
-        return elements.map { row ->
+        // C4 gives a person and an external system no technology: they are owners only if one was assigned anyway.
+        fun without(row: ResultRow) = row[e.kind] == Kind.PERSON.wire || (row[e.kind] == Kind.SOFTWARE_SYSTEM.wire && row[e.external] == true)
+        return elements.filter { !without(it) || it[e.id] in ofElements }.map { row ->
             val id = row[e.id]
             TechnologyOwner(
                 id, "element", row[e.kind], name(row), above(id).drop(1).reversed().joinToString(" / ", transform = ::name).ifEmpty { null },
