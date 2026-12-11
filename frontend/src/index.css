@@ -63,7 +63,7 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.527 0.154 150.069);
+    --primary: oklch(0.517 0.154 253.497);
     --primary-foreground: oklch(1 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -74,8 +74,8 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.527 0.154 150.069);
-    --chart-1: oklch(0.527 0.154 150.069);
+    --ring: oklch(0.517 0.154 253.497);
+    --chart-1: oklch(0.517 0.154 253.497);
     --chart-2: oklch(0.371 0 0);
     --chart-3: oklch(0.556 0 0);
     --chart-4: oklch(0.708 0 0);
@@ -83,12 +83,12 @@
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.527 0.154 150.069);
+    --sidebar-primary: oklch(0.517 0.154 253.497);
     --sidebar-primary-foreground: oklch(1 0 0);
     --sidebar-accent: oklch(0.97 0 0);
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.527 0.154 150.069);
+    --sidebar-ring: oklch(0.517 0.154 253.497);
     /* C4-PlantUML's palette. One base colour, the Software System blue; the other blues
        keep its hue and shift its saturation and lightness by a fixed amount per level.
        Change the base for a diagram in another colour. */
@@ -130,15 +130,16 @@
     --c4-component-border: hsl(from var(--c4-base) h calc(s - 28.32) calc(l + 25.49));
 }
 
-/* The colours a workspace or a group can have: each is another base. Green is the brand's. */
-.c4-tint-green   { --c4-base: var(--primary); }
-.c4-tint-teal    { --c4-base: #0F766E; }
+/* The colours a workspace or a group can have: each is another base. Blue is the brand's. */
+/* C4-PlantUML's blue, written out rather than taken from --primary, so its shades come out exact. */
 .c4-tint-blue    { --c4-base: #1168BD; }
 .c4-tint-violet  { --c4-base: #6D28D9; }
 .c4-tint-magenta { --c4-base: #BE185D; }
 .c4-tint-red     { --c4-base: #B91C1C; }
 .c4-tint-amber   { --c4-base: #B45309; }
 .c4-tint-yellow  { --c4-base: #8A6E00; }
+.c4-tint-green   { --c4-base: #15803D; }
+.c4-tint-teal    { --c4-base: #0F766E; }
 
 /* White and black have no shades to compute: every type has the same fill, and the border
    is what shows the shape. A dark border on white and a grey one on black, so that both
@@ -177,7 +178,7 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.527 0.154 150.069);
+    --primary: oklch(0.517 0.154 253.497);
     --primary-foreground: oklch(1 0 0);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
@@ -188,20 +189,20 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.527 0.154 150.069);
-    --chart-1: oklch(0.527 0.154 150.069);
+    --ring: oklch(0.517 0.154 253.497);
+    --chart-1: oklch(0.517 0.154 253.497);
     --chart-2: oklch(0.87 0 0);
     --chart-3: oklch(0.708 0 0);
     --chart-4: oklch(0.556 0 0);
     --chart-5: oklch(0.371 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.527 0.154 150.069);
+    --sidebar-primary: oklch(0.517 0.154 253.497);
     --sidebar-primary-foreground: oklch(1 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.527 0.154 150.069);
+    --sidebar-ring: oklch(0.517 0.154 253.497);
     /* The palette is the same in dark mode, except the boundary and the line: C4-PlantUML
        draws them dark on a white page, so here they take the UI's light neutral. */
     --c4-boundary: oklch(0.65 0 0);

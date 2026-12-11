@@ -10,7 +10,7 @@
 | `mark-mono.svg` | The R in one colour (`currentColor`), where the tile cannot be used |
 | `github-icon.png` | The mark as a full square, 1024 px: the GitHub organisation picture, which GitHub rounds itself |
 
-The wordmark is "ask" in black (white on dark) and "Ruedi" in green, set in Schibsted
+The wordmark is "ask" in black (white on dark) and "Ruedi" in blue, set in Schibsted
 Grotesk Bold and converted to outlines, so the files need no font. Keep clear space of
 half the mark's height around the logo. Do not recolour, stretch or re-set it.
 
@@ -18,14 +18,15 @@ half the mark's height around the logo. Do not recolour, stretch or re-set it.
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Green: logo, primary buttons, focus ring | `#15803D`, `oklch(0.527 0.154 150.069)` | the same |
-| Text on green | white | white |
+| Blue: logo, primary buttons, focus ring | `#1168BD`, `oklch(0.517 0.154 253.497)` | the same |
+| Text on blue | white | white |
 | Text | black | white |
 | Model elements | C4-PlantUML's palette, below | the same |
 | Everything else | the UI's existing neutral greys | the same |
 
-There is one brand green, for the logo, primary buttons and the focus ring. It is the
-same in light and dark mode. White on it has a contrast of 5.0:1. It is also the base colour of a
+There is one brand blue, for the logo, primary buttons and the focus ring. It is
+C4-PlantUML's Software System blue, so the brand and a default diagram are one colour. It is the
+same in light and dark mode. White on it has a contrast of 5.6:1. It is also the base colour of a
 workspace's model elements unless another is chosen (see Workspace and group colours).
 
 ## Model colours
@@ -73,8 +74,8 @@ The rule:
    grey on a white page; on Ruedi's dark canvas they take the UI's light neutral, so that
    they can be seen. In light mode they are exactly `#444444` and `#666666`.
 7. Selection is a neutral outline in the foreground colour.
-8. Green is not the colour of people as such. An element is green through its workspace's
-   or its group's colour.
+8. No colour stands for a kind of element beyond the C4 ladder. An element is green, say,
+   only through its workspace's or its group's colour.
 
 The legend above the canvas is the key to the open view, as C4 asks. It has one entry for
 each kind of element that is on the view, each a swatch filled in that kind's colours, in
@@ -163,23 +164,23 @@ Person, Software System, Container and Component become `#7B0808`, `#BD1111`, `#
 
 A workspace has one of ten base colours, and a group can have one of its own. A colour
 is another base for the same functions, so the elements get that colour's four shades in
-place of the blues. A workspace is green, the brand's, unless another colour is chosen in
-its dialog; C4-PlantUML's blue is the third.
+place of the blues. A workspace is blue, C4-PlantUML's and the brand's, unless another colour
+is chosen in its dialog.
 
 | Name | Base |
 | --- | --- |
-| Green | the brand green, `#15803D` |
-| Teal | `#0F766E` |
-| Blue | `#1168BD`, C4-PlantUML's |
+| Blue | `#1168BD`, C4-PlantUML's and the brand's |
 | Violet | `#6D28D9` |
 | Magenta | `#BE185D` |
 | Red | `#B91C1C` |
 | Amber | `#B45309` |
 | Yellow | `#8A6E00`, a dark yellow |
+| Green | `#15803D` |
+| Teal | `#0F766E` |
 | White | `#FFFFFF` |
 | Black | `#000000` |
 
-The first eight are in the order of the colour wheel, starting at the brand green. White
+The first eight are in the order of the colour wheel, starting at the brand blue, the default. White
 and black are special: there are no shades to compute, so every type has the same fill and
 the border shows the shape. White has black text and a `#444444` border; black has white
 text and a `#8A8A8A` border, so that both are seen on the light and on the dark canvas.
@@ -223,7 +224,7 @@ on the Tailwind scale the UI uses.
 | Favicon | `frontend/public/favicon.svg`, a copy of `mark.svg` |
 
 Components take their colour from the tokens. Use `bg-primary`, `text-primary` and
-`ring-ring` for green; do not write a green into a component.
+`ring-ring` for blue; do not write a blue into a component.
 
 For an element's colour, ask `paletteRowOf` and draw with what `PALETTE` gives for that
 row, and add the class names `tintOf` gives; do not decide a colour in a component.

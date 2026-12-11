@@ -73,7 +73,7 @@ class WorkspaceService(private val db: Db, private val cleanups: Instance<Worksp
         val description = new.description?.trim()?.ifEmpty { null }
         val v = Validation()
         validate(v, name, description)
-        val colour = BaseColour.named(v, new.colour) ?: BaseColour.GREEN
+        val colour = BaseColour.named(v, new.colour) ?: BaseColour.BLUE
         val key = new.key?.trim() ?: deriveKey(name)
         v.check(KEY_PATTERN.matches(key), "key", KEY_RULE + if (new.key == null) " It could not be derived from the name, so please supply one." else "")
         v.throwIfInvalid()
@@ -152,7 +152,7 @@ class WorkspaceService(private val db: Db, private val cleanups: Instance<Worksp
         key = row[WorkspaceTable.key],
         name = row[WorkspaceTable.name],
         description = row[WorkspaceTable.description],
-        colour = BaseColour.parse(row[WorkspaceTable.colour]) ?: BaseColour.GREEN,
+        colour = BaseColour.parse(row[WorkspaceTable.colour]) ?: BaseColour.BLUE,
         createdAt = Instant.ofEpochMilli(row[WorkspaceTable.createdAt]).toString(),
         updatedAt = Instant.ofEpochMilli(row[WorkspaceTable.updatedAt]).toString(),
         version = row[WorkspaceTable.version],

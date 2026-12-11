@@ -7,28 +7,28 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema
 
 /**
  * A base colour for model elements: the app computes the shades per C4 type from it. A
- * workspace has one, green unless chosen otherwise; a group can have its own for what is in
+ * workspace has one, blue unless chosen otherwise; a group can have its own for what is in
  * it. The list is closed: the app knows the colour behind each name. White and black are
  * special: every type has the same fill, told apart by its border. External elements stay
  * grey whatever the base.
  */
 @Serializable
-@Schema(enumeration = ["green", "teal", "blue", "violet", "magenta", "red", "amber", "yellow", "white", "black"])
+@Schema(enumeration = ["blue", "violet", "magenta", "red", "amber", "yellow", "green", "teal", "white", "black"])
 enum class BaseColour(val wire: String) {
-    @SerialName("green") GREEN("green"),
-    @SerialName("teal") TEAL("teal"),
     @SerialName("blue") BLUE("blue"),
     @SerialName("violet") VIOLET("violet"),
     @SerialName("magenta") MAGENTA("magenta"),
     @SerialName("red") RED("red"),
     @SerialName("amber") AMBER("amber"),
     @SerialName("yellow") YELLOW("yellow"),
+    @SerialName("green") GREEN("green"),
+    @SerialName("teal") TEAL("teal"),
     @SerialName("white") WHITE("white"),
     @SerialName("black") BLACK("black");
 
     companion object {
         /** What the tools' descriptions list. */
-        const val NAMES = "green, teal, blue, violet, magenta, red, amber, yellow, white, black"
+        const val NAMES = "blue, violet, magenta, red, amber, yellow, green, teal, white, black"
 
         fun parse(value: String): BaseColour? = entries.firstOrNull { it.wire == value }
 

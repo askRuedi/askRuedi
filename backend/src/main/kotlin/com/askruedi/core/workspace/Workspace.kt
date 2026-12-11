@@ -18,7 +18,7 @@ data class Workspace(
     val version: Int,
 )
 
-/** [colour] is the wire value of a [BaseColour]; without one the workspace is green. */
+/** [colour] is the wire value of a [BaseColour]; without one the workspace is blue. */
 data class NewWorkspace(val name: String, val key: String? = null, val description: String? = null, val colour: String? = null)
 
 /** A change to a workspace. A null field is left as it is; an empty description clears it. */

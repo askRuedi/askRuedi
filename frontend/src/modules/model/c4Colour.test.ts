@@ -215,14 +215,14 @@ describe("the palette's tokens in index.css", () => {
 
   /** The bases a group's colour sets, as the `.c4-tint-*` classes write them. */
   const GROUP_BASES = [
-    "var(--primary)",
-    "#0F766E",
     "#1168BD",
     "#6D28D9",
     "#BE185D",
     "#B91C1C",
     "#B45309",
     "#8A6E00",
+    "#15803D",
+    "#0F766E",
     "#FFFFFF",
     "#000000",
   ]
@@ -258,7 +258,7 @@ describe("the palette's tokens in index.css", () => {
       return r !== g || g !== b
     })
     // The default base at the root first, then the group colours in the picker's order.
-    expect(coloured).toEqual(["#1168BD", ...GROUP_BASES.slice(1, 8)])
+    expect(coloured).toEqual(["#1168BD", ...GROUP_BASES.slice(0, 8)])
     expect(
       [...css.matchAll(/\.c4-tint-[a-z]+\s*\{\s*--c4-base:\s*([^;]+);/g)].map(
         (m) => m[1]

@@ -11,7 +11,7 @@ import jakarta.inject.Singleton
 import kotlinx.serialization.builtins.ListSerializer
 
 private const val COLOUR =
-    "The base colour of the workspace's model elements: one of ${BaseColour.NAMES}. Green unless given. A group can have its own; external elements stay grey."
+    "The base colour of the workspace's model elements: one of ${BaseColour.NAMES}. Blue unless given. A group can have its own; external elements stay grey."
 
 internal class WorkspaceTools(private val service: WorkspaceService) {
 

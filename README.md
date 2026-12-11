@@ -8,10 +8,10 @@
 Model your software once. Draw it, query it and let your agents work on it.
 
 [![CI](https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/askRuedi/askRuedi/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/askRuedi/askRuedi?color=15803D)](https://github.com/askRuedi/askRuedi/releases/latest)
+[![Release](https://img.shields.io/github/v/release/askRuedi/askRuedi?color=1168BD)](https://github.com/askRuedi/askRuedi/releases/latest)
 [![Sonar quality gate](https://sonarcloud.io/api/project_badges/measure?project=askRuedi_askRuedi&metric=alert_status)](https://sonarcloud.io/summary/overall?id=askRuedi_askRuedi&branch=master)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/askRuedi/askRuedi/badge)](https://scorecard.dev/viewer/?uri=github.com/askRuedi/askRuedi)
-[![MIT licence](https://img.shields.io/badge/licence-MIT-15803D)](LICENSE)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-1168BD)](LICENSE)
 
 [Quick start](#quick-start) ·
 [Features](#features) ·

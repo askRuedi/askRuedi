@@ -4,16 +4,19 @@ import type { BaseColour } from "@/api/types"
 import { cn } from "@/lib/utils"
 import { Field } from "./form"
 
-/** The base colours a workspace or a group can have, in the order the picker shows them. */
+/**
+ * The base colours a workspace or a group can have, in the order the picker shows them: the
+ * colour wheel from the brand's C4 blue, the default, then white and black.
+ */
 export const BASE_COLOURS: { value: BaseColour; label: string }[] = [
-  { value: "green", label: "Green" },
-  { value: "teal", label: "Teal" },
   { value: "blue", label: "Blue" },
   { value: "violet", label: "Violet" },
   { value: "magenta", label: "Magenta" },
   { value: "red", label: "Red" },
   { value: "amber", label: "Amber" },
   { value: "yellow", label: "Yellow" },
+  { value: "green", label: "Green" },
+  { value: "teal", label: "Teal" },
   { value: "white", label: "White" },
   { value: "black", label: "Black" },
 ]
@@ -24,14 +27,14 @@ export const BASE_COLOURS: { value: BaseColour; label: string }[] = [
  * Written out in full, so that Tailwind finds every class.
  */
 const TINTS: Record<BaseColour, string> = {
-  green: "c4-tint c4-tint-green",
-  teal: "c4-tint c4-tint-teal",
   blue: "c4-tint c4-tint-blue",
   violet: "c4-tint c4-tint-violet",
   magenta: "c4-tint c4-tint-magenta",
   red: "c4-tint c4-tint-red",
   amber: "c4-tint c4-tint-amber",
   yellow: "c4-tint c4-tint-yellow",
+  green: "c4-tint c4-tint-green",
+  teal: "c4-tint c4-tint-teal",
   white: "c4-tint c4-tint-white",
   black: "c4-tint c4-tint-black",
 }
