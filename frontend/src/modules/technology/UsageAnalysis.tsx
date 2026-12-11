@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Label } from "@/components/ui/label"
 import {
   Popover,
@@ -37,7 +38,7 @@ import {
   RADARS,
   toggled,
 } from "./catalogue"
-import { byId, Card, Count, PageHeader, Tabs, useUsageData } from "./parts"
+import { byId, Card, Count, PageHeader, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
 import {
   assignments,
@@ -255,17 +256,29 @@ export function UsageAnalysis({ workspace }: PaneProps) {
 
         <div className="flex items-end justify-between border-b">
           <Tabs
-            label="What the rows are"
-            tabs={TYPES}
-            active={filter.type}
-            onPick={(type) => set({ type, kind: "", columns: null })}
-          />
+            value={filter.type}
+            onValueChange={(type) => set({ type, kind: "", columns: null })}
+          >
+            <TabsList variant="line" aria-label="What the rows are">
+              {TYPES.map((t) => (
+                <TabsTrigger key={t.value} value={t.value}>
+                  {t.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           <Tabs
-            label="How usage is shown"
-            tabs={SHAPES}
-            active={state.shape}
-            onPick={(shape) => setState({ ...state, shape })}
-          />
+            value={state.shape}
+            onValueChange={(shape) => setState({ ...state, shape })}
+          >
+            <TabsList variant="line" aria-label="How usage is shown">
+              {SHAPES.map((t) => (
+                <TabsTrigger key={t.value} value={t.value}>
+                  {t.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
         {m.rows.length === 0 ? (

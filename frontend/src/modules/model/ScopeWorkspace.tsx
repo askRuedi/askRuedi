@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { PlusIcon } from "lucide-react"
 
@@ -11,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { Contributed } from "@/shell/DetailSections"
 import { sectionsFor } from "@/shell/module"
@@ -134,7 +135,7 @@ export function ScopeWorkspace({
     ?.section.Section
 
   return (
-    <div className="flex h-full flex-col">
+    <Tabs value={active} className="h-full gap-0">
       <header className="shrink-0 border-b px-6 pt-4">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-2">
@@ -189,32 +190,27 @@ export function ScopeWorkspace({
         {scope.description ? (
           <p className="mt-3 max-w-prose text-sm">{scope.description}</p>
         ) : null}
-        <div
-          role="tablist"
+        <TabsList
+          variant="line"
           aria-label="About this element"
-          className="mt-4 flex gap-6"
+          className="mt-4"
         >
           {tabs.map((t) => (
-            <Link
+            <TabsTrigger
               key={t.id}
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={t.id === active}
+              value={t.id}
+              nativeButton={false}
               // A tab is about the scope: what was inspected in another tab is let go.
-              to={scopeHref(scope.id, t.id)}
-              className={cn(
-                "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-                t.id === active && "border-primary font-semibold text-link"
-              )}
+              render={<Link to={scopeHref(scope.id, t.id)} />}
             >
               {t.title}
-            </Link>
+            </TabsTrigger>
           ))}
-        </div>
+        </TabsList>
       </header>
       {/* Model's own tabs stay mounted, so their search, filters and scrolling outlast a look at another tab. */}
       {childKinds.length > 0 ? (
-        <Panel id={ELEMENTS} active={active}>
+        <TabsContent value={ELEMENTS} keepMounted className={PANEL}>
           <ElementTable
             model={model}
             elements={children}
@@ -236,9 +232,9 @@ export function ScopeWorkspace({
               </div>
             }
           />
-        </Panel>
+        </TabsContent>
       ) : null}
-      <Panel id={RELATIONSHIPS} active={active}>
+      <TabsContent value={RELATIONSHIPS} keepMounted className={PANEL}>
         <RelationshipTable
           model={model}
           rows={relationships}
@@ -284,41 +280,21 @@ export function ScopeWorkspace({
             ) : null}
           </div>
         </RelationshipTable>
-      </Panel>
+      </TabsContent>
       {Section ? (
-        <Panel id={active} active={active}>
+        <TabsContent value={active} className={PANEL}>
           <Section workspace={workspace} subjectId={scope.id} />
-        </Panel>
+        </TabsContent>
       ) : null}
-      {active === OVERVIEW ? (
-        <Panel id={OVERVIEW} active={active}>
-          <OverviewTab workspace={workspace} model={model} element={scope} />
-        </Panel>
-      ) : null}
-    </div>
+      <TabsContent value={OVERVIEW} className={PANEL}>
+        <OverviewTab workspace={workspace} model={model} element={scope} />
+      </TabsContent>
+    </Tabs>
   )
 }
 
-function Panel({
-  id,
-  active,
-  children,
-}: {
-  id: string
-  active: string
-  children: ReactNode
-}) {
-  return (
-    <div
-      role="tabpanel"
-      aria-labelledby={`tab-${id}`}
-      hidden={id !== active}
-      className="min-h-0 flex-1 overflow-y-auto px-6 pb-6"
-    >
-      {children}
-    </div>
-  )
-}
+/** A tab's panel fills what the header leaves and scrolls on its own. */
+const PANEL = "min-h-0 flex-1 overflow-y-auto px-6 pb-6"
 
 /** One thing to add is a button; several are a menu, named `label` where the host says so. */
 export function Add({

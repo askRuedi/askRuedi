@@ -135,61 +135,6 @@ export function RowLink({
   )
 }
 
-/** Tabs whose choice is in the address (`to`) or in the page's own state (`onPick`). */
-export function Tabs<V extends string>({
-  label,
-  tabs,
-  active,
-  to,
-  onPick,
-  className,
-}: {
-  label: string
-  tabs: readonly { value: V; label: string }[]
-  active: V
-  to?: (value: V) => string
-  onPick?: (value: V) => void
-  className?: string
-}) {
-  const look = (value: V) =>
-    cn(
-      "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-      value === active && "border-primary font-semibold text-link"
-    )
-  return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className={cn("flex gap-6", className)}
-    >
-      {tabs.map((tab) =>
-        to ? (
-          <Link
-            key={tab.value}
-            role="tab"
-            aria-selected={tab.value === active}
-            to={to(tab.value)}
-            className={look(tab.value)}
-          >
-            {tab.label}
-          </Link>
-        ) : (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={tab.value === active}
-            onClick={() => onPick?.(tab.value)}
-            className={look(tab.value)}
-          >
-            {tab.label}
-          </button>
-        )
-      )}
-    </div>
-  )
-}
-
 /**
  * The catalogue and the owners together, or what to show while they are not there. Every
  * page that counts usage starts with this.

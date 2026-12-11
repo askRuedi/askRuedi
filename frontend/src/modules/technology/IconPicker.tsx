@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import {
   DEVICON,
@@ -28,7 +29,6 @@ import {
   UPLOAD_TYPES,
   whyNotUploadable,
 } from "./icons"
-import { Tabs } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
 
 const TABS = [
@@ -145,37 +145,40 @@ function Choice({
 
   return (
     <>
-      <Tabs
-        label="Where the icon comes from"
-        tabs={TABS}
-        active={tab}
-        onPick={setTab}
-        className="border-b"
-      />
-      {tab === "library" ? (
-        <Library
-          picked={picked}
-          onPick={(next, label) => {
-            setPicked(next)
-            setPickedName(label)
-          }}
-        />
-      ) : (
-        <Upload
-          name={name}
-          file={file}
-          problem={problem}
-          sending={sending}
-          onChoose={choose}
-        />
-      )}
-      {tab === "library" ? (
-        <p aria-live="polite" className="text-sm text-muted-foreground">
-          {picked
-            ? `Selected: ${pickedName || iconName(picked)}`
-            : "No logo selected."}
-        </p>
-      ) : null}
+      <Tabs value={tab} onValueChange={setTab} className="gap-4">
+        <div className="border-b">
+          <TabsList variant="line" aria-label="Where the icon comes from">
+            {TABS.map((t) => (
+              <TabsTrigger key={t.value} value={t.value}>
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent value="library" className="grid gap-4">
+          <Library
+            picked={picked}
+            onPick={(next, label) => {
+              setPicked(next)
+              setPickedName(label)
+            }}
+          />
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            {picked
+              ? `Selected: ${pickedName || iconName(picked)}`
+              : "No logo selected."}
+          </p>
+        </TabsContent>
+        <TabsContent value="upload">
+          <Upload
+            name={name}
+            file={file}
+            problem={problem}
+            sending={sending}
+            onChoose={choose}
+          />
+        </TabsContent>
+      </Tabs>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel

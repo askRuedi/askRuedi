@@ -15,6 +15,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -35,7 +36,7 @@ import {
   type DetailTab,
 } from "./catalogue"
 import { MergeDialog } from "./MergeDialog"
-import { byId, Card, Count, RowLink, Tabs, useUsageData } from "./parts"
+import { byId, Card, Count, RowLink, useUsageData } from "./parts"
 import { StateChip } from "./TechnologyChip"
 import { TechnologyIcon } from "./TechnologyIcon"
 import {
@@ -324,16 +325,26 @@ export function TechnologyDetail({
       {technology.description ? (
         <p className="mt-4 max-w-prose text-sm">{technology.description}</p>
       ) : null}
-      <Tabs
-        label={`About ${technology.name}`}
-        tabs={DETAIL_TABS}
-        active={tab}
-        to={(value) => detailHref(workspace, id, value)}
-        className="mt-5 border-b"
-      />
-      <div role="tabpanel" className="pt-4">
-        {body()}
-      </div>
+      {/* The tab is in the address: a tab is a link to it. */}
+      <Tabs value={tab} className="mt-5">
+        <div className="border-b">
+          <TabsList variant="line" aria-label={`About ${technology.name}`}>
+            {DETAIL_TABS.map((t) => (
+              <TabsTrigger
+                key={t.value}
+                value={t.value}
+                nativeButton={false}
+                render={<Link to={detailHref(workspace, id, t.value)} />}
+              >
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent value={tab} className="pt-2">
+          {body()}
+        </TabsContent>
+      </Tabs>
       {merging ? (
         <MergeDialog
           workspace={workspace}
