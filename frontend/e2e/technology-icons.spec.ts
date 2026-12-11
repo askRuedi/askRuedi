@@ -326,7 +326,9 @@ test("the catalogue adds with the same search; an icon is chosen from the librar
     "true"
   )
   await expect(dialog.getByText(/^\d+ technology logos$/)).toBeVisible()
-  await expect(dialog.getByRole("button", { name: "Show more" })).toBeVisible()
+  // More logos than one page holds: the pages are turned below the grid.
+  const pages = dialog.getByRole("navigation", { name: "pagination" })
+  await expect(pages).toContainText(/Page 1 of \d+/)
   await expect(dialog.getByText("Selected: react")).toBeVisible()
   // The logos are pictures served by the application, and they have loaded.
   await expect
@@ -349,7 +351,7 @@ test("the catalogue adds with the same search; an icon is chosen from the librar
   const logos = dialog.getByRole("group", { name: "Logos" }).getByRole("button")
   // The logo of that name first, then those that are found by the word.
   await expect(logos.first()).toHaveAccessibleName("Vue.js")
-  await expect(dialog.getByRole("button", { name: "Show more" })).toHaveCount(0)
+  await expect(pages).toHaveCount(0)
   // Cancel leaves the icon as it was.
   await dialog.getByRole("button", { name: "Vue.js" }).click()
   await dialog.getByRole("button", { name: "Cancel" }).click()

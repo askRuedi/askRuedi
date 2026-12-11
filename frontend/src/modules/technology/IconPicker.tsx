@@ -4,9 +4,11 @@ import {
   useMemo,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
 } from "react"
-import { useInfiniteQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { CheckIcon, UploadIcon } from "lucide-react"
+import { useDropzone } from "react-dropzone"
 
 import { api, isApiError } from "@/api/client"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -20,6 +22,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
@@ -198,7 +207,7 @@ function Choice({
   )
 }
 
-/** The library: one search box and a grid of logos, a page at a time. */
+/** The library: one search box and a grid of logos, one page of them at a time. */
 function Library({
   picked,
   onPick,
@@ -207,18 +216,29 @@ function Library({
   onPick: (icon: string, name: string) => void
 }) {
   const [query, setQuery] = useState("")
+  const [page, setPage] = useState(1)
   // The list follows the typing a moment behind, so each key does not ask the server.
   const q = useDeferredValue(query.trim())
-  const logos = useInfiniteQuery({
-    queryKey: ["technology-icons", q],
-    queryFn: ({ pageParam }) => api.icons({ q, page: pageParam, size: PAGE }),
-    initialPageParam: 1,
-    getNextPageParam: (last) =>
-      last.page * last.size < last.total ? last.page + 1 : undefined,
+  const logos = useQuery({
+    queryKey: ["technology-icons", q, page],
+    queryFn: () => api.icons({ q, page, size: PAGE }),
+    // The page that is shown stays until the next one is there.
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
   })
-  const items = logos.data?.pages.flatMap((page) => page.items) ?? []
-  const total = logos.data?.pages[0]?.total ?? 0
+  const items = logos.data?.items ?? []
+  const total = logos.data?.total ?? 0
+  const pages = Math.ceil(total / PAGE)
+  /** A step of the pagination: a link that turns the page without leaving the dialog. */
+  const turn = (to: number) => ({
+    href: "#",
+    "aria-disabled": to < 1 || to > pages,
+    className: to < 1 || to > pages ? "pointer-events-none opacity-50" : "",
+    onClick: (event: MouseEvent) => {
+      event.preventDefault()
+      if (to >= 1 && to <= pages) setPage(to)
+    },
+  })
 
   // Arrow keys move through the grid as it is laid out; Tab leaves it.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -248,7 +268,11 @@ function Library({
         aria-label="Search icons"
         placeholder="Search icons…"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value)
+          // Another word is another list: it starts at its first page.
+          setPage(1)
+        }}
       />
       {logos.isPending ? (
         <Skeleton className="h-4 w-40" />
@@ -273,15 +297,12 @@ function Library({
             <Tooltip key={logo.icon}>
               <TooltipTrigger
                 render={
-                  <button
+                  <Button
                     type="button"
+                    variant={selected ? "secondary" : "outline"}
                     aria-pressed={selected}
                     onClick={() => onPick(logo.icon, logo.name)}
-                    className={cn(
-                      "relative flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50",
-                      selected &&
-                        "border-primary bg-primary/5 ring-1 ring-primary"
-                    )}
+                    className="relative h-auto flex-col gap-2 px-2 py-3 text-xs font-normal"
                   />
                 }
               >
@@ -302,19 +323,20 @@ function Library({
           )
         })}
       </div>
-      {logos.hasNextPage ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={logos.isFetchingNextPage}
-          onClick={() => void logos.fetchNextPage()}
-          className="justify-self-start"
-        >
-          {logos.isFetchingNextPage
-            ? "Loading…"
-            : `Show more (${total - items.length} more)`}
-        </Button>
+      {pages > 1 ? (
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious {...turn(page - 1)} />
+            </PaginationItem>
+            <PaginationItem className="px-2 text-sm text-muted-foreground">
+              Page {page} of {pages}
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext {...turn(page + 1)} />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
       ) : null}
     </div>
   )
@@ -334,7 +356,11 @@ function Upload({
   sending: boolean
   onChoose: (file: File | undefined) => void
 }) {
-  const [over, setOver] = useState(false)
+  // Any file gets through to `onChoose`, which says what is wrong with one that cannot be used.
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    multiple: false,
+    onDrop: (accepted) => onChoose(accepted[0]),
+  })
   // The chosen file as a picture, from the browser's own memory: nothing is sent to show it.
   const preview = useMemo(
     () => (file ? URL.createObjectURL(file) : undefined),
@@ -349,21 +375,13 @@ function Upload({
 
   return (
     <div className="grid gap-3">
-      <label
-        onDragOver={(event) => {
-          event.preventDefault()
-          setOver(true)
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(event) => {
-          event.preventDefault()
-          setOver(false)
-          onChoose(event.dataTransfer.files[0])
-        }}
-        className={cn(
-          "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-6 text-center focus-within:ring-2 focus-within:ring-ring/50 hover:bg-muted/50",
-          over && "border-primary bg-primary/5"
-        )}
+      <div
+        {...getRootProps({
+          className: cn(
+            "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-6 text-center outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50",
+            isDragActive && "border-primary bg-primary/5"
+          ),
+        })}
       >
         <UploadIcon aria-hidden className="size-6 text-link" />
         <span className="text-sm font-semibold">
@@ -373,17 +391,13 @@ function Upload({
           PNG, JPEG, WebP or SVG · up to 2 MiB
         </span>
         <input
-          type="file"
-          aria-label="Icon file"
-          accept={UPLOAD_TYPES.join(",")}
-          className="sr-only"
-          onChange={(event) => {
-            onChoose(event.target.files?.[0])
-            // The same file can be chosen again after it was removed.
-            event.target.value = ""
-          }}
+          {...getInputProps({
+            "aria-label": "Icon file",
+            // The file dialog offers these; a dropped file of another kind is told why not.
+            accept: UPLOAD_TYPES.join(","),
+          })}
         />
-      </label>
+      </div>
       {file ? (
         <div className="flex items-center gap-3 rounded-lg border p-3">
           <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white">
