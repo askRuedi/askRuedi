@@ -78,7 +78,7 @@ export function Overview({ workspace }: PaneProps) {
             label="Unique technologies"
             value={p.total}
             icon={LayersIcon}
-            to={href({})}
+            to={href({ page: "catalogue" })}
           />
           <Count
             label="Technologies in use"

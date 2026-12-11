@@ -352,7 +352,11 @@ export function TechnologyDetail({
           <BreadcrumbItem>Technologies</BreadcrumbItem>
           <BreadcrumbSeparator>/</BreadcrumbSeparator>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link to={technologiesHref(workspace)} />}>
+            <BreadcrumbLink
+              render={
+                <Link to={technologiesHref(workspace, { page: "catalogue" })} />
+              }
+            >
               Catalogue
             </BreadcrumbLink>
           </BreadcrumbItem>

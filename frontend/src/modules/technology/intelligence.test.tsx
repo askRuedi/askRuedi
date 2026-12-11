@@ -451,7 +451,7 @@ describe("a page as someone left it", () => {
 
   it("orders and narrows the catalogue", () => {
     const catalogue = (state: object) =>
-      left("", "technologies", {
+      left("?page=catalogue", "technologies", {
         filter: {
           query: "",
           category: "",

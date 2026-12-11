@@ -131,13 +131,15 @@ export function technologyHref(workspace: string, id: string): string {
   return `${modulePath(workspace, TECHNOLOGIES)}?technology=${encodeURIComponent(id)}`
 }
 
-/** The pages of the module. The catalogue is the one without a name in the address. */
+/**
+ * The pages of the module. The bare address is the overview; an address that names no page
+ * but something else (a technology, a filter) is the catalogue, so links to those keep working.
+ */
 export type Page = "overview" | "catalogue" | "radar" | "usage"
 export function pageOf(search: URLSearchParams): Page {
   const page = search.get("page")
-  return page === "overview" || page === "radar" || page === "usage"
-    ? page
-    : "catalogue"
+  if (page === "overview" || page === "radar" || page === "usage") return page
+  return search.size === 0 ? "overview" : "catalogue"
 }
 
 /** An address inside the module: `{ page: "radar" }`, `{ radar: "unclassified" }` for the catalogue filtered. */

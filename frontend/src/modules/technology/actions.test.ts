@@ -80,7 +80,7 @@ describe("the address after a pick", () => {
     expect(at("technology=java&tab=usage", { technology: "kotlin" })).toBe(
       "?technology=kotlin"
     )
-    expect(at("new=technology", {})).toBe("?")
+    expect(at("new=technology", {})).toBe("?page=catalogue")
   })
 
   it("stays on the page and under the filter the address names", () => {

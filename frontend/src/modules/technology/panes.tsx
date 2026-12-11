@@ -116,7 +116,8 @@ export function addressWith(
     const value = search.get(name)
     if (value !== null && !next.has(name)) next.set(name, value)
   }
-  return `?${next}`
+  // The bare address is the overview: the catalogue with nothing picked says its name.
+  return next.size > 0 ? `?${next}` : "?page=catalogue"
 }
 
 const PAGES: { page: Page; label: string; icon: typeof LayersIcon }[] = [
@@ -147,7 +148,7 @@ export function TechnologyList() {
                 isActive={page === current}
                 render={
                   <Link
-                    to={page === "catalogue" ? "?" : `?page=${page}`}
+                    to={`?page=${page}`}
                     aria-current={page === current ? "page" : undefined}
                   />
                 }
@@ -279,7 +280,7 @@ function Catalogue({ workspace }: PaneProps) {
   const preset = presetOf(search)
   const selection = selectedId
     ? `?technology=${encodeURIComponent(selectedId)}`
-    : "?"
+    : "?page=catalogue"
   const [state, setState] = useKept<{
     filter: Filter
     sort: Sort<SortKey> | null

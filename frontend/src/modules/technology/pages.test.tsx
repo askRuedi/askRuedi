@@ -12,7 +12,7 @@ import { htmlAfterClick, optionsOf } from "@/test/dom"
 import { inPage, page, shop, technology } from "./testData"
 
 const nothing = () => {}
-const main = (at = "", data?: ReturnType<typeof shop> | null) =>
+const main = (at = "?page=catalogue", data?: ReturnType<typeof shop> | null) =>
   page(<TechnologyMain workspace="acme" />, { at, data })
 const empty = { owners: [], technologies: [] }
 
@@ -94,7 +94,9 @@ describe("the catalogue", () => {
     expect(main("?technology=kotlin")).toMatch(
       /aria-selected="true"[^>]*>.*?Kotlin/
     )
-    expect(main("", empty)).toContain("This workspace has no technologies yet.")
+    expect(main(undefined, empty)).toContain(
+      "This workspace has no technologies yet."
+    )
   })
 })
 
