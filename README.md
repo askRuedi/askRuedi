@@ -73,20 +73,12 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 
 ### Technologies
 
-- One catalogue per workspace, with categories, lifecycle and logos from the bundled
-  [Devicon](https://devicon.dev) set, or your own upload
-- Suggestions for well-known technologies, so you rarely start from scratch
-- Overview: what is used most, what is deprecated but still in use
-- Technology radar with Adopt, Trial, Assess and Hold, drawn by the
-  [Zalando Tech Radar](https://github.com/zalando/tech-radar)
-- Usage analysis: who has which technology, as a matrix or a list
-- Merge duplicates into one, with every assignment moved along
+- One catalogue per workspace, with lifecycle, categories and logos, or your own upload
+- An overview of what is used most and what is deprecated but still in use
+- Technology radar, drawn by the [Zalando Tech Radar](https://github.com/zalando/tech-radar)
+- Usage analysis: who has which technology, and merging duplicates into one
 
 ![The technology overview](docs/screenshot-technology-overview.png)
-
-![The technology radar](docs/screenshot-technology-radar.png)
-
-![The technology catalogue](docs/screenshot-technology-catalogue.png)
 
 ### Agents
 
