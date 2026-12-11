@@ -292,6 +292,11 @@ const overlaps = (a: Box, b: Box, gap = 0) =>
   a.y < b.y + b.height + gap &&
   b.y < a.y + a.height + gap
 
+/** How much of one box lies on another, as an area. */
+const covered = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))
+
 /** The places along a line its label is tried at, the middle first. */
 const LABEL_AT = [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75, 0.18, 0.82]
 
@@ -341,11 +346,17 @@ export function drawLines(
         !crossings.some((c) =>
           overlaps(box, { id: "", x: c.x, y: c.y, width: 0, height: 0 }, JUMP)
         )
-      // Where nothing is free, another label is the worst to cover, then a card.
+      const onCards = (box: Box) =>
+        cards.reduce((sum, card) => sum + covered(box, card), 0)
+      // Where nothing is free, another label is the worst to cover; then as little of the
+      // cards as can be.
       const free =
         tried.find((b) => offLabels(b) && offCards(b) && offCrossings(b)) ??
         tried.find((b) => offLabels(b) && offCards(b)) ??
-        tried.find(offLabels)
+        tried
+          .filter(offLabels)
+          .sort((a, b) => onCards(a) - onCards(b))
+          .at(0)
       const box = free ?? boxAt(at)
       placed.push(box)
       at = { x: box.x + size.width / 2, y: box.y + size.height / 2 }

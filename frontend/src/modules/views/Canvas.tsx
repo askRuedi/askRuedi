@@ -344,7 +344,13 @@ export function Canvas({
   useEffect(() => {
     if (seenSize.current === sized) return
     seenSize.current = sized
-    if (sawAll.current) void flow?.fitView({ ...FIT, duration: 200 })
+    if (!sawAll.current) return
+    // Once React Flow has measured its new size.
+    const timer = setTimeout(
+      () => void flow?.fitView({ ...FIT, duration: 200 }),
+      80
+    )
+    return () => clearTimeout(timer)
   }, [sized, flow])
 
   // After Arrange, the view is fitted once, as soon as the answer's places are drawn.
