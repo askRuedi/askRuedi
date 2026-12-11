@@ -3,13 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { ApiError } from "@/api/client"
 import type { Relationship, ViewDetail } from "@/api/types"
 import { deployedBookshop, relationship } from "../model/testModel"
-import {
-  connect,
-  isReattach,
-  mayDrop,
-  sideOfHandle,
-  waitingSource,
-} from "./connect"
+import { connect, isReattach, mayDrop, waitingSource } from "./connect"
 import { containerView } from "./testViews"
 
 describe("where a line may be dropped", () => {
@@ -40,21 +34,6 @@ describe("where a line may be dropped", () => {
   })
 })
 
-describe("the side a handle stands for", () => {
-  it("reads each handle's side", () => {
-    expect(sideOfHandle("t")).toBe("top")
-    expect(sideOfHandle("r")).toBe("right")
-    expect(sideOfHandle("b")).toBe("bottom")
-    expect(sideOfHandle("l")).toBe("left")
-  })
-
-  it("has none without a handle", () => {
-    expect(sideOfHandle(null)).toBeNull()
-    expect(sideOfHandle(undefined)).toBeNull()
-    expect(sideOfHandle("x")).toBeNull()
-  })
-})
-
 describe("connecting two cards", () => {
   const answer = {} as ViewDetail
 
@@ -76,8 +55,8 @@ describe("connecting two cards", () => {
       {
         source: ordersDb.id,
         target: provider.id,
-        sourceHandle: "b",
-        targetHandle: "l",
+        sourceHandle: "b25",
+        targetHandle: "l50",
       }
     )
 
@@ -88,7 +67,10 @@ describe("connecting two cards", () => {
     })
     expect(attach).toHaveBeenCalledWith(created.id, {
       sourceSide: "bottom",
+      sourceAt: 25,
       targetSide: "left",
+      targetAt: 50,
+      routing: null,
     })
     expect(result).toBe(created)
   })
@@ -111,8 +93,8 @@ describe("connecting two cards", () => {
         {
           source: web.id,
           target: orders.id,
-          sourceHandle: "r",
-          targetHandle: "l",
+          sourceHandle: "r50",
+          targetHandle: "l50",
         }
       )
     ).rejects.toBe(refusal)

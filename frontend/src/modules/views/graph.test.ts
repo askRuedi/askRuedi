@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { Side, ViewDetail } from "@/api/types"
 import { element } from "../model/testModel"
-import { buildGraph, HANDLE, routeCrosses, sidesBetween } from "./graph"
+import { buildGraph, linesToRoute, routeCrosses, sidesBetween } from "./graph"
 import { containerView } from "./testViews"
 
 describe("the graph of a view", () => {
@@ -110,13 +110,15 @@ describe("the graph of a view", () => {
     const { edges } = buildGraph(sided, model)
 
     const stored = edges.find((e) => e.id === r1.id)
-    expect(stored?.sourceHandle).toBe("b")
-    expect(stored?.targetHandle).toBe("l")
+    expect(stored?.data?.ends.source.side).toBe("bottom")
+    expect(stored?.data?.ends.target.side).toBe("left")
     // Order Service stands right of Web App in this answer.
     const automatic = edges.find((e) => e.id === r2.id)
-    expect(automatic?.sourceHandle).toBe(HANDLE.right)
-    expect(automatic?.targetHandle).toBe(HANDLE.left)
-    expect(HANDLE).toEqual({ top: "t", right: "r", bottom: "b", left: "l" })
+    expect(automatic?.data?.ends.source.side).toBe("right")
+    expect(automatic?.data?.ends.target.side).toBe("left")
+    // The handles React Flow attaches the line to name the same points.
+    expect(stored?.sourceHandle).toBe("b50")
+    expect(automatic?.targetHandle).toBe("l50")
   })
 })
 
@@ -174,8 +176,8 @@ describe("the sides of a line", () => {
       ),
     }
     const edge = buildGraph(below, model).edges.find((e) => e.id === r1.id)
-    expect(edge?.sourceHandle).toBe("l")
-    expect(edge?.targetHandle).toBe("t")
+    expect(edge?.data?.ends.source.side).toBe("left")
+    expect(edge?.data?.ends.target.side).toBe("top")
 
     // The other way round: the target's side is stored, Web App stands right of Shopper.
     const beside: ViewDetail = {
@@ -188,8 +190,8 @@ describe("the sides of a line", () => {
       ),
     }
     const other = buildGraph(beside, model).edges.find((e) => e.id === r1.id)
-    expect(other?.sourceHandle).toBe("r")
-    expect(other?.targetHandle).toBe("t")
+    expect(other?.data?.ends.source.side).toBe("right")
+    expect(other?.data?.ends.target.side).toBe("top")
   })
 })
 
@@ -268,7 +270,7 @@ describe("a line and the cards in its way", () => {
       ),
     }
     const edge = buildGraph(inTheWay, model).edges.find((e) => e.id === r1.id)
-    expect(edge?.sourceHandle).toBe("b")
+    expect(edge?.data?.ends.source.side).toBe("bottom")
   })
 
   it("a line from the first of three cards in a column to the third goes round the second", () => {
@@ -283,7 +285,10 @@ describe("a line and the cards in its way", () => {
       lines: detail.lines.filter((l) => l.id === r1.id),
     }
     const [edge] = buildGraph(column, model).edges
-    expect([edge.sourceHandle, edge.targetHandle]).not.toEqual(["b", "t"])
+    expect([
+      edge.data?.ends.source.side,
+      edge.data?.ends.target.side,
+    ]).not.toEqual(["bottom", "top"])
   })
 })
 
@@ -309,5 +314,94 @@ describe("the view and the model out of step", () => {
       elements: [...model.elements, element("software_system", "Audit Log")],
     }
     expect(buildGraph(detail, more)).toEqual(buildGraph(detail, model))
+  })
+})
+
+describe("the points lines attach to", () => {
+  /** Web App above, with a line down to each of three cards in a row below it. */
+  function fan() {
+    const s = containerView()
+    const at = (e: { id: string }, x: number, y: number) => ({
+      element: e.id,
+      x,
+      y,
+    })
+    const line = (target: { id: string }, n: number) => ({
+      id: `l${n}`,
+      source: s.web.id,
+      target: target.id,
+      relationships: [`r-${n}`],
+      derived: false,
+      sourceSide: null,
+      targetSide: null,
+    })
+    const view: ViewDetail = {
+      ...s.detail,
+      elements: [
+        at(s.web, 400, 0),
+        at(s.orders, 0, 400),
+        at(s.ordersDb, 400, 400),
+        at(s.provider, 800, 400),
+      ],
+      // Listed out of order: where they lead decides, not the order they come in.
+      lines: [line(s.provider, 3), line(s.orders, 1), line(s.ordersDb, 2)],
+    }
+    return { ...s, view }
+  }
+  const end = (
+    view: ViewDetail,
+    model: Parameters<typeof buildGraph>[1],
+    id: string
+  ) => buildGraph(view, model).edges.find((e) => e.id === id)!.data!.ends
+
+  it("are separate for lines that leave one side of a card, in the order of where they lead", () => {
+    const { view, model } = fan()
+    expect(end(view, model, "l1").source).toEqual({ side: "bottom", at: 25 })
+    expect(end(view, model, "l2").source).toEqual({ side: "bottom", at: 50 })
+    expect(end(view, model, "l3").source).toEqual({ side: "bottom", at: 75 })
+    // Each arrives alone at its card: in the middle.
+    expect(end(view, model, "l1").target).toEqual({ side: "top", at: 50 })
+  })
+
+  it("stay where they were put by hand, and the others keep clear of them", () => {
+    const { view, model } = fan()
+    const pinned: ViewDetail = {
+      ...view,
+      lines: view.lines.map((l) =>
+        l.id === "l3" ? { ...l, sourceSide: "bottom", sourceAt: 25 } : l
+      ),
+    }
+    expect(end(pinned, model, "l3").source).toEqual({ side: "bottom", at: 25 })
+    const others = [end(pinned, model, "l1"), end(pinned, model, "l2")].map(
+      (e) => e.source.at
+    )
+    expect(others).toEqual([50, 75])
+
+    // Moving the card does not move the point on it.
+    const moved: ViewDetail = {
+      ...pinned,
+      elements: pinned.elements.map((e, i) =>
+        i === 0 ? { ...e, x: 2000, y: 900 } : e
+      ),
+    }
+    expect(end(moved, model, "l3").source).toEqual({ side: "bottom", at: 25 })
+  })
+
+  it("are where the lines are drawn from, on the outline of the cards as they lie now", () => {
+    const { view, model, web, orders } = fan()
+    const { edges, nodes } = buildGraph(view, model)
+    const boxes = new Map(
+      nodes.map((n) => [
+        n.id,
+        { id: n.id, ...n.position, width: 240, height: 128 },
+      ])
+    )
+    const drawn = linesToRoute(edges, boxes).find((l) => l.id === "l1")!
+    expect(drawn.source).toEqual({ x: 400 + 60, y: 128, side: "bottom" })
+    expect(drawn.target).toEqual({ x: 120, y: 400, side: "top" })
+    // A line whose card is not there is left out.
+    boxes.delete(orders.id)
+    expect(linesToRoute(edges, boxes).map((l) => l.id)).not.toContain("l1")
+    expect(web.id).toBeTruthy()
   })
 })

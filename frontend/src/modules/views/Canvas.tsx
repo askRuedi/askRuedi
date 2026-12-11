@@ -38,8 +38,10 @@ import { isApiError } from "@/api/client"
 import type {
   CatchUp,
   Element,
+  LineLayout,
   Model,
   Relationship,
+  Routing,
   View,
   ViewDetail,
 } from "@/api/types"
@@ -70,8 +72,11 @@ import {
   type CanvasNode,
   LINE_LAYER,
   type LineEdgeData,
+  linesToRoute,
 } from "./graph"
-import { useHistory } from "./history"
+import { lineLayoutOf, useHistory } from "./history"
+import { RoutingMenu, RoutingSection } from "./Routing"
+import { drawLines } from "./routes"
 import { Inspector } from "./Inspector"
 import { Legend } from "./Legend"
 import { SelectionBar } from "./SelectionBar"
@@ -118,6 +123,14 @@ type LineEdge = Edge<LineData, "line">
 
 /** The keys that take the selected cards off the view, or delete the selected relationship. */
 const DELETE_KEYS = ["Delete", "Backspace"]
+/** A line with nothing of its own: the default route between automatic points. */
+const AUTOMATIC: LineLayout = {
+  sourceSide: null,
+  sourceAt: null,
+  targetSide: null,
+  targetAt: null,
+  routing: null,
+}
 /** What lies over the page while it is open: the view's shortcuts then belong to it. */
 const OVERLAY =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
@@ -237,6 +250,28 @@ export function Canvas({
     [cancelConnect, select]
   )
 
+  // Where every line runs, jumps and is labelled, with the cards where they lie now.
+  const drawn = useMemo(() => {
+    const boxes = new Map(
+      drag.nodes.flatMap((node) =>
+        node.type === "card"
+          ? [
+              [
+                node.id,
+                {
+                  id: node.id,
+                  ...node.position,
+                  width: node.data.width,
+                  height: node.data.height,
+                },
+              ] as const,
+            ]
+          : []
+      )
+    )
+    return drawLines(linesToRoute(graph.edges, boxes), [...boxes.values()])
+  }, [drag.nodes, graph.edges])
+
   const edges = useMemo<LineEdge[]>(
     () =>
       graph.edges.map((edge) => {
@@ -252,6 +287,7 @@ export function Canvas({
           zIndex: selected ? LINE_LAYER + 1 : LINE_LAYER,
           data: {
             ...data,
+            ...(drawn.get(edge.id) ?? { path: "", labelX: 0, labelY: 0 }),
             touching:
               focus !== null &&
               (edge.source === focus || edge.target === focus),
@@ -260,7 +296,7 @@ export function Canvas({
           },
         }
       }),
-    [graph, pickedLine, focus, select, openLineMenu, editing]
+    [graph, drawn, pickedLine, focus, select, openLineMenu, editing]
   )
 
   // Whoever saw the whole view before the canvas changed its size (a panel opened, the list
@@ -528,6 +564,30 @@ export function Canvas({
       Details
     </Button>
   )
+  // The line of the selected relationship, when it has one of its own on this view.
+  const ownLine = selectedRelationship
+    ? view.lines.find(
+        (l) =>
+          l.relationships.length === 1 &&
+          l.relationships[0] === selectedRelationship.id
+      )
+    : undefined
+  const route = (label: string, layout: LineLayout) => {
+    if (!selectedRelationship) return
+    setRefusal(null)
+    mutations.attach.mutate(
+      { id: view.id, relationship: selectedRelationship.id, ...layout },
+      step(label)
+    )
+  }
+  const routing = ownLine
+    ? {
+        layout: lineLayoutOf(ownLine),
+        onRouting: (value: Routing | null) =>
+          route("Change routing", { ...lineLayoutOf(ownLine), routing: value }),
+        onReset: () => route("Reset routing", AUTOMATIC),
+      }
+    : null
   const selectionBar = selected ? (
     <SelectionBar name={selected.name} onClear={clearSelection}>
       <DrillDown zoom={zoom} element={selected} />
@@ -550,6 +610,7 @@ export function Canvas({
       onClear={clearSelection}
     >
       {showDetails}
+      {editing && routing ? <RoutingMenu {...routing} /> : null}
     </SelectionBar>
   ) : selectedLine ? (
     <SelectionBar
@@ -811,6 +872,14 @@ export function Canvas({
             select={select}
             editing={editing}
             onClose={() => setPanel(null)}
+            relationshipActions={() =>
+              editing && routing ? (
+                <RoutingSection
+                  {...routing}
+                  pending={mutations.attach.isPending}
+                />
+              ) : null
+            }
             elementActions={(element) => (
               <ElementInView
                 view={view}

@@ -3,13 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { Model, ViewDetail, ViewLine } from "@/api/types"
 import { useRelationshipMutations } from "../model/queries"
-import {
-  connect,
-  isReattach,
-  mayDrop,
-  sideOfHandle,
-  waitingSource,
-} from "./connect"
+import { anchorOfHandle } from "./anchors"
+import { connect, isReattach, mayDrop, waitingSource } from "./connect"
 import type { LineEdgeData } from "./graph"
 import { lineLayoutOf } from "./history"
 import { useViewMutations } from "./queries"
@@ -22,7 +17,7 @@ type LineEdge = Edge<LineEdgeData>
  * connection point to another card's, or from the card's menu ("Connect", then a click on
  * the target). The relationship is created through Model's own mutation, the sides are
  * stored on the view, and the new relationship is selected. Dragging an end of a selected
- * line to another side of the same card changes where it attaches. `connecting` is true
+ * line to another point of the same card changes where it attaches. `connecting` is true
  * while a line or an end is being dragged, so that every card shows its points.
  */
 export function useConnect({
@@ -76,15 +71,8 @@ export function useConnect({
     connect(
       {
         createRelationship: (body) => relationships.create.mutateAsync(body),
-        attach: (relationship, sides) =>
-          attach.mutateAsync({
-            id: view.id,
-            relationship,
-            sourceAt: null,
-            targetAt: null,
-            routing: null,
-            ...sides,
-          }),
+        attach: (relationship, layout) =>
+          attach.mutateAsync({ id: view.id, relationship, ...layout }),
       },
       ends
     )
@@ -107,32 +95,28 @@ export function useConnect({
     draw(connection)
   }
 
-  // An end of a line was dropped on a point: if it is the same card, the side changes.
-  // The end that did not move keeps what it had, set or automatic.
+  // An end of a line was dropped on a point: if it is the same card, the point changes.
+  // The end that did not move keeps what it had, set or automatic; the model's relationship
+  // is not touched.
   const onReconnect = (edge: LineEdge, connection: Connection) => {
     const data = edge.data
     if (!data?.single || !isReattach(data.line, connection)) return
+    const source = anchorOfHandle(connection.sourceHandle)
+    const target = anchorOfHandle(connection.targetHandle)
     const sourceMoved = connection.sourceHandle !== edge.sourceHandle
     const targetMoved = connection.targetHandle !== edge.targetHandle
     if (!sourceMoved && !targetMoved) return
     onStart()
-    const stored = lineLayoutOf(data.line)
     attach.mutate(
       {
         id: view.id,
         relationship: data.single.id,
-        ...stored,
-        ...(sourceMoved
-          ? {
-              sourceSide: sideOfHandle(connection.sourceHandle),
-              sourceAt: null,
-            }
+        ...lineLayoutOf(data.line),
+        ...(sourceMoved && source
+          ? { sourceSide: source.side, sourceAt: source.at }
           : {}),
-        ...(targetMoved
-          ? {
-              targetSide: sideOfHandle(connection.targetHandle),
-              targetAt: null,
-            }
+        ...(targetMoved && target
+          ? { targetSide: target.side, targetAt: target.at }
           : {}),
       },
       {

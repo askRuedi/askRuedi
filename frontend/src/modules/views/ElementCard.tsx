@@ -1,5 +1,5 @@
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react"
-import { createElement, memo, type ReactNode } from "react"
+import { createElement, type CSSProperties, memo, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -9,7 +9,14 @@ import {
 } from "@/components/ui/tooltip"
 import { elementIcon, kindInfo } from "../model/kinds"
 import { c4TypeName, PALETTE } from "../model/c4Colour"
-import { type CardNodeData, HANDLE } from "./graph"
+import {
+  type Anchor,
+  ANCHORS,
+  CORNER_INSET,
+  handleOf,
+  isCorner,
+} from "./anchors"
+import type { CardNodeData } from "./graph"
 import { namesOf, SHOWN_ON_CARD, shortList } from "../technology/catalogue"
 import { ZoomButton } from "./ZoomIn"
 
@@ -101,17 +108,32 @@ export function ElementCard({
   )
 }
 
-const SIDES = [
-  [Position.Top, HANDLE.top],
-  [Position.Right, HANDLE.right],
-  [Position.Bottom, HANDLE.bottom],
-  [Position.Left, HANDLE.left],
-] as const
+const POSITION: Record<Anchor["side"], Position> = {
+  top: Position.Top,
+  right: Position.Right,
+  bottom: Position.Bottom,
+  left: Position.Left,
+}
+
+/** Where a point's handle lies on its side: along it, and on the outline at a corner. */
+function placeOf(anchor: Anchor): CSSProperties {
+  if (anchor.side === "left" || anchor.side === "right") {
+    return { top: `${anchor.at}%` }
+  }
+  if (!isCorner(anchor)) return { left: `${anchor.at}%` }
+  const inset = `${CORNER_INSET}px`
+  return {
+    left: anchor.at === 0 ? inset : `calc(100% - ${inset})`,
+    [anchor.side]: inset,
+  }
+}
 
 /**
- * A card on the canvas, with a connection point on each side: lines attach to them, and a
- * line is drawn by dragging from one to a point on another card. Any point connects to any.
- * A software system or container also offers to zoom in, one level deeper.
+ * A card on the canvas, with its sixteen connection points: the corners and the quarter
+ * points of each side, as on a rectangle in draw.io. Lines attach to them, and a line is
+ * drawn by dragging from one to a point on another card; any point connects to any. They
+ * only show while the view is edited. A software system or container also offers to zoom
+ * in, one level deeper.
  */
 function CardNodeComponent({
   data,
@@ -119,13 +141,14 @@ function CardNodeComponent({
 }: NodeProps<Node<CardNodeData, "card">>) {
   return (
     <ElementCard data={data} selected={selected}>
-      {SIDES.map(([position, id]) => (
+      {ANCHORS.map((anchor) => (
         <Handle
-          key={id}
-          id={id}
+          key={handleOf(anchor)}
+          id={handleOf(anchor)}
           type="source"
-          position={position}
-          aria-label={`Connection point ${position} of ${data.element.name}`}
+          position={POSITION[anchor.side]}
+          style={placeOf(anchor)}
+          aria-label={`Connection point ${anchor.side} ${anchor.at}% of ${data.element.name}`}
         />
       ))}
       <ZoomButton element={data.element} />

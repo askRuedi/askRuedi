@@ -3,7 +3,6 @@ import {
   type Edge,
   EdgeLabelRenderer,
   type EdgeProps,
-  getSmoothStepPath,
 } from "@xyflow/react"
 import { memo, type MouseEvent, useId } from "react"
 
@@ -13,48 +12,37 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { LINE_OFFSET, type LineEdgeData } from "./graph"
+import type { LineEdgeData } from "./graph"
+import type { Drawn } from "./routes"
 
 /** A line as the canvas draws it: the graph's data and what the canvas adds about focus. */
-export type LineData = LineEdgeData & {
-  /** It touches the selected card, so it is drawn stronger. */
-  touching: boolean
-  /** Selects what the line stands for; its label is clickable too. */
-  onPick: () => void
-  /** Opens the line's menu where the pointer is; its label can be right-clicked too. */
-  onMenu: (event: MouseEvent) => void
-}
+export type LineData = LineEdgeData &
+  Drawn & {
+    /** It touches the selected card, so it is drawn stronger. */
+    touching: boolean
+    /** Selects what the line stands for; its label is clickable too. */
+    onPick: () => void
+    /** Opens the line's menu where the pointer is; its label can be right-clicked too. */
+    onMenu: (event: MouseEvent) => void
+  }
 
 /**
- * A line for one or more relationships: a smooth-step path with a closed arrowhead and its
- * label in a small box at the middle, with the relationship's first technologies in brackets
- * after it. A derived line is thinner. The label lies above cards
+ * A line for one or more relationships, in C4's one fixed look: a solid stroke with a
+ * closed arrowhead and its label in a small box, with the relationship's first technologies
+ * in brackets after it. Where it runs, where it jumps another line with an arc and where
+ * its label sits are worked out for all lines together (`drawLines`) and handed in. A
+ * derived line is thinner. The label lies above cards
  * and frames, on a solid background, at most as wide as the room the server keeps for it
  * (`Arranger.LABEL_WIDTH`, 170 pixels) and two lines high; longer text ends in an ellipsis
  * and shows in full as its title.
  */
 function RelationshipLineComponent({
   id,
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  sourcePosition,
-  targetPosition,
   selected,
   data,
 }: EdgeProps<Edge<LineData, "line">>) {
   const marker = `arrow-${useId().replace(/:/g, "")}`
-  const [path, labelX, labelY] = getSmoothStepPath({
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-    sourcePosition,
-    targetPosition,
-    borderRadius: 8,
-    offset: LINE_OFFSET,
-  })
+  const { path = "", labelX = 0, labelY = 0 } = data ?? {}
   const strong = selected || data?.touching
   const color = strong ? "var(--foreground)" : "var(--edge)"
   const base = data?.line.derived ? 1 : 1.5
