@@ -6,10 +6,16 @@ import { api } from "@/api/client"
 import type { Technology } from "@/api/types"
 import { DetailsForm } from "@/app/DetailsForm"
 import { Field, problemOf, type FormProblem } from "@/app/form"
-import { Select } from "@/app/Select"
 import { leaving } from "@/app/unsaved"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Contributed, DetailSections } from "@/shell/DetailSections"
 import { CATEGORIES, LIFECYCLES, RADARS, TECHNOLOGY_SUBJECT } from "./catalogue"
@@ -34,6 +40,8 @@ const FIELDS = [
   "tags",
   "notes",
 ]
+
+const CATEGORY_ITEMS = [{ value: "", label: "Not specified" }, ...CATEGORIES]
 
 /** The fields folded away under "Metadata". */
 const METADATA = [
@@ -181,34 +189,35 @@ export function TechnologyForm({
   const folded = METADATA.some((field) => problem.fields[field])
   const select = (
     field: "lifecycle" | "radar",
-    list: { value: string; label: string }[]
+    list: { value: Technology["lifecycle"] | Technology["radar"] }[]
   ) => (
     <Field
       label={field === "lifecycle" ? "Lifecycle" : "Radar recommendation"}
       error={problem.fields[field]}
     >
       {(props) => (
-        <div className="relative">
-          <Select
-            {...props}
-            value={values[field]}
-            onChange={(e) =>
-              set({ [field]: e.target.value } as Partial<Values>)
-            }
-            className="pl-24"
-          >
+        <Select
+          value={values[field]}
+          onValueChange={(value) =>
+            set({ [field]: value ?? values[field] } as Partial<Values>)
+          }
+        >
+          <SelectTrigger {...props} className="w-full">
+            {/* What is chosen, as its chip: the word in its colour. */}
+            <SelectValue>
+              {(value: (typeof list)[number]["value"]) => (
+                <StateChip value={value} />
+              )}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
             {list.map((entry) => (
-              <option key={entry.value} value={entry.value}>
-                {entry.label}
-              </option>
+              <SelectItem key={entry.value} value={entry.value}>
+                <StateChip value={entry.value} />
+              </SelectItem>
             ))}
-          </Select>
-          {/* What is chosen, in its colour; the select beside it says the same in words. */}
-          <StateChip
-            value={values[field]}
-            className="pointer-events-none absolute top-2 left-2"
-          />
-        </div>
+          </SelectContent>
+        </Select>
       )}
     </Field>
   )
@@ -401,16 +410,20 @@ export function TechnologyForm({
           <Field label="Category" error={problem.fields.category}>
             {(props) => (
               <Select
-                {...props}
+                items={CATEGORY_ITEMS}
                 value={values.category}
-                onChange={(e) => set({ category: e.target.value })}
+                onValueChange={(category) => set({ category: category ?? "" })}
               >
-                <option value="">Not specified</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
+                <SelectTrigger {...props} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORY_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             )}
           </Field>
