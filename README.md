@@ -84,6 +84,8 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 
 Everything above is available over MCP at `/mcp` and REST at `/api`.
 
+![Claude Code answering a question about Acme Corp's technologies over MCP](docs/screenshot-agents.png)
+
 ## Roadmap
 
 - [x] Model
