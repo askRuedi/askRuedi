@@ -1,6 +1,15 @@
 package com.askruedi.showcase
 
 import com.askruedi.model.domain.ContainerType
+import com.askruedi.technology.domain.Category
+import com.askruedi.technology.domain.Lifecycle
+import com.askruedi.technology.domain.Lifecycle.ACTIVE
+import com.askruedi.technology.domain.Lifecycle.DEPRECATED
+import com.askruedi.technology.domain.Radar
+import com.askruedi.technology.domain.Radar.ADOPT
+import com.askruedi.technology.domain.Radar.ASSESS
+import com.askruedi.technology.domain.Radar.HOLD
+import com.askruedi.technology.domain.Radar.TRIAL
 import com.askruedi.model.domain.ContainerType.AI_AGENT
 import com.askruedi.model.domain.ContainerType.API
 import com.askruedi.model.domain.ContainerType.DATABASE
@@ -48,6 +57,62 @@ internal object AcmeCorp {
         SoftwareSystem("Email Service",    true,     null,            "Sends order confirmations and other mail"),
     )
 
+    /**
+     * The catalogue the model below takes its technologies from, made before any element is.
+     * Well-known ones are added from Ruedi's starters, by key, and so come with their logo and
+     * category; the rest are Acme's own entries. Every technology text further down names
+     * entries of this catalogue, so the showcase adds nothing to it by accident.
+     */
+    val starters = listOf(
+        "react", "typescript", "kotlin", "quarkus", "python", "postgresql", "apachekafka", "grpc", "rest", "https",
+        "amazonwebservices", "kubernetes",
+    )
+
+    val technologies = listOf(
+        //         Name                         Category                       Icon            Description
+        Technology("Kotlin Multiplatform",      Category.FRAMEWORK_LIBRARY,    "devicon:kotlin", "Kotlin code shared between Android and iOS"),
+        Technology("Exposed",                   Category.FRAMEWORK_LIBRARY,    null,           "Kotlin SQL library"),
+        Technology("LLM API",                   Category.PROTOCOL_INTEGRATION, "bot",          "The API of a hosted language model"),
+        Technology("JSON",                      Category.PROTOCOL_INTEGRATION, "devicon:json", "Data format"),
+        Technology("JDBC",                      Category.PROTOCOL_INTEGRATION, "database",     "Java's database connectivity API"),
+        Technology("SMTP",                      Category.PROTOCOL_INTEGRATION, "mail",         "Mail transfer protocol"),
+        Technology("Webhook",                   Category.PROTOCOL_INTEGRATION, "workflow",     "HTTP callback from another system"),
+        Technology("Application Load Balancer", Category.PLATFORM_RUNTIME,     "network",      "AWS's load balancer for HTTP"),
+        Technology("Amazon EKS",                Category.PLATFORM_RUNTIME,     "cloud",        "AWS's managed Kubernetes"),
+        Technology("Amazon RDS",                Category.DATA_STORAGE,         "database",     "AWS's managed relational databases"),
+    )
+
+    /**
+     * What Acme thinks of each of them: where it stands in its life there, and what its architects
+     * recommend. A showcase has to have opinions for the radar and the health check to show anything;
+     * they are Acme's, a fictional company's, and say nothing about the technologies themselves.
+     */
+    val opinions = listOf(
+        //      Technology                   Lifecycle   Radar   Why, where it is not simply in use and liked
+        Opinion("Kotlin",                    ACTIVE,     ADOPT),
+        Opinion("Quarkus",                   ACTIVE,     ADOPT),
+        Opinion("TypeScript",                ACTIVE,     ADOPT),
+        Opinion("React",                     ACTIVE,     ADOPT),
+        Opinion("PostgreSQL",                ACTIVE,     ADOPT),
+        Opinion("Kafka",                     ACTIVE,     ADOPT),
+        Opinion("Kubernetes",                ACTIVE,     ADOPT),
+        Opinion("AWS",                       ACTIVE,     ADOPT),
+        Opinion("Amazon EKS",                ACTIVE,     ADOPT),
+        Opinion("Amazon RDS",                ACTIVE,     ADOPT),
+        Opinion("Application Load Balancer", ACTIVE,     ADOPT),
+        Opinion("HTTPS",                     ACTIVE,     ADOPT),
+        Opinion("JSON",                      ACTIVE,     ADOPT),
+        Opinion("REST",                      ACTIVE,     ADOPT),
+        Opinion("gRPC",                      ACTIVE,     TRIAL,  "Used between the Shop API and the Order Service; to be judged after a year in production"),
+        Opinion("Kotlin Multiplatform",      ACTIVE,     TRIAL,  "One code base for both phones; the Mobile App is the trial"),
+        Opinion("Python",                    ACTIVE,     TRIAL,  "Only where the machine learning libraries are needed"),
+        Opinion("Exposed",                   ACTIVE,     ASSESS, "Tried in the Order Service in place of plain JDBC"),
+        Opinion("LLM API",                   ACTIVE,     ASSESS, "The Recommendation Agent shows what a language model is worth here"),
+        Opinion("Webhook",                   ACTIVE,     ASSESS, "Simple, but the carrier's calls are hard to replay when one is lost"),
+        Opinion("SMTP",                      ACTIVE,     HOLD,   "New mail goes through the Email Service's API"),
+        Opinion("JDBC",                      DEPRECATED, HOLD,   "No new plain JDBC: read and write through Exposed"),
+    )
+
     val onlineShop = Containers(
         of = "Online Shop",
         groups = listOf("Storefront", "Backend", "Data"),
@@ -58,7 +123,7 @@ internal object AcmeCorp {
             Container("Shop API",             API,            "Kotlin, Quarkus",      "Backend",    "Serves the catalogue and takes orders for the web shop and the app"),
             Container("Order Service",        SERVICE,        "Kotlin, Quarkus",      "Backend",    "Checks out orders, takes payment and hands paid orders to the warehouse"),
             Container("Recommendation Agent", AI_AGENT,       "Python, LLM API",      "Backend",    "Suggests products a customer may like, with the help of a language model"),
-            Container("Order Database",       DATABASE,       "PostgreSQL 16",        "Data",       "Holds the orders, their lines and their state"),
+            Container("Order Database",       DATABASE,       "PostgreSQL",           "Data",       "Holds the orders, their lines and their state"),
             Container("Event Bus",            MESSAGE_BROKER, "Kafka",                "Data",       "Carries events such as paid orders from one system to another"),
         ),
     )
@@ -70,8 +135,8 @@ internal object AcmeCorp {
             //        Name                   Technology        Group       Description
             Component("Checkout Controller", "REST",           null,       "Takes a checkout from the Shop API and sees it through"),
             Component("Order Repository",    "Exposed",        null,       "Reads and writes orders in the Order Database"),
-            Component("Payment Client",      "HTTP client",    "Adapters", "Asks the Payment Provider to charge the customer's card"),
-            Component("Shipping Notifier",   "Kafka producer", "Adapters", "Tells the warehouse that an order is paid and can be shipped"),
+            Component("Payment Client",      "REST",           "Adapters", "Asks the Payment Provider to charge the customer's card"),
+            Component("Shipping Notifier",   "Kafka",          "Adapters", "Tells the warehouse that an order is paid and can be shipped"),
         ),
     )
 
@@ -82,7 +147,7 @@ internal object AcmeCorp {
             //        Name              Type      Technology         Group  Description
             Container("Warehouse API",  API,      "Kotlin, Quarkus", null,  "Answers questions about stock and books shipments with the carrier"),
             Container("Picking Worker", WORKER,   "Kotlin",          null,  "Turns paid orders into picking lists and reserves the stock"),
-            Container("Stock Database", DATABASE, "PostgreSQL 16",   null,  "Holds stock levels and reservations"),
+            Container("Stock Database", DATABASE, "PostgreSQL",      null,  "Holds stock levels and reservations"),
         ),
     )
 
@@ -91,14 +156,14 @@ internal object AcmeCorp {
         Relationship("Customer",            "Web Shop",             "Browses and orders",                    "HTTPS"),
         Relationship("Customer",            "Mobile App",           "Browses and orders",                    "HTTPS"),
         Relationship("Customer",            "Support Desk",         "Asks for help",                         null),
-        Relationship("Web Shop",            "Shop API",             "Loads the catalogue and places orders", "JSON/HTTPS"),
-        Relationship("Mobile App",          "Shop API",             "Loads the catalogue and places orders", "JSON/HTTPS"),
+        Relationship("Web Shop",            "Shop API",             "Loads the catalogue and places orders", "JSON, HTTPS"),
+        Relationship("Mobile App",          "Shop API",             "Loads the catalogue and places orders", "JSON, HTTPS"),
         Relationship("Shop API",            "Order Service",        "Hands over checkouts",                  "gRPC"),
-        Relationship("Shop API",            "Recommendation Agent", "Asks for product suggestions",          "JSON/HTTPS"),
+        Relationship("Shop API",            "Recommendation Agent", "Asks for product suggestions",          "JSON, HTTPS"),
         Relationship("Checkout Controller", "Order Repository",     "Stores the order",                      null),
         Relationship("Order Repository",    "Order Database",       "Reads and writes orders",               "JDBC"),
         Relationship("Checkout Controller", "Payment Client",       "Charges the card",                      null),
-        Relationship("Payment Client",      "Payment Provider",     "Takes the payment",                     "JSON/HTTPS"),
+        Relationship("Payment Client",      "Payment Provider",     "Takes the payment",                     "JSON, HTTPS"),
         Relationship("Checkout Controller", "Shipping Notifier",    "Announces a paid order",                null),
         Relationship("Shipping Notifier",   "Event Bus",            "Publishes paid orders",                 "Kafka"),
         Relationship("Order Service",       "Email Service",        "Sends order confirmations",             "SMTP"),
@@ -106,10 +171,10 @@ internal object AcmeCorp {
         Relationship("Picking Worker",      "Stock Database",       "Reserves stock",                        "JDBC"),
         Relationship("Warehouse API",       "Stock Database",       "Reads stock levels",                    "JDBC"),
         Relationship("Warehouse Worker",    "Warehouse System",     "Picks and packs orders",                null),
-        Relationship("Warehouse API",       "Parcel Carrier",       "Books shipments",                       "JSON/HTTPS"),
+        Relationship("Warehouse API",       "Parcel Carrier",       "Books shipments",                       "JSON, HTTPS"),
         Relationship("Parcel Carrier",      "Warehouse API",        "Reports delivery status",               "Webhook"),
         Relationship("Support Agent",       "Support Desk",         "Handles tickets and returns",           null),
-        Relationship("Support Desk",        "Online Shop",          "Looks up orders",                       "JSON/HTTPS"),
+        Relationship("Support Desk",        "Online Shop",          "Looks up orders",                       "JSON, HTTPS"),
     )
 
     val production = Environment(
@@ -117,19 +182,19 @@ internal object AcmeCorp {
         description = "How Acme runs the Online Shop for its customers.",
         nodes = listOf(
             DeploymentNode(
-                "Cloud Region", "AWS eu-central-1", instances = null,
+                "Cloud Region", "AWS", instances = null,
                 description = "The cloud region in Frankfurt where the Online Shop runs",
                 infrastructure = listOf(
                     InfrastructureNode("Load Balancer", "Application Load Balancer", "Spreads incoming requests over the copies of the Shop API"),
                 ),
                 nodes = listOf(
                     DeploymentNode(
-                        "Kubernetes Cluster", "Amazon EKS", instances = "3",
+                        "Kubernetes Cluster", "Kubernetes, Amazon EKS", instances = "3",
                         description = "Runs the Shop API and the Order Service in containers",
                         containerInstances = listOf("Shop API", "Order Service"),
                     ),
                     DeploymentNode(
-                        "Managed Database", "Amazon RDS", instances = null,
+                        "Managed Database", "Amazon RDS, PostgreSQL", instances = null,
                         description = "Runs the Order Database as a service of the cloud provider",
                         containerInstances = listOf("Order Database"),
                     ),
@@ -154,8 +219,12 @@ internal object AcmeCorp {
      * Added to Online Shop after the views are made, so that the container diagram shows the notice
      * "1 container fits this view and is not on it: Audit Log".
      */
-    val auditLog = Container("Audit Log", DATABASE, "PostgreSQL 16", "Data", "Keeps a record of every change to an order")
+    val auditLog = Container("Audit Log", DATABASE, "PostgreSQL", "Data", "Keeps a record of every change to an order")
     val auditLogRelationship = Relationship("Order Service", "Audit Log", "Records every change to an order", "JDBC")
+
+    data class Technology(val name: String, val category: Category, val icon: String?, val description: String)
+
+    data class Opinion(val technology: String, val lifecycle: Lifecycle, val radar: Radar, val rationale: String? = null)
 
     data class Person(val name: String, val external: Boolean, val group: String?, val description: String)
 
