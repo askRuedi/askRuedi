@@ -1,6 +1,11 @@
 import { useContext } from "react"
 import { QueryClientContext } from "@tanstack/react-query"
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { namesOf, SHOWN_ON_CARD } from "./catalogue"
 import { useTechnologies } from "./queries"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -23,11 +28,8 @@ function Chips({
   const names = namesOf(owner)
   if (names.length === 0) return <>—</>
   const more = names.length - shown
-  return (
-    <span
-      className="flex flex-wrap items-center gap-1"
-      title={more > 0 ? names.join(", ") : undefined}
-    >
+  const chips = (
+    <span className="flex flex-wrap items-center gap-1">
       {names.slice(0, shown).map((name, at) => (
         <span
           key={owner.technologies[at] ?? name}
@@ -49,6 +51,15 @@ function Chips({
         </span>
       ) : null}
     </span>
+  )
+  // The names that did not fit are told on hover, all of them in order.
+  return more > 0 ? (
+    <Tooltip>
+      <TooltipTrigger render={chips} />
+      <TooltipContent>{names.join(", ")}</TooltipContent>
+    </Tooltip>
+  ) : (
+    chips
   )
 }
 

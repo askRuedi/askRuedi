@@ -6,7 +6,7 @@ import { renderToString } from "react-dom/server"
 import { TechnologyMain } from "./panes"
 import { radarConfig } from "./Radar"
 import { TechnologyNames } from "./TechnologyNames"
-import { htmlAfterClick, optionsOf } from "@/test/dom"
+import { htmlAfterClick, optionsOf, tooltipOf } from "@/test/dom"
 import { inPage, page, shop } from "./testData"
 import { radarEntries } from "./usage"
 
@@ -324,11 +324,16 @@ describe("the technologies of an owner, as chips", () => {
     technology: "Kotlin, Quarkus, Java, gRPC",
   }
 
-  it("are the first ones in order, and how many more there are", () => {
+  it("are the first ones in order, and how many more there are", async () => {
     const html = page(<TechnologyNames owner={owner} shown={3} />)
     expect(text(html)).toMatch(/Kotlin .*Quarkus .*Java \+1/)
     expect(html).toContain('aria-label="and 1 more: gRPC"')
-    expect(html).toContain('title="Kotlin, Quarkus, Java, gRPC"')
+    expect(
+      await tooltipOf(
+        inPage(<TechnologyNames owner={owner} shown={3} />),
+        "Kotlin"
+      )
+    ).toBe("Kotlin, Quarkus, Java, gRPC")
     expect(
       text(page(<TechnologyNames owner={owner} shown={4} />))
     ).not.toContain("+")

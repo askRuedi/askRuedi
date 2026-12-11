@@ -2,14 +2,15 @@ import { Handle, type Node, type NodeProps, Position } from "@xyflow/react"
 import { createElement, memo, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { elementIcon, kindInfo } from "../model/kinds"
 import { c4TypeName, PALETTE } from "../model/c4Colour"
 import { type CardNodeData, HANDLE } from "./graph"
-import {
-  namesOf,
-  SHOWN_ON_CARD,
-  shortList,
-} from "../technology/catalogue"
+import { namesOf, SHOWN_ON_CARD, shortList } from "../technology/catalogue"
 import { ZoomButton } from "./ZoomIn"
 
 /**
@@ -53,19 +54,29 @@ export function ElementCard({
             {Icon ? createElement(Icon, { className: "size-3.5" }) : null}
           </span>
           <div className="min-w-0 flex-1">
-            <div
-              title={element.name}
-              className="truncate text-[13px] leading-4 font-semibold"
-            >
-              {element.name}
-            </div>
-            {technologies.text ? (
-              <div
-                title={technologies.full}
-                className="mt-0.5 truncate font-mono text-[10.5px] opacity-80"
+            <Tooltip>
+              <TooltipTrigger
+                delay={600}
+                render={
+                  <div className="truncate text-[13px] leading-4 font-semibold" />
+                }
               >
-                {technologies.text}
-              </div>
+                {element.name}
+              </TooltipTrigger>
+              <TooltipContent>{element.name}</TooltipContent>
+            </Tooltip>
+            {technologies.text ? (
+              <Tooltip>
+                <TooltipTrigger
+                  delay={600}
+                  render={
+                    <div className="mt-0.5 truncate font-mono text-[10.5px] opacity-80" />
+                  }
+                >
+                  {technologies.text}
+                </TooltipTrigger>
+                <TooltipContent>{technologies.full}</TooltipContent>
+              </Tooltip>
             ) : null}
           </div>
         </div>

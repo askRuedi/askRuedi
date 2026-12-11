@@ -2,6 +2,11 @@ import { BanIcon } from "lucide-react"
 
 import type { BaseColour } from "@/api/types"
 import { cn } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { Field } from "./form"
 
 /**
@@ -73,28 +78,31 @@ export function ColourPicker({
   return (
     <div role="radiogroup" {...props} className="flex flex-wrap gap-2">
       {choices.map((choice, at) => (
-        <label key={choice.label} title={choice.label}>
-          <input
-            type="radio"
-            name={id}
-            id={at === 0 ? id : undefined}
-            className="peer sr-only"
-            checked={value === choice.value}
-            onChange={() => onChange(choice.value)}
-          />
-          <span
-            className={cn(
-              "flex size-7 cursor-pointer items-center justify-center rounded-full border ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-              choice.value
-                ? "border-(--c4-system-border) bg-(--c4-system)"
-                : "text-muted-foreground",
-              tintClass(choice.value)
-            )}
-          >
-            {choice.value ? null : <BanIcon className="size-4" />}
-          </span>
-          <span className="sr-only">{choice.label}</span>
-        </label>
+        <Tooltip key={choice.label}>
+          <TooltipTrigger render={<label />}>
+            <input
+              type="radio"
+              name={id}
+              id={at === 0 ? id : undefined}
+              className="peer sr-only"
+              checked={value === choice.value}
+              onChange={() => onChange(choice.value)}
+            />
+            <span
+              className={cn(
+                "flex size-7 cursor-pointer items-center justify-center rounded-full border ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                choice.value
+                  ? "border-(--c4-system-border) bg-(--c4-system)"
+                  : "text-muted-foreground",
+                tintClass(choice.value)
+              )}
+            >
+              {choice.value ? null : <BanIcon className="size-4" />}
+            </span>
+            <span className="sr-only">{choice.label}</span>
+          </TooltipTrigger>
+          <TooltipContent>{choice.label}</TooltipContent>
+        </Tooltip>
       ))}
     </div>
   )

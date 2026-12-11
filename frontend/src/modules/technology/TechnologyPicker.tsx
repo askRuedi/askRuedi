@@ -8,6 +8,11 @@ import {
 } from "lucide-react"
 
 import type { Technology } from "@/api/types"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { technologyHref } from "./catalogue"
 import { useTechnologies } from "./queries"
 import { StateChip } from "./TechnologyChip"
@@ -116,13 +121,19 @@ export function TechnologyPicker({
                   className="size-5"
                 />
                 {technology ? (
-                  <Link
-                    to={technologyHref(workspace, id)}
-                    title={`${name}: open in the catalogue`}
-                    className="min-w-0 truncate rounded-sm font-medium hover:underline focus-visible:underline focus-visible:outline-none"
-                  >
-                    {name}
-                  </Link>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Link
+                          to={technologyHref(workspace, id)}
+                          className="min-w-0 truncate rounded-sm font-medium hover:underline focus-visible:underline focus-visible:outline-none"
+                        />
+                      }
+                    >
+                      {name}
+                    </TooltipTrigger>
+                    <TooltipContent>{`${name}: open in the catalogue`}</TooltipContent>
+                  </Tooltip>
                 ) : (
                   <span className="min-w-0 truncate text-muted-foreground">
                     {name}

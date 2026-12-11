@@ -22,6 +22,11 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
   DEVICON,
   fileSize,
   iconName,
@@ -261,29 +266,35 @@ function Library({
         {items.map((logo) => {
           const selected = logo.icon === picked
           return (
-            <button
-              key={logo.icon}
-              type="button"
-              aria-pressed={selected}
-              title={logo.name}
-              onClick={() => onPick(logo.icon, logo.name)}
-              className={cn(
-                "relative flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50",
-                selected && "border-primary bg-primary/5 ring-1 ring-primary"
-              )}
-            >
-              <TechnologyIcon
-                technology={logo}
-                className="size-10 rounded-lg border-0"
-              />
-              <span className="w-full truncate text-center">{logo.name}</span>
-              {selected ? (
-                <CheckIcon
-                  aria-hidden
-                  className="absolute top-1.5 right-1.5 size-3.5 text-link"
+            <Tooltip key={logo.icon}>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => onPick(logo.icon, logo.name)}
+                    className={cn(
+                      "relative flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50",
+                      selected &&
+                        "border-primary bg-primary/5 ring-1 ring-primary"
+                    )}
+                  />
+                }
+              >
+                <TechnologyIcon
+                  technology={logo}
+                  className="size-10 rounded-lg border-0"
                 />
-              ) : null}
-            </button>
+                <span className="w-full truncate text-center">{logo.name}</span>
+                {selected ? (
+                  <CheckIcon
+                    aria-hidden
+                    className="absolute top-1.5 right-1.5 size-3.5 text-link"
+                  />
+                ) : null}
+              </TooltipTrigger>
+              <TooltipContent>{logo.name}</TooltipContent>
+            </Tooltip>
           )
         })}
       </div>

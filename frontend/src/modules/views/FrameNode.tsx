@@ -3,6 +3,11 @@ import { memo } from "react"
 
 import type { Element } from "@/api/types"
 import { cn } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { c4TypeName } from "../model/c4Colour"
 import { kindInfo } from "../model/kinds"
 
@@ -33,9 +38,15 @@ function FrameNodeComponent({ data }: NodeProps<Node<FrameNodeData, "frame">>) {
         {...{ [FRAME_HEADER_ATTRIBUTE]: "" }}
         className="flex h-9 cursor-pointer items-center gap-2 px-3 text-xs text-(--c4-boundary)"
       >
-        <span className="truncate font-semibold" title={data.element.name}>
-          {data.element.name}
-        </span>
+        <Tooltip>
+          <TooltipTrigger
+            delay={600}
+            render={<span className="truncate font-semibold" />}
+          >
+            {data.element.name}
+          </TooltipTrigger>
+          <TooltipContent>{data.element.name}</TooltipContent>
+        </Tooltip>
         <span className="shrink-0">
           [
           {c4TypeName(data.element.kind) ??

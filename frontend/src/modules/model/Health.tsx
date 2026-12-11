@@ -29,6 +29,11 @@ import {
 import { cn } from "@/lib/utils"
 import { Contributed } from "@/shell/DetailSections"
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
   filterFindings,
   isStale,
   NO_FINDING_FILTER,
@@ -80,21 +85,25 @@ export function HealthCount({ workspace }: { workspace: string }) {
   if (!data || isError || data.warnings === 0) return null
   const label = plural(data.warnings, "warning")
   return (
-    <span
-      title={label}
-      className={cn("ml-auto pr-1", isFetching && "opacity-50")}
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "text-xs font-semibold tabular-nums",
-          LOOK.warning.colour
-        )}
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span className={cn("ml-auto pr-1", isFetching && "opacity-50")} />
+        }
       >
-        {data.warnings}
-      </span>
-      <span className="sr-only">, {label}</span>
-    </span>
+        <span
+          aria-hidden
+          className={cn(
+            "text-xs font-semibold tabular-nums",
+            LOOK.warning.colour
+          )}
+        >
+          {data.warnings}
+        </span>
+        <span className="sr-only">, {label}</span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -110,13 +119,21 @@ function Count({
   colour?: string
   title?: string
 }) {
-  return (
-    <div className="rounded-lg border bg-card p-4" title={title}>
+  const figure = (
+    <div className="rounded-lg border bg-card p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className={cn("mt-1 text-2xl font-semibold tabular-nums", colour)}>
         {value ?? "—"}
       </dd>
     </div>
+  )
+  return title ? (
+    <Tooltip>
+      <TooltipTrigger render={figure} />
+      <TooltipContent>{title}</TooltipContent>
+    </Tooltip>
+  ) : (
+    figure
   )
 }
 

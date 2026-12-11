@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test"
 
 import { pickedTechnologies, pickTechnology } from "./technology.ts"
+import { expectTooltip } from "./tooltip.ts"
 import { chooseOption } from "./select.ts"
 
 // A workspace of its own for each run: the test runs again and again on one server.
@@ -306,9 +307,10 @@ test("the picker orders, creates and removes, by pointer and by keyboard", async
   await expect(main.getByRole("row", { name: /Order Service/ })).toContainText(
     "+2"
   )
-  await expect(
-    main.getByTitle("Kotlin, Quarkus, Java, Redis, Docker")
-  ).toBeVisible()
+  await expectTooltip(
+    main.getByRole("row", { name: /Order Service/ }).getByText("+2"),
+    "Kotlin, Quarkus, Java, Redis, Docker"
+  )
   const saved = await (
     await request.get(`${API}/model/elements/${ids.orders}`)
   ).json()
@@ -344,9 +346,13 @@ test("a person and a new relationship take technologies; a diagram shows the fir
     .locator(".react-flow__node")
     .filter({ hasText: "Order Service" })
   await expect(card).toContainText("Kotlin, Quarkus, Java +1")
-  await expect(card.getByTitle("Kotlin, Quarkus, Java, Docker")).toBeVisible()
-  const line = page.getByTitle("Hands over checkouts [gRPC, HTTP/2, TLS]")
+  await expectTooltip(
+    card.getByText("Kotlin, Quarkus, Java +1"),
+    "Kotlin, Quarkus, Java, Docker"
+  )
+  const line = page.getByRole("button", { name: /^Hands over checkouts/ })
   await expect(line).toContainText("[gRPC, HTTP/2 +1]")
+  await expectTooltip(line, "Hands over checkouts [gRPC, HTTP/2, TLS]")
   await expect(
     page.locator(".react-flow__node").filter({ hasText: "Shop API" })
   ).toContainText("Kotlin, Quarkus")
@@ -360,9 +366,8 @@ test("a person and a new relationship take technologies; a diagram shows the fir
   await details.getByRole("button", { name: "Move TLS up" }).click()
   await details.getByRole("button", { name: "Save" }).click()
   await expect(details.getByRole("status")).toHaveText("Saved")
-  await expect(
-    page.getByTitle("Hands over checkouts [TLS, gRPC, HTTP/2]")
-  ).toContainText("[TLS, gRPC +1]")
+  await expect(line).toContainText("[TLS, gRPC +1]")
+  await expectTooltip(line, "Hands over checkouts [TLS, gRPC, HTTP/2]")
 
   // A rename in the catalogue reaches the diagram; no card has moved through any of this.
   const tls = (await catalogue(request)).find((t) => t.name === "TLS")!
@@ -374,8 +379,7 @@ test("a person and a new relationship take technologies; a diagram shows the fir
   })
   expect(renamed.status()).toBe(200)
   await page.reload()
-  await expect(
-    page.getByTitle("Hands over checkouts [TLS 1.3, gRPC, HTTP/2]")
-  ).toContainText("[TLS 1.3, gRPC +1]")
+  await expect(line).toContainText("[TLS 1.3, gRPC +1]")
+  await expectTooltip(line, "Hands over checkouts [TLS 1.3, gRPC, HTTP/2]")
   expect(await cards()).toEqual(placed)
 })

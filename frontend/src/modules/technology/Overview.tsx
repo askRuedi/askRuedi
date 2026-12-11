@@ -8,6 +8,11 @@ import {
 } from "lucide-react"
 
 import type { PaneProps } from "@/shell/module"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { detailHref, labelIn, LIFECYCLES, technologiesHref } from "./catalogue"
 import { Card, Count, PageHeader, RowLink, useUsageData } from "./parts"
 import { TechnologyIcon } from "./TechnologyIcon"
@@ -134,12 +139,16 @@ export function Overview({ workspace }: PaneProps) {
                               style={{ width: `${(usesOf(t) / most) * 100}%` }}
                             />
                           </span>
-                          <span
-                            className="w-6 text-right tabular-nums"
-                            title={`${t.elements} elements, ${t.relationships} relationships`}
-                          >
-                            {usesOf(t)}
-                          </span>
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <span className="w-6 text-right tabular-nums" />
+                              }
+                            >
+                              {usesOf(t)}
+                            </TooltipTrigger>
+                            <TooltipContent>{`${t.elements} elements, ${t.relationships} relationships`}</TooltipContent>
+                          </Tooltip>
                         </Link>
                       </li>
                     ))}

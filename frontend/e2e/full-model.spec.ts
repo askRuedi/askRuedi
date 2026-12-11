@@ -185,7 +185,9 @@ test("a model is built in the app and read back through REST and MCP", async ({
   await tree.getByRole("link", { name: /^Storefront/ }).click()
   await expect(details.getByRole("link", { name: "Web App" })).toBeVisible()
   // The group is given a colour: its container, and the component inside, are drawn in it.
-  await details.getByRole("radio", { name: "Teal" }).check({ force: true })
+  // The radio itself is not to be seen: its swatch is what is clicked.
+  await details.locator("label").filter({ hasText: "Teal" }).click()
+  await expect(details.getByRole("radio", { name: "Teal" })).toBeChecked()
   await save(page, details)
   for (const name of [/^Web App/, /^Basket/]) {
     await expect(

@@ -23,6 +23,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { elementIcon, kindInfo } from "./kinds"
 import { PaletteTile } from "./PaletteTile"
 import {
@@ -208,45 +213,63 @@ export function ModelTree({
           </Link>
           <div className="hidden shrink-0 items-center group-focus-within/row:flex group-hover/row:flex group-has-data-popup-open/row:flex">
             <Add adds={node.adds} where={node.label} />
-            <button
-              type="button"
-              aria-label={`Copy a reference to ${node.label}`}
-              title={
-                copied?.key === node.key && !copied.ok
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label={`Copy a reference to ${node.label}`}
+                    onClick={() => copy(node)}
+                    className={actionButton}
+                  />
+                }
+              >
+                {copied?.key !== node.key ? (
+                  <CopyIcon />
+                ) : copied.ok ? (
+                  <CheckIcon />
+                ) : (
+                  <XIcon />
+                )}
+              </TooltipTrigger>
+              <TooltipContent>
+                {copied?.key === node.key && !copied.ok
                   ? "Could not copy: the browser refused the clipboard"
-                  : "Copy a reference for an agent"
-              }
-              onClick={() => copy(node)}
-              className={actionButton}
-            >
-              {copied?.key !== node.key ? (
-                <CopyIcon />
-              ) : copied.ok ? (
-                <CheckIcon />
-              ) : (
-                <XIcon />
-              )}
-            </button>
-            <button
-              type="button"
-              aria-label={`Delete ${node.label}`}
-              title="Delete"
-              onClick={() => onDelete(node)}
-              className={actionButton}
-            >
-              <Trash2Icon />
-            </button>
+                  : "Copy a reference for an agent"}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label={`Delete ${node.label}`}
+                    onClick={() => onDelete(node)}
+                    className={actionButton}
+                  />
+                }
+              >
+                <Trash2Icon />
+              </TooltipTrigger>
+              <TooltipContent>Delete</TooltipContent>
+            </Tooltip>
             <DropdownMenu
               open={menu === node.key}
               onOpenChange={(open) => setMenu(open ? node.key : null)}
             >
-              <DropdownMenuTrigger
-                aria-label={`More actions for ${node.label}`}
-                title="More actions"
-                className={actionButton}
-              >
-                <EllipsisIcon />
-              </DropdownMenuTrigger>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <DropdownMenuTrigger
+                      aria-label={`More actions for ${node.label}`}
+                      className={actionButton}
+                    />
+                  }
+                >
+                  <EllipsisIcon />
+                </TooltipTrigger>
+                <TooltipContent>More actions</TooltipContent>
+              </Tooltip>
               <DropdownMenuContent align="start" className="w-56">
                 <DropdownMenuItem onClick={() => navigate(node.to)}>
                   Open
@@ -354,25 +377,33 @@ function Add({
     const what = adds[0].label.toLowerCase()
     const label = where ? `Add ${what} to ${where}` : `Add ${what}`
     return (
-      <Link
-        to={adds[0].to}
-        aria-label={label}
-        title={label}
-        className={actionButton}
-      >
-        <PlusIcon />
-      </Link>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Link to={adds[0].to} aria-label={label} className={actionButton} />
+          }
+        >
+          <PlusIcon />
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
     )
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Add to ${where ?? section}`}
-        title="Add"
-        className={actionButton}
-      >
-        <PlusIcon />
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              aria-label={`Add to ${where ?? section}`}
+              className={actionButton}
+            />
+          }
+        >
+          <PlusIcon />
+        </TooltipTrigger>
+        <TooltipContent>Add</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent align="start" className="w-56">
         {adds.map((add) => (
           <DropdownMenuItem key={add.to} onClick={() => navigate(add.to)}>

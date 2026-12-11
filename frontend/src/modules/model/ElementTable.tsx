@@ -1,5 +1,10 @@
 import { type ReactNode } from "react"
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { technologiesOf } from "../technology/catalogue"
 import { TechnologyNames } from "../technology/TechnologyNames"
 import { Link, useNavigate } from "react-router-dom"
@@ -40,12 +45,11 @@ import {
 } from "./scope"
 import { SortableHead } from "./SortableHead"
 
-const EXTERNAL_ITEMS: { value: ElementFilter["external"]; label: string }[] =
-  [
-    { value: "", label: "Internal and external" },
-    { value: "internal", label: "Internal" },
-    { value: "external", label: "External" },
-  ]
+const EXTERNAL_ITEMS: { value: ElementFilter["external"]; label: string }[] = [
+  { value: "", label: "Internal and external" },
+  { value: "internal", label: "Internal" },
+  { value: "external", label: "External" },
+]
 
 const NOTHING = {
   filter: NO_ELEMENT_FILTER,
@@ -101,7 +105,9 @@ export function ElementTable({
     (e.parent
       ? labels?.get(e.parent)
       : environments.get(e.environment ?? "")) ?? ""
-  const types = [...new Set(elements.map(typeLabelOf))].sort((a, b) => a.localeCompare(b))
+  const types = [...new Set(elements.map(typeLabelOf))].sort((a, b) =>
+    a.localeCompare(b)
+  )
   const kinds = KINDS.filter((k) => elements.some((e) => e.kind === k.kind))
   const parentIds = new Set(elements.map((e) => e.parent))
   const parents = model.elements.filter((e) => parentIds.has(e.id))
@@ -299,12 +305,14 @@ export function ElementTable({
               {inventory ? (
                 <TableHead>External</TableHead>
               ) : (
-                <TableHead
-                  className="text-right"
-                  title="Relationships that start or end here"
-                >
-                  Links
-                </TableHead>
+                <Tooltip>
+                  <TooltipTrigger render={<TableHead className="text-right" />}>
+                    Links
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Relationships that start or end here
+                  </TooltipContent>
+                </Tooltip>
               )}
               <TableHead className="w-0">
                 <span className="sr-only">Open</span>
@@ -377,18 +385,24 @@ export function ElementTable({
                     </TableCell>
                   )}
                   <TableCell>
-                    <Link
-                      to={openHref(element)}
-                      aria-label={`Open ${element.name}`}
-                      title="Open"
-                      onClick={(event) => event.stopPropagation()}
-                      className={buttonVariants({
-                        variant: "ghost",
-                        size: "icon-xs",
-                      })}
-                    >
-                      <ArrowRightIcon />
-                    </Link>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            to={openHref(element)}
+                            aria-label={`Open ${element.name}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "icon-xs",
+                            })}
+                          />
+                        }
+                      >
+                        <ArrowRightIcon />
+                      </TooltipTrigger>
+                      <TooltipContent>Open</TooltipContent>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
               )

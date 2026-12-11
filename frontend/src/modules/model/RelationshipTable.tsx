@@ -1,5 +1,10 @@
 import { type ReactNode } from "react"
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { technologiesOf } from "../technology/catalogue"
 import { TechnologyNames } from "../technology/TechnologyNames"
 import { Link, useNavigate } from "react-router-dom"
@@ -171,50 +176,78 @@ export function RelationshipTable({
         {global ? (
           // An element stands for itself and for everything inside it.
           <>
-            <span title="Relationships that start at this element or inside it">
-              <ElementPicker
-                aria-label="Filter by source"
-                labels={labels}
-                candidates={withAncestors(model, sources)}
-                value={filter.source}
-                onChange={(source) => set({ source })}
-                placeholder="Any source"
-                clearLabel="Any source"
-                className="w-44"
-              />
-            </span>
-            <span title="Relationships that end at this element or inside it">
-              <ElementPicker
-                aria-label="Filter by target"
-                labels={labels}
-                candidates={withAncestors(model, targets)}
-                value={filter.target}
-                onChange={(target) => set({ target })}
-                placeholder="Any target"
-                clearLabel="Any target"
-                className="w-44"
-              />
-            </span>
+            <Tooltip>
+              <TooltipTrigger render={<span />}>
+                <ElementPicker
+                  aria-label="Filter by source"
+                  labels={labels}
+                  candidates={withAncestors(model, sources)}
+                  value={filter.source}
+                  onChange={(source) => set({ source })}
+                  placeholder="Any source"
+                  clearLabel="Any source"
+                  className="w-44"
+                />
+              </TooltipTrigger>
+              <TooltipContent>
+                Relationships that start at this element or inside it
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger render={<span />}>
+                <ElementPicker
+                  aria-label="Filter by target"
+                  labels={labels}
+                  candidates={withAncestors(model, targets)}
+                  value={filter.target}
+                  onChange={(target) => set({ target })}
+                  placeholder="Any target"
+                  clearLabel="Any target"
+                  className="w-44"
+                />
+              </TooltipTrigger>
+              <TooltipContent>
+                Relationships that end at this element or inside it
+              </TooltipContent>
+            </Tooltip>
           </>
         ) : (
-<Select items={directionItems} value={filter.direction} onValueChange={(direction) => set({ direction: direction ?? "" })}>
-<SelectTrigger aria-label="Filter by direction" className="w-40"><SelectValue /></SelectTrigger>
-<SelectContent>
-{directionItems.map((item) => (
-<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
-))}
-</SelectContent>
-</Select>
+          <Select
+            items={directionItems}
+            value={filter.direction}
+            onValueChange={(direction) => set({ direction: direction ?? "" })}
+          >
+            <SelectTrigger aria-label="Filter by direction" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {directionItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
         {technologies.length > 0 ? (
-<Select items={technologyItems} value={filter.technology} onValueChange={(technology) => set({ technology: technology ?? "" })}>
-<SelectTrigger aria-label="Filter by technology" className="w-44"><SelectValue /></SelectTrigger>
-<SelectContent>
-{technologyItems.map((item) => (
-<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
-))}
-</SelectContent>
-</Select>
+          <Select
+            items={technologyItems}
+            value={filter.technology}
+            onValueChange={(technology) =>
+              set({ technology: technology ?? "" })
+            }
+          >
+            <SelectTrigger aria-label="Filter by technology" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {technologyItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         ) : null}
         {filtering ? (
           <Button variant="ghost" onClick={clear}>
@@ -274,11 +307,25 @@ export function RelationshipTable({
                       {end(r.source)}
                     </Link>
                   </TableCell>
-                  <TableCell title={d ? DIRECTIONS[d] : undefined}>
-                    <ArrowRightIcon
-                      aria-label={d ? `${DIRECTIONS[d]}: to` : "to"}
-                      className="size-3.5 text-muted-foreground"
-                    />
+                  <TableCell>
+                    {d ? (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <ArrowRightIcon
+                              aria-label={`${DIRECTIONS[d]}: to`}
+                              className="size-3.5 text-muted-foreground"
+                            />
+                          }
+                        />
+                        <TooltipContent>{DIRECTIONS[d]}</TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      <ArrowRightIcon
+                        aria-label="to"
+                        className="size-3.5 text-muted-foreground"
+                      />
+                    )}
                   </TableCell>
                   <TableCell>{end(r.target)}</TableCell>
                   <TableCell className="whitespace-normal">

@@ -31,6 +31,11 @@ import {
 import { useHrefOf } from "@/shell/ModulesContext"
 import type { PaneProps } from "@/shell/module"
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
   CATEGORIES,
   detailHref,
   LIFECYCLES,
@@ -103,14 +108,20 @@ export function UsageAnalysis({ workspace }: PaneProps) {
   const ownerLink = (owner: Owner, children: ReactNode, label?: string) => {
     const href = hrefOf(owner.type, owner.id)
     return href ? (
-      <Link
-        to={href}
-        aria-label={label}
-        title={label ?? "Open in the model"}
-        className="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        {children}
-      </Link>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Link
+              to={href}
+              aria-label={label}
+              className="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+          }
+        >
+          {children}
+        </TooltipTrigger>
+        <TooltipContent>{label ?? "Open in the model"}</TooltipContent>
+      </Tooltip>
     ) : (
       children
     )

@@ -39,6 +39,11 @@ import {
 import { cn, onEnterOrSpace } from "@/lib/utils"
 import type { PaneProps } from "@/shell/module"
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
   CATEGORIES,
   DETAIL_TABS,
   detailHref,
@@ -479,27 +484,39 @@ function Catalogue({ workspace }: PaneProps) {
                     </TableCell>
                     <TableCell className="tabular-nums">
                       <span className="block font-semibold">{usesOf(t)}</span>
-                      <span
-                        className="block text-xs text-muted-foreground"
-                        title={`${t.elements} elements, ${t.relationships} relationships`}
-                      >
-                        {t.elements} E / {t.relationships} R
-                      </span>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span className="block text-xs text-muted-foreground" />
+                          }
+                        >
+                          {t.elements} E / {t.relationships} R
+                        </TooltipTrigger>
+                        <TooltipContent>{`${t.elements} elements, ${t.relationships} relationships`}</TooltipContent>
+                      </Tooltip>
                     </TableCell>
                     <TableCell className="sr-only">
                       {current ? "Selected" : ""}
                     </TableCell>
                     <TableCell className="w-8 p-0">
-                      <Link
-                        to={detailHref(workspace, t.id)}
-                        aria-label={`Open ${t.name}: usage and related technologies`}
-                        title="Usage and related technologies"
-                        onClick={(e) => e.stopPropagation()}
-                        onKeyDown={(e) => e.stopPropagation()}
-                        className="inline-flex rounded-sm p-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                      >
-                        <ChevronRightIcon className="size-4" />
-                      </Link>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Link
+                              to={detailHref(workspace, t.id)}
+                              aria-label={`Open ${t.name}: usage and related technologies`}
+                              onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
+                              className="inline-flex rounded-sm p-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                            />
+                          }
+                        >
+                          <ChevronRightIcon className="size-4" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          Usage and related technologies
+                        </TooltipContent>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
                 )

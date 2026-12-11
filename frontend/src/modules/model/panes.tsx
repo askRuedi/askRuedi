@@ -19,6 +19,11 @@ import { sectionsFor, type PaneProps } from "@/shell/module"
 import { useModules } from "@/shell/ModulesContext"
 import type { Element, Model } from "@/api/types"
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
   closesSelection,
   goingWith,
   goneWith,
@@ -145,17 +150,26 @@ export function ModelList({ workspace }: PaneProps) {
         />
         {adds.length > 0 ? (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={
-                scope.type === "element" && inScope.length > 0
-                  ? `Add inside ${scope.element.name}`
-                  : "Add to the model"
-              }
-              title="Add"
-              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-            >
-              <PlusIcon />
-            </DropdownMenuTrigger>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <DropdownMenuTrigger
+                    aria-label={
+                      scope.type === "element" && inScope.length > 0
+                        ? `Add inside ${scope.element.name}`
+                        : "Add to the model"
+                    }
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "icon-sm",
+                    })}
+                  />
+                }
+              >
+                <PlusIcon />
+              </TooltipTrigger>
+              <TooltipContent>Add</TooltipContent>
+            </Tooltip>
             <DropdownMenuContent align="end" className="w-56">
               {adds.map((add) => (
                 <DropdownMenuItem key={add.to} onClick={() => navigate(add.to)}>

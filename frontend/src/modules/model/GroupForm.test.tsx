@@ -29,7 +29,9 @@ function render(model: Model, existing?: Group, parent?: string) {
 
 /** The checked radio's label, from the picker. */
 const chosen = (html: string) =>
-  html.match(/<label title="([^"]+)"><input[^>]*checked/)?.[1]
+  html.match(
+    /<input[^>]*checked[^>]*>(?:<span[^>]*>(?:<svg.*?<\/svg>)?<\/span>)<span class="sr-only">([^<]+)</
+  )?.[1]
 
 describe("the group form", () => {
   const { model, store, web } = bookshop()

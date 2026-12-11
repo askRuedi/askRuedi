@@ -12,6 +12,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { VIEW_KINDS } from "./kinds"
 
 const actionButton = buttonVariants({ variant: "ghost", size: "icon-xs" })
@@ -91,13 +96,19 @@ export function ViewList({
           onChange={(e) => onFilter(e.target.value)}
         />
         <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="New view"
-            title="New view"
-            className={actionButton}
-          >
-            <PlusIcon />
-          </DropdownMenuTrigger>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <DropdownMenuTrigger
+                  aria-label="New view"
+                  className={actionButton}
+                />
+              }
+            >
+              <PlusIcon />
+            </TooltipTrigger>
+            <TooltipContent>New view</TooltipContent>
+          </Tooltip>
           <DropdownMenuContent align="end" className="w-56">
             {newViewOptions().map((option) => (
               <DropdownMenuItem
@@ -138,34 +149,46 @@ export function ViewList({
                         <span className="min-w-0 truncate">{view.name}</span>
                       </Link>
                       <div className="hidden shrink-0 items-center group-focus-within/row:flex group-hover/row:flex">
-                        <button
-                          type="button"
-                          aria-label={`Copy a reference to ${view.name}`}
-                          title={
-                            copied?.id === view.id && !copied.ok
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <button
+                                type="button"
+                                aria-label={`Copy a reference to ${view.name}`}
+                                onClick={() => copy(view)}
+                                className={actionButton}
+                              />
+                            }
+                          >
+                            {copied?.id !== view.id ? (
+                              <CopyIcon />
+                            ) : copied.ok ? (
+                              <CheckIcon />
+                            ) : (
+                              <XIcon />
+                            )}
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {copied?.id === view.id && !copied.ok
                               ? "Could not copy: the browser refused the clipboard"
-                              : "Copy a reference for an agent"
-                          }
-                          onClick={() => copy(view)}
-                          className={actionButton}
-                        >
-                          {copied?.id !== view.id ? (
-                            <CopyIcon />
-                          ) : copied.ok ? (
-                            <CheckIcon />
-                          ) : (
-                            <XIcon />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${view.name}`}
-                          title="Delete"
-                          onClick={() => onDelete(view)}
-                          className={actionButton}
-                        >
-                          <Trash2Icon />
-                        </button>
+                              : "Copy a reference for an agent"}
+                          </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <button
+                                type="button"
+                                aria-label={`Delete ${view.name}`}
+                                onClick={() => onDelete(view)}
+                                className={actionButton}
+                              />
+                            }
+                          >
+                            <Trash2Icon />
+                          </TooltipTrigger>
+                          <TooltipContent>Delete</TooltipContent>
+                        </Tooltip>
                       </div>
                     </div>
                   </li>

@@ -1,6 +1,8 @@
 import type { ReactElement } from "react"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+
+import { TooltipProvider } from "@/components/ui/tooltip"
 
 // jsdom has no ResizeObserver; what measures itself gets one that never reports.
 globalThis.ResizeObserver ??= class {
@@ -40,4 +42,21 @@ export async function htmlAfterClick(
   const html = document.body.innerHTML
   cleanup()
   return html
+}
+
+/**
+ * What the tooltip says once the pointer is over the element with this text. The page
+ * shows tooltips at once, as the application does.
+ */
+export async function tooltipOf(ui: ReactElement, text: string | RegExp) {
+  cleanup()
+  render(<TooltipProvider>{ui}</TooltipProvider>)
+  await userEvent.hover(screen.getAllByText(text)[0])
+  const tip = await waitFor(() => {
+    const shown = document.querySelector('[data-slot="tooltip-content"]')
+    if (!shown) throw new Error("no tooltip")
+    return shown.textContent
+  })
+  cleanup()
+  return tip
 }
