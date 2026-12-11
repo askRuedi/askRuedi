@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import type { View, ViewKind } from "@/api/types"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -219,9 +220,11 @@ function ScopeViews({ workspace, subjectId }: DetailSectionProps) {
       {views.isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : views.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          The views could not be loaded: {views.error.message}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            The views could not be loaded: {views.error.message}
+          </AlertDescription>
+        </Alert>
       ) : all.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No view is about {name} or shows it yet.

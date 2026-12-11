@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { ChevronRightIcon, type LucideIcon } from "lucide-react"
 
 import type { Technology } from "@/api/types"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
 import { useOwners, useTechnologies } from "./queries"
 
@@ -151,9 +152,13 @@ export function useUsageData(workspace: string) {
     data,
     /** Shown in place of the page until there is data. */
     waiting: data ? null : error ? (
-      <p role="alert" className="px-6 py-4 text-sm text-destructive">
-        The technologies could not be loaded: {error.message}
-      </p>
+      <div className="px-6 py-4">
+        <Alert variant="destructive">
+          <AlertDescription>
+            The technologies could not be loaded: {error.message}
+          </AlertDescription>
+        </Alert>
+      </div>
     ) : (
       <p className="px-6 py-4 text-sm text-muted-foreground">Loading…</p>
     ),

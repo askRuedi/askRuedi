@@ -148,7 +148,9 @@ describe("the health page", () => {
 
   it("is not healthy when the check failed", () => {
     const html = render({ failed: true }, "panel")
-    expect(html).toMatch(/role="alert"[^>]*>The model could not be checked/)
+    expect(html).toMatch(
+      /role="alert"[^>]*><div[^>]*>The model could not be checked/
+    )
     expect(html).toContain("Server is down")
     expect(html).toContain("Nothing is known about its health")
     expect(html).not.toContain("No findings")

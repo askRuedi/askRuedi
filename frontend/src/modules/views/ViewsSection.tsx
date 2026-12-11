@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 
 import type { DetailSection, DetailSectionProps } from "@/shell/module"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ELEMENT_SUBJECT } from "../model/kinds"
 import { KIND_LABEL } from "./kinds"
 import { useViewsOf } from "./queries"
@@ -50,9 +51,11 @@ function ViewsSection({ workspace, subjectId }: DetailSectionProps) {
   }
   if (views.isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        The views could not be loaded: {views.error.message}
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>
+          The views could not be loaded: {views.error.message}
+        </AlertDescription>
+      </Alert>
     )
   }
   return (

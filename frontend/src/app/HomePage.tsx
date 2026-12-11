@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { ArrowRightIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
 import type { Workspace } from "@/api/types"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -52,9 +53,11 @@ export function HomePage() {
               <Skeleton className="h-16" />
             </div>
           ) : workspaces.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              The workspaces could not be loaded. {workspaces.error.message}
-            </p>
+            <Alert variant="destructive">
+              <AlertDescription>
+                The workspaces could not be loaded. {workspaces.error.message}
+              </AlertDescription>
+            </Alert>
           ) : items.length === 0 ? (
             <div className="rounded-xl border border-dashed px-6 py-12 text-center">
               <p className="font-medium">No workspaces yet</p>

@@ -26,6 +26,7 @@ import { useNavigate } from "react-router-dom"
 import { isApiError } from "@/api/client"
 import type { Model, Relationship, View, ViewDetail } from "@/api/types"
 import { ConfirmDelete } from "@/app/ConfirmDelete"
+import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { modulePath } from "@/shell/module"
 import { PALETTE } from "../model/c4Colour"
@@ -364,19 +365,20 @@ export function Canvas({
         }}
       />
       {refusal ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 border-b bg-destructive/10 px-3 py-1.5 text-sm text-destructive"
-        >
-          <p className="min-w-0 flex-1">{refusal}</p>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label="Dismiss"
-            onClick={() => setRefusal(null)}
-          >
-            <XIcon />
-          </Button>
+        <div className="border-b p-2">
+          <Alert variant="destructive">
+            <AlertDescription>{refusal}</AlertDescription>
+            <AlertAction>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Dismiss"
+                onClick={() => setRefusal(null)}
+              >
+                <XIcon />
+              </Button>
+            </AlertAction>
+          </Alert>
         </div>
       ) : null}
       <div

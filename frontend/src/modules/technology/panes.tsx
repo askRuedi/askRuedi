@@ -13,6 +13,7 @@ import {
 
 import type { Technology } from "@/api/types"
 import { useKept } from "@/app/kept"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Select,
   SelectContent,
@@ -410,9 +411,11 @@ function Catalogue({ workspace }: PaneProps) {
         </div>
 
         {technologies.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            The catalogue could not be loaded: {technologies.error.message}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>
+              The catalogue could not be loaded: {technologies.error.message}
+            </AlertDescription>
+          </Alert>
         ) : !all ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : all.length === 0 ? (

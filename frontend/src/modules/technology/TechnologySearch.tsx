@@ -3,6 +3,7 @@ import { PlusIcon } from "lucide-react"
 
 import { api, isApiError } from "@/api/client"
 import type { Starter, Technology } from "@/api/types"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Command,
   CommandGroup,
@@ -332,13 +333,15 @@ export function TechnologySearch({
         </CommandList>
       </Command>
       {problem ? (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{problem}</AlertDescription>
+        </Alert>
       ) : technologies.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          The catalogue could not be loaded: {technologies.error.message}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            The catalogue could not be loaded: {technologies.error.message}
+          </AlertDescription>
+        </Alert>
       ) : null}
     </div>
   )

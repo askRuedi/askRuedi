@@ -6,6 +6,7 @@ import {
   type DetailSection,
   type DetailSectionProps,
 } from "@/shell/module"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { TECHNOLOGY_SUBJECT } from "../technology/catalogue"
 import { Figure } from "../technology/TechnologyForm"
 import { labelsOf } from "./choices"
@@ -73,9 +74,11 @@ function Usage({ workspace, subjectId }: DetailSectionProps) {
   }
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        The model could not be loaded, so what has it is not known.
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>
+          The model could not be loaded, so what has it is not known.
+        </AlertDescription>
+      </Alert>
     )
   }
   const { elements, relationships } = ownersOf(model, subjectId)

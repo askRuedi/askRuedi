@@ -7,6 +7,7 @@ import type {
   TechnologyMerge,
   TechnologyMergeRequest,
 } from "@/api/types"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Select,
   SelectContent,
@@ -223,9 +224,11 @@ export function MergeDialog({
             become assignments of {target.name}, and it leaves the catalogue.
           </p>
         ) : preview.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            The merge cannot be previewed: {preview.error.message}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>
+              The merge cannot be previewed: {preview.error.message}
+            </AlertDescription>
+          </Alert>
         ) : !p ? (
           <p className="text-sm text-muted-foreground">Counting…</p>
         ) : (
@@ -240,9 +243,11 @@ export function MergeDialog({
         )}
 
         {merge.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            Nothing was merged: {merge.error.message}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>
+              Nothing was merged: {merge.error.message}
+            </AlertDescription>
+          </Alert>
         ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router-dom"
 
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Dialog,
   DialogContent,
@@ -60,9 +61,11 @@ export function McpDialog() {
         {info.isPending ? (
           <Skeleton className="h-40" />
         ) : info.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            The server's status could not be loaded. {info.error.message}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>
+              The server's status could not be loaded. {info.error.message}
+            </AlertDescription>
+          </Alert>
         ) : !info.data.mcp.enabled ? (
           <p className="text-sm text-muted-foreground">
             The MCP server is off. Set RUEDI_MCP_ENABLED=true (or

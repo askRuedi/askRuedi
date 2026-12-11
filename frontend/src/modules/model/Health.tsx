@@ -9,6 +9,7 @@ import {
 
 import type { Model, Severity } from "@/api/types"
 import { useKept } from "@/app/kept"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -289,12 +290,14 @@ export function HealthPanel({
       </div>
 
       {health.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          The model could not be checked: {health.error.message}{" "}
-          {report
-            ? `What is shown is the check of ${timeOf(report.checkedAt)}, not the current state.`
-            : "Nothing is known about its health until a check succeeds."}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            The model could not be checked: {health.error.message}{" "}
+            {report
+              ? `What is shown is the check of ${timeOf(report.checkedAt)}, not the current state.`
+              : "Nothing is known about its health until a check succeeds."}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       {!report ? (

@@ -9,6 +9,7 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { CheckIcon, UploadIcon } from "lucide-react"
 
 import { api, isApiError } from "@/api/client"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -421,9 +422,11 @@ function Upload({
         </div>
       ) : null}
       {problem ? (
-        <p role="alert" className="text-sm text-destructive">
-          {problem} The technology keeps the icon it has.
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            {problem} The technology keeps the icon it has.
+          </AlertDescription>
+        </Alert>
       ) : (
         <p className="text-xs text-muted-foreground">
           The picture is uploaded when you choose “Use icon” and becomes the
