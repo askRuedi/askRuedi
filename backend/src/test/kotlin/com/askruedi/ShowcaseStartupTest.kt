@@ -8,7 +8,7 @@ import org.hamcrest.CoreMatchers.equalTo
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 
-/** A new SQLite file with the showcase switched on: the application starts with the workspace `acme`. */
+/** A new SQLite file with the showcase switched on: the application starts with both showcases, `askruedi` and `acme`. */
 @QuarkusTest
 @TestProfile(ShowcaseStartupTest.NewDatabaseShowcaseOn::class)
 class ShowcaseStartupTest {
@@ -29,8 +29,10 @@ class ShowcaseStartupTest {
     }
 
     @Test
-    fun `a new database starts with the Acme Corp workspace and its four views`() {
+    fun `a new database starts with both showcases and their views`() {
         given().get("/api/workspaces/acme").then().statusCode(200).body("name", equalTo("Acme Corp"))
         given().get("/api/workspaces/acme/views").then().statusCode(200).body("total", equalTo(4))
+        given().get("/api/workspaces/askruedi").then().statusCode(200).body("name", equalTo("askRuedi"))
+        given().get("/api/workspaces/askruedi/views").then().statusCode(200).body("total", equalTo(3))
     }
 }

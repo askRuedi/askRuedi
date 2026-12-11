@@ -41,12 +41,12 @@ interface RuediConfig {
     }
 
     interface Showcase {
-        /** Whether a new install starts with the Acme Corp workspace. Only a new database gets it. */
+        /** Whether a new install starts with the showcase workspaces. Only a new database gets them. */
         @WithDefault("true")
         fun enabled(): Boolean
 
         /** The keys of the showcases a new install starts with: `acme`, `askruedi`. */
-        @WithDefault("acme")
+        @WithDefault("askruedi,acme")
         fun workspaces(): List<String>
     }
 

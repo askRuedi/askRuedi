@@ -243,8 +243,8 @@ Status: draft, asked for by the product owner.
   REST; the containers Ruedi Server, Database and File Storage; the components of the
   Ruedi Server; and a production deployment. It has a context, a container and a
   component view, and no landscape, which would repeat the context view.
-- `ruedi.showcase.workspaces` (default `acme`) names the showcases a new install starts
-  with, in order. A key that names no showcase is logged and skipped.
+- `ruedi.showcase.workspaces` (default `askruedi,acme`) names the showcases a new install
+  starts with, in order: both, unless it is set otherwise. A key that names no showcase is logged and skipped.
 - Both showcases are written down the same way (`Showcase`), and the seeder makes either.
 - A showcase view may place its cards and pin the sides its lines attach to. The router
   does not steer round cards, so askRuedi's views say where everything goes; Acme's views

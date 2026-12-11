@@ -14,8 +14,8 @@ first-class users: everything a person can do in the UI should also be possible 
   conventions, file storage, MCP plumbing), `com.askruedi.model` is the Model module and
   `com.askruedi.views` is the Views module beside it. `com.askruedi.technology` is the
   Technology module: the technology catalogue of a workspace. `com.askruedi.showcase` makes
-  the showcase workspaces a new install starts with (Acme Corp by default; askRuedi, Ruedi
-  modelling itself, when `ruedi.showcase.workspaces` names it); it may use `core`, `model`,
+  the showcase workspaces a new install starts with (askRuedi, Ruedi modelling itself, and
+  Acme Corp; `ruedi.showcase.workspaces` names them); it may use `core`, `model`,
   `views` and `technology`, and nothing depends on it. A later module (ADR) becomes a
   package beside them.
 - `frontend/` is the React app (Vite, TypeScript, Tailwind, shadcn). It is a Gradle
