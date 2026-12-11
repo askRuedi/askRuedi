@@ -1,4 +1,4 @@
-# Shared technology contract (WP1–WP3)
+# Shared technology contract (WP1–WP4)
 
 Read the existing Model module contract and handovers in `../model-module-v2/` where available. Inspect source, persistence, permissions, tenancy, APIs, MCP, import/export, UI and tests. Adapt to real architecture; avoid duplicate stores and speculative frameworks. Keep existing Model and Views behavior, view geometry and stable IDs. Technology catalogue is scoped to the existing workspace/tenant boundary; verify actual scope. All assignments resolve within that scope. Every element kind and every relationship accepts zero or more ordered unique technology IDs, independent of C4 abstraction level. A technology is not a C4 element and is not a diagram node by default. No automatic roll-up of assignments to implied relationships. Canonical names resolved at read/render time; no second independently writable string. Apply existing audit/concurrency and permission patterns. Handle stale selections, errors, loading, empty states and external mutations through existing invalidation mechanisms; do not claim real-time sync unless supported.
 
@@ -22,3 +22,7 @@ Usage count = number of distinct direct owners (elements plus relationships), no
 
 ## Visual reference verification
 The supplied PNGs are final static browser-rendered UI reference states, not implementation code. Preserve their layout and behavior; adapt responsive styling to real components. The written contract governs edge cases not visible in static frames. Verify the implemented UI with actual model data, including empty states and interaction behavior. The original two reference screenshots are context for the existing application, not new screens to implement. See [SCREEN-INDEX.md](SCREEN-INDEX.md) for the complete screen-to-work-package map.
+
+## WP4 extension contract
+
+WP4 takes precedence over earlier icon and picker creation details. Use a shared library/upload/none icon reference and common icon renderer, and distinguish existing workspace technologies from read-only in-code starter suggestions and create-from-scratch. No starter management or seeding. Preserve workspace scoping, independent editable entities and existing assignments. Local file storage is deployment-scoped, defaults to `./ruedi-data`, and is configurable by authorized administrators. Use a provider-neutral storage interface without implementing future object storage providers. See [WP4](WP4-TECHNOLOGY-ICONS-AND-STARTERS.md) for migration compatibility, security and acceptance criteria.

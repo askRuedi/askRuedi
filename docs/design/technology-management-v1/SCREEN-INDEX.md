@@ -31,3 +31,18 @@ Sample data: [example-data.json](example-data.json). It is only for explaining r
 - Verify usage totals against actual distinct owners and scope; merge preview against actual transactional changes.
 - Verify Model Health severities and reachability using existing enforced constraints, not artificially invalid fixtures.
 - Follow the work package acceptance criteria and document any necessary deviations after inspecting the repository.
+
+## WP4 — Extension screens
+
+These override the earlier picker/create and icon interactions only; other WP1–WP3 screen designs are retained.
+
+| Asset | Purpose |
+|---|---|
+| [Mixed results](assets/wp4-picker-mixed.png) | Distinct workspace results, starter suggestions and custom creation |
+| [Empty workspace](assets/wp4-picker-empty.png) | Angular suggested without existing catalogue entries |
+| [Icon field](assets/wp4-icon-field.png) | Technology inspector with Choose icon |
+| [Library picker](assets/wp4-icon-library.png) | Searchable logo grid and explicit confirmation |
+| [Custom upload](assets/wp4-icon-upload.png) | Upload tab with selected-file preview |
+| [File storage](assets/wp4-file-storage.png) | Deployment-scoped local storage configuration |
+
+[Interactive prototype](prototypes/wp4-technology-ux.html) — browser-only demo with illustrative data and logos; no backend, real storage or production manifest.
