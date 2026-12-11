@@ -44,6 +44,10 @@ interface RuediConfig {
         /** Whether a new install starts with the Acme Corp workspace. Only a new database gets it. */
         @WithDefault("true")
         fun enabled(): Boolean
+
+        /** The keys of the showcases a new install starts with: `acme`, `askruedi`. */
+        @WithDefault("acme")
+        fun workspaces(): List<String>
     }
 
     interface Storage {

@@ -20,6 +20,7 @@ beats the yml file, which beats the defaults.
 | `ruedi.showcase.enabled` | `RUEDI_SHOWCASE_ENABLED` | `true` | whether a new install starts with the Acme Corp workspace |
 | `ruedi.storage.provider` | `RUEDI_STORAGE_PROVIDER` | `local` | where uploaded files are kept; only `local` |
 | `ruedi.storage.local.root` | `RUEDI_STORAGE_LOCAL_ROOT` | `./ruedi-data` | the directory for uploaded files |
+| `ruedi.showcase.workspaces` | `RUEDI_SHOWCASE_WORKSPACES` | `acme` | which showcases it starts with, comma-separated: `acme`, `askruedi` |
 
 The yml file is the first of: the path in `RUEDI_CONFIG`, `./ruedi.yml`, `./config/ruedi.yml`.
 

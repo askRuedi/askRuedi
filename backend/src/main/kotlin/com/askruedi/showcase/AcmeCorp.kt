@@ -1,11 +1,8 @@
 package com.askruedi.showcase
 
-import com.askruedi.model.domain.ContainerType
 import com.askruedi.technology.domain.Category
-import com.askruedi.technology.domain.Lifecycle
 import com.askruedi.technology.domain.Lifecycle.ACTIVE
 import com.askruedi.technology.domain.Lifecycle.DEPRECATED
-import com.askruedi.technology.domain.Radar
 import com.askruedi.technology.domain.Radar.ADOPT
 import com.askruedi.technology.domain.Radar.ASSESS
 import com.askruedi.technology.domain.Radar.HOLD
@@ -18,7 +15,6 @@ import com.askruedi.model.domain.ContainerType.MOBILE_APP
 import com.askruedi.model.domain.ContainerType.SERVICE
 import com.askruedi.model.domain.ContainerType.WEB_APP
 import com.askruedi.model.domain.ContainerType.WORKER
-import com.askruedi.views.domain.ViewKind
 import com.askruedi.views.domain.ViewKind.COMPONENT
 import com.askruedi.views.domain.ViewKind.CONTAINER
 import com.askruedi.views.domain.ViewKind.SYSTEM_CONTEXT
@@ -30,24 +26,23 @@ import com.askruedi.views.domain.ViewKind.SYSTEM_LANDSCAPE
  * in the same order, so the two can be compared line by line. Elements and groups are named; the
  * [ShowcaseSeeder] turns the names into ids as it makes them. All names are invented.
  */
-internal object AcmeCorp {
+internal object AcmeCorp : Showcase {
 
-    const val KEY = "acme"
-    const val NAME = "Acme Corp"
-    const val DESCRIPTION = "A showcase: the software of a fictional online retailer, to explore what Ruedi's Model " +
+    override val key = "acme"
+    override val name = "Acme Corp"
+    override val description = "A showcase: the software of a fictional online retailer, to explore what Ruedi's Model " +
         "and Views can do. Change it or delete it as you like."
 
-    /** Groups of the workspace, for people and software systems. */
-    val groups = listOf("Sales", "Logistics", "Customer Care")
+    override val groups = listOf("Sales", "Logistics", "Customer Care")
 
-    val people = listOf(
+    override val people = listOf(
         //     Name                External  Group            Description
         Person("Customer",          true,    null,            "Buys from Acme online, in the browser or on the phone"),
         Person("Support Agent",     false,   "Customer Care", "Helps customers with their orders, returns and questions"),
         Person("Warehouse Worker",  false,   "Logistics",     "Picks, packs and ships the orders in Acme's warehouse"),
     )
 
-    val softwareSystems = listOf(
+    override val softwareSystems = listOf(
         //             Name                External  Group            What it is
         SoftwareSystem("Online Shop",      false,    "Sales",         "Where customers browse the catalogue and place orders"),
         SoftwareSystem("Warehouse System", false,    "Logistics",     "Tracks stock and directs picking and shipping"),
@@ -63,12 +58,12 @@ internal object AcmeCorp {
      * category; the rest are Acme's own entries. Every technology text further down names
      * entries of this catalogue, so the showcase adds nothing to it by accident.
      */
-    val starters = listOf(
+    override val starters = listOf(
         "react", "typescript", "kotlin", "quarkus", "python", "postgresql", "apachekafka", "grpc", "rest", "https",
         "amazonwebservices", "kubernetes",
     )
 
-    val technologies = listOf(
+    override val technologies = listOf(
         //         Name                         Category                       Icon            Description
         Technology("Kotlin Multiplatform",      Category.FRAMEWORK_LIBRARY,    "devicon:kotlin", "Kotlin code shared between Android and iOS"),
         Technology("Exposed",                   Category.FRAMEWORK_LIBRARY,    null,           "Kotlin SQL library"),
@@ -87,7 +82,7 @@ internal object AcmeCorp {
      * recommend. A showcase has to have opinions for the radar and the health check to show anything;
      * they are Acme's, a fictional company's, and say nothing about the technologies themselves.
      */
-    val opinions = listOf(
+    override val opinions = listOf(
         //      Technology                   Lifecycle   Radar   Why, where it is not simply in use and liked
         Opinion("Kotlin",                    ACTIVE,     ADOPT),
         Opinion("Quarkus",                   ACTIVE,     ADOPT),
@@ -151,7 +146,7 @@ internal object AcmeCorp {
         ),
     )
 
-    val relationships = listOf(
+    override val relationships = listOf(
         //           Source                 Target                  Description                              Technology
         Relationship("Customer",            "Web Shop",             "Browses and orders",                    "HTTPS"),
         Relationship("Customer",            "Mobile App",           "Browses and orders",                    "HTTPS"),
@@ -207,7 +202,7 @@ internal object AcmeCorp {
         ),
     )
 
-    val views = listOf(
+    override val views = listOf(
         //   Name                         Kind              Scope            Description
         View("Acme landscape",            SYSTEM_LANDSCAPE, null,            "Everyone and every system around Acme's online business, at a glance."),
         View("Online Shop: context",      SYSTEM_CONTEXT,   "Online Shop",   "The Online Shop with the people who use it and the systems it works with."),
@@ -215,54 +210,12 @@ internal object AcmeCorp {
         View("Order Service: components", COMPONENT,        "Order Service", "The parts of the Order Service and how a checkout passes through them."),
     )
 
-    /**
-     * Added to Online Shop after the views are made, so that the container diagram shows the notice
-     * "1 container fits this view and is not on it: Audit Log".
-     */
-    val auditLog = Container("Audit Log", DATABASE, "PostgreSQL", "Data", "Keeps a record of every change to an order")
-    val auditLogRelationship = Relationship("Order Service", "Audit Log", "Records every change to an order", "JDBC")
+    override val parts = listOf(onlineShop, orderService, warehouseSystem)
+    override val environments = listOf(production)
 
-    data class Technology(val name: String, val category: Category, val icon: String?, val description: String)
-
-    data class Opinion(val technology: String, val lifecycle: Lifecycle, val radar: Radar, val rationale: String? = null)
-
-    data class Person(val name: String, val external: Boolean, val group: String?, val description: String)
-
-    data class SoftwareSystem(val name: String, val external: Boolean, val group: String?, val description: String)
-
-    data class Container(val name: String, val type: ContainerType, val technology: String, val group: String?, val description: String)
-
-    data class Component(val name: String, val technology: String, val group: String?, val description: String)
-
-    /** The containers of the software system [of], and the groups they are in. */
-    data class Containers(val of: String, val groups: List<String>, val containers: List<Container>)
-
-    /** The components of the container [of], and the groups they are in. */
-    data class Components(val of: String, val groups: List<String>, val components: List<Component>)
-
-    /** Between two elements, by name. In a deployment the target may be the instance of a container, by that container's name. */
-    data class Relationship(val source: String, val target: String, val description: String, val technology: String?)
-
-    data class Environment(
-        val name: String,
-        val description: String,
-        val nodes: List<DeploymentNode>,
-        val relationships: List<Relationship>,
+    /** So that the container diagram shows the notice "1 container fits this view and is not on it: Audit Log". */
+    override val later = listOf(
+        Containers("Online Shop", emptyList(), listOf(Container("Audit Log", DATABASE, "PostgreSQL", "Data", "Keeps a record of every change to an order"))),
     )
-
-    /** [instances] is how many there are; null means one. [containerInstances] name the containers that run on it. */
-    data class DeploymentNode(
-        val name: String,
-        val technology: String,
-        val instances: String?,
-        val description: String,
-        val infrastructure: List<InfrastructureNode> = emptyList(),
-        val nodes: List<DeploymentNode> = emptyList(),
-        val containerInstances: List<String> = emptyList(),
-    )
-
-    data class InfrastructureNode(val name: String, val technology: String, val description: String)
-
-    /** [scope] is the name of the software system or container the view is about; none for a landscape. */
-    data class View(val name: String, val kind: ViewKind, val scope: String?, val description: String)
+    override val laterRelationships = listOf(Relationship("Order Service", "Audit Log", "Records every change to an order", "JDBC"))
 }

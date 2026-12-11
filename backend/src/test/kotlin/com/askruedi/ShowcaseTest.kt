@@ -2,6 +2,7 @@ package com.askruedi
 
 import com.askruedi.core.web.RuediException
 import com.askruedi.showcase.AcmeCorp
+import com.askruedi.showcase.AskRuedi
 import com.askruedi.showcase.ShowcaseSeeder
 import io.quarkus.test.junit.QuarkusTest
 import io.restassured.RestAssured.given
@@ -33,6 +34,7 @@ class ShowcaseTest {
     @AfterEach
     fun clean() {
         given().delete("/api/workspaces/acme")
+        given().delete("/api/workspaces/askruedi")
     }
 
     private fun read(path: String): JsonPath = given().get(path).then().statusCode(200).extract().jsonPath()
@@ -288,5 +290,32 @@ class ShowcaseTest {
         assertEquals(content, given().get(model).then().statusCode(200).extract().asString())
         assertEquals(viewList, given().get("$views?size=200").then().statusCode(200).extract().asString())
         assertEquals(1, read("/api/workspaces?q=acme&size=200").getList<String>("items.key").count { it == "acme" })
+    }
+
+    @Test
+    fun `the askRuedi showcase passes every rule and nothing is pending on its views`() {
+        seeder.create(AskRuedi)
+        // Every technology text names an entry it declares: none was added by accident.
+        val catalogue = read("/api/workspaces/askruedi/technologies?size=200").getList<Map<String, Any?>>("items")
+        assertEquals(AskRuedi.starters.toSet(), catalogue.mapNotNull { it["starter"] }.toSet())
+        assertEquals(AskRuedi.technologies.map { it.name }.toSet(), catalogue.filter { it["starter"] == null }.map { it["name"] }.toSet())
+
+        val m = read("/api/workspaces/askruedi/model")
+        assertEquals(AskRuedi.relationships.size + 1, m.getList<Any>("relationships").size)
+        val list = read("/api/workspaces/askruedi/views?size=200").getList<Map<String, Any?>>("items")
+        assertEquals(3, list.size)
+        for (view in list) {
+            val detail = read("/api/workspaces/askruedi/views/${view["id"]}")
+            assertTrue(detail.getList<Any>("elements").isNotEmpty(), "${view["name"]} is empty")
+            assertEquals(emptyList<String>(), detail.getList<String>("pending.add"), "${view["name"]} has something pending")
+        }
+        // The context view has the cards where the showcase puts them.
+        val names = m.getList<Map<String, Any?>>("elements").associate { it["id"] to it["name"] }
+        // Every view has exactly the cards its layout names, where it puts them.
+        for (view in list) {
+            val cards = read("/api/workspaces/askruedi/views/${view["id"]}").getList<Map<String, Any?>>("elements")
+            val layout = AskRuedi.views.single { it.name == view["name"] }.layout
+            assertEquals(layout, cards.associate { names[it["element"]] as String to ((it["x"] as Int) to (it["y"] as Int)) }, "${view["name"]}")
+        }
     }
 }

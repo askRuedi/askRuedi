@@ -16,13 +16,14 @@ import com.askruedi.model.domain.RelationshipService
 import com.askruedi.technology.domain.TechnologyFields
 import com.askruedi.technology.domain.TechnologyService
 import com.askruedi.views.domain.NewView
+import com.askruedi.views.domain.Placement
 import com.askruedi.views.domain.ViewService
 import jakarta.enterprise.context.ApplicationScoped
 
 /**
- * Makes the Acme Corp workspace of [AcmeCorp] through the same services REST and MCP use, so every
- * rule holds for it. It all happens in one transaction: if any step is refused, nothing is left
- * behind. A workspace with the key `acme` that already exists makes it fail before anything is made.
+ * Makes a [Showcase] workspace (Acme Corp by default) through the same services REST and MCP use, so
+ * every rule holds for it. It all happens in one transaction: if any step is refused, nothing is left
+ * behind. A workspace with the showcase's key that already exists makes it fail before anything is made.
  */
 @ApplicationScoped
 class ShowcaseSeeder(
@@ -36,52 +37,59 @@ class ShowcaseSeeder(
     private val technologies: TechnologyService,
 ) {
 
-    fun create(): Workspace = db.tx {
-        val workspace = workspaces.create(NewWorkspace(AcmeCorp.NAME, AcmeCorp.KEY, AcmeCorp.DESCRIPTION))
-        Build(workspace.key).run()
+    internal fun create(showcase: Showcase = AcmeCorp): Workspace = db.tx {
+        val workspace = workspaces.create(NewWorkspace(showcase.name, showcase.key, showcase.description))
+        Build(workspace.key, showcase).run()
         workspace
     }
 
     /** One run of the showcase: it remembers the ids of what it made by name. */
-    private inner class Build(private val ws: String) {
+    private inner class Build(private val ws: String, private val s: Showcase) {
         /** Element ids by name. Names are unique across the showcase. */
         private val ids = mutableMapOf<String, String>()
 
         /** Ids of the container instances by the name of their container. */
         private val instances = mutableMapOf<String, String>()
 
+        /** Relationship ids by the names of source and target. */
+        private val lines = mutableMapOf<Pair<String, String>, String>()
+
         /** Group ids by owner ("" for the workspace) and name. */
         private val groupIds = mutableMapOf<Pair<String, String>, String>()
 
         fun run() {
             // The catalogue first: the technology texts of the model then name its entries.
-            AcmeCorp.starters.forEach { technologies.addStarter(ws, it) }
-            for (t in AcmeCorp.technologies) {
+            s.starters.forEach { technologies.addStarter(ws, it) }
+            for (t in s.technologies) {
                 technologies.create(ws, TechnologyFields(t.name, t.description, t.category.wire, icon = t.icon))
             }
             val catalogue = technologies.all(ws).associateBy { it.name }
-            for (o in AcmeCorp.opinions) {
+            for (o in s.opinions) {
                 val technology = catalogue.getValue(o.technology)
                 val opinion = TechnologyFields(lifecycle = o.lifecycle.wire, radar = o.radar.wire, radarRationale = o.rationale)
                 technologies.update(ws, technology.id, technology.version, opinion)
             }
-            AcmeCorp.groups.forEach { group(owner = null, it) }
-            for (p in AcmeCorp.people) {
+            s.groups.forEach { group(owner = null, it) }
+            for (p in s.people) {
                 element(p.name, NewElement(Kind.PERSON, p.name, p.description, external = p.external, group = groupOf(null, p.group)))
             }
-            for (s in AcmeCorp.softwareSystems) {
-                element(s.name, NewElement(Kind.SOFTWARE_SYSTEM, s.name, s.description, external = s.external, group = groupOf(null, s.group)))
+            for (x in s.softwareSystems) {
+                element(x.name, NewElement(Kind.SOFTWARE_SYSTEM, x.name, x.description, external = x.external, group = groupOf(null, x.group)))
             }
-            containers(AcmeCorp.onlineShop)
-            components(AcmeCorp.orderService)
-            containers(AcmeCorp.warehouseSystem)
-            AcmeCorp.relationships.forEach { relationship(it, ids.getValue(it.target)) }
-            environment(AcmeCorp.production)
-            for (v in AcmeCorp.views) {
-                views.create(ws, NewView(v.kind, v.scope?.let { ids.getValue(it) }, v.name, v.description))
+            s.parts.forEach(::parts)
+            s.relationships.forEach { relationship(it, ids.getValue(it.target)) }
+            s.environments.forEach(::environment)
+            for (v in s.views) {
+                val view = views.create(ws, NewView(v.kind, v.scope?.let { ids.getValue(it) }, v.name, v.description))
+                if (v.layout.isNotEmpty()) {
+                    views.place(ws, view.id, v.layout.map { (name, at) -> Placement(ids.getValue(name), at.first, at.second) })
+                }
+                for (side in v.sides) {
+                    views.attach(ws, view.id, lines.getValue(side.source to side.target), side.sourceSide, side.targetSide)
+                }
             }
-            container(AcmeCorp.onlineShop.of, AcmeCorp.auditLog)
-            relationship(AcmeCorp.auditLogRelationship, ids.getValue(AcmeCorp.auditLogRelationship.target))
+            s.later.forEach(::parts)
+            s.laterRelationships.forEach { relationship(it, ids.getValue(it.target)) }
         }
 
         private fun group(owner: String?, name: String) {
@@ -92,12 +100,17 @@ class ShowcaseSeeder(
 
         private fun element(name: String, new: NewElement): String = elements.create(ws, new).id.also { ids[name] = it }
 
-        private fun containers(of: AcmeCorp.Containers) {
+        private fun parts(p: Parts) = when (p) {
+            is Containers -> containers(p)
+            is Components -> components(p)
+        }
+
+        private fun containers(of: Containers) {
             of.groups.forEach { group(of.of, it) }
             of.containers.forEach { container(of.of, it) }
         }
 
-        private fun container(system: String, c: AcmeCorp.Container) {
+        private fun container(system: String, c: Container) {
             element(
                 c.name,
                 NewElement(
@@ -107,7 +120,7 @@ class ShowcaseSeeder(
             )
         }
 
-        private fun components(of: AcmeCorp.Components) {
+        private fun components(of: Components) {
             of.groups.forEach { group(of.of, it) }
             for (c in of.components) {
                 element(
@@ -117,17 +130,17 @@ class ShowcaseSeeder(
             }
         }
 
-        private fun relationship(r: AcmeCorp.Relationship, target: String) {
-            relationships.create(ws, NewRelationship(ids.getValue(r.source), target, r.description, r.technology))
+        private fun relationship(r: Relationship, target: String) {
+            lines[r.source to r.target] = relationships.create(ws, NewRelationship(ids.getValue(r.source), target, r.description, r.technology)).id
         }
 
-        private fun environment(e: AcmeCorp.Environment) {
+        private fun environment(e: Environment) {
             val id = environments.create(ws, NewEnvironment(e.name, e.description)).id
             e.nodes.forEach { node(it, parent = null, environment = id) }
             e.relationships.forEach { relationship(it, instances.getValue(it.target)) }
         }
 
-        private fun node(n: AcmeCorp.DeploymentNode, parent: String?, environment: String) {
+        private fun node(n: DeploymentNode, parent: String?, environment: String) {
             val id = element(
                 n.name,
                 NewElement(
