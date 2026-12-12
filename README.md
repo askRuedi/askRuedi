@@ -57,7 +57,8 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 
 - People, software systems, containers and components, with their relationships and groups
 - Deployment: environments, nodes and what runs on them
-- Model health: what your model and diagrams fall short of
+- Technologies on every element and relationship, picked from the workspace's catalogue
+- Model health: what your model, diagrams and technologies fall short of
 
 ![The Model module](docs/screenshot-model.png)
 
@@ -68,17 +69,31 @@ Data lives in SQLite by default; MySQL and PostgreSQL are supported. See [config
 - Diagrams tell you when the model has moved on; they never change by themselves
 - Draw a line on the canvas and the relationship lands in the model
 
-![A system landscape view](docs/screenshot-views.png)
+![A container view](docs/screenshot-views.png)
+
+### Technologies
+
+- One catalogue per workspace, with lifecycle, categories and logos, or your own upload
+- An overview of what is used most and what is deprecated but still in use
+- Technology radar, drawn by the [Zalando Tech Radar](https://github.com/zalando/tech-radar)
+- Usage analysis: who has which technology, and merging duplicates into one
+
+![The technology overview](docs/screenshot-technology-overview.png)
 
 ### Agents
 
 Everything above is available over MCP at `/mcp` and REST at `/api`.
+Ask your agent anything and it uses Ruedi to work from architectural facts instead of
+assumptions. The same connection keeps the model up to date, or creates relationships from a
+scan of a repository.
+
+![Claude Code answering a question about Acme Corp's technologies over MCP](docs/screenshot-agents.png)
 
 ## Roadmap
 
 - [x] Model
 - [x] Views
-- [ ] Technology management, incl. intelligence and radar
+- [x] Technology management, incl. intelligence and radar
 - [ ] Login and permissions, incl. SSO / OAuth
 - [ ] Architecture decision records
 - [ ] Deployment Architecture
