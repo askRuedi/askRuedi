@@ -15,6 +15,7 @@ import com.askruedi.model.domain.NewRelationship
 import com.askruedi.model.domain.RelationshipService
 import com.askruedi.technology.domain.TechnologyFields
 import com.askruedi.technology.domain.TechnologyService
+import com.askruedi.views.domain.LineLayout
 import com.askruedi.views.domain.NewView
 import com.askruedi.views.domain.Placement
 import com.askruedi.views.domain.ViewService
@@ -85,7 +86,10 @@ class ShowcaseSeeder(
                     views.place(ws, view.id, v.layout.map { (name, at) -> Placement(ids.getValue(name), at.first, at.second) })
                 }
                 for (side in v.sides) {
-                    views.attach(ws, view.id, lines.getValue(side.source to side.target), side.sourceSide, side.targetSide)
+                    views.attach(
+                        ws, view.id, lines.getValue(side.source to side.target),
+                        LineLayout(sourceSide = side.sourceSide, targetSide = side.targetSide),
+                    )
                 }
             }
             s.later.forEach(::parts)

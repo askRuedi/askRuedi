@@ -82,16 +82,21 @@ export function noticeSummary(pending: Pending): {
   missing: string | null
   misfit: string | null
 } {
-  const count = (n: number, one: string, many: string) =>
-    n === 0 ? null : n === 1 ? one : many.replace("%", String(n))
+  const add = pending.add?.length ?? 0
   const gone = (pending.remove?.length ?? 0) + (pending.conflicts?.length ?? 0)
   return {
-    missing: count(
-      pending.add?.length ?? 0,
-      "1 element not shown",
-      "% elements not shown"
-    ),
-    misfit: count(gone, "1 element no longer fits", "% elements no longer fit"),
+    missing:
+      add === 0
+        ? null
+        : add === 1
+          ? "1 element not shown"
+          : `${add} elements not shown`,
+    misfit:
+      gone === 0
+        ? null
+        : gone === 1
+          ? "1 element no longer fits"
+          : `${gone} elements no longer fit`,
   }
 }
 

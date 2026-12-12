@@ -87,7 +87,7 @@ Cross-WP workflows checked in one run each (script output in the session):
 ## Verification performed (final state)
 
 - Frontend unit tests: `npx vitest run`, 64 files, 558 tests pass. `npx tsc --noEmit`, `npx eslint src e2e`: clean. Prettier was run on the files of this initiative only; the repository as a whole is not Prettier-clean and was left as it is.
-- Backend: `./gradlew :backend:test`, all 279 tests pass on SQLite, on PostgreSQL 16 and on MySQL 8.4 (`-Pdb=postgres`, `-Pdb=mysql`), with the new migration `V202612111100__views_attachment_points`.
+- Backend: `./gradlew :backend:test`, all 280 tests pass on SQLite, on PostgreSQL 16 and on MySQL 8.4 (`-Pdb=postgres`, `-Pdb=mysql`), with the new migration `V202612111100__views_attachment_points`.
 - Browser tests on the packaged application: `npx playwright test`, 26 pass.
 - Scripted browser runs for WP2, WP3, WP4 (two) and WP5, and the final screenshot run.
 
@@ -111,6 +111,8 @@ Cross-WP workflows checked in one run each (script output in the session):
 - **Moving an end needs a pointer.** There is no keyboard way to choose a connection point in the app; `view_set_attachment` does it over MCP.
 - **Lines for several relationships** have no points or routing of their own.
 - **The other backend tests on PostgreSQL and MySQL** were run in full in the last pass before the pull request, as was `tsc -b`, `eslint .` and the production build.
+- **The README's Views screenshot** still shows the editor before this work; `master` refreshed it for the new showcase while this branch was open, and it was left as `master` has it.
+- **The first push failed CI**: `master` had gained a caller of a `ViewService.attach` overload this branch removed. The branch was rebased, the caller moved to `LineLayout`, and every suite run again on the result.
 - **Narrow screens** were not part of this review; the frame's drawers are unchanged and the panels are fixed at 320 px.
 - The WP1–WP4 handovers describe the state at their commit; test counts there are of that commit.
 
