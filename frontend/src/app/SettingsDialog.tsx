@@ -39,7 +39,7 @@ const MODES = [
   { value: "system", label: "System", icon: MonitorIcon },
 ] as const
 
-/** Light, dark, or whatever the system uses. The admin's toggle changes the same setting. */
+/** Light, dark, or whatever the system uses. */
 export function Appearance() {
   const { theme, setTheme } = useTheme()
   return (

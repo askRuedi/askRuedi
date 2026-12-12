@@ -30,8 +30,7 @@ into catalogue entries and ordered references. The texts are kept. See section 5
 
 **Picker.** One component replaces every editable technology text: the element form and the
 relationship form (which Views shows too, so a card or a line picked on a diagram is edited
-with it), for creating and editing, and the admin's container, component and relationship
-forms. Search by name or alias; chosen entries are not offered again; rows are numbered,
+with it), for creating and editing. Search by name or alias; chosen entries are not offered again; rows are numbered,
 linked to the catalogue, moved with arrow buttons (keyboard) or by dragging, and removed.
 "Create “X”" appears only when no name or alias is exactly X; it creates at once and says
 so. A name created elsewhere in the meantime is taken instead of failing. Deprecated and
@@ -240,8 +239,7 @@ Changed, frontend: `api/schema.d.ts` (regenerated), `types.ts`, `client.ts`;
 (`hasDetails`); `app/Select.tsx`, `SortableHead.tsx`,
 `DetailsForm.tsx` (moved; `DetailsForm` gained `deleteBlocked`); model `ElementForm`, `RelationshipForm`, `ElementTable`,
 `RelationshipTable`, `OverviewTab`, `scope.ts`, `kinds.ts`, `queries.ts`, `index.ts`,
-`testModel.ts`; views `ElementCard`, `RelationshipLine`, `graph.ts`; admin
-`modelResources.tsx`, `dataProvider.ts`; the tests beside them; four existing e2e specs (the
+`testModel.ts`; views `ElementCard`, `RelationshipLine`, `graph.ts`; the tests beside them; four existing e2e specs (the
 technology field is the picker now).
 
 Also `CLAUDE.md`: the module, its direction of dependency, the catalogue's rules, and the
@@ -267,7 +265,7 @@ whether they were flaky before this change.
 |---|---|---|
 | Pre-upgrade data migrates: comma split, order, case, blanks, isolation, no duplicate on rerun; rollback plan | met | `TechnologyMigrationTest` on all three databases; a database made by the previous build with the showcase, upgraded by this build (section 5); section 5 |
 | Every owner kind takes 0..n ordered references; duplicate, missing and foreign ids refused | met | `TechnologyApiTest` (person, system, node, instance, relationship; three bad lists; nothing stored) |
-| Picker in all editors and create flows; keyboard, cancel, concurrent creation; metadata propagates | met | e2e 2 and 3; admin form checked by hand in Chrome |
+| Picker in all editors and create flows; keyboard, cancel, concurrent creation; metadata propagates | met | e2e 2 and 3 |
 | Catalogue CRUD, search, filters, counts, owner navigation; referenced delete blocked | met | e2e 1, `TechnologyApiTest`, `catalogue.test.ts` |
 | API and MCP compatibility and round trip; no dual source; filters and diagrams use references | met in part | `GET`→`PUT` round trips in `TechnologyApiTest`; MCP in `McpModelTest`; existing tests still write and read `technology`. **There is no import or export feature in the repository**, so nothing of that kind was built or tested; `GET /model` plus `GET /technologies` carry ids, metadata and order |
 | Model, Views and health regressions; screenshots; migration report and rollback recorded | met | all earlier suites; the five final screens compared by eye in Chrome at 1536 pixels, and the catalogue at 600, on the example workspace, no console errors; `screenshots-wp1/` |
@@ -314,7 +312,6 @@ PostgreSQL through the browser (the API suite ran on both).
   without a query client they show initials.
 - Aliases and tags are typed with commas between them.
 - Usage is counted with one query per assignment table on every catalogue read.
-- The admin has no screen for the catalogue itself; its forms use the picker.
 
 ## 10. Blockers and incidents
 

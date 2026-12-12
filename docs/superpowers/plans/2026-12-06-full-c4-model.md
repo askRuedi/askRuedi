@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** The Model module holds all eight C4 element kinds, relationships, groups and deployment environments, reachable through REST, MCP, the workspace screen and the admin.
+**Goal:** The Model module holds all eight C4 element kinds, relationships, groups and deployment environments, reachable through REST, MCP and the workspace screen.
 
 **Architecture:** Every element kind stays in `model_element`, which gains parent, technology, group and deployment columns. Relationships, groups and deployment environments get a table and a service each. REST resources and MCP tools stay thin over the services. The frontend loads the whole model with one request and builds StructSmith's tree from it.
 
-**Tech Stack:** Kotlin on Quarkus 4.0.1, Exposed 1.6.1, Flyway, kotlinx.serialization, Quarkus MCP server 3.0.0.Alpha1; React 19, TypeScript, TanStack Query, Tailwind 4, shadcn, shadcn-admin-kit; Vitest, Playwright.
+**Tech Stack:** Kotlin on Quarkus 4.0.1, Exposed 1.6.1, Flyway, kotlinx.serialization, Quarkus MCP server 3.0.0.Alpha1; React 19, TypeScript, TanStack Query, Tailwind 4, shadcn; Vitest, Playwright.
 
 **Spec:** `docs/superpowers/specs/2026-12-06-full-c4-model-design.md`
 
@@ -20,17 +20,17 @@
 - Names are compared through `nameKey()`. Name at most 255 characters, description at most 2,000, technology at most 255.
 - Every update carries `version`. MCP updates change only the fields given; an empty string clears an optional field.
 - The model stores nothing that belongs to a diagram.
-- Peer sessions work in this tree. Touch only the files this plan names. Never stage or commit `design/`, `frontend/public/`, `frontend/src/components/Logo.tsx`, `frontend/src/app/**`, `frontend/src/App.tsx`, `frontend/index.html`, `frontend/src/index.css`, `frontend/package*.json`, `frontend/src/admin/AdminLayout.tsx` or the MVP spec.
+- Peer sessions work in this tree. Touch only the files this plan names. Never stage or commit `design/`, `frontend/public/`, `frontend/src/components/Logo.tsx`, `frontend/src/app/**`, `frontend/src/App.tsx`, `frontend/index.html`, `frontend/src/index.css`, `frontend/package*.json` or the MVP spec.
 - Commit steps run only once the product owner has said to commit. Until then leave the work in the tree and stage by explicit path when the time comes.
 - UI colour comes from the design tokens (`bg-primary`, `text-muted-foreground`); no colour is written into a component.
 
 ## Review Focus
 
-1. **Deployment nodes nested deeper than 15 levels.** MySQL stops cascading at 15. Deleting the outermost node must still delete all of them. Test in Task 9.
+1. **Deployment nodes nested deeper than 15 levels.** MySQL stops cascading at 15. Deleting the outermost node must still delete all of them. Test in Task 8.
 2. **A move that breaks a descendant's relationship.** Moving a container into a system that one of its components points at would leave a component with a relationship to its own ancestor. The move must be refused, not only when the moved element itself has the relationship. Test in Task 2.
 3. **A filter match inside a folded branch.** Typing in the tree's filter must show a matching component even if its system was folded. Test in Task 4.
 4. **The selection no longer exists.** An agent deletes over MCP what a person has open. The details pane must say the thing is gone instead of failing. Test in Task 5.
-5. **Renaming what an instance instantiates.** An instance shows the name of its container; after the container is renamed the instance must show the new name. Test in Task 9.
+5. **Renaming what an instance instantiates.** An instance shows the name of its container; after the container is renamed the instance must show the new name. Test in Task 8.
 
 ## File Structure
 
@@ -68,7 +68,6 @@ Frontend, under `frontend/src/`:
 | `modules/model/ElementForm.tsx` | The element form (today's `Inspector.tsx`, renamed) |
 | `modules/model/Relationships.tsx`, `RelationshipForm.tsx`, `GroupForm.tsx`, `EnvironmentForm.tsx` | The other details |
 | `modules/model/panes.tsx`, `search.ts`, `Overview.tsx` | Wiring, search, the unchanged middle pane |
-| `admin/dataProvider.ts`, `admin/modelResources.tsx`, `admin/AdminApp.tsx` | The admin |
 
 `modules/model/Explorer.tsx` is deleted once `ModelTree.tsx` replaces it.
 
@@ -327,7 +326,7 @@ Expected: FAIL, module not found.
 - [ ] **Step 5: Run the frontend checks**
 
 Run: `cd frontend && npm test && npm run typecheck && npm run lint`
-Expected: PASS. Type errors in the admin are fixed in Task 6; until then keep `dataProvider.ts` compiling with the narrower list of resources it has.
+Expected: PASS.
 
 - [ ] **Step 6: Commit** `feat(frontend): the model tree`
 
@@ -386,27 +385,9 @@ Expected: PASS.
 
 - [ ] **Step 6: Commit** `feat(frontend): details for containers, components and relationships`
 
-### Task 6: Admin for the static model
-
-**Files:**
-- Modify: `frontend/src/admin/dataProvider.ts`, `frontend/src/admin/AdminApp.tsx`
-- Create: `frontend/src/admin/modelResources.tsx`
-- Test: `frontend/src/admin/dataProvider.test.ts`
-
-**Interfaces:**
-- Produces: resources `containers`, `components`, `relationships` in the data provider and the admin. `ELEMENT_RESOURCES` lists every element collection. Filters `parent`, `source`, `target` are passed through. A container's and a component's parent, and a relationship's source and target, are `ReferenceInput`s; reference lists resolve through `getMany` with `ids`.
-
-- [ ] **Step 1: Write the failing tests** in `dataProvider.test.ts`: `creates a container with its parent and technology` (the request body carries `parent` and `technology`); `lists relationships of the selected workspace` (requests `/model/relationships`); `passes the parent filter`.
-- [ ] **Step 2: Run and see them fail.** Run: `cd frontend && npm test -- dataProvider`. Expected: FAIL, unknown resource.
-- [ ] **Step 3: Implement** the provider changes and `modelResources.tsx` with list, create and edit for the three resources.
-- [ ] **Step 4: Run the frontend checks.** Run: `cd frontend && npm test && npm run typecheck && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(admin): containers, components and relationships`
-
 ---
 
-# Stage 2: groups
-
-### Task 7: Groups in the backend
+### Task 6: Groups in the backend
 
 **Files:**
 - Create: migration `V202612061200__model_create_group.sql` ×3
@@ -454,13 +435,13 @@ Expected: PASS.
 - [ ] **Step 5: Run the whole backend suite.** Run: `gw`. Expected: PASS.
 - [ ] **Step 6: Commit** `feat(model): groups, over REST and MCP`
 
-### Task 8: Groups in the app and the admin
+### Task 7: Groups in the app
 
 **Files:**
 - Regenerate: `frontend/src/api/schema.d.ts`
-- Modify: `frontend/src/api/{types.ts,client.ts}`, `frontend/src/modules/model/{tree.ts,kinds.ts,queries.ts,useModel.ts,ElementForm.tsx,panes.tsx,deletion.ts}`, `frontend/src/admin/{dataProvider.ts,modelResources.tsx,AdminApp.tsx}`
+- Modify: `frontend/src/api/{types.ts,client.ts}`, `frontend/src/modules/model/{tree.ts,kinds.ts,queries.ts,useModel.ts,ElementForm.tsx,panes.tsx,deletion.ts}`
 - Create: `frontend/src/modules/model/GroupForm.tsx`
-- Test: additions to `tree.test.ts`, `deletion.test.ts`, `dataProvider.test.ts`
+- Test: additions to `tree.test.ts`, `deletion.test.ts`
 
 **Interfaces:**
 - Produces: `Group` type, `Model.groups`, `api.groups(workspace)`, `useGroupMutations`; `KindInfo.fields.group`; tree nodes of `type: "group"` linking to `?group=<id>`; add options `Group` on the Software systems section (`?new=group`), on software systems and on containers (`?new=group&parent=<id>`); `GroupForm` with Name, the members as links, Save and Delete; a Group select in `ElementForm` offering the groups of the element's parent and "None".
@@ -480,18 +461,18 @@ it("shows a group without members under software systems", () => {
 })
 ```
 
-  Also: `deletion.test.ts` counts groups ("1 group"); `dataProvider.test.ts` `lists groups`.
+  Also: `deletion.test.ts` counts groups ("1 group").
 
-- [ ] **Step 2: Run and see them fail.** Run: `cd frontend && npm test -- tree deletion dataProvider`. Expected: FAIL.
-- [ ] **Step 3: Implement**, including the admin's Groups resource and the `group` reference input on the element resources.
+- [ ] **Step 2: Run and see them fail.** Run: `cd frontend && npm test -- tree deletion`. Expected: FAIL.
+- [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the frontend checks.** Run: `cd frontend && npm test && npm run typecheck && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(frontend): groups in the tree, the details and the admin`
+- [ ] **Step 5: Commit** `feat(frontend): groups in the tree and the details`
 
 ---
 
 # Stage 3: deployment
 
-### Task 9: Deployment environments and deployment elements
+### Task 8: Deployment environments and deployment elements
 
 **Files:**
 - Create: migration `V202612061300__model_deployment.sql` ×3
@@ -535,7 +516,7 @@ it("shows a group without members under software systems", () => {
   - `PUT on an instance may echo its name`: the read body sent back is 200; another name is 400.
   - `node names are unique among siblings`: two root nodes `AWS` in one environment is 409; in two environments is 201.
   - `a deployment element stays in its environment`: moving a node under a node of another environment is 400 with field `parent`; moving a node into its own descendant is 400.
-  - `deleting a container deletes its instances`, `deleting an environment deletes everything in it` (the `Deletion` over MCP is tested in Task 10; here `GET` is 404).
+  - `deleting a container deletes its instances`, `deleting an environment deletes everything in it` (the `Deletion` over MCP is tested in Task 9; here `GET` is 404).
   - `twenty nested nodes are deleted with the outermost`: create a chain of 20, delete the first, `GET /elements?environment=$live` total 0. (Review Focus 1.)
   - `environment names are unique in the workspace`: 409 `name_taken`.
   - `deployment comes with the whole model`: `GET /model` has `deploymentEnvironments` and the deployment elements.
@@ -546,7 +527,7 @@ it("shows a group without members under software systems", () => {
 - [ ] **Step 5: Run the whole backend suite.** Run: `gw`. Expected: PASS.
 - [ ] **Step 6: Commit** `feat(model): deployment environments, nodes and instances`
 
-### Task 10: Deployment relationships and MCP
+### Task 9: Deployment relationships and MCP
 
 **Files:**
 - Create: `model/mcp/EnvironmentTools.kt`
@@ -581,13 +562,13 @@ it("shows a group without members under software systems", () => {
 - [ ] **Step 4: Run the whole backend suite.** Run: `gw`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(model): deployment relationships and MCP tools`
 
-### Task 11: Deployment in the app and the admin
+### Task 10: Deployment in the app
 
 **Files:**
 - Regenerate: `frontend/src/api/schema.d.ts`
-- Modify: `frontend/src/api/{types.ts,client.ts}`, `frontend/src/modules/model/{kinds.ts,tree.ts,queries.ts,useModel.ts,ElementForm.tsx,RelationshipForm.tsx,panes.tsx,deletion.ts,search.ts}`, `frontend/src/admin/{dataProvider.ts,modelResources.tsx,AdminApp.tsx}`
+- Modify: `frontend/src/api/{types.ts,client.ts}`, `frontend/src/modules/model/{kinds.ts,tree.ts,queries.ts,useModel.ts,ElementForm.tsx,RelationshipForm.tsx,panes.tsx,deletion.ts,search.ts}`
 - Create: `frontend/src/modules/model/EnvironmentForm.tsx`
-- Test: additions to `tree.test.ts`, `deletion.test.ts`, `dataProvider.test.ts`
+- Test: additions to `tree.test.ts`, `deletion.test.ts`
 
 **Interfaces:**
 - Produces: `DeploymentEnvironment` type, `Model.deploymentEnvironments`, `api.environments(workspace)`, the four new collections; `KindInfo.fields.instances` and `.instanceOf`; the tree's Deployment section: environments (`type: "environment"`, link `?environment=<id>`, add `Deployment node`), nodes (hint `× 3` when instances is not `1`, else the technology; adds `Deployment node`, `Infrastructure node`, `Software system instance`, `Container instance`), infrastructure nodes, instances labelled with what they instantiate; the section's add is `Deployment environment`. `ElementForm`: Instances field; Instance of as a select when creating and read-only afterwards; no Name or Description for instances. `RelationshipForm` offers as targets only kinds `mayConnect` allows for the source, mirrored in `kinds.ts` as `canConnect(source: Kind, target: Kind): boolean`. `EnvironmentForm` with Name, Description, Save, Delete.
@@ -605,14 +586,14 @@ it("shows deployment by environment, with instances named after what they instan
 })
 ```
 
-  Also: `deletion.test.ts` for an environment ("This also deletes 2 deployment nodes and 1 instance."); `kinds.test.ts` `canConnect` agrees with the spec's table for all 64 pairs; `dataProvider.test.ts` `creates a container instance with parent and instanceOf`.
+  Also: `deletion.test.ts` for an environment ("This also deletes 2 deployment nodes and 1 instance."); `kinds.test.ts` `canConnect` agrees with the spec's table for all 64 pairs.
 
 - [ ] **Step 2: Run and see them fail.** Run: `cd frontend && npm test`. Expected: FAIL.
-- [ ] **Step 3: Implement**, including the admin resources for Deployment environments, Deployment nodes, Infrastructure nodes, Software system instances and Container instances.
+- [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the frontend checks.** Run: `cd frontend && npm test && npm run typecheck && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(frontend): deployment in the tree, the details and the admin`
+- [ ] **Step 5: Commit** `feat(frontend): deployment in the tree and the details`
 
-### Task 12: End to end, the three databases and the documents
+### Task 11: End to end, the three databases and the documents
 
 **Files:**
 - Create: `frontend/e2e/full-model.spec.ts`

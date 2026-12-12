@@ -220,7 +220,7 @@ on the Tailwind scale the UI uses.
 | --- | --- |
 | Colours and fonts | The shadcn tokens in `frontend/src/index.css` (`--primary`, `--ring`, `--font-sans`, `--font-mono`) |
 | Model colours | The `--c4-*` tokens in `frontend/src/index.css`; the palette and the function that gives an element its row in `frontend/src/modules/model/c4Colour.ts` |
-| Logo component | `frontend/src/components/Logo.tsx`, used in the top bar and the admin sidebar |
+| Logo component | `frontend/src/components/Logo.tsx`, used in the top bar |
 | Favicon | `frontend/public/favicon.svg`, a copy of `mark.svg` |
 
 Components take their colour from the tokens. Use `bg-primary`, `text-primary` and

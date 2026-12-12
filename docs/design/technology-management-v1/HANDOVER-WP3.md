@@ -133,7 +133,7 @@ Executed, all passing at the end:
 - `npx tsc -b`, `npx eslint src e2e`: clean; changed files formatted with Prettier
 - `npx playwright test` against the packaged app: **23** tests (22 from before, 1 new),
   covering Model editor and explorer (model-module WP1, WP2), Model health (WP3), the
-  technology catalogue and picker (WP1), overview, radar, usage and merge (WP2), Views, admin,
+  technology catalogue and picker (WP1), overview, radar, usage and merge (WP2), Views,
   and REST/MCP read-back (`full-model.spec.ts`, `views.spec.ts`)
 
 What the tests show, against the acceptance list of `WP3-TECHNOLOGY-HEALTH.md`:

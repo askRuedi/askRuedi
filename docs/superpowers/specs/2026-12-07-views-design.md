@@ -62,7 +62,7 @@ StructSmith's blur, where every edit to the model happens inside some diagram.
 - Duplicating elements, copy and paste, and deleting an element from the model on the canvas.
 - Hiding an element or a line on a view without removing it.
 - Model's groups drawn as frames.
-- Export (image, Structurizr, Mermaid), undo, live updates, an admin resource for views.
+- Export (image, Structurizr, Mermaid), undo, live updates.
 
 ## Anti-goals
 
@@ -596,14 +596,13 @@ Claude decided these. Any can change before the plan is written.
 17. **Frames nest on a component view:** the container's frame inside its software system's.
 18. **All cards are one size.**
 19. **View names are unique in a workspace.**
-20. **Views have no admin resource yet.**
-21. **A move in the model never changes a view and is never refused because of one.** A card
+20. **A move in the model never changes a view and is never refused because of one.** A card
     left beside its own ancestor is reported as "to remove" and that cannot be dismissed.
     Settled after the builder's review. The alternatives were to have Model refuse such a
     move, which makes Model depend on views, or to take the card off silently.
-22. **React Flow is `@xyflow/react` 13,** the current release. StructSmith uses 12.
-23. **The work is on the branch `views`,** cut from `master` on 2026-12-07.
-24. **The first colour scheme was replaced** by the product owner's decision of 2026-12-07.
+21. **React Flow is `@xyflow/react` 13,** the current release. StructSmith uses 12.
+22. **The work is on the branch `views`,** cut from `master` on 2026-12-07.
+23. **The first colour scheme was replaced** by the product owner's decision of 2026-12-07.
     It used colour for two things at once: green meant "a person", while blue and amber
     meant internal and external, for software only. So a colour never meant one thing, an
     external person had no place, and a dashed border and a legend with terms of Ruedi's
