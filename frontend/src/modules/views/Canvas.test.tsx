@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query"
 import {
   cleanup,
   fireEvent,
@@ -130,20 +134,16 @@ function open(
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
-  // The canvas reads the view through its owner: the cache follows the server's answers.
+  // The canvas reads the view through its owner, which follows the answers of the server
+  // as the cache has them.
   function Fed() {
-    const [shown, setShown] = useState(view)
-    client.getQueryCache().subscribe(() => {
-      const cached = client.getQueryData<ViewDetail>([
-        "workspaces",
-        "acme",
-        "views",
-        "view",
-        view.id,
-      ])
-      if (cached && cached !== shown) queueMicrotask(() => setShown(cached))
+    const shown = useQuery({
+      queryKey: ["workspaces", "acme", "views", "view", view.id],
+      queryFn: () => view,
+      initialData: view,
+      staleTime: Infinity,
     })
-    return <Open view={shown} on={on} />
+    return <Open view={shown.data} on={on} />
   }
   render(
     <QueryClientProvider client={client}>
