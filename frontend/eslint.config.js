@@ -6,8 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  // shadcn and shadcn-admin-kit generate these; they are kept as generated.
-  globalIgnores(['dist', 'src/components/ui', 'src/components/admin', 'src/hooks/use-mobile.ts']),
+  // shadcn generates these; they are kept as generated.
+  globalIgnores(['dist', 'src/components/ui', 'src/hooks/use-mobile.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

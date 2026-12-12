@@ -374,8 +374,7 @@ browser; a really full disk; several instances on a shared volume.
   loads nothing) and uploads that; the server sees only PNG. For a person in the app all four
   formats work. A REST client must send PNG or JPEG. The specification allows refusing SVG
   when no safe pipeline exists; refusing raw WebP is beyond what it allows.
-- **File storage settings are read-only in the app**, and under Settings rather than in the
-  admin. The design shows an editable field and "Save settings"; the owner asked for
+- **File storage settings are read-only in the app**, under Settings. The design shows an editable field and "Save settings"; the owner asked for
   environment and yml only. "Test configuration" tests the configured directory.
 - **The settings pane is grouped Personal / Application** (the design: Application → General,
   File storage). Appearance is the only personal setting; there is no General page.

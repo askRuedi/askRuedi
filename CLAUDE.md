@@ -8,7 +8,7 @@ first-class users: everything a person can do in the UI should also be possible 
 
 - `backend/` is the server: one Gradle project, written in **Kotlin** (not Java) on Quarkus.
   It serves REST under `/api`, MCP under `/mcp` (can be switched off in config) and the
-  frontend under `/`, with an admin UI under `/admin`. Quinoa, in the backend, builds the
+  frontend under `/`. Quinoa, in the backend, builds the
   frontend. Inside it, package `com.askruedi.core` is the shared kernel (configuration,
   Ruedi's own connection pool with Flyway and Exposed, workspaces, error and paging
   conventions, file storage, MCP plumbing), `com.askruedi.model` is the Model module and

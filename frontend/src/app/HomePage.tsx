@@ -1,10 +1,10 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { ArrowRightIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
 import type { Workspace } from "@/api/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -118,38 +118,13 @@ export function HomePage() {
           )}
           {total > items.length ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              Showing {items.length} of {total} workspaces.{" "}
-              <Link
-                to="/admin/workspaces"
-                className="underline underline-offset-3"
-              >
-                See all in the admin
-              </Link>
-              .
+              Showing {items.length} of {total} workspaces.
             </p>
           ) : null}
         </section>
 
         <aside className="grid content-start gap-4">
           <McpCard />
-          <Card size="sm">
-            <CardHeader>
-              <CardTitle>Admin</CardTitle>
-              <CardDescription>
-                Every workspace, person and software system as searchable,
-                sortable lists.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link
-                to="/admin"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Open the admin
-                <ArrowRightIcon />
-              </Link>
-            </CardContent>
-          </Card>
         </aside>
       </div>
 

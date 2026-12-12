@@ -4,7 +4,7 @@ Before coding, inspect the repository, existing Model and Views routes, shared U
 
 ## 4. Layout and visual language
 
-Reuse the application header (workspace selector, global search, MCP/admin controls), Model/Views navigation rail, typography, spacing, borders, icons and existing property inspector. Use current design tokens rather than hardcoded mockup colors. Keep green primary save/create actions and existing C4 color semantics. Desktop: three panes, approximately 295 px explorer, flexible workspace, 380 px inspector, adjusted to existing shell dimensions. Independent scrolling; sticky workspace controls and table headers where appropriate. On narrow screens, allow the explorer and inspector to collapse or become drawers; do not force three fixed columns into a narrow viewport. Preserve keyboard navigation, accessible names, visible focus, and contrast; do not rely on color alone.
+Reuse the application header (workspace selector, global search, MCP controls), Model/Views navigation rail, typography, spacing, borders, icons and existing property inspector. Use current design tokens rather than hardcoded mockup colors. Keep green primary save/create actions and existing C4 color semantics. Desktop: three panes, approximately 295 px explorer, flexible workspace, 380 px inspector, adjusted to existing shell dimensions. Independent scrolling; sticky workspace controls and table headers where appropriate. On narrow screens, allow the explorer and inspector to collapse or become drawers; do not force three fixed columns into a narrow viewport. Preserve keyboard navigation, accessible names, visible focus, and contrast; do not rely on color alone.
 
 ## 9. Shared model and navigation contract
 

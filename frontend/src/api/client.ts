@@ -241,12 +241,6 @@ export const api = {
   elements: (workspace: string, collection: ElementCollection) =>
     records<Element, ElementCreate, ElementUpdate>(workspace, collection),
 
-  /**
-   * Any list of a workspace's model, by the last part of its path. For callers such as
-   * the admin that treat them all alike; the typed entries beside this one are the same.
-   */
-  records,
-
   /** The model of a workspace as a whole, and its elements of any kind, to read. */
   model: (workspace: string) => {
     const base = `/workspaces/${enc(workspace)}/model`

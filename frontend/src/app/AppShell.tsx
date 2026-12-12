@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Link, NavLink } from "react-router-dom"
+import { Link } from "react-router-dom"
 
 import { Logo } from "@/components/Logo"
 import { Button } from "@/components/ui/button"
@@ -9,7 +9,7 @@ import { ProfileMenu } from "./ProfileMenu"
 import { SettingsDialog } from "./SettingsDialog"
 import { useInfo } from "./queries"
 
-/** The bar across the top of every screen outside the admin. */
+/** The bar across the top of every screen. */
 export function TopBar({ children }: { children?: ReactNode }) {
   const info = useInfo()
   const [mcpOpen, setMcpOpen] = useMcpDialog()
@@ -36,26 +36,11 @@ export function TopBar({ children }: { children?: ReactNode }) {
           />
           MCP
         </Button>
-        <BarLink to="/admin">Admin</BarLink>
         <ProfileMenu />
       </nav>
       <McpDialog />
       <SettingsDialog />
     </header>
-  )
-}
-
-const barItem =
-  "flex h-8 items-center gap-2 rounded-md px-2.5 font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-
-function BarLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) => cn(barItem, isActive && "text-foreground")}
-    >
-      {children}
-    </NavLink>
   )
 }
 

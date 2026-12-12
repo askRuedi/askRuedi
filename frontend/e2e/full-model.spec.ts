@@ -337,28 +337,7 @@ test("a model is built in the app and read back through REST and MCP", async ({
     "- Live / AWS / Load balancer -> Live / AWS / EKS / Web App | Forwards requests to"
   )
 
-  // The admin lists the same records, naming what they refer to.
-  await page.evaluate(
-    (key) => localStorage.setItem("ruedi.admin.workspace", key),
-    WORKSPACE
-  )
-  await page.goto("/admin/containers")
-  const containerRow = page.getByRole("row", { name: /Web App/ })
-  await expect(containerRow).toContainText("Online Store")
-  await expect(containerRow).toContainText("React")
-  await page.goto("/admin/relationships")
-  const relationshipRow = page.getByRole("row", { name: /Buys books/ })
-  await expect(relationshipRow).toContainText("Shopper")
-  await expect(relationshipRow).toContainText("Web App")
-  await page.goto("/admin/groups")
-  await expect(page.getByRole("row", { name: /Storefront/ })).toContainText(
-    "Online Store"
-  )
-  await page.goto("/admin/components")
-  await expect(
-    page.getByRole("cell", { name: "Basket", exact: true })
-  ).toBeVisible()
-  await page.screenshot({ path: "test-results/admin-components.png" })
+
   await page.goto(`/w/${WORKSPACE}/model`)
 
   // Deleting the system says what goes with it, and takes it.

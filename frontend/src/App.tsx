@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react"
 import { Link, Navigate, Route, Routes } from "react-router-dom"
 
 import { Page } from "@/app/AppShell"
@@ -6,9 +5,6 @@ import { HomePage } from "@/app/HomePage"
 import { ModulesContext } from "@/shell/ModulesContext"
 import { MODULES } from "@/shell/modules"
 import { WorkspaceIndex, WorkspaceShell } from "@/shell/WorkspaceShell"
-
-// The admin brings react-admin's core with it, so it is fetched only when someone goes there.
-const AdminApp = lazy(() => import("@/admin/AdminApp"))
 
 export function App() {
   return (
@@ -28,20 +24,6 @@ export function App() {
         <Route
           path="/settings/mcp"
           element={<Navigate to={{ pathname: "/", search: "?mcp" }} replace />}
-        />
-        <Route
-          path="/admin/*"
-          element={
-            <Suspense
-              fallback={
-                <p className="p-6 text-sm text-muted-foreground">
-                  Loading the admin…
-                </p>
-              }
-            >
-              <AdminApp />
-            </Suspense>
-          }
         />
         <Route
           path="*"

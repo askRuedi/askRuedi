@@ -28,7 +28,7 @@ body:
     attributes:
       label: Where did you see it?
       multiple: true
-      options: [Web app, Admin, REST API, MCP]
+      options: [Web app, REST API, MCP]
   - type: textarea
     id: logs
     attributes:

@@ -41,7 +41,7 @@ it through a browser; AI agents use it through MCP and are first-class users.
 Logo and visual design are the subject of a separate design session. Before that session is
 worth having, the platform has to exist, work end to end and be trusted. This MVP therefore
 puts capabilities before features: a configurable database with migrations, a REST API, an
-MCP server, a working React app, an admin UI, configuration and a modular code base. Person
+MCP server, a working React app, configuration and a modular code base. Person
 and Software System are in scope because they are the smallest part of C4 that exercises all
 of these.
 
@@ -58,8 +58,7 @@ of these.
 6. MCP offers the same capabilities to agents and can be switched off in configuration
    without rebuilding.
 7. In the React app at `/`, a person can create, edit and delete workspaces, people and
-   software systems, and can see how to connect an agent. react-admin at `/admin` covers
-   every entity.
+   software systems, and can see how to connect an agent.
 8. The code is modular: adding the next module (Views, ADR, Technology) does not require
    editing `model`.
 9. Nothing contradicts the C4 model as published on c4model.com.
@@ -105,8 +104,8 @@ These would make the MVP a failure even if it technically worked:
 | MCP | In the Quarkus MCP server extension, `http.enabled` and `http.root-path` are fixed at build time. The platform BOM pins extension version 2.1.0. | The runtime switch is ruedi's own code. |
 | Exposed | Current version is 1.6.1, in packages `org.jetbrains.exposed.v1.*`. Versions before 1.5.1 have a published SQL injection flaw. It manages its own transactions and has no Quarkus integration. | Pin 1.6.1 or later. Quarkus's `@Transactional` is not used. |
 | Scaffold | It is set up for Java, carries H2 and SQL Server drivers, has no SQLite driver, and includes the OIDC extensions. | See "Calls made for you to check". |
-| Frontend | StructSmith's UI is React 19, Tailwind 4, shadcn/Radix components and React Flow. Classic react-admin 5 is built on MUI. Its makers also publish shadcn-admin-kit 1.0, the same core with shadcn components. | `/` uses StructSmith's stack. For `/admin` see "Open questions". |
-| Licences | Exposed, Flyway, HikariCP and Quarkus are Apache-2.0. react-admin, shadcn-admin-kit, Tailwind, React Flow and StructSmith are MIT. | Nothing restricts ruedi's own licence choice. |
+| Frontend | StructSmith's UI is React 19, Tailwind 4, shadcn/Radix components and React Flow. | `/` uses StructSmith's stack. |
+| Licences | Exposed, Flyway, HikariCP and Quarkus are Apache-2.0. Tailwind, React Flow and StructSmith are MIT. | Nothing restricts ruedi's own licence choice. |
 
 ## Approaches considered
 
@@ -425,11 +424,10 @@ The look is the neutral shadcn default.
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home: the list of workspaces with create, edit and delete; a card showing whether MCP is on and its address; a link to the admin UI. |
+| `/` | Home: the list of workspaces with create, edit and delete; a card showing whether MCP is on and its address. |
 | `/w/{workspace}/{module}` | One module of a workspace, in three panes, described below. `/w/{workspace}` leads to the first module. The selected element is part of the URL, so a link can point at it. |
 | `?mcp` on any screen | A dialog with MCP status and address, and ready-to-copy instructions for connecting a client such as Claude Code. It opens from the top bar over whatever screen is showing; `/settings/mcp` redirects to it. |
 | `?settings` on any screen | A dialog with the settings of the person using Ruedi, opened from the profile icon at the end of the top bar. The only setting so far is the colour mode: light, dark or system, kept in the browser. It closes like the MCP dialog; `/settings` redirects to it. The icon is where sign-in and the profile will go once Ruedi has authentication. |
-| `/admin` | The admin UI for all entities. |
 
 **Modules in the UI.** A workspace is shown in one fixed frame: the top bar, a rail on the
 far left with one entry per module, and three panes. The module chosen in the rail fills the
@@ -438,13 +436,13 @@ the selection on the right. Model is the only module so far. Two places are shar
 modules. The details pane shows, below a thing's own fields, the sections other modules add
 for it; none exists yet. The search in the top bar asks every module and opens a result in
 the module it belongs to. A new module is one folder under `frontend/src/modules/` and one
-line in `frontend/src/shell/modules.ts`. The admin is not organised by module.
+line in `frontend/src/shell/modules.ts`.
 
 The sketch below shows the three panes of the Model module; the rail sits to their left.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ ruedi   Acme ▾                                            MCP   Admin   │
+│ ruedi   Acme ▾                                                    MCP   │
 ├────────────────┬─────────────────────────────────────┬──────────────────┤
 │ Filter…        │ PEOPLE                              │ Software system  │
 │                │ ┌───────────┐ ┌───────────┐         │                  │
@@ -477,13 +475,6 @@ Behaviour that applies on every screen:
   its model.
 - The types for API requests and responses come from the OpenAPI document, so the UI and the
   API cannot drift apart unnoticed.
-
-**Admin UI.** `/admin` has three resources: Workspaces, People and Software Systems. Each
-has a list with search, sorting and paging, plus create, edit and delete; People and
-Software Systems can be filtered by external. A workspace selector in its header decides
-which workspace they show. It is loaded on demand so its size does not weigh on `/`. A small
-data provider written for ruedi translates the admin's calls to the API above. Which
-react-admin flavour it uses is under "Open questions".
 
 Notes for the design session, which commit to nothing now:
 
@@ -519,13 +510,12 @@ Notes for the design session, which commit to nothing now:
 - **Configuration:** precedence of environment over yml over defaults; a typo in yml fails
   startup; MCP switched off answers 404 while REST keeps working.
 - **Migrations:** the three tests described under "Database layer".
-- **Serving:** `/` and `/admin` return the app, and `/api` and `/mcp` are not swallowed by
-  client-side routing.
-- **Frontend:** component tests for the admin data provider, the API client's error
-  handling and the inspector form.
+- **Serving:** `/` returns the app, and `/api` and `/mcp` are not swallowed by client-side
+  routing.
+- **Frontend:** component tests for the API client's error handling and the inspector
+  form.
 - **End to end:** one browser test against the packaged application with a fresh SQLite
-  file. It creates a workspace and a person in `/admin`, edits the person in the inspector
-  at `/`, and confirms the change through REST and through MCP.
+  file. It creates a workspace and a person, edits the person in the inspector at `/`, and confirms the change through REST and through MCP.
 
 Product code is written test-first.
 
@@ -548,7 +538,6 @@ the original plan.
 | 11 | Exposed can confirm that the three migration sets match the table definitions. | **Not done.** Running the whole suite on all three databases covers most of it today. |
 
 | 6 | Quinoa serves the UI at `/` with client-side routing while `/api`, `/mcp` and `/q` keep working. | Holds, in the packaged application, the Docker image and dev mode. |
-| 9 | shadcn-admin-kit covers the three admin resources. | Holds. Two adjustments: its delete button was replaced by one that asks first, and bulk actions and export are off. Its telemetry is switched off. |
 
 **Where the code differs from this document**
 
@@ -564,8 +553,7 @@ the original plan.
 - **Database tests** select their database with `-Pdb=sqlite|mysql|postgres`. MySQL and
   PostgreSQL are started by `scripts/test-databases.sh`, not by the tests themselves.
 - **Still open:** a component test for the inspector form; a schema for the problem body in
-  the OpenAPI document; lists in the app and the admin's workspace selector show at most
-  200 workspaces; the UI's main bundle is 686 kB before compression.
+  the OpenAPI document; lists in the app show at most 200 workspaces; the UI's main bundle is 686 kB before compression.
 - **The MCP extension is a pre-release.** It should be replaced by 3.0.0 final, or by the
   version a corrected Quarkus platform pins, as soon as either exists.
 
@@ -614,12 +602,6 @@ the plan is written.
 
 ## Open questions
 
-- **Which react-admin.** The product owner asked for react-admin at `/admin`. Classic
-  react-admin is built on MUI, which would put two component systems into one app now that
-  `/` uses Tailwind and shadcn. react-admin's makers also publish shadcn-admin-kit: the same
-  core with shadcn components, MIT, at version 1.0. This document assumes the kit, so the
-  whole UI has one component system, with classic react-admin as the fallback if the spike
-  shows the kit lacking something the three resources need. The product owner decides.
 - **Licence.** ruedi is to be open source, but the licence has not been named. It changes
   nothing in this design and is needed before the first public commit.
 

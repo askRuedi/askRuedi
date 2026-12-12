@@ -1,15 +1,14 @@
 # The full C4 model
 
-Status: implemented on branch `mvp`, 2026-12-06, except the admin resources for the
-deployment kinds, which the product owner moved to a later session
+Status: implemented on branch `mvp`, 2026-12-06
 
 ## Summary
 
 The Model module grows from people and software systems to everything C4 describes outside
 of diagrams: containers and components, relationships between elements, named groups, and
 the deployment side (environments, deployment nodes, infrastructure nodes and instances of
-software systems and containers). REST, MCP, the workspace screen and the admin all cover
-the whole of it.
+software systems and containers). REST, MCP and the workspace screen all cover the whole of
+it.
 
 The decisions that shape the rest:
 
@@ -44,8 +43,7 @@ diagram. The Views module needs the complete model underneath it first.
    over REST.
 6. The explorer shows the model as a tree a person can fold, filter and act on, modelled on
    StructSmith's.
-7. The admin covers every new entity.
-8. The tests run on SQLite, MySQL and PostgreSQL.
+7. The tests run on SQLite, MySQL and PostgreSQL.
 9. Existing workspaces keep their people and software systems unchanged.
 
 ## Non-goals
@@ -364,22 +362,15 @@ containers, 12 components, 2 groups, 3 instances and 20 relationships."
 
 **Search** in the top bar finds elements of every kind by name.
 
-### Admin
-
-`/admin` gains a resource for each new entity: Containers, Components, Relationships,
-Groups, Deployment environments, Deployment nodes, Infrastructure nodes, Software system
-instances and Container instances. References to other records (parent, group, source,
-target, environment, instance of) are pickers.
-
 ### Stages
 
 1. **Static model.** Parent and technology on elements; containers and components;
    relationships; the whole-model read and `GET /elements`; the MCP tools for them; the
-   tree, the inspector's new fields and its Relationships section; their admin resources.
+   tree, the inspector's new fields and its Relationships section.
 2. **Groups.** The group table and `group` on elements; REST and MCP; group rows in the
-   tree; the group field and the group form; the admin resource.
+   tree; the group field and the group form.
 3. **Deployment.** Environments and the four deployment kinds; their relationship rules;
-   REST and MCP; the Deployment section of the tree; inspector fields; admin resources.
+   REST and MCP; the Deployment section of the tree; inspector fields.
 
 After each stage the backend tests pass on SQLite and the frontend's tests and build pass.
 After the last, the backend tests also pass on MySQL and PostgreSQL.
@@ -448,7 +439,6 @@ Claude decided these. Any can change before the plan is written.
   databases.
 - The exact text of `model_outline`, provided it is one compact line per thing.
 - Icons, spacing and the look of the tree's rows, within the existing design tokens.
-- How the admin's pickers load their choices.
 
 ## Sources
 

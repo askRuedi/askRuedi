@@ -106,7 +106,7 @@ Changed: `main.tsx`; `shell/module.ts`, `DetailSections.tsx`, `WorkspaceShell.ts
 model `useModel.ts`, `panes.tsx`, `tree.ts`, `ModelTree.tsx`, `deletion.ts`, `choices.ts`,
 `links.tsx`, `DetailsForm.tsx`, `ElementForm.tsx`, `RelationshipForm.tsx`, `GroupForm.tsx`,
 `EnvironmentForm.tsx`; views `index.ts`, `DeletionNote.tsx`; the tests of those; e2e
-`full-model.spec.ts` and `admin-to-inspector.spec.ts`. Renamed: `Overview.tsx` →
+`full-model.spec.ts`. Renamed: `Overview.tsx` →
 `Landing.tsx` (the root landing), with its test.
 
 ## 4. What WP2 and WP3 can reuse
