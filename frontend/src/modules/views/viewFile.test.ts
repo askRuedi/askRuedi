@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest"
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { ViewDetail } from "@/api/types"
-import { svgOf } from "./svg"
+import { browserPage, svgOf } from "./svg"
 import { containerView } from "./testViews"
 import { effectOf } from "./Transfer"
-import { fileNameOf, planImport, viewFile } from "./viewFile"
+import { download, fileNameOf, planImport, pngOf, viewFile } from "./viewFile"
 
 const { model, detail, web, orders, mail, r2 } = containerView()
 /** The view with a point and a routing set by hand on one line. */
@@ -193,5 +194,98 @@ describe("the picture of a view", () => {
     )
     expect(long).toMatch(/>W+…</)
     expect(long).not.toContain("W".repeat(80))
+  })
+})
+
+describe("the page a picture is drawn for", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  /** A canvas that paints every colour as one grey and measures seven pixels a letter. */
+  function canvas() {
+    const context = {
+      font: "",
+      fillStyle: "",
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      drawImage: vi.fn(),
+      getImageData: () => ({ data: [17, 104, 189, 255] }),
+      measureText: (value: string) => ({ width: value.length * 7 }),
+    }
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      context as unknown as CanvasRenderingContext2D
+    )
+    return context
+  }
+
+  it("writes a colour as the page shows it, in a form every reader of SVG takes", () => {
+    canvas()
+    const page = browserPage()
+    expect(page.colour("var(--c4-system)", "tint-green")).toBe("#1168bd")
+    // The probe it asks the page with is gone again.
+    expect(document.body.querySelector("span")).toBeNull()
+  })
+
+  it("measures a text in the font it is given", () => {
+    const context = canvas()
+    const page = browserPage()
+    expect(page.width("Web App", "600 13px system-ui")).toBe(49)
+    expect(context.font).toBe("600 13px system-ui")
+  })
+
+  it("draws the whole picture with what the browser says", () => {
+    canvas()
+    const drawn = svgOf(view, model)
+    expect(drawn).toContain('fill="#1168bd"')
+    expect(drawn).toContain(">Web App<")
+  })
+})
+
+describe("a file handed to the browser", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it("is saved under its name through a link that is gone again", () => {
+    const saved: string[] = []
+    vi.stubGlobal("URL", {
+      createObjectURL: () => "blob:picture",
+      revokeObjectURL: vi.fn(),
+    })
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      saved.push(`${this.download} ${this.getAttribute("href")}`)
+    })
+    download("store.svg", new Blob(["<svg/>"]))
+    expect(saved).toEqual(["store.svg blob:picture"])
+    expect(document.querySelector("a")).toBeNull()
+  })
+
+  it("becomes a PNG twice the size of its SVG, or says that it could not", async () => {
+    class Picture {
+      src = ""
+      width = 300
+      height = 200
+      decode = async () => {}
+    }
+    vi.stubGlobal("Image", Picture)
+    const drawImage = vi.fn()
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage,
+    } as unknown as CanvasRenderingContext2D)
+    const blob = new Blob(["png"], { type: "image/png" })
+    const toBlob = vi
+      .spyOn(HTMLCanvasElement.prototype, "toBlob")
+      .mockImplementation((done) => done(blob))
+    expect(await pngOf("<svg/>")).toBe(blob)
+    const [image, , , wide, high] = drawImage.mock.calls[0]
+    expect((image as Picture).src).toContain("data:image/svg+xml")
+    expect([wide, high]).toEqual([600, 400])
+
+    toBlob.mockImplementation((done) => done(null))
+    await expect(pngOf("<svg/>")).rejects.toThrow("could not be made")
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
+    await expect(pngOf("<svg/>")).rejects.toThrow("no canvas")
   })
 })

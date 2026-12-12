@@ -1,29 +1,39 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { CreateView } from "./CreateView"
 import { shop } from "./testViews"
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 const { model, store } = shop()
 
 function open(defaults: Parameters<typeof CreateView>[0]["defaults"]) {
   const onCancel = vi.fn()
+  const onCreated = vi.fn()
   render(
     <QueryClientProvider client={new QueryClient()}>
       <CreateView
         workspace="acme"
         model={model}
         defaults={defaults}
-        onCreated={vi.fn()}
+        onCreated={onCreated}
         onCancel={onCancel}
       />
     </QueryClientProvider>
   )
-  return { onCancel }
+  return { onCancel, onCreated }
 }
 
 const create = () => screen.getByRole("button", { name: "Create view" })
@@ -71,5 +81,71 @@ describe("the dialog of a new view", () => {
     const { onCancel } = open({ kind: "component" })
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
     expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it("creates the view it describes, and hands it on", async () => {
+    const sent: unknown[] = []
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit = {}) => {
+        if (init.method === "POST") sent.push(JSON.parse(init.body as string))
+        return new Response(JSON.stringify({ id: "made", name: "Made" }), {
+          status: init.method === "POST" ? 201 : 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      })
+    )
+    const { onCreated } = open({ kind: "container", scope: store.id })
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Store, inside" },
+    })
+    fireEvent.click(create())
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce())
+    expect(sent).toEqual([
+      {
+        kind: "container",
+        scope: store.id,
+        name: "Store, inside",
+        description: null,
+      },
+    ])
+  })
+
+  it("lets go of a scope that does not fit the level chosen next", () => {
+    open({ kind: "container", scope: store.id })
+    // A component diagram is about a container, not about a software system.
+    fireEvent.click(screen.getByRole("radio", { name: /Component diagram/ }))
+    expect(create()).toHaveProperty("disabled", true)
+    // A system context is about a software system too: back there, nothing is kept either.
+    fireEvent.click(screen.getByRole("radio", { name: /System context/ }))
+    expect(screen.getByLabelText("Name")).toHaveProperty("value", "")
+  })
+
+  it("shows why the server refused, beside the field or below", async () => {
+    const refuse = (body: unknown) =>
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response(JSON.stringify(body), {
+              status: 409,
+              headers: { "Content-Type": "application/json" },
+            })
+        )
+      )
+    refuse({
+      status: 409,
+      code: "name_taken",
+      detail: "taken",
+      errors: [{ field: "name", message: "is already used by another view" }],
+    })
+    open({ kind: "system_landscape" })
+    fireEvent.click(create())
+    expect(
+      await screen.findByText(/is already used by another view/)
+    ).toBeTruthy()
+    refuse({ status: 409, code: "conflict", detail: "Not now." })
+    fireEvent.click(create())
+    expect(await screen.findByText("Not now.")).toBeTruthy()
   })
 })
