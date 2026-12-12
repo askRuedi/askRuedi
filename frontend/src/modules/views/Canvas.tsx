@@ -339,6 +339,16 @@ export function Canvas({
       all.x + all.width <= (el.clientWidth - x) / zoom + 1 &&
       all.y + all.height <= (el.clientHeight - y) / zoom + 1
   }
+  // A canvas without a size (hidden, or not laid out yet) has nothing to fit the view to:
+  // a fit then would leave a viewport that is not a number.
+  const fit = useCallback(
+    (options: { duration?: number } = {}) => {
+      const el = canvas.current
+      if (!flow || !el || el.clientWidth === 0 || el.clientHeight === 0) return
+      void flow.fitView({ ...FIT, ...options })
+    },
+    [flow]
+  )
   const sized = `${panel !== null}:${shell.list}:${shell.focus}`
   const seenSize = useRef(sized)
   useEffect(() => {
@@ -346,20 +356,17 @@ export function Canvas({
     seenSize.current = sized
     if (!sawAll.current) return
     // Once React Flow has measured its new size.
-    const timer = setTimeout(
-      () => void flow?.fitView({ ...FIT, duration: 200 }),
-      80
-    )
+    const timer = setTimeout(() => fit({ duration: 200 }), 80)
     return () => clearTimeout(timer)
-  }, [sized, flow])
+  }, [sized, fit])
 
   // After Arrange, the view is fitted once, as soon as the answer's places are drawn.
   useEffect(() => {
     const answer = fitAfter.current
     if (!answer || !flow || !samePlaces(view, answer)) return
     fitAfter.current = null
-    void flow.fitView(FIT)
-  }, [view, flow, fitAsked])
+    fit()
+  }, [view, flow, fitAsked, fit])
 
   // Delete or Backspace, pressed on the canvas itself (a card, a line, the pane), takes the
   // selected cards off the view; anywhere else on the page (the list, the details pane, a
