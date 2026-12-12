@@ -3100,6 +3100,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace}/views/{id}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Restore */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ViewLayout"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ViewDetail"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace}/views/{id}/relationships/{relationship}": {
         parameters: {
             query?: never;
@@ -3451,6 +3501,8 @@ export interface components {
             updatedAt?: string | null;
         };
         /** @enum {string} */
+        Routing: "rounded" | "orthogonal" | "straight" | "curved";
+        /** @enum {string} */
         Severity: "warning" | "suggestion";
         /** @enum {string} */
         Side: "top" | "right" | "bottom" | "left";
@@ -3651,6 +3703,20 @@ export interface components {
         };
         /** @enum {string} */
         ViewKind: "system_landscape" | "system_context" | "container" | "component";
+        ViewLayout: {
+            elements: components["schemas"]["ViewElement"][];
+            lines?: components["schemas"]["ViewLayoutLine"][];
+        };
+        ViewLayoutLine: {
+            relationship: string;
+            sourceSide?: components["schemas"]["Side"];
+            targetSide?: components["schemas"]["Side"];
+            /** Format: int32 */
+            sourceAt?: number | null;
+            /** Format: int32 */
+            targetAt?: number | null;
+            routing?: components["schemas"]["Routing"];
+        };
         ViewLine: {
             id: string;
             source: string;
@@ -3659,10 +3725,20 @@ export interface components {
             derived: boolean;
             sourceSide?: components["schemas"]["Side"] | null;
             targetSide?: components["schemas"]["Side"] | null;
+            /** Format: int32 */
+            sourceAt?: number | null;
+            /** Format: int32 */
+            targetAt?: number | null;
+            routing?: components["schemas"]["Routing"] | null;
         };
         ViewSides: {
             sourceSide?: components["schemas"]["Side"];
             targetSide?: components["schemas"]["Side"];
+            /** Format: int32 */
+            sourceAt?: number | null;
+            /** Format: int32 */
+            targetAt?: number | null;
+            routing?: components["schemas"]["Routing"];
         };
         ViewUpdate: {
             name?: string | null;

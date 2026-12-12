@@ -1,13 +1,13 @@
 import type {
+  LineLayout,
   Model,
   Relationship,
-  Side,
   ViewDetail,
   ViewLine,
 } from "@/api/types"
+import { anchorOfHandle } from "./anchors"
 import { canConnect } from "../model/kinds"
 import { ancestorsOf } from "./choices"
-import { HANDLE } from "./graph"
 
 /** Whether a line may be dropped: Model allows the two kinds, the ends differ, and neither is inside the other. */
 export function mayDrop(model: Model, source: string, target: string): boolean {
@@ -22,18 +22,10 @@ export function mayDrop(model: Model, source: string, target: string): boolean {
   )
 }
 
-const SIDE_OF = new Map(
-  (Object.entries(HANDLE) as [Side, string][]).map(([side, id]) => [id, side])
-)
-
-/** The side of a card a handle sits on, or null without a handle. */
-export function sideOfHandle(handle: string | null | undefined): Side | null {
-  return (handle && SIDE_OF.get(handle)) || null
-}
-
 /**
- * Draws a relationship: creates it through Model, stores the sides on the view, returns it.
- * Rejects with Model's problem when Model refuses; then no sides are stored.
+ * Draws a relationship: creates it through Model, stores the points it was drawn between
+ * on the view, returns it. Rejects with Model's problem when Model refuses; then no points
+ * are stored.
  */
 export async function connect(
   deps: {
@@ -41,10 +33,7 @@ export async function connect(
       source: string
       target: string
     }): Promise<Relationship>
-    attach(
-      relationship: string,
-      body: { sourceSide: Side | null; targetSide: Side | null }
-    ): Promise<ViewDetail>
+    attach(relationship: string, body: LineLayout): Promise<unknown>
   },
   ends: {
     source: string
@@ -57,16 +46,22 @@ export async function connect(
     source: ends.source,
     target: ends.target,
   })
-  const sourceSide = sideOfHandle(ends.sourceHandle)
-  const targetSide = sideOfHandle(ends.targetHandle)
+  const source = anchorOfHandle(ends.sourceHandle)
+  const target = anchorOfHandle(ends.targetHandle)
   // Connected from the menu there are no handles: the line attaches automatically.
-  if (sourceSide || targetSide) {
-    await deps.attach(created.id, { sourceSide, targetSide })
+  if (source || target) {
+    await deps.attach(created.id, {
+      sourceSide: source?.side ?? null,
+      sourceAt: source?.at ?? null,
+      targetSide: target?.side ?? null,
+      targetAt: target?.at ?? null,
+      routing: null,
+    })
   }
   return created
 }
 
-/** Whether a reconnect is only a change of side: the same two cards. */
+/** Whether a reconnect is only a change of point: the same two cards. */
 export function isReattach(
   line: ViewLine,
   connection: { source: string; target: string }

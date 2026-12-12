@@ -27,7 +27,8 @@ import type {
   TechnologyOwner,
   TechnologyUpdate,
   UploadedIcon,
-  Side,
+  LineLayout,
+  ViewLayout,
   View,
   ViewCreate,
   ViewDetail,
@@ -346,17 +347,16 @@ export const api = {
         request<ViewDetail>("POST", `${one(id)}/arrange`),
       catchUp: (id: string, body: CatchUp) =>
         request<ViewDetail>("POST", `${one(id)}/catch-up`, { body }),
-      /** `null` puts a side back to automatic. */
-      attach: (
-        id: string,
-        relationship: string,
-        body: { sourceSide: Side | null; targetSide: Side | null }
-      ) =>
+      /** Sets a line's two points and its routing; whatever is `null` is automatic. */
+      attach: (id: string, relationship: string, body: LineLayout) =>
         request<ViewDetail>(
           "PUT",
           `${one(id)}/relationships/${enc(relationship)}`,
           { body }
         ),
+      /** Makes the view look as the layout says: what an import and an undo send. */
+      restore: (id: string, body: ViewLayout) =>
+        request<ViewDetail>("PUT", `${one(id)}/layout`, { body }),
     }
   },
 }

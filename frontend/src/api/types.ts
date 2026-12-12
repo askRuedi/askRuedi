@@ -47,6 +47,24 @@ export type ViewDetail = Schemas["ViewDetail"]
 export type ViewElement = Schemas["ViewElement"]
 export type ViewLine = Schemas["ViewLine"]
 export type Pending = Schemas["Pending"]
+/** How one line runs on a view; without one it runs as every line does. */
+export type Routing = Schemas["Routing"]
+/**
+ * Where a line attaches to its two cards and how it runs. A point is a side and how far
+ * along it in percent; whatever is null is automatic.
+ */
+export type LineLayout = {
+  sourceSide: Side | null
+  sourceAt: number | null
+  targetSide: Side | null
+  targetAt: number | null
+  routing: Routing | null
+}
+/** A whole layout: the cards of a view with their positions, and its lines that are not automatic. */
+export type ViewLayout = {
+  elements: { element: string; x: number; y: number }[]
+  lines: ({ relationship: string } & LineLayout)[]
+}
 export type ViewCreate = Schemas["ViewCreate"]
 export type ViewUpdate = Schemas["ViewUpdate"]
 /** What to do with each list the notice reports; a list left out stays as it is. */

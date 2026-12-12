@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1047.5" height="1470" viewBox="-130.5 -88 1047.5 1470" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title>Online Shop: containers</title>
+<desc>The applications and data stores that make up the Online Shop, and what they talk to.</desc>
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11 Z" fill="#666666" stroke="#666666" stroke-linejoin="round"/></marker></defs>
+<rect x="-130.5" y="-88" width="1047.5" height="1470" fill="#f7f7f7"/>
+<text x="-98.5" y="-52" font-size="18" font-weight="600" fill="#0a0a0a">Online Shop: containers</text>
+<text x="-98.5" y="-32" font-size="12" fill="#737373">[Container diagram: Online Shop]</text>
+<rect x="12" y="229" width="675" height="892" rx="8" fill="none" stroke="#444444" stroke-dasharray="4 3"/>
+<text x="24" y="251" font-size="12" fill="#444444"><tspan font-weight="600">Online Shop</tspan> [Software System]</text>
+<path d="M419,357 L403,357 Q395,357 395,365 L395,445 Q395,453 403,453 L427,453 Q435,453 435,461 L435,541 Q435,549 427,549 L411,549" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M539,869 L539,1037.5 Q539,1045.5 531,1045.5 L376,1045.5 Q368,1045.5 368,1053.5 L368,1222" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M251,421 L251,461 Q251,469 259,469 L283,469 Q291,469 291,477 L291,517" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M411,613 L427,613 Q435,613 435,621 L435,701 Q435,709 427,709 L403,709 Q395,709 395,717 L395,797 Q395,805 403,805 L419,805" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M291,645 L291,685 Q291,693 283,693 L259,693 Q251,693 251,701 L251,741" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M439,128 L439,202.5 Q439,210.5 431,210.5 L259,210.5 Q251,210.5 251,218.5 L251,293" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M0,64 L-16,64 Q-24,64 -24,72 L-24,1021 Q-24,1029 -16,1029 L40,1029" fill="none" stroke="#666666" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M479,869 L479,909 Q479,917 471,917 L168,917 Q160,917 160,925 L160,965" fill="none" stroke="#666666" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M599,869 L599,909 Q599,917 591,917 L544,917 A5,5 0 0 0 534,917 L523,917 Q515,917 515,925 L515,965" fill="none" stroke="#666666" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M659,805 L792,805 Q800,805 800,813 L800,1278 Q800,1286 792,1286 L776,1286" fill="none" stroke="#666666" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M559,128 L559,202.5 Q559,210.5 551,210.5 L547,210.5 Q539,210.5 539,218.5 L539,293" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
+<g fill="#ffffff">
+<rect x="0" y="0" width="240" height="128" rx="6" fill="#1168bd" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-box" aria-hidden="true" x="17" y="15"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+<text x="44" y="23" font-size="13" font-weight="600">Warehouse System</text>
+<text x="12" y="51" font-size="11" opacity="0.85">Tracks stock and directs picking and</text>
+<text x="12" y="67" font-size="11" opacity="0.85">shipping</text>
+<text x="12" y="115" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">SOFTWARE SYSTEM</text>
+</g>
+<g fill="#ffffff">
+<rect x="379" y="0" width="240" height="128" rx="6" fill="#686868" stroke="#8a8a8a"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user" aria-hidden="true" x="396" y="15"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+<text x="423" y="23" font-size="13" font-weight="600">Customer</text>
+<text x="391" y="51" font-size="11" opacity="0.85">Buys from Acme online, in the browser or</text>
+<text x="391" y="67" font-size="11" opacity="0.85">on the phone</text>
+<text x="391" y="115" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">PERSON · EXTERNAL</text>
+</g>
+<g fill="#ffffff">
+<rect x="131" y="293" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone" aria-hidden="true" x="148" y="308"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+<text x="175" y="316" font-size="13" font-weight="600">Mobile App</text>
+<text x="175" y="331" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">Kotlin Multiplatform</text>
+<text x="143" y="351" font-size="11" opacity="0.85">The shop on Android and iOS phones</text>
+<text x="143" y="408" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="419" y="293" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-app-window" aria-hidden="true" x="436" y="308"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M14 4v4"></path><path d="M18 4v4"></path><path d="M2 8h20"></path></svg>
+<text x="463" y="316" font-size="13" font-weight="600">Web Shop</text>
+<text x="463" y="331" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">React, TypeScript</text>
+<text x="431" y="351" font-size="11" opacity="0.85">The shop in the browser, where</text>
+<text x="431" y="367" font-size="11" opacity="0.85">customers find products and check out</text>
+<text x="431" y="408" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="171" y="517" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug" aria-hidden="true" x="188" y="532"><path d="M12 22v-5"></path><path d="M15 8V2"></path><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path><path d="M9 8V2"></path></svg>
+<text x="215" y="540" font-size="13" font-weight="600">Shop API</text>
+<text x="215" y="555" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">Kotlin, Quarkus</text>
+<text x="183" y="575" font-size="11" opacity="0.85">Serves the catalogue and takes orders for</text>
+<text x="183" y="591" font-size="11" opacity="0.85">the web shop and the app</text>
+<text x="183" y="632" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="131" y="741" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot" aria-hidden="true" x="148" y="756"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+<text x="175" y="764" font-size="13" font-weight="600">Recommendation Agent</text>
+<text x="175" y="779" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">Python, LLM API</text>
+<text x="143" y="799" font-size="11" opacity="0.85">Suggests products a customer may like,</text>
+<text x="143" y="815" font-size="11" opacity="0.85">with the help of a language model</text>
+<text x="143" y="856" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="419" y="741" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hexagon" aria-hidden="true" x="436" y="756"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16"></path></svg>
+<text x="463" y="764" font-size="13" font-weight="600">Order Service</text>
+<text x="463" y="779" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">Kotlin, Quarkus</text>
+<text x="431" y="799" font-size="11" opacity="0.85">Checks out orders, takes payment and</text>
+<text x="431" y="815" font-size="11" opacity="0.85">hands paid orders to the warehouse</text>
+<text x="431" y="856" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="40" y="965" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-workflow" aria-hidden="true" x="57" y="980"><rect width="8" height="8" x="3" y="3" rx="2"></rect><path d="M7 11v4a2 2 0 0 0 2 2h4"></path><rect width="8" height="8" x="13" y="13" rx="2"></rect></svg>
+<text x="84" y="988" font-size="13" font-weight="600">Event Bus</text>
+<text x="84" y="1003" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">Kafka</text>
+<text x="52" y="1023" font-size="11" opacity="0.85">Carries events such as paid orders from</text>
+<text x="52" y="1039" font-size="11" opacity="0.85">one system to another</text>
+<text x="52" y="1080" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="395" y="965" width="240" height="128" rx="6" fill="#438dd5" stroke="#3c7fc0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-database" aria-hidden="true" x="412" y="980"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></svg>
+<text x="439" y="988" font-size="13" font-weight="600">Order Database</text>
+<text x="439" y="1003" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" opacity="0.8">PostgreSQL</text>
+<text x="407" y="1023" font-size="11" opacity="0.85">Holds the orders, their lines and their</text>
+<text x="407" y="1039" font-size="11" opacity="0.85">state</text>
+<text x="407" y="1080" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">CONTAINER</text>
+</g>
+<g fill="#ffffff">
+<rect x="248" y="1222" width="240" height="128" rx="6" fill="#999999" stroke="#8a8a8a"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-box" aria-hidden="true" x="265" y="1237"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+<text x="292" y="1245" font-size="13" font-weight="600">Email Service</text>
+<text x="260" y="1273" font-size="11" opacity="0.85">Sends order confirmations and other mail</text>
+<text x="260" y="1337" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">SOFTWARE SYSTEM · EXTERNAL</text>
+</g>
+<g fill="#ffffff">
+<rect x="536" y="1222" width="240" height="128" rx="6" fill="#999999" stroke="#8a8a8a"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-box" aria-hidden="true" x="553" y="1237"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+<text x="580" y="1245" font-size="13" font-weight="600">Payment Provider</text>
+<text x="548" y="1273" font-size="11" opacity="0.85">Takes card payments</text>
+<text x="548" y="1337" font-size="9.5" font-weight="500" letter-spacing="0.5" opacity="0.9">SOFTWARE SYSTEM · EXTERNAL</text>
+</g>
+<rect x="355.3" y="487.5" width="159.41" height="31" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="435" y="499.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Loads the catalogue and places</text>
+<text x="435" y="512.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">orders [JSON, HTTPS]</text>
+<rect x="299.65" y="1112.18" width="136.7" height="31" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="368" y="1124.18" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Sends order confirmations</text>
+<text x="368" y="1137.18" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">[SMTP]</text>
+<rect x="191.3" y="453.5" width="159.41" height="31" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="271" y="465.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Loads the catalogue and places</text>
+<text x="271" y="478.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">orders [JSON, HTTPS]</text>
+<rect x="360.33" y="650" width="149.35" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="435" y="662" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Hands over checkouts [gRPC]</text>
+<rect x="196.75" y="677.5" width="148.51" height="31" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="271" y="689.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Asks for product suggestions</text>
+<text x="271" y="702.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">[JSON, HTTPS]</text>
+<rect x="272.68" y="201.5" width="144.64" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="345" y="213.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Browses and orders [HTTPS]</text>
+<rect x="-90.08" y="557.5" width="132.16" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="-24" y="569.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Reads paid orders [Kafka]</text>
+<rect x="245.16" y="908" width="148.69" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="319.5" y="920" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Publishes paid orders [Kafka]</text>
+<rect x="477.81" y="908" width="158.38" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="557" y="920" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Reads and writes orders [JDBC]</text>
+<rect x="715.17" y="978" width="169.67" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="800" y="990" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Takes the payment [JSON, HTTPS]</text>
+<rect x="476.68" y="201.5" width="144.64" height="18" rx="4" fill="#ffffff" stroke="#e5e5e5"/>
+<text x="549" y="213.5" font-size="10" font-weight="500" text-anchor="middle" fill="#666666">Browses and orders [HTTPS]</text>
+</svg>

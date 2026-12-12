@@ -7,9 +7,13 @@ import com.askruedi.model.rest.idsParam
 import com.askruedi.model.rest.textParam
 import com.askruedi.views.domain.CatchUp
 import com.askruedi.views.domain.Decision
+import com.askruedi.views.domain.Layout
+import com.askruedi.views.domain.LineLayout
+import com.askruedi.views.domain.LinePlacement
 import com.askruedi.views.domain.NewView
 import com.askruedi.views.domain.Pending
 import com.askruedi.views.domain.Placement
+import com.askruedi.views.domain.Routing
 import com.askruedi.views.domain.Side
 import com.askruedi.views.domain.View
 import com.askruedi.views.domain.ViewChange
@@ -76,12 +80,34 @@ data class ViewCatchUp(
     @field:Schema(enumeration = ["accept"]) val conflicts: String? = null,
 )
 
-/** The sides of the cards a relationship's line attaches to; left out or null, a side is automatic. */
+/**
+ * Where a relationship's line attaches to its cards and how it runs; whatever is left out or null is
+ * automatic. A point is a side and how far along it in percent, from the left or from the top: 0, 25, 50, 75
+ * or 100 on top and bottom, 25, 50 or 75 on left and right; without the percentage it is the middle.
+ */
 @Serializable
 data class ViewSides(
     @field:Schema(implementation = Side::class) val sourceSide: String? = null,
     @field:Schema(implementation = Side::class) val targetSide: String? = null,
+    val sourceAt: Int? = null,
+    val targetAt: Int? = null,
+    @field:Schema(implementation = Routing::class) val routing: String? = null,
 )
+
+/** One line of a layout: the relationship it stands for, and its [ViewSides]. */
+@Serializable
+data class ViewLayoutLine(
+    val relationship: String,
+    @field:Schema(implementation = Side::class) val sourceSide: String? = null,
+    @field:Schema(implementation = Side::class) val targetSide: String? = null,
+    val sourceAt: Int? = null,
+    val targetAt: Int? = null,
+    @field:Schema(implementation = Routing::class) val routing: String? = null,
+)
+
+/** A whole layout: every card of the view with its position, and the lines that are not automatic. */
+@Serializable
+data class ViewLayout(val elements: List<ViewElement>, val lines: List<ViewLayoutLine> = emptyList())
 
 @Path("/workspaces/{workspace}/views")
 internal class ViewResource(private val service: ViewService) {
@@ -165,7 +191,29 @@ internal class ViewResource(private val service: ViewService) {
         @PathParam("id") id: String,
         @PathParam("relationship") relationship: String,
         body: ViewSides,
-    ): ViewDetail = service.attach(workspace, id, relationship, side("sourceSide", body.sourceSide), side("targetSide", body.targetSide))
+    ): ViewDetail = service.attach(workspace, id, relationship, lineLayout("", body.sourceSide, body.sourceAt, body.targetSide, body.targetAt, body.routing))
+
+    /**
+     * Makes the view look as the layout says: exactly these cards at these positions, these lines attached
+     * and routed as given, every other line automatic. What an import of an exported view sends.
+     */
+    @PUT
+    @Path("{id}/layout")
+    fun restore(@PathParam("workspace") workspace: String, @PathParam("id") id: String, body: ViewLayout): ViewDetail =
+        service.restore(
+            workspace, id,
+            Layout(
+                body.elements.map { Placement(it.element, it.x, it.y) },
+                body.lines.mapIndexed { i, line ->
+                    LinePlacement(line.relationship, lineLayout("lines[$i].", line.sourceSide, line.sourceAt, line.targetSide, line.targetAt, line.routing))
+                },
+            ),
+        )
+
+    private fun lineLayout(prefix: String, sourceSide: String?, sourceAt: Int?, targetSide: String?, targetAt: Int?, routing: String?) = LineLayout(
+        side("${prefix}sourceSide", sourceSide), sourceAt, side("${prefix}targetSide", targetSide), targetAt,
+        routing?.let { Routing.parse(it) ?: throw RuediException.invalid("${prefix}routing", "must be one of ${Routing.entries.joinToString(", ") { r -> r.wire }}") },
+    )
 
     private fun decision(field: String, value: String?): Decision? = value?.let {
         Decision.parse(it) ?: throw RuediException.invalid(field, "must be one of ${Decision.entries.joinToString(", ") { d -> d.wire }}")

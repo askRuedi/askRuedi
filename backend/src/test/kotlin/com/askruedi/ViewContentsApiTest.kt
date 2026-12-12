@@ -379,6 +379,80 @@ class ViewContentsApiTest {
     }
 
     @Test
+    fun `a line attaches at one of sixteen points and runs its own way`() {
+        val path = "$store/relationships/${r["r2"]}"
+        fun line(view: JsonPath) = view.getList<Map<String, Any?>>("lines").first { it["relationships"] == listOf(r["r2"]) }
+
+        val set = put(path, """{"sourceSide":"bottom","sourceAt":25,"targetSide":"top","targetAt":100,"routing":"straight"}""")
+            .then().statusCode(200).extract().jsonPath()
+        assertEquals(25, line(set)["sourceAt"])
+        assertEquals(100, line(set)["targetAt"])
+        assertEquals("straight", line(read(store))["routing"])
+
+        // A side without a percentage is its middle; what the call leaves out is automatic again.
+        val middle = put(path, """{"sourceSide":"left"}""").then().statusCode(200).extract().jsonPath()
+        assertEquals(50, line(middle)["sourceAt"])
+        assertNull(line(middle)["targetAt"])
+        assertNull(line(middle)["routing"])
+
+        // A routing needs no point.
+        val routed = put(path, """{"routing":"curved"}""").then().statusCode(200).extract().jsonPath()
+        assertEquals("curved", line(routed)["routing"])
+        assertNull(line(routed)["sourceSide"])
+
+        // The corners belong to the top and the bottom side: sixteen points, none with two names.
+        put(path, """{"sourceSide":"left","sourceAt":0}""").then().statusCode(400).body("errors.field", hasItems("sourceAt"))
+        put(path, """{"sourceSide":"top","sourceAt":10}""").then().statusCode(400).body("errors.field", hasItems("sourceAt"))
+        put(path, """{"targetAt":25}""").then().statusCode(400).body("errors.field", hasItems("targetAt"))
+        put(path, """{"routing":"wavy"}""").then().statusCode(400).body("errors.field", hasItems("routing"))
+        assertEquals("curved", line(read(store))["routing"])
+    }
+
+    @Test
+    fun `a layout puts a view back as it was`() {
+        fun layout(view: JsonPath, lines: String) =
+            """{"elements":[${view.getList<Map<String, Any?>>("elements").joinToString(",") { """{"element":"${it["element"]}","x":${it["x"]},"y":${it["y"]}}""" }}],"lines":[$lines]}"""
+        fun line(view: JsonPath) = view.getList<Map<String, Any?>>("lines").first { it["relationships"] == listOf(r["r2"]) }
+        val attached = """{"relationship":"${r["r2"]}","sourceSide":"bottom","sourceAt":75,"targetSide":"top","targetAt":0,"routing":"orthogonal"}"""
+
+        placed(store, "Web App@10,20", move = true)
+        val before = read(store)
+        val saved = layout(before, attached)
+
+        // Everything changes: a card goes, another comes, the rest moves, the line is automatic.
+        remove(store, "Web App").then().statusCode(200)
+        placed(store, "Mail Service")
+        post("$store/arrange", "").then().statusCode(200)
+
+        val back = put("$store/layout", saved).then().statusCode(200).extract().jsonPath()
+        assertEquals(cards(before), cards(back))
+        assertEquals(75, line(back)["sourceAt"])
+        assertEquals("top", line(back)["targetSide"])
+        assertEquals("orthogonal", line(read(store))["routing"])
+        // What the layout left out went as by hand: it is not offered again.
+        assertFalse(back.getList<String>("pending.add").contains(e["Mail Service"]))
+
+        // A line the layout does not name is automatic; a relationship the model no longer has is skipped.
+        val plain = put("$store/layout", layout(before, """{"relationship":"gone","sourceSide":"top"}""")).then().statusCode(200).extract().jsonPath()
+        assertNull(line(plain)["sourceSide"])
+        assertNull(line(plain)["routing"])
+
+        // Nothing is stored unless every entry is fine.
+        val unfit = """{"elements":[{"element":"${e["Checkout Controller"]}","x":0,"y":0}]}"""
+        put("$store/layout", unfit).then().statusCode(400).body("code", equalTo("validation_failed"))
+        put("$store/layout", layout(before, """{"relationship":"${r["r2"]}","sourceSide":"left","sourceAt":100}"""))
+            .then().statusCode(400).body("errors.field", hasItems("lines[0].sourceAt"))
+        val twice = before.getList<Map<String, Any?>>("elements").first()["element"]
+        put("$store/layout", """{"elements":[{"element":"$twice","x":0,"y":0},{"element":"$twice","x":9,"y":9}]}""").then().statusCode(400)
+        assertEquals(cards(before), cards(read(store)))
+        assertEquals(1, read(store).getInt("version"))
+
+        // The scope of a system context stays on it.
+        val context = view("system_context", e["Online Store"], "Store context")
+        put("$context/layout", """{"elements":[]}""").then().statusCode(400).body("errors.field", hasItems("elements"))
+    }
+
+    @Test
     fun `contents never touch the version`() {
         val before = read(store)
         element("containers", "Audit Log", ""","parent":"${e["Online Store"]}"""")

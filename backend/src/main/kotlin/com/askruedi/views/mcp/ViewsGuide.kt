@@ -57,7 +57,8 @@ relationship is shown at the nearest of itself and its ancestors that is a card;
   when it stands for one relationship, and "N relationships" when for several.
 - A derived line is not shown where a direct line runs between the same two cards in the same direction.
 To add a line to a view, create the relationship in the model with `relationship_create`, between elements that are both on the
-view or inside cards that are. `view_set_attachment` chooses the side of its card a line leaves from or arrives at (${Side.entries.joinToString(", ") { it.wire }}).
+view or inside cards that are. `view_set_attachment` chooses the side of its card a line leaves from or arrives at (${Side.entries.joinToString(", ") { it.wire }})
+and how far along that side, one of sixteen points of the card, and how that one line runs. `view_set_layout` sets every position and every line at once.
 
 Rules Ruedi enforces, each as an error:
 1. A view shows only the kinds of element its row above allows. A deployment element is never on a view.

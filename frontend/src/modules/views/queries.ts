@@ -8,7 +8,14 @@ import {
 import { useEffect, useMemo, useRef } from "react"
 
 import { api } from "@/api/client"
-import type { CatchUp, Side, View, ViewCreate, ViewDetail } from "@/api/types"
+import type {
+  CatchUp,
+  LineLayout,
+  View,
+  ViewCreate,
+  ViewDetail,
+  ViewLayout,
+} from "@/api/types"
 import { recheck, useModelData } from "../model/queries"
 
 /** Everything the module has cached for a workspace. */
@@ -198,17 +205,18 @@ export function useViewMutations(workspace: string) {
       onSuccess: answersAndList,
     }),
     attach: useMutation({
-      mutationFn: (args: {
-        id: string
-        relationship: string
-        sourceSide: Side | null
-        targetSide: Side | null
-      }) =>
-        views.attach(args.id, args.relationship, {
-          sourceSide: args.sourceSide,
-          targetSide: args.targetSide,
-        }),
+      mutationFn: ({
+        id,
+        relationship,
+        ...layout
+      }: { id: string; relationship: string } & LineLayout) =>
+        views.attach(id, relationship, layout),
       onSuccess: answers,
+    }),
+    restore: useMutation({
+      mutationFn: (args: { id: string; layout: ViewLayout }) =>
+        views.restore(args.id, args.layout),
+      onSuccess: answersAndList,
     }),
   }
 }
@@ -220,35 +228,40 @@ export type Move = { element: string; x: number; y: number }
  * Sends moves one after the other: the next goes when the one before is answered, failed or
  * not. Each call's promise settles with its own answer. `place` is what sends one.
  */
-export function moveQueue(
-  place: (body: { elements: Move[]; move: true }) => Promise<unknown>
-): (moves: Move[]) => Promise<void> {
+export function moveQueue<T>(
+  place: (body: { elements: Move[]; move: true }) => Promise<T>
+): (moves: Move[]) => Promise<T> {
   let last: Promise<unknown> = Promise.resolve()
   return (moves) => {
     const sent = last.then(() => place({ elements: moves, move: true }))
     last = sent.catch(() => undefined)
-    return sent.then(() => undefined)
+    return sent
   }
 }
 
 /**
  * Sends moves one after the other, so that a second drag started before the first is answered
  * is not lost. Each answer is written into the cache. The returned promise rejects when that
- * move was refused.
+ * move was refused; it resolves with the view as it was when the move was sent, if it was
+ * known, and as the server answered.
  */
 export function useMoveQueue(
   workspace: string,
   viewId: string
-): (moves: Move[]) => Promise<void> {
+): (
+  moves: Move[]
+) => Promise<{ before: ViewDetail | undefined; after: ViewDetail }> {
   const client = useQueryClient()
   return useMemo(
     () =>
-      moveQueue((body) =>
-        api
-          .views(workspace)
-          .place(viewId, body)
-          .then((view) => keep(client, workspace, view))
-      ),
+      moveQueue(async (body) => {
+        const before = client.getQueryData<ViewDetail>(
+          detailKey(workspace, viewId)
+        )
+        const after = await api.views(workspace).place(viewId, body)
+        keep(client, workspace, after)
+        return { before, after }
+      }),
     [client, workspace, viewId]
   )
 }

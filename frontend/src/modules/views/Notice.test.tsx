@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import type { Model, Pending, ViewDetail } from "@/api/types"
 import { element } from "../model/testModel"
-import { Notice, noticeActions, noticeTexts } from "./Notice"
+import { Notice, noticeActions, noticeSummary, noticeTexts } from "./Notice"
 import { componentView, containerView } from "./testViews"
 
 const nothing: Pending = { add: [], remove: [], conflicts: [] }
@@ -191,5 +191,27 @@ describe("the notice", () => {
     expect(html).toContain(
       "Orders DB is now part of Back Office, which is on this view."
     )
+  })
+})
+
+describe("the notice said small", () => {
+  it("counts what is missing and what no longer fits, each on its own", () => {
+    expect(noticeSummary({ add: ["a"], remove: [], conflicts: [] })).toEqual({
+      missing: "1 element not shown",
+      misfit: null,
+    })
+    expect(
+      noticeSummary({ add: ["a", "b"], remove: ["c"], conflicts: ["d", "e"] })
+    ).toEqual({
+      missing: "2 elements not shown",
+      misfit: "3 elements no longer fit",
+    })
+  })
+
+  it("says nothing when nothing is pending", () => {
+    expect(noticeSummary({ add: [], remove: [], conflicts: [] })).toEqual({
+      missing: null,
+      misfit: null,
+    })
   })
 })

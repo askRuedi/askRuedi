@@ -2,12 +2,13 @@ package com.askruedi.views.mcp
 
 import com.askruedi.model.domain.Element
 import com.askruedi.model.domain.Relationship
+import com.askruedi.views.domain.Side
 import com.askruedi.views.domain.ViewDetail
 
 /**
  * A view as text, one line per thing: the view itself, its cards, its lines and what is pending. A section
- * with nothing in it is left out. A line whose sides are stored ends in `[sides bottom→top]`, `auto` for a side
- * that is not. [elements] and [relationships] are those of the view's workspace; they
+ * with nothing in it is left out. A line whose points are stored ends in `[sides bottom@50→top@25]`, side and percent along it,
+ * `auto` for an end that is not; one with a routing of its own adds `[routing straight]`. [elements] and [relationships] are those of the view's workspace; they
  * give the names and descriptions the view itself does not carry.
  */
 internal fun viewOutline(view: ViewDetail, elements: List<Element>, relationships: List<Relationship>): String {
@@ -34,9 +35,11 @@ internal fun viewOutline(view: ViewDetail, elements: List<Element>, relationship
                 else -> " · ${line.relationships.size} relationships"
             }
             val origin = if (line.derived) "derived from ${line.relationships.joinToString(", ")}" else "relationship ${line.relationships.single()}"
+            fun point(side: Side?, at: Int?) = side?.let { "${it.wire}@${at ?: 50}" } ?: "auto"
             val sides = if (line.sourceSide == null && line.targetSide == null) "" else
-                " [sides ${line.sourceSide?.wire ?: "auto"}→${line.targetSide?.wire ?: "auto"}]"
-            out += "- ${line.source} \"${name(line.source)}\" -> ${line.target} \"${name(line.target)}\"$label [$origin]$sides"
+                " [sides ${point(line.sourceSide, line.sourceAt)}→${point(line.targetSide, line.targetAt)}]"
+            val routing = line.routing?.let { " [routing ${it.wire}]" } ?: ""
+            out += "- ${line.source} \"${name(line.source)}\" -> ${line.target} \"${name(line.target)}\"$label [$origin]$sides$routing"
         }
     }
 

@@ -42,12 +42,13 @@ export function referenceOfRelationship(
 
 /**
  * The right-click menu of a card or a line, opened where the pointer is. A card offers Open
- * in Model, Containers or Components (to zoom in, where the card has one), Connect, Copy
- * reference and Remove from view; a line for one relationship offers
- * Copy reference and Delete relationship.
+ * in Model, Containers or Components (to zoom in, where the card has one) and Copy
+ * reference; while editing also Connect and Remove from view. A line for one relationship
+ * offers Copy reference and, while editing, to delete the relationship from the model.
  */
 export function CardMenu({
   menu,
+  editing,
   removable,
   zoom,
   onOpenInModel,
@@ -59,6 +60,8 @@ export function CardMenu({
   onClose,
 }: {
   menu: MenuAt
+  /** While viewing, the menu only leads elsewhere; what changes something needs Edit mode. */
+  editing: boolean
   /** Whether the card may go from this view. */
   removable: boolean
   /** The way down from the card: its name and the views already there. Null when there is none. */
@@ -108,32 +111,42 @@ export function CardMenu({
                 {zoom.label}
               </DropdownMenuItem>
             ) : null}
-            <DropdownMenuItem onClick={() => onConnect(menu.element)}>
-              Connect
-            </DropdownMenuItem>
+            {editing ? (
+              <DropdownMenuItem onClick={() => onConnect(menu.element)}>
+                Connect
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem onClick={() => onCopy(menu)}>
               Copy reference
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={!removable}
-              onClick={() => onRemove(menu.element)}
-            >
-              Remove from view
-            </DropdownMenuItem>
+            {editing ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  disabled={!removable}
+                  onClick={() => onRemove(menu.element)}
+                >
+                  Remove from view
+                </DropdownMenuItem>
+              </>
+            ) : null}
           </>
         ) : (
           <>
             <DropdownMenuItem onClick={() => onCopy(menu)}>
               Copy reference
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={() => onDelete(menu.relationship)}
-            >
-              Delete relationship
-            </DropdownMenuItem>
+            {editing ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDelete(menu.relationship)}
+                >
+                  Delete from the model…
+                </DropdownMenuItem>
+              </>
+            ) : null}
           </>
         )}
       </DropdownMenuContent>

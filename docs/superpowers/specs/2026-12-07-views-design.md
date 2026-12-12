@@ -3,6 +3,13 @@
 Status: design, 2026-12-07. Reviewed by a builder; the product owner asked for the plan to
 be written and reviews both together.
 
+Since then the editor was redesigned (`docs/design/views-editor-v2/`, December 2026): a view
+opens in View mode and is changed in Edit mode with undo and redo, the right pane became
+panels on the canvas, a line attaches at one of sixteen points of a card and can have a
+routing of its own, crossings are bridged with arcs, and a view is imported from JSON and
+exported as JSON, SVG and PNG. Where this document says otherwise about the interface, the
+handovers there are newer; the rules of what a view shows are unchanged.
+
 ## Summary
 
 Ruedi gets its second module. A view is a saved C4 diagram of a workspace's model: a system

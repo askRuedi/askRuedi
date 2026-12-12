@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
+<title id="title">Multiple node connection points</title><desc id="desc">Sixteen connection points around a rectangular C4 node, with four corners and three interior points on each edge. On the right, a clean view shows three relationships attached to distinct points.</desc>
+<rect width="1000" height="430" rx="12" fill="#f5f8fc"/>
+<g font-family="system-ui, sans-serif" fill="#182639"><text x="40" y="40" font-size="21" font-weight="600">Edit mode · available attachment points</text><text x="540" y="40" font-size="21" font-weight="600">View mode · clean diagram</text></g>
+<path d="M500 64 V370" stroke="#dce3eb"/>
+<rect x="140" y="100" width="280" height="160" rx="4" fill="#1768ad" stroke="#12538a" stroke-width="2"/>
+<rect x="640" y="100" width="280" height="160" rx="4" fill="#1768ad" stroke="#12538a" stroke-width="2"/>
+<g fill="#fff" font-family="system-ui, sans-serif" text-anchor="middle"><text x="280" y="175" font-size="22" font-weight="600">API Service</text><text x="280" y="200" font-size="14">[Container]</text><text x="780" y="175" font-size="22" font-weight="600">API Service</text><text x="780" y="200" font-size="14">[Container]</text></g>
+<g stroke="#63758a" stroke-width="2" fill="none" stroke-dasharray="7 5"><path d="M710 260 V335 H570"/><path d="M780 260 V335"/><path d="M850 260 V335 H965"/></g>
+<g fill="#63758a"><path d="M570 335 l9 -5 v10 z"/><path d="M780 335 l-5 -9 h10 z"/><path d="M965 335 l-9 -5 v10 z"/></g>
+<g fill="#fff" stroke="#237ac2" stroke-width="2"><circle cx="140" cy="100" r="5"/><circle cx="140" cy="260" r="5"/><circle cx="210" cy="100" r="5"/><circle cx="210" cy="260" r="5"/><circle cx="280" cy="100" r="5"/><circle cx="280" cy="260" r="5"/><circle cx="350" cy="100" r="5"/><circle cx="420" cy="100" r="5"/><circle cx="420" cy="260" r="5"/><circle cx="140" cy="140" r="5"/><circle cx="140" cy="180" r="5"/><circle cx="140" cy="220" r="5"/><circle cx="420" cy="140" r="5"/><circle cx="420" cy="180" r="5"/><circle cx="420" cy="220" r="5"/></g>
+<circle cx="350" cy="260" r="7" fill="#1768ad" stroke="#fff" stroke-width="2"/>
+<g font-family="system-ui, sans-serif" fill="#506176" font-size="14" text-anchor="middle"><text x="140" y="85">0%</text><text x="210" y="85">25%</text><text x="280" y="85">50%</text><text x="350" y="85">75%</text><text x="420" y="85">100%</text><text x="280" y="305">4 corners + 3 interior points on each edge</text><text x="280" y="329" font-weight="600">16 unique attachment points</text><text x="780" y="375">Distinct endpoints; no editing markers</text></g>
+<text x="40" y="404" font-size="13" font-family="system-ui, sans-serif" fill="#506176">Draw.io rectangle pattern · fixed C4 appearance · contextual markers only</text></svg>

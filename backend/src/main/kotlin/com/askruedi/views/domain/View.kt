@@ -46,10 +46,51 @@ enum class Side(val wire: String) {
     }
 }
 
-/** What to do with one stored side of a line: keep it as it is, or set it, where null is automatic. */
+/**
+ * The points of a card a line may attach to, as draw.io has them on a rectangle: sixteen in all. Each is a
+ * [Side] and how far along it, in percent from the left or from the top. The four corners belong to the top
+ * and the bottom side, so no point has two names.
+ */
+fun Side.points(): List<Int> = if (this == Side.TOP || this == Side.BOTTOM) listOf(0, 25, 50, 75, 100) else listOf(25, 50, 75)
+
+/** How one line runs between its two points on one view. Without one it runs as every line does by default. */
+@Serializable
+@Schema(enumeration = ["rounded", "orthogonal", "straight", "curved"])
+enum class Routing(val wire: String) {
+    @SerialName("rounded") ROUNDED("rounded"),
+    @SerialName("orthogonal") ORTHOGONAL("orthogonal"),
+    @SerialName("straight") STRAIGHT("straight"),
+    @SerialName("curved") CURVED("curved");
+
+    companion object {
+        fun parse(value: String): Routing? = entries.firstOrNull { it.wire == value }
+    }
+}
+
+/**
+ * What a view stores about the line of one relationship: the point at each end, a [Side] and how far along
+ * it ([Side.points]), and the [routing]. Whatever is null is automatic; a side without its percentage is its middle.
+ */
+data class LineLayout(
+    val sourceSide: Side? = null,
+    val sourceAt: Int? = null,
+    val targetSide: Side? = null,
+    val targetAt: Int? = null,
+    val routing: Routing? = null,
+) {
+    val automatic get() = sourceSide == null && targetSide == null && routing == null
+}
+
+/** What to do with one stored end of a line: keep it as it is, or set it, where a null side is automatic. */
 sealed interface SideChange {
     data object Keep : SideChange
-    data class To(val side: Side?) : SideChange
+    data class To(val side: Side?, val at: Int? = null) : SideChange
+}
+
+/** What to do with the stored routing of a line: keep it, or set it, where null is the default. */
+sealed interface RoutingChange {
+    data object Keep : RoutingChange
+    data class To(val routing: Routing?) : RoutingChange
 }
 
 /**
@@ -68,6 +109,10 @@ data class ViewLine(
     val derived: Boolean,
     val sourceSide: Side? = null,
     val targetSide: Side? = null,
+    /** How far along [sourceSide] the line leaves, in percent; set whenever the side is. */
+    val sourceAt: Int? = null,
+    val targetAt: Int? = null,
+    val routing: Routing? = null,
 )
 
 /** A view without its contents: what a list gives. */
@@ -146,6 +191,15 @@ data class ViewFilter(
 
 /** An element to put on a view, or a card to move: with [x] and [y] it goes there, without them the server places it. */
 data class Placement(val element: String, val x: Int? = null, val y: Int? = null)
+
+/** Where the line of one relationship attaches and how it runs, as a layout names it. */
+data class LinePlacement(val relationship: String, val layout: LineLayout)
+
+/**
+ * Everything a view stores about how it is laid out: its cards with their positions, and the lines that are
+ * not automatic. What an export holds, an import puts back and an undo returns to.
+ */
+data class Layout(val elements: List<Placement>, val lines: List<LinePlacement> = emptyList())
 
 /** What to do with what the notice reports. */
 @Serializable

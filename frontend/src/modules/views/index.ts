@@ -16,6 +16,8 @@ export const viewsModule: RuediModule = {
   List: ViewsList,
   Main: ViewsMain,
   Details: ViewsDetails,
+  // The canvas keeps the whole width: what is selected is inspected in a panel on it.
+  hasDetails: () => false,
   detailSections: [viewsSection, ...scopeSections, ...findingSections],
   deletionNotes: [viewsDeletionNote],
   search: searchViews,

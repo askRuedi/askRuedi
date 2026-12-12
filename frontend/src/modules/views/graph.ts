@@ -1,14 +1,5 @@
-import {
-  namesOf,
-  SHOWN_ON_LINE,
-  shortList,
-} from "../technology/catalogue"
-import {
-  type Edge,
-  getSmoothStepPath,
-  type Node,
-  Position,
-} from "@xyflow/react"
+import { namesOf, SHOWN_ON_LINE, shortList } from "../technology/catalogue"
+import type { Edge, Node } from "@xyflow/react"
 
 import type {
   Element,
@@ -19,8 +10,10 @@ import type {
   ViewLine,
 } from "@/api/types"
 import { type PaletteRow, paletteRowOf, tintOf } from "../model/c4Colour"
+import { type Anchor, exitSide, handleOf, pointOf, spread } from "./anchors"
 import type { FrameNodeData } from "./FrameNode"
 import type { Box } from "./frames"
+import { type LineToRoute, orthogonal } from "./routes"
 
 /** What a card on the canvas shows. */
 export type CardNodeData = {
@@ -47,70 +40,24 @@ export type LineEdgeData = {
   title: string
   /** The relationship, when the line stands for exactly one. */
   single: Relationship | null
+  /** The point of each card the line attaches to: its own, or the one it was given. */
+  ends: { source: Anchor; target: Anchor }
 }
-
-/** The id of the handle on each side of a card. */
-export const HANDLE: Record<Side, string> = {
-  top: "t",
-  right: "r",
-  bottom: "b",
-  left: "l",
-}
-
-/** How far a line runs straight out of a card before it turns; `RelationshipLine` draws with it. */
-export const LINE_OFFSET = 24
 
 /** The sides of the two ends of a line. */
 export type Sides = { sourceSide: Side; targetSide: Side }
 
-const POSITION: Record<Side, Position> = {
-  top: Position.Top,
-  right: Position.Right,
-  bottom: Position.Bottom,
-  left: Position.Left,
+/** The middle of one side of a card. */
+function middleOf(box: Box, side: Side) {
+  return { ...pointOf(box, { side, at: 50 }), side }
 }
 
-/** The middle of one side of a card: where its connection point on that side is. */
-function pointOn(box: Box, side: Side): { x: number; y: number } {
-  switch (side) {
-    case "top":
-      return { x: box.x + box.width / 2, y: box.y }
-    case "bottom":
-      return { x: box.x + box.width / 2, y: box.y + box.height }
-    case "left":
-      return { x: box.x, y: box.y + box.height / 2 }
-    case "right":
-      return { x: box.x + box.width, y: box.y + box.height / 2 }
-  }
-}
-
-/**
- * The corners of the route the canvas draws between two sides: React Flow's own smooth-step
- * path, as `RelationshipLine` asks for it, with square corners so that it is only straight
- * segments. (Rounded corners only cut inside these.)
- */
+/** The corners of the route the canvas draws between the middles of two sides. */
 function routeOf(source: Box, target: Box, sides: Sides) {
-  const from = pointOn(source, sides.sourceSide)
-  const to = pointOn(target, sides.targetSide)
-  const [path] = getSmoothStepPath({
-    sourceX: from.x,
-    sourceY: from.y,
-    sourcePosition: POSITION[sides.sourceSide],
-    targetX: to.x,
-    targetY: to.y,
-    targetPosition: POSITION[sides.targetSide],
-    borderRadius: 0,
-    offset: LINE_OFFSET,
-  })
-  // With no rounding every command of the path ends on a corner of the route.
-  const numbers = (path.match(/-?\d+(\.\d+)?(e-?\d+)?/g) ?? []).map(Number)
-  const points: { x: number; y: number }[] = []
-  for (let i = 0; i + 1 < numbers.length; i += 2) {
-    const point = { x: numbers[i], y: numbers[i + 1] }
-    const last = points[points.length - 1]
-    if (!last || last.x !== point.x || last.y !== point.y) points.push(point)
-  }
-  return points
+  return orthogonal(
+    middleOf(source, sides.sourceSide),
+    middleOf(target, sides.targetSide)
+  )
 }
 
 /** Whether the straight segment from `a` to `b` passes through the inside of `box`. */
@@ -278,56 +225,140 @@ export function buildGraph(
       },
     ])
   )
-  const edges: Edge<LineEdgeData>[] = view.lines
-    .filter((line) => boxes.has(line.source) && boxes.has(line.target))
-    .map((line) => {
-      const single =
-        line.relationships.length === 1
-          ? (relationships.get(line.relationships[0]) ?? null)
-          : null
-      const label =
-        line.relationships.length === 1
-          ? (single?.description ?? "")
-          : `${line.relationships.length} relationships`
-      const technologies = shortList(
-        single ? namesOf(single) : [],
-        SHOWN_ON_LINE
-      )
-      // A stored side wins for its own end; the other end takes the chosen one, round the
-      // other cards where it can.
-      const sides = chooseSides(
-        boxes.get(line.source)!,
-        boxes.get(line.target)!,
-        [...boxes.values()].filter(
-          (b) => b.id !== line.source && b.id !== line.target
-        ),
-        {
-          sourceSide: line.sourceSide ?? undefined,
-          targetSide: line.targetSide ?? undefined,
-        }
-      )
-      return {
-        id: line.id,
-        type: "line",
-        source: line.source,
-        target: line.target,
-        sourceHandle: HANDLE[sides.sourceSide],
-        targetHandle: HANDLE[sides.targetSide],
-        zIndex: LINE_LAYER,
-        // Only a line for one relationship has sides of its own to change, or one to delete.
-        reconnectable: line.relationships.length === 1,
-        deletable: line.relationships.length === 1,
-        data: {
-          line,
-          label,
-          technology: technologies.text,
-          title: [label, technologies.full && `[${technologies.full}]`]
-            .filter(Boolean)
-            .join(" "),
-          single,
-        },
+  const shown = view.lines.filter(
+    (line) => boxes.has(line.source) && boxes.has(line.target)
+  )
+  // A stored side wins for its own end; the other end takes the chosen one, round the
+  // other cards where it can.
+  const sides = shown.map((line) =>
+    chooseSides(
+      boxes.get(line.source)!,
+      boxes.get(line.target)!,
+      [...boxes.values()].filter(
+        (b) => b.id !== line.source && b.id !== line.target
+      ),
+      {
+        sourceSide: line.sourceSide ?? undefined,
+        targetSide: line.targetSide ?? undefined,
       }
-    })
+    )
+  )
+  const points = pointsOf(shown, sides, boxes)
+
+  const edges: Edge<LineEdgeData>[] = shown.map((line, i) => {
+    const single =
+      line.relationships.length === 1
+        ? (relationships.get(line.relationships[0]) ?? null)
+        : null
+    const label =
+      line.relationships.length === 1
+        ? (single?.description ?? "")
+        : `${line.relationships.length} relationships`
+    const technologies = shortList(single ? namesOf(single) : [], SHOWN_ON_LINE)
+    const ends = points[i]
+    return {
+      id: line.id,
+      type: "line",
+      source: line.source,
+      target: line.target,
+      sourceHandle: handleOf(ends.source),
+      targetHandle: handleOf(ends.target),
+      zIndex: LINE_LAYER,
+      // Only a line for one relationship has points of its own to change, or one to delete.
+      reconnectable: line.relationships.length === 1,
+      deletable: line.relationships.length === 1,
+      data: {
+        line,
+        label,
+        technology: technologies.text,
+        title: [label, technologies.full && `[${technologies.full}]`]
+          .filter(Boolean)
+          .join(" "),
+        single,
+        ends,
+      },
+    }
+  })
 
   return { nodes, edges }
+}
+
+/**
+ * The point of each card every line attaches to. An end the view stores a side for keeps
+ * its stored point. The other ends of one side of one card share that side's points among
+ * them, each its own where the side has enough, in the order of where they lead, so that
+ * lines side by side do not cross on their way out.
+ */
+function pointsOf(
+  lines: ViewLine[],
+  sides: Sides[],
+  boxes: Map<string, Box>
+): { source: Anchor; target: Anchor }[] {
+  type EndOf = { line: number; end: "source" | "target"; leads: number }
+  const taken = new Map<string, number[]>()
+  const open = new Map<string, EndOf[]>()
+  const out = lines.map((line, i) => ({
+    source: { side: sides[i].sourceSide, at: line.sourceAt ?? 50 },
+    target: { side: sides[i].targetSide, at: line.targetAt ?? 50 },
+  }))
+  lines.forEach((line, i) => {
+    for (const end of ["source", "target"] as const) {
+      const card = end === "source" ? line.source : line.target
+      const other = boxes.get(end === "source" ? line.target : line.source)!
+      const side = out[i][end].side
+      const key = `${card}:${side}`
+      const stored = end === "source" ? line.sourceSide : line.targetSide
+      if (stored) {
+        taken.set(key, [...(taken.get(key) ?? []), out[i][end].at])
+      } else {
+        const across = side === "top" || side === "bottom"
+        open.set(key, [
+          ...(open.get(key) ?? []),
+          {
+            line: i,
+            end,
+            leads: across
+              ? other.x + other.width / 2
+              : other.y + other.height / 2,
+          },
+        ])
+      }
+    }
+  })
+  for (const [key, ends] of open) {
+    const side = key.slice(key.lastIndexOf(":") + 1) as Side
+    ends.sort((a, b) => a.leads - b.leads || a.line - b.line)
+    const given = spread(side, ends.length, taken.get(key))
+    ends.forEach((e, k) => (out[e.line][e.end].at = given[k]))
+  }
+  return out
+}
+
+/**
+ * The lines of the canvas as `drawLines` takes them: each with its two ends where the cards
+ * lie now. A line whose card is not among `boxes` is left out.
+ */
+export function linesToRoute(
+  edges: Edge<LineEdgeData>[],
+  boxes: Map<string, Box>
+): LineToRoute[] {
+  return edges.flatMap((edge) => {
+    const data = edge.data
+    const from = boxes.get(edge.source)
+    const to = boxes.get(edge.target)
+    if (!data || !from || !to) return []
+    const source = pointOf(from, data.ends.source)
+    const target = pointOf(to, data.ends.target)
+    return [
+      {
+        id: edge.id,
+        source: { ...source, side: exitSide(data.ends.source, source, target) },
+        target: { ...target, side: exitSide(data.ends.target, target, source) },
+        routing: data.line.routing,
+        label: [data.label, data.technology && `[${data.technology}]`]
+          .filter(Boolean)
+          .join(" "),
+      },
+    ]
+  })
 }

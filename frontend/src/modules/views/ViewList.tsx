@@ -1,15 +1,18 @@
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { CheckIcon, CopyIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
+import { Link } from "react-router-dom"
+import {
+  CheckIcon,
+  CopyIcon,
+  LayoutGridIcon,
+  PanelLeftIcon,
+  PlusIcon,
+  Trash2Icon,
+  WaypointsIcon,
+  XIcon,
+} from "lucide-react"
 
 import type { View } from "@/api/types"
-import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { SidebarGroupLabel } from "@/components/ui/sidebar"
@@ -18,9 +21,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { VIEW_KINDS } from "./kinds"
-
-const actionButton = buttonVariants({ variant: "ghost", size: "icon-xs" })
+import { KIND_LABEL, VIEW_KINDS } from "./kinds"
 
 /** The line an agent needs to find a view over MCP. */
 export function referenceOfView(
@@ -28,11 +29,6 @@ export function referenceOfView(
   workspace: string
 ): string {
   return `view "${view.name}" id=${view.id} workspace=${workspace}`
-}
-
-/** The entries of the + menu, each leading to the form for a new view of that kind. */
-export function newViewOptions(): { label: string; to: string }[] {
-  return VIEW_KINDS.map((k) => ({ label: k.menu, to: `?new=${k.kind}` }))
 }
 
 /** The views in a section per kind, in the order of the kinds, keeping those whose name matches. */
@@ -47,7 +43,8 @@ function sectionsOf(views: View[], filter: string) {
 }
 
 /**
- * The left pane: the workspace's views in a section per kind, with a filter and a + menu.
+ * The left pane: the workspace's views in a section per C4 level, with a filter, a button
+ * that starts a new view and one that folds the pane away. "All views" leads to the library.
  * Each row is a link that opens the view. On hover or focus a row offers to copy a
  * reference for an agent and to delete the view.
  */
@@ -58,6 +55,8 @@ export function ViewList({
   onFilter,
   onDelete,
   onCopy,
+  onNew,
+  onCollapse,
 }: {
   views: View[]
   selectedId: string | null
@@ -66,8 +65,11 @@ export function ViewList({
   onDelete: (view: View) => void
   /** Settles when the reference is on the clipboard; fails when it could not be put there. */
   onCopy: (view: View) => Promise<unknown>
+  /** Starts a new view. */
+  onNew: () => void
+  /** Folds the pane away. */
+  onCollapse: () => void
 }) {
-  const navigate = useNavigate()
   const filtering = filter.trim() !== ""
   // The row whose copy just finished, and how: a check mark, or a cross when it failed.
   const [copied, setCopied] = useState<{ id: string; ok: boolean } | null>(null)
@@ -88,7 +90,38 @@ export function ViewList({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-1 border-b p-2">
+      <div className="grid gap-2 p-3 pb-2">
+        <div className="flex items-center gap-1.5">
+          {/* The sections below are the headings; this names the pane. */}
+          <div className="mr-auto text-base font-semibold tracking-tight">
+            Views
+          </div>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Hide the list of views"
+                  onClick={onCollapse}
+                />
+              }
+            >
+              <PanelLeftIcon />
+            </TooltipTrigger>
+            <TooltipContent>Hide the list of views</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button size="icon-sm" aria-label="New view" onClick={onNew} />
+              }
+            >
+              <PlusIcon />
+            </TooltipTrigger>
+            <TooltipContent>New view</TooltipContent>
+          </Tooltip>
+        </div>
         <Input
           type="search"
           aria-label="Filter views"
@@ -96,37 +129,24 @@ export function ViewList({
           value={filter}
           onChange={(e) => onFilter(e.target.value)}
         />
-        <DropdownMenu>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <DropdownMenuTrigger
-                  aria-label="New view"
-                  className={actionButton}
-                />
-              }
-            >
-              <PlusIcon />
-            </TooltipTrigger>
-            <TooltipContent>New view</TooltipContent>
-          </Tooltip>
-          <DropdownMenuContent align="end" className="w-56">
-            {newViewOptions().map((option) => (
-              <DropdownMenuItem
-                key={option.to}
-                onClick={() => navigate(option.to)}
-              >
-                {option.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
       <nav aria-label="Views" className="min-h-0 flex-1 overflow-y-auto p-2">
+        <Link
+          to="?"
+          aria-current={selectedId === null ? "page" : undefined}
+          className={cn(
+            "mb-3 flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted",
+            selectedId === null &&
+              "bg-primary/10 font-medium text-primary hover:bg-primary/10"
+          )}
+        >
+          <LayoutGridIcon className="size-4" />
+          All views
+        </Link>
         {sectionsOf(views, filter).map((section) => (
           <section key={section.kind} className="mb-4">
             <SidebarGroupLabel render={<h2 />}>
-              {section.section}
+              {KIND_LABEL[section.kind]}
             </SidebarGroupLabel>
             <ul>
               {section.views.map((view) => {
@@ -136,15 +156,17 @@ export function ViewList({
                     <div
                       className={cn(
                         // While the row's menu is open the pointer is elsewhere: the row stays marked.
-                        "group/row flex h-7 items-center rounded-md pr-1 pl-2 text-sm hover:bg-muted has-data-popup-open:bg-muted",
-                        selected && "bg-muted font-medium"
+                        "group/row flex h-8 items-center rounded-md pr-1 pl-2 text-sm hover:bg-muted has-data-popup-open:bg-muted",
+                        selected &&
+                          "bg-primary/10 font-medium text-primary hover:bg-primary/10"
                       )}
                     >
                       <Link
                         to={`?view=${encodeURIComponent(view.id)}`}
                         aria-current={selected ? "true" : undefined}
-                        className="flex h-full min-w-0 flex-1 items-center"
+                        className="flex h-full min-w-0 flex-1 items-center gap-2"
                       >
+                        <WaypointsIcon className="size-3.5 shrink-0 opacity-70" />
                         <span className="min-w-0 truncate">{view.name}</span>
                       </Link>
                       <div className="hidden shrink-0 items-center group-focus-within/row:flex group-hover/row:flex">

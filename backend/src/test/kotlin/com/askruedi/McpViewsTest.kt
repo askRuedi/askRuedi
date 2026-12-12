@@ -159,6 +159,35 @@ class McpViewsTest {
     }
 
     @Test
+    fun `a whole layout is set in one call`() {
+        // These cards here, this line so, every other line automatic.
+        val id = idOf(ok("view_create", "workspace" to ws, "kind" to "container", "scope" to e["Online Store"]!!, "name" to "Laid out"))
+        val r2Line = "- ${e["Web App"]} \"Web App\" -> ${e["Order Service"]} \"Order Service\" · places orders [relationship ${r["r2"]}]"
+        val web = e["Web App"]!!
+        val orders = e["Order Service"]!!
+        val laid = ok(
+            "view_set_layout", "workspace" to ws, "view" to id,
+            "positions" to listOf(mapOf("element" to web, "x" to 10, "y" to 20), mapOf("element" to orders, "x" to 400, "y" to 20)),
+            "lines" to listOf(mapOf("relationship" to r["r2"]!!, "sourceSide" to "right", "sourceAt" to 75, "routing" to "orthogonal")),
+        )
+        assertEquals(listOf("- $web container \"Web App\" at 10,20", "- $orders container \"Order Service\" at 400,20"), section(laid, "cards"))
+        assertTrue(section(laid, "lines").contains("$r2Line [sides right@75→auto] [routing orthogonal]"), laid)
+        val plain = ok(
+            "view_set_layout", "workspace" to ws, "view" to id,
+            "positions" to listOf(mapOf("element" to web, "x" to 10, "y" to 20), mapOf("element" to orders, "x" to 400, "y" to 20)),
+        )
+        assertFalse(plain.contains("[sides "), plain)
+        assertEquals(
+            "routing",
+            call(
+                "view_set_layout", "workspace" to ws, "view" to id,
+                "positions" to listOf(mapOf("element" to web, "x" to 10, "y" to 20)),
+                "lines" to listOf(mapOf("relationship" to r["r2"]!!, "routing" to "wavy")),
+            ).firstError(),
+        )
+    }
+
+    @Test
     fun `what REST created an agent reads, and the reverse`() {
         val fromRest: String = given().contentType(ContentType.JSON)
             .body("""{"kind":"system_context","scope":"${e["Online Store"]}","name":"Made by REST"}""")
@@ -216,17 +245,32 @@ class McpViewsTest {
         assertEquals(null to null, sidesOf(id, r["r2"]!!))
         val rightSet = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "right")
         assertEquals("right" to null, sidesOf(id, r["r2"]!!))
-        assertTrue(section(rightSet, "lines").contains("$r2Line [sides right→auto]"), rightSet)
+        assertTrue(section(rightSet, "lines").contains("$r2Line [sides right@50→auto]"), rightSet)
         val leftSet = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "targetSide" to "left")
         assertEquals("right" to "left", sidesOf(id, r["r2"]!!), "a side left out stays")
-        assertTrue(section(leftSet, "lines").contains("$r2Line [sides right→left]"), leftSet)
+        assertTrue(section(leftSet, "lines").contains("$r2Line [sides right@50→left@50]"), leftSet)
         val sourceBack = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "")
         assertEquals(null to "left", sidesOf(id, r["r2"]!!))
-        assertTrue(section(sourceBack, "lines").contains("$r2Line [sides auto→left]"), sourceBack)
+        assertTrue(section(sourceBack, "lines").contains("$r2Line [sides auto→left@50]"), sourceBack)
         val bothBack = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "targetSide" to "")
         assertEquals(null to null, sidesOf(id, r["r2"]!!))
         assertTrue(section(bothBack, "lines").contains(r2Line), "a line with no side stored shows none: $bothBack")
         assertFalse(bothBack.contains("[sides "), bothBack)
+
+        // a point is a side and how far along it; a routing is the line's own; each is kept when left out
+        val pointed = ok(
+            "view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!,
+            "sourceSide" to "bottom", "sourceAt" to 25, "targetSide" to "top", "targetAt" to 100, "routing" to "straight",
+        )
+        assertTrue(section(pointed, "lines").contains("$r2Line [sides bottom@25→top@100] [routing straight]"), pointed)
+        val curved = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "routing" to "curved")
+        assertTrue(section(curved, "lines").contains("$r2Line [sides bottom@25→top@100] [routing curved]"), "the points stay: $curved")
+        val unrouted = ok("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "routing" to "")
+        assertTrue(section(unrouted, "lines").contains("$r2Line [sides bottom@25→top@100]"), unrouted)
+        assertFalse(unrouted.contains("[routing "), unrouted)
+        assertEquals("sourceAt", call("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceAt" to 25).firstError())
+        assertEquals("sourceAt", call("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "sourceSide" to "left", "sourceAt" to 0).firstError())
+        assertEquals("routing", call("view_set_attachment", "workspace" to ws, "view" to id, "relationship" to r["r2"]!!, "routing" to "wavy").firstError())
 
         // update
         val renamed = ok("view_update", "workspace" to ws, "view" to id, "version" to 1, "name" to "Renamed", "description" to "Some words")

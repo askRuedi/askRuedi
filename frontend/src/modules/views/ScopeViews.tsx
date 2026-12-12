@@ -1,15 +1,7 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useQueries } from "@tanstack/react-query"
-import {
-  ArrowUpRightIcon,
-  BoxesIcon,
-  MapIcon,
-  PlusIcon,
-  PuzzleIcon,
-  TargetIcon,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowUpRightIcon, PlusIcon } from "lucide-react"
 
 import type { View, ViewKind } from "@/api/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -37,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { KIND_LABEL } from "./kinds"
+import { KIND_ICON, KIND_LABEL } from "./kinds"
 import {
   hrefFromElement,
   matchingViews,
@@ -46,14 +38,6 @@ import {
 } from "./ofElement"
 import { useViewsOf, viewQuery } from "./queries"
 import { newViewHref } from "./useViews"
-
-/** A view has no picture of itself to show small; its kind's icon stands for it. */
-const KIND_ICON: Record<ViewKind, LucideIcon> = {
-  system_landscape: MapIcon,
-  system_context: TargetIcon,
-  container: BoxesIcon,
-  component: PuzzleIcon,
-}
 
 /** The element a section is about, with the kinds of view that can be about it. */
 function useSubject(workspace: string, subjectId: string) {

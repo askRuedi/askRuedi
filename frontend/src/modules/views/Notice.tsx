@@ -75,6 +75,32 @@ export const noticeActions: Record<
 }
 
 /**
+ * How many elements each list of `pending` holds, as the compact notice says it: one line
+ * for what is missing, one for what no longer fits. Null when the list is empty.
+ */
+export function noticeSummary(pending: Pending): {
+  missing: string | null
+  misfit: string | null
+} {
+  const add = pending.add?.length ?? 0
+  const gone = (pending.remove?.length ?? 0) + (pending.conflicts?.length ?? 0)
+  return {
+    missing:
+      add === 0
+        ? null
+        : add === 1
+          ? "1 element not shown"
+          : `${add} elements not shown`,
+    misfit:
+      gone === 0
+        ? null
+        : gone === 1
+          ? "1 element no longer fits"
+          : `${gone} elements no longer fit`,
+  }
+}
+
+/**
  * What the model has changed under the view: a bar for the additions, one for the removals
  * and one for the conflicts, which can only be removed. Nothing when nothing is pending.
  * The server takes conflicts all at once, so their bar has one Remove for all its lines.

@@ -16,7 +16,6 @@ import com.askruedi.views.persistence.ViewsViewElementTable
 import com.askruedi.views.persistence.ViewsViewRelationshipTable
 import com.askruedi.views.persistence.ViewsViewTable
 import jakarta.enterprise.context.ApplicationScoped
-import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -266,38 +265,120 @@ class ViewService(
     }
 
     /**
-     * Sets the sides of the cards the line of [relationship] attaches to on this view; null is automatic.
-     * Both null forgets them.
+     * Sets where the line of [relationship] attaches on this view and how it runs; whatever is null in
+     * [layout] is automatic. All automatic forgets the line.
      */
-    fun attach(workspace: String, id: String, relationship: String, sourceSide: Side?, targetSide: Side?): ViewDetail =
-        attach(workspace, id, relationship, SideChange.To(sourceSide), SideChange.To(targetSide))
+    fun attach(workspace: String, id: String, relationship: String, layout: LineLayout): ViewDetail =
+        attach(workspace, id, relationship, SideChange.To(layout.sourceSide, layout.sourceAt), SideChange.To(layout.targetSide, layout.targetAt), RoutingChange.To(layout.routing))
 
     /**
-     * Changes the sides of the line of [relationship] on this view, each kept as stored or set anew, in one
-     * transaction, so the side kept is the one stored when the other is written. Both automatic forgets them.
+     * Changes the ends and the routing of the line of [relationship] on this view, each kept as stored or set
+     * anew, in one transaction, so what is kept is what is stored when the rest is written.
      */
-    fun attach(workspace: String, id: String, relationship: String, sourceSide: SideChange, targetSide: SideChange): ViewDetail = db.tx {
+    fun attach(
+        workspace: String,
+        id: String,
+        relationship: String,
+        sourceSide: SideChange,
+        targetSide: SideChange,
+        routing: RoutingChange = RoutingChange.Keep,
+    ): ViewDetail = db.tx {
         val workspaceId = workspaces.lockForWrite(workspace)
         val row = findRow(workspaceId, id) ?: throw notFound(id)
         val model = snapshot(workspace)
         if (model.links.none { it.id == relationship }) throw RuediException.notFound("relationship", relationship)
-        val stored = sides.selectAll().where { (sides.viewId eq id) and (sides.relationshipId eq relationship) }.singleOrNull()
-        fun resolve(change: SideChange, column: Column<String?>): Side? = when (change) {
-            SideChange.Keep -> stored?.get(column)?.let { Side.parse(it) }
-            is SideChange.To -> change.side
-        }
-        val source = resolve(sourceSide, sides.sourceSide)
-        val target = resolve(targetSide, sides.targetSide)
+        val stored = sides.selectAll().where { (sides.viewId eq id) and (sides.relationshipId eq relationship) }.singleOrNull()?.let(::lineLayout)
+        val source = if (sourceSide is SideChange.To) sourceSide.side to sourceSide.at else stored?.sourceSide to stored?.sourceAt
+        val target = if (targetSide is SideChange.To) targetSide.side to targetSide.at else stored?.targetSide to stored?.targetAt
+        val layout = LineLayout(source.first, source.second, target.first, target.second, if (routing is RoutingChange.To) routing.routing else stored?.routing)
+        val v = Validation()
+        val checked = checked(v, layout, "")
+        v.throwIfInvalid()
         sides.deleteWhere { (viewId eq id) and (relationshipId eq relationship) }
-        if (source != null || target != null) {
-            sides.insert {
-                it[viewId] = id
-                it[relationshipId] = relationship
-                it[sides.sourceSide] = source?.wire
-                it[sides.targetSide] = target?.wire
-            }
-        }
+        storeLines(id, mapOf(relationship to checked))
         detail(workspace, row, model)
+    }
+
+    /**
+     * Makes the view look as [layout] says: exactly its cards, each where it says, and its lines attached and
+     * routed as it says, every other line automatic. A card the layout leaves out goes as if taken off by hand;
+     * one it adds must fit the view, as in [place]. A line of a relationship the model no longer has is skipped.
+     * Nothing is stored unless every entry is fine. This is what an import and an undo are.
+     */
+    fun restore(workspace: String, id: String, layout: Layout): ViewDetail = db.tx {
+        val workspaceId = workspaces.lockForWrite(workspace)
+        val row = findRow(workspaceId, id) ?: throw notFound(id)
+        val view = toView(row, workspace)
+        val model = snapshot(workspace)
+        val on = onView(entries(id))
+
+        val v = Validation()
+        val at = linkedMapOf<String, Point>()
+        layout.elements.forEachIndexed { i, placement ->
+            v.check(placement.element !in at, "elements[$i].element", "is on the layout twice")
+            v.check(placement.x != null && placement.y != null, "elements[$i]", "needs x and y")
+            at[placement.element] = Point(placement.x ?: 0, placement.y ?: 0)
+        }
+        val kept = on.keys.filterTo(linkedSetOf()) { it in at }
+        val added = linkedSetOf<String>()
+        layout.elements.forEachIndexed { i, placement ->
+            if (placement.element in on || placement.element in added) return@forEachIndexed
+            val refusal = ViewRules.refusal(view.kind, view.scope, kept + added, placement.element, model)
+            if (refusal == null) added += placement.element else v.check(false, "elements[$i].element", refusal)
+        }
+        if (view.kind == ViewKind.SYSTEM_CONTEXT) {
+            v.check(view.scope in at, "elements", "must include the scope of a system context, which is always on it")
+        }
+        val known = model.links.mapTo(hashSetOf()) { it.id }
+        val lines = linkedMapOf<String, LineLayout>()
+        layout.lines.forEachIndexed { i, line ->
+            val checked = checked(v, line.layout, "lines[$i].")
+            if (line.relationship in known) lines[line.relationship] = checked
+        }
+        v.throwIfInvalid()
+
+        move(id, at.filterKeys { it in kept })
+        store(id, on.keys - kept, Origin.REMOVED)
+        store(id, added, Origin.HAND, at)
+        sides.deleteWhere { viewId eq id }
+        storeLines(id, lines)
+        detail(workspace, row, model)
+    }
+
+    /** [layout] with each point checked into [v] and a side without a percentage at its middle. */
+    private fun checked(v: Validation, layout: LineLayout, prefix: String): LineLayout {
+        fun at(side: Side?, at: Int?, field: String): Int? {
+            if (side == null) {
+                v.check(at == null, "$prefix$field", "needs its side")
+                return null
+            }
+            v.check(at == null || at in side.points(), "$prefix$field", "must be one of ${side.points().joinToString(", ")} on the ${side.wire} side")
+            return at ?: 50
+        }
+        return layout.copy(sourceAt = at(layout.sourceSide, layout.sourceAt, "sourceAt"), targetAt = at(layout.targetSide, layout.targetAt, "targetAt"))
+    }
+
+    /** Stores [lines] for view [id], leaving out the automatic ones; rows they had must be gone. */
+    private fun storeLines(id: String, lines: Map<String, LineLayout>) {
+        sides.batchInsert(lines.filterValues { !it.automatic }.entries.sortedBy { it.key }) { (relationship, layout) ->
+            this[sides.viewId] = id
+            this[sides.relationshipId] = relationship
+            this[sides.sourceSide] = layout.sourceSide?.wire
+            this[sides.sourceAt] = layout.sourceAt
+            this[sides.targetSide] = layout.targetSide?.wire
+            this[sides.targetAt] = layout.targetAt
+            this[sides.routing] = layout.routing?.wire
+        }
+    }
+
+    private fun lineLayout(stored: ResultRow): LineLayout {
+        val source = stored[sides.sourceSide]?.let { Side.parse(it) }
+        val target = stored[sides.targetSide]?.let { Side.parse(it) }
+        return LineLayout(
+            source, source?.let { stored[sides.sourceAt] ?: 50 },
+            target, target?.let { stored[sides.targetAt] ?: 50 },
+            stored[sides.routing]?.let { Routing.parse(it) },
+        )
     }
 
     private fun findRow(workspaceId: String, id: String): ResultRow? =
@@ -318,9 +399,7 @@ class ViewService(
         val entries = entries(id)
         val placed = onView(entries).map { (element, at) -> ViewElement(element, at.x, at.y) }
             .sortedWith(compareBy({ it.y }, { it.x }, { it.element }))
-        val storedSides = sides.selectAll().where { sides.viewId eq id }.associate { stored ->
-            stored[sides.relationshipId] to (stored[sides.sourceSide]?.let { Side.parse(it) } to stored[sides.targetSide]?.let { Side.parse(it) })
-        }
+        val storedSides = sides.selectAll().where { sides.viewId eq id }.associate { it[sides.relationshipId] to lineLayout(it) }
         val view = toView(row, workspace)
         return ViewDetail(
             id = view.id,

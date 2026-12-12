@@ -3,14 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { Model, ViewDetail, ViewLine } from "@/api/types"
 import { useRelationshipMutations } from "../model/queries"
-import {
-  connect,
-  isReattach,
-  mayDrop,
-  sideOfHandle,
-  waitingSource,
-} from "./connect"
+import { anchorOfHandle } from "./anchors"
+import { connect, isReattach, mayDrop, waitingSource } from "./connect"
 import type { LineEdgeData } from "./graph"
+import { lineLayoutOf } from "./history"
 import { useViewMutations } from "./queries"
 import type { OnView } from "./useViews"
 
@@ -21,7 +17,7 @@ type LineEdge = Edge<LineEdgeData>
  * connection point to another card's, or from the card's menu ("Connect", then a click on
  * the target). The relationship is created through Model's own mutation, the sides are
  * stored on the view, and the new relationship is selected. Dragging an end of a selected
- * line to another side of the same card changes where it attaches. `connecting` is true
+ * line to another point of the same card changes where it attaches. `connecting` is true
  * while a line or an end is being dragged, so that every card shows its points.
  */
 export function useConnect({
@@ -31,6 +27,8 @@ export function useConnect({
   select,
   onRefused,
   onStart,
+  onChanged,
+  onDrawn,
 }: {
   workspace: string
   view: ViewDetail
@@ -40,6 +38,10 @@ export function useConnect({
   onRefused: (error: unknown) => void
   /** Something is being drawn: an earlier refusal is no longer news. */
   onStart: () => void
+  /** A relationship was drawn and is in the model: it still wants its description. */
+  onDrawn: (relationship: string) => void
+  /** The layout of the view was changed and stored: a step that can be undone. */
+  onChanged: (label: string, before: ViewDetail, after: ViewDetail) => void
 }) {
   const relationships = useRelationshipMutations(workspace)
   const { attach, reread } = useViewMutations(workspace)
@@ -72,12 +74,15 @@ export function useConnect({
     connect(
       {
         createRelationship: (body) => relationships.create.mutateAsync(body),
-        attach: (relationship, sides) =>
-          attach.mutateAsync({ id: view.id, relationship, ...sides }),
+        attach: (relationship, layout) =>
+          attach.mutateAsync({ id: view.id, relationship, ...layout }),
       },
       ends
     )
-      .then((created) => select({ type: "relationship", id: created.id }))
+      .then((created) => {
+        select({ type: "relationship", id: created.id })
+        onDrawn(created.id)
+      })
       .catch(onRefused)
       // The canvas is drawn again from the view as the server has it now.
       .finally(() => void reread(view.id))
@@ -96,11 +101,14 @@ export function useConnect({
     draw(connection)
   }
 
-  // An end of a line was dropped on a point: if it is the same card, the side changes.
-  // The end that did not move keeps what it had, set or automatic.
+  // An end of a line was dropped on a point: if it is the same card, the point changes.
+  // The end that did not move keeps what it had, set or automatic; the model's relationship
+  // is not touched.
   const onReconnect = (edge: LineEdge, connection: Connection) => {
     const data = edge.data
     if (!data?.single || !isReattach(data.line, connection)) return
+    const source = anchorOfHandle(connection.sourceHandle)
+    const target = anchorOfHandle(connection.targetHandle)
     const sourceMoved = connection.sourceHandle !== edge.sourceHandle
     const targetMoved = connection.targetHandle !== edge.targetHandle
     if (!sourceMoved && !targetMoved) return
@@ -109,14 +117,18 @@ export function useConnect({
       {
         id: view.id,
         relationship: data.single.id,
-        sourceSide: sourceMoved
-          ? sideOfHandle(connection.sourceHandle)
-          : (data.line.sourceSide ?? null),
-        targetSide: targetMoved
-          ? sideOfHandle(connection.targetHandle)
-          : (data.line.targetSide ?? null),
+        ...lineLayoutOf(data.line),
+        ...(sourceMoved && source
+          ? { sourceSide: source.side, sourceAt: source.at }
+          : {}),
+        ...(targetMoved && target
+          ? { targetSide: target.side, targetAt: target.at }
+          : {}),
       },
-      { onError: onRefused }
+      {
+        onSuccess: (after) => onChanged("Move a line's end", view, after),
+        onError: onRefused,
+      }
     )
   }
 

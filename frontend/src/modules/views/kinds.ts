@@ -1,3 +1,11 @@
+import {
+  BoxesIcon,
+  type LucideIcon,
+  MapIcon,
+  PuzzleIcon,
+  TargetIcon,
+} from "lucide-react"
+
 import type { Kind, Model, ViewKind } from "@/api/types"
 import { labelsOf } from "../model/choices"
 
@@ -9,35 +17,48 @@ export const VIEW_KINDS: {
   kind: ViewKind
   /** The heading of the kind's section in the list. */
   section: string
-  /** Its entry in the + menu. */
-  menu: string
+  /** Its name where a level is chosen for a new view, and what such a view shows. */
+  title: string
+  hint: string
   scopeKind: Kind | null
 }[] = [
   {
     kind: "system_landscape",
     section: "System landscape",
-    menu: "System landscape",
+    title: "System landscape",
+    hint: "People and systems across the enterprise",
     scopeKind: null,
   },
   {
     kind: "system_context",
     section: "System context",
-    menu: "System context for…",
+    title: "System context",
+    hint: "One system and its environment",
     scopeKind: "software_system",
   },
   {
     kind: "container",
     section: "Containers",
-    menu: "Container diagram for…",
+    title: "Container diagram",
+    hint: "Applications and data stores in a system",
     scopeKind: "software_system",
   },
   {
     kind: "component",
     section: "Components",
-    menu: "Component diagram for…",
+    title: "Component diagram",
+    hint: "Internal parts of one container",
     scopeKind: "container",
   },
 ]
+
+/** A view has no picture of itself to show small; its kind's icon stands for it. */
+export const KIND_ICON: Record<ViewKind, LucideIcon> = {
+  system_landscape: MapIcon,
+  system_context: TargetIcon,
+  container: BoxesIcon,
+  component: PuzzleIcon,
+}
 
 /** The kind in running text, for example "Container diagram". */
 export const KIND_LABEL: Record<ViewKind, string> = {

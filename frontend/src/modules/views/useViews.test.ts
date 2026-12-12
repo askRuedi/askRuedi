@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { viewHref, viewsSelectionOf } from "./useViews"
+import { creatingOf, viewHref, viewsSelectionOf } from "./useViews"
 
 const at = (search: string) => viewsSelectionOf(new URLSearchParams(search))
 
@@ -105,5 +105,29 @@ describe("the address of a view", () => {
     const on = { type: "line", id: "derived:a:b" } as const
     const query = viewHref("acme", "v", on).split("?")[1]
     expect(at(query)).toEqual({ type: "view", viewId: "v", on })
+  })
+})
+
+describe("the view being created", () => {
+  const creating = (search: string) => creatingOf(new URLSearchParams(search))
+
+  it("is named by its kind, with what it is about", () => {
+    expect(creating("new=container&scope=s")).toEqual({
+      kind: "container",
+      scope: "s",
+    })
+    expect(creating("new=system_landscape")).toEqual({
+      kind: "system_landscape",
+    })
+  })
+
+  it("can be started over an open view, which stays open", () => {
+    expect(creating("view=v&new=component")).toEqual({ kind: "component" })
+    expect(at("view=v&new=component").type).toBe("view")
+  })
+
+  it("is none without a kind of view: a new relationship is not one", () => {
+    expect(creating("view=v")).toBeNull()
+    expect(creating("view=v&new=relationship&source=e")).toBeNull()
   })
 })
